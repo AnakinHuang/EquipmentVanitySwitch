@@ -37,3 +37,7 @@ All test counts remain unspecified until actual test source exists. Import canon
 ## VII-A maintainer clarification (2026-12-08)
 
 Native duplicate/mutual-exclusion and effective set identity rules are now explicit; native reuse prioritized over a new balance engine. Server-side protection option default on, host/operator-controlled, may permit trusted guest ordinary edits when off. Shared welcome format awaits approval; cross-series implementation not started. See product_contract.md and acceptance_contract_vii.md. No runtime edits, no new tests or release authorization.
+
+## Shared convenience approval and slot-provider expansion
+
+Maintainer approved the welcome format and the default-on server protection contract, with discretion to choose simpler evidence-backed implementation. Extra Accessory Slot and More Accessories added to reference and controlled compatibility matrix; Antisocial coexistence must not double grant. Shared runtime changes and canonical DS synchronization are a separate scoped series gate, not a VII-A feature acceptance.
