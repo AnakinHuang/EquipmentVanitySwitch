@@ -80,6 +80,12 @@ def check(root, allow_unbootstrapped=False, final=False):
     require("HatLocalRead" in armor and "Native functional/vanity hat index lifetime" in armor and
             "branch.OpCode = OpCodes.Brtrue" in armor and "Target(next) == join" in accessory,
             "VII-B3-r1 local-index hat and shared conflict join repair")
+    arg_layout = (root / "Common/Vanity/NativeArgumentLayout.cs").read_text(encoding="utf-8")
+    require("method.HasThis ? 1 : 0" in arg_layout and "NativeArgumentLayout.Read(il.Method, i)" in
+            (root / "Common/Vanity/NativeVanityIL.cs").read_text(encoding="utf-8") and
+            "NativeArgumentLayout.MatchesInstance(il.Method" in accessory and
+            (root / "docs/native_argument_layout_tests.cs.txt").is_file(),
+            "VII-B3-r2 physical argument mapping and actual Cecil fixture")
     require("WelcomeDelayTicks = 30" in welcome and "PlayerDisconnect()" in welcome and
             "[c/AAAAAA:- v" in welcome and "WelcomeLifecycle" in welcome, "Delayed multiline welcome")
     if final:

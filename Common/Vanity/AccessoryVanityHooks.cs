@@ -27,6 +27,8 @@ internal static class AccessoryVanityHooks
     private delegate void DrawSlotCall(AccessorySlotLoader loader, Item[] items, int context,
         int slot, bool disabled, int x, int y, bool skip);
     private static DrawSlotCall drawSlot;
+    private static Mod diagnosticsOwner;
+    private static byte scopedDomains, drawnDomains, rejectedDomains;
     internal static bool Active { get; private set; }
     internal static bool HasInstalledHandles => hooks.Count != 0;
 
@@ -47,8 +49,8 @@ internal static class AccessoryVanityHooks
         {
             var drawMethod = Method(typeof(AccessorySlotLoader), "DrawSlot", 0x1adf, typeof(void),
                 typeof(Item[]), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool));
-            drawSlot = (DrawSlotCall)drawMethod.CreateDelegate(typeof(DrawSlotCall));
             hooks.Add(new ILHook(drawMethod, EditDrawSlot));
+            drawSlot = (DrawSlotCall)drawMethod.CreateDelegate(typeof(DrawSlotCall));
             Add(typeof(AccessorySlotLoader), "Draw", 0, typeof(bool), EditDraw,
                 typeof(int), typeof(bool), typeof(int), typeof(Microsoft.Xna.Framework.Color));
             Add(typeof(Player), "UpdateVisibleAccessories", 0x0aed, typeof(void), il => EditVisible(il, false));
@@ -58,6 +60,7 @@ internal static class AccessoryVanityHooks
             Add(typeof(Player), "ApplyEquipVanity", 0, typeof(void), EditNativeVanityWrapper, typeof(int), typeof(Item));
             Add(typeof(ModAccessorySlot), "ApplyEquipEffects", 0x2036, typeof(void), EditModVanityCaller);
             Add(typeof(Player), "ApplyEquipVanity", 0x0a19, typeof(void), EditVanityBody, typeof(Item));
+            diagnosticsOwner = mod;
             Active = true;
             mod.Logger.Info("[EVS] VII-B3b accessory visibility: INSTALLED | 8/8 incoming IL methods + shared native dye");
         }
@@ -83,6 +86,8 @@ internal static class AccessoryVanityHooks
     internal static void Uninstall(Mod mod)
     {
         Active = false;
+        diagnosticsOwner = null;
+        scopedDomains = drawnDomains = rejectedDomains = 0;
         scope = default;
         pendingPlayer = null;
         pendingItem = null;
@@ -99,7 +104,7 @@ internal static class AccessoryVanityHooks
         "Terraria.Item[]", "System.Int32", "System.Int32", "System.Boolean",
         "System.Int32", "System.Int32", "System.Boolean");
 
-    private static bool NativeContext(Instruction call, int context, bool modded)
+    private static bool NativeContext(ILContext il, Instruction call, int context, bool modded)
     {
         // Exact last operands: disabled, x, y, default skip=false.
         Instruction skip = call.Previous, y = skip?.Previous, x = y?.Previous, disabled = x?.Previous;
@@ -114,7 +119,7 @@ internal static class AccessoryVanityHooks
         if (modded)
         {
             return Call(offset, SlotPlayer, "get_SlotCount") && Local(offset.Previous) >= 0 &&
-                InstanceArgument(offset.Previous.Previous) == 3 &&
+                InstanceArgument(il, offset.Previous.Previous) == 3 &&
                 Int(offset.Previous.Previous.Previous, context) &&
                 Field(offset.Previous.Previous.Previous.Previous, SlotPlayer, "exAccessorySlot");
         }
@@ -122,7 +127,7 @@ internal static class AccessoryVanityHooks
             offset = offset.Previous;
         return offset?.OpCode == OpCodes.Ldlen && Field(offset.Previous, NativePlayer, "dye") &&
             Call(offset.Previous.Previous, Loader, "get_Player") &&
-            InstanceArgument(offset.Previous.Previous.Previous) == 3 &&
+            InstanceArgument(il, offset.Previous.Previous.Previous) == 3 &&
             Int(offset.Previous.Previous.Previous.Previous, context) &&
             Field(offset.Previous.Previous.Previous.Previous.Previous, NativePlayer, "armor");
     }
@@ -150,8 +155,8 @@ internal static class AccessoryVanityHooks
         Instruction[] body = il.Body.Instructions.ToArray();
         Instruction[] calls = body.Where(DrawCall).ToArray();
         Require(calls.Length == 6, "Expected six native DrawSlot callsites");
-        Instruction native = One(calls.Where(i => NativeContext(i, 11, false)).ToArray(), "Native accessory vanity draw");
-        Instruction modded = One(calls.Where(i => NativeContext(i, -11, true)).ToArray(), "Mod accessory vanity draw");
+        Instruction native = One(calls.Where(i => NativeContext(il, i, 11, false)).ToArray(), "Native accessory vanity draw");
+        Instruction modded = One(calls.Where(i => NativeContext(il, i, -11, true)).ToArray(), "Mod accessory vanity draw");
         var conflicts = body.Where(i => Call(i, SlotPlayer, "SharedSlotHasLoadoutConflict") &&
             i.Operand is MethodReference m && m.ReturnType.FullName == "System.Boolean" &&
             m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(new[]{"System.Int32","System.Boolean"})).ToArray();
@@ -188,7 +193,12 @@ internal static class AccessoryVanityHooks
     {
         DrawScope old = scope;
         scope = new DrawScope(items, context, slot, Active && !disabled && !skip && !conflict);
-        try { drawSlot(loader, items, context, slot, disabled, x, y, skip); }
+        try
+        {
+            if (scope.Accepted)
+                ReportOnce(ref scopedDomains, context, "eligible native DrawSlot scope");
+            drawSlot(loader, items, context, slot, disabled, x, y, skip);
+        }
         finally { scope = old; }
     }
 
@@ -200,14 +210,29 @@ internal static class AccessoryVanityHooks
         original || (MatchesScope(items, context, slot) &&
             NativeVanityButton.BlocksAccessoryInput(items, context, slot, true, x, y));
 
+    private static void ReportOnce(ref byte mask, int context, string detail)
+    {
+        byte bit = context == 11 ? (byte)1 : context == -11 ? (byte)2 : (byte)0;
+        if (bit == 0 || (mask & bit) != 0) return;
+        mask |= bit;
+        diagnosticsOwner?.Logger.Info("[EVS] VII-B3-r2 accessory draw | " +
+            (context == 11 ? "native" : "mod") + " | " + detail);
+    }
+
     private static void DrawButton(Item[] items, int context, int slot, int x, int y)
     {
-        if (MatchesScope(items, context, slot))
-            NativeVanityButton.DrawAccessory(items, context, slot, true, x, y);
+        if (!MatchesScope(items, context, slot)) return;
+        if (NativeVanityButton.DrawAccessory(items, context, slot, true, x, y))
+            ReportOnce(ref drawnDomains, context, "visibility button rendered");
+        else
+            ReportOnce(ref rejectedDomains, context, "slot control not eligible (config/identity/provider/owner)");
     }
 
     private static void EditDrawSlot(ILContext il)
     {
+        Require(NativeArgumentLayout.MatchesInstance(il.Method, Loader, "Terraria.Item[]",
+            "System.Int32", "System.Int32", "System.Boolean", "System.Int32", "System.Int32",
+            "System.Boolean"), "Native DrawSlot incoming physical signature");
         Instruction[] body = il.Body.Instructions.ToArray();
         Instruction redirect = One(body.Where(i => VoidCall(i, Loader, "DrawRedirect", true, "Terraria.Item[]",
             "System.Int32", "System.Int32", "Microsoft.Xna.Framework.Vector2", "System.Boolean")).ToArray(),
@@ -222,17 +247,22 @@ internal static class AccessoryVanityHooks
         Instruction x = y?.Previous;
         if (x?.OpCode == OpCodes.Conv_R4) x = x.Previous;
         int xLocal = Local(x);
-        Require(InstanceArgument(y) == 6 && xLocal >= 0 &&
+        Require(InstanceArgument(il, y) == 6 && xLocal >= 0 &&
             il.Body.Variables[xLocal].VariableType.FullName == "System.Int32" &&
-            InstanceArgument(x.Previous) == 3 && InstanceArgument(x.Previous.Previous) == 2 &&
-            InstanceArgument(x.Previous.Previous.Previous) == 1 &&
-            InstanceArgument(x.Previous.Previous.Previous.Previous) == 0, "Native DrawRedirect actual arguments");
+            InstanceArgument(il, x.Previous) == 3 && InstanceArgument(il, x.Previous.Previous) == 2 &&
+            InstanceArgument(il, x.Previous.Previous.Previous) == 1 &&
+            InstanceArgument(il, x.Previous.Previous.Previous.Previous) == 0,
+            "Native DrawRedirect actual arguments | HasThis=" + il.Method.HasThis +
+            " params=" + il.Method.Parameters.Count + " y=" + InstanceArgument(il, y) +
+            " xLocal=" + xLocal + " preceding=" +
+            string.Join(",", new[] { x?.Previous, x?.Previous?.Previous, x?.Previous?.Previous?.Previous,
+                x?.Previous?.Previous?.Previous?.Previous }.Select(i => InstanceArgument(il, i))));
         Instruction xStore = One(body.Where(i => StoreLocal(i) == xLocal &&
             i.Previous?.OpCode == OpCodes.Sub).ToArray(), "Native slot x computation");
         int start = Array.IndexOf(body, xStore);
         Require(body.Take(start).Reverse().Take(18).Any(i => Field(i, Loader, "slotDrawLoopCounter")),
             "Native slot counter anchor");
-        Instruction skip = One(body.Where(i => InstanceArgument(i) == 7 &&
+        Instruction skip = One(body.Where(i => InstanceArgument(il, i) == 7 &&
             i.Next != null && (i.Next.OpCode == OpCodes.Brtrue || i.Next.OpCode == OpCodes.Brtrue_S)).ToArray(),
             "Native DrawSlot skipCheck");
         int skipIndex = Array.IndexOf(body, skip);
@@ -325,8 +355,8 @@ internal static class AccessoryVanityHooks
     private static void EditNativeVanityWrapper(ILContext il)
     {
         Instruction call = One(il.Body.Instructions.Where(i => VoidCall(i, NativePlayer,
-            "ApplyEquipVanity", true, "Terraria.Item") && InstanceArgument(i.Previous) == 2 &&
-            InstanceArgument(i.Previous.Previous) == 0).ToArray(), "Indexed native vanity wrapper");
+            "ApplyEquipVanity", true, "Terraria.Item") && InstanceArgument(il, i.Previous) == 2 &&
+            InstanceArgument(il, i.Previous.Previous) == 0).ToArray(), "Indexed native vanity wrapper");
         var c = new ILCursor(il);
         c.Goto(call, MoveType.AfterLabel);
         EmitInstanceArgument(c, il, 1);
@@ -339,7 +369,7 @@ internal static class AccessoryVanityHooks
     {
         Instruction call = One(il.Body.Instructions.Where(i => VoidCall(i, NativePlayer, "ApplyEquipVanity",
             true, "Terraria.Item") && Call(i.Previous, "Terraria.ModLoader.ModAccessorySlot", "get_VanityItem") &&
-            InstanceArgument(i.Previous.Previous) == 0 &&
+            InstanceArgument(il, i.Previous.Previous) == 0 &&
             Call(i.Previous.Previous.Previous, "Terraria.ModLoader.ModAccessorySlot", "get_Player"))
             .ToArray(), "Base Mod vanity effect call");
         var c = new ILCursor(il);
@@ -385,11 +415,11 @@ internal static class AccessoryVanityHooks
         Instruction[] body = il.Body.Instructions.ToArray();
         Instruction wings = One(body.Where(i => i.OpCode == OpCodes.Stfld && Field(i, NativePlayer, "wings") &&
             Field(i.Previous, "Terraria.Item", "wingSlot") &&
-            InstanceArgument(i.Previous.Previous) == 1 &&
-            InstanceArgument(i.Previous.Previous.Previous) == 0).ToArray(), "Vanity wing visual write");
+            InstanceArgument(il, i.Previous.Previous) == 1 &&
+            InstanceArgument(il, i.Previous.Previous.Previous) == 0).ToArray(), "Vanity wing visual write");
         Instruction boots = One(body.Where(i => VoidCall(i, NativePlayer, "UpdateBootVisualEffects", true,
-            "Terraria.Item") && InstanceArgument(i.Previous) == 1 &&
-            InstanceArgument(i.Previous.Previous) == 0).ToArray(), "Vanity boot visual call");
+            "Terraria.Item") && InstanceArgument(il, i.Previous) == 1 &&
+            InstanceArgument(il, i.Previous.Previous) == 0).ToArray(), "Vanity boot visual call");
         Require(body.Count(i => i.OpCode == OpCodes.Stfld && Field(i, NativePlayer, "wings")) == 1 &&
             body.Count(i => VoidCall(i, "Terraria.ModLoader.ItemLoader", "UpdateVanity", false,
                 "Terraria.Item", "Terraria.Player")) == 1, "Vanity visual/foreign callback boundary");

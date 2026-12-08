@@ -1,0 +1,50 @@
+using System;
+using System.Linq;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using EquipmentVanitySwitch.Common.Vanity;
+
+internal static class NativeArgumentLayoutTests
+{
+    internal static void Run(AssemblyDefinition target)
+    {
+        int passed = 0;
+        void Check(bool ok, string name)
+        {
+            if (!ok) throw new InvalidOperationException("Native argument layout: " + name);
+            passed++;
+            Console.WriteLine("PASS: " + name);
+        }
+        const string owner = "Terraria.ModLoader.AccessorySlotLoader";
+        string[] types = { "Terraria.Item[]", "System.Int32", "System.Int32", "System.Boolean",
+            "System.Int32", "System.Int32", "System.Boolean" };
+        var type = target.MainModule.GetType(owner);
+        var method = type.Methods.Single(m => m.Name == "DrawSlot" && m.Parameters.Count == 7);
+        var original = method.Body.Instructions;
+        Check(method.HasThis && NativeArgumentLayout.MatchesInstance(method, owner, types), "Actual target instance signature");
+        Check(original.Where(i => i.Operand is ParameterDefinition p && p.Name == "yLoc")
+            .All(i => NativeArgumentLayout.Read(method, i) == 6) &&
+            original.Any(i => i.Operand is ParameterDefinition p && p.Name == "yLoc"), "Actual yLoc physical argument 6");
+        Check(original.Any(i => i.Operand is ParameterDefinition p && p.Name == "skipCheck" &&
+            NativeArgumentLayout.Read(method, i) == 7), "Actual skipCheck physical argument 7");
+        Check(NativeArgumentLayout.ParameterAt(method, 6).Name == "yLoc" &&
+            NativeArgumentLayout.ParameterAt(method, 7).Name == "skipCheck", "Instance emission maps actual parameters");
+        var clone = new MethodDefinition("ExplicitReceiver", MethodAttributes.Static | MethodAttributes.Public,
+            target.MainModule.TypeSystem.Void);
+        clone.Parameters.Add(new ParameterDefinition("self", ParameterAttributes.None, type));
+        foreach (var parameter in method.Parameters)
+            clone.Parameters.Add(new ParameterDefinition(parameter.Name, ParameterAttributes.None, parameter.ParameterType));
+        Check(!clone.HasThis && NativeArgumentLayout.MatchesInstance(clone, owner, types), "Explicit-receiver static clone signature");
+        Check(NativeArgumentLayout.Read(clone, Instruction.Create(OpCodes.Ldarg_S, clone.Parameters[6])) == 6 &&
+            NativeArgumentLayout.Read(clone, Instruction.Create(OpCodes.Ldarg, clone.Parameters[7])) == 7,
+            "Clone long and short argument loads are not shifted");
+        Check(NativeArgumentLayout.ParameterAt(clone, 6).Name == "yLoc" &&
+            NativeArgumentLayout.ParameterAt(clone, 7).Name == "skipCheck" &&
+            NativeArgumentLayout.Read(clone, Instruction.Create(OpCodes.Ldarg_0)) == 0 &&
+            NativeArgumentLayout.Read(method, Instruction.Create(OpCodes.Ldarg_3)) == 3, "Clone emission and both macro forms");
+        Check(NativeArgumentLayout.Read(clone, Instruction.Create(OpCodes.Ldarg, method.Parameters[5])) == -1 &&
+            NativeArgumentLayout.Read(clone, Instruction.Create(OpCodes.Ldc_I4_0)) == -1 &&
+            !NativeArgumentLayout.MatchesInstance(clone, "Wrong.Receiver", types), "Reject foreign operands and wrong signatures");
+        Console.WriteLine($"Native argument layout: {passed}/8 PASS");
+    }
+}

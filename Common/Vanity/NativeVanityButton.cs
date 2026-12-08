@@ -41,10 +41,12 @@ internal static class NativeVanityButton
         VanityVisibilityRuntime.TryAccessoryControl(items, context, slot, accepted, out _, out var state, out var key) &&
         Hovered(Bounds(x, y, Texture(state.IsHidden(key))));
 
-    internal static void DrawAccessory(Item[] items, int context, int slot, bool accepted, int x, int y)
+    internal static bool DrawAccessory(Item[] items, int context, int slot, bool accepted, int x, int y)
     {
-        if (VanityVisibilityRuntime.TryAccessoryControl(items, context, slot, accepted, out var player, out var state, out var key))
-            Draw(player, state, key, x, y);
+        if (!VanityVisibilityRuntime.TryAccessoryControl(items, context, slot, accepted, out var player, out var state, out var key))
+            return false;
+        Draw(player, state, key, x, y);
+        return true;
     }
 
     private static void Draw(Player player, VanityPreferencePlayer state, VanitySlotKey key, float x, float y)

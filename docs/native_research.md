@@ -77,3 +77,7 @@ Reference ZIP SHA256 2c3763989ca14d851485eef2af7d3321dd60424bedabb1464c2944276b3
 ### VII-B3-r1 original-body evidence
 
 B3_original_methods.txt from actual target MVID, SHA256 1f7747937774f6585dffd99736e239f19d254a1899cef509140eac5e121a8dd3. GetHatStacks V_1 assignment IL_0052/0054, vanity type read IL_0071, mismatch IL_0077 to IL_00a3, stack reads IL_0086/009c; functional comparison IL_0026 joins IL_0052. Accessory Draw functional conflict IL_0034/0039 direct join IL_003f; vanity IL_0041/0046 joins IL_008c via IL_004d. Review remaining original B3 methods against matchers (incoming IL may differ). No change to native fingerprint gate.
+
+### VII-B3-r2 physical parameter evidence
+
+Same original IL SHA256 1f7747937774f6585dffd99736e239f19d254a1899cef509140eac5e121a8dd3. DrawSlot IL_002f ldarg.s skipCheck; IL_0169..016c ldarg.0..3; IL_016d ldloc.1; IL_016f ldarg.s yLoc; IL_0172 Vector2 ctor; IL_0177 ldloc.2; IL_0178 DrawRedirect. Original receiver is implicit; detour clones may use explicit receiver. Use Cecil actual method signature for physical mapping, not assumption or raw patch offset. Raw target and synthetic static receiver fixture tests accompany the repair. Latest incoming failure had no detailed operand dump, so exact clone representation remains to be verified by target installation.
