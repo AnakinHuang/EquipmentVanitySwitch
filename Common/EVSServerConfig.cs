@@ -32,6 +32,10 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableArmorSpecialEffects;
 
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableArmorSetBonuses;
+
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowVanityHead = true;
@@ -93,7 +97,8 @@ public sealed class EVSServerConfig : ModConfig
     public List<ItemDefinition> ExcludedArmor = new();
 
     internal ArmorOptions ArmorOptions => new(EnableFunctionalVanity, EnableArmorBaseStats,
-        EnableArmorSpecialEffects, EnableModEquipmentEffects, AllowVanityHead, AllowVanityBody, AllowVanityLegs);
+        EnableArmorSpecialEffects, EnableModEquipmentEffects, AllowVanityHead, AllowVanityBody, AllowVanityLegs,
+        EnableArmorSetBonuses);
 
     internal AccessoryOptions Options => new(EnableFunctionalVanity, EnableAccessoryEffects,
         EnableAccessoryPrefixes, EnableModEquipmentEffects, EnableModSlotEffects,

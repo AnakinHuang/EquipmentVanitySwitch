@@ -282,18 +282,23 @@ internal sealed class FunctionalAccessorySystem : ModSystem
     {
         FunctionalAccessoryRuntime.Initialize(Mod);
         FunctionalArmorRuntime.Initialize(Mod);
+        FunctionalArmorSetRuntime.Initialize(Mod);
         NativeAccessoryGrantHooks.Install(Mod);
+        NativeArmorSetHooks.Install(Mod);
     }
     public override void ClearWorld()
     {
         FunctionalAccessoryRuntime.ClearWorld();
         FunctionalArmorRuntime.ClearWorld();
+        FunctionalArmorSetRuntime.ClearWorld();
     }
     public override void OnWorldUnload() => ClearWorld();
     public override void Unload()
     {
+        NativeArmorSetHooks.Uninstall(Mod);
         NativeAccessoryGrantHooks.Uninstall(Mod);
         FunctionalAccessoryRuntime.Unload();
         FunctionalArmorRuntime.Unload();
+        FunctionalArmorSetRuntime.Unload();
     }
 }

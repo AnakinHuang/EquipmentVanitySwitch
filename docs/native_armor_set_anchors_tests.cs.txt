@@ -1,0 +1,48 @@
+using System;
+using System.Linq;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+
+internal static class NativeArmorSetAnchorsTests
+{
+    // To be included by the consolidated C4-D-E validator alongside the
+    // existing target Cecil fixtures. These are target evidence checks,
+    // NOT proof of all native set branches or of runtime detour behavior.
+    internal static void Run(AssemblyDefinition target)
+    {
+        int passed=0;
+        void Check(bool ok,string name)
+        {
+            if (!ok) throw new InvalidOperationException("Native armor set anchor: "+name);
+            passed++;
+            Console.WriteLine("PASS: "+name);
+        }
+        var player=target.MainModule.GetType("Terraria.Player");
+        var loader=target.MainModule.GetType("Terraria.ModLoader.ItemLoader");
+        bool Call(Instruction i,string owner,string name) =>
+            (i.OpCode==OpCodes.Call || i.OpCode==OpCodes.Callvirt) &&
+            i.Operand is MethodReference m && m.DeclaringType.FullName==owner && m.Name==name;
+        var set=player.Methods.Single(m=>m.Name=="UpdateArmorSets" &&
+            m.Parameters.Select(p=>p.ParameterType.FullName).SequenceEqual(new[]{"System.Int32"}));
+        var dispatch=loader.Methods.Single(m=>m.Name=="UpdateArmorSet" &&
+            m.Parameters.Select(p=>p.ParameterType.FullName).SequenceEqual(
+                new[]{"Terraria.Player","Terraria.Item","Terraria.Item","Terraria.Item"}));
+        Check(set.MetadataToken.RID==0x0a1f && set.HasThis && set.HasBody &&
+            set.ReturnType.FullName=="System.Void","Actual Player set pass");
+        Check(dispatch.MetadataToken.RID==0x1ef8 && dispatch.IsStatic && dispatch.HasBody &&
+            dispatch.ReturnType.FullName=="System.Void","Actual explicit triple loader");
+        var body=set.Body.Instructions;
+        Check(body.Single(i=>Call(i,"Terraria.Player","ApplyArmorSoundAndDustChanges")).Offset==0x1d2b &&
+            body.Single(i=>Call(i,"Terraria.ModLoader.ItemLoader","UpdateArmorSet")).Offset==0x1d49,
+            "Original set tail order");
+        var calls=dispatch.Body.Instructions;
+        Check(calls.Count(i=>Call(i,"Terraria.ModLoader.ModItem","IsArmorSet"))==3 &&
+            calls.Count(i=>Call(i,"Terraria.ModLoader.ModItem","UpdateArmorSet")&&i.OpCode==OpCodes.Callvirt)==3,
+            "Actual ModItem predicates and virtual callbacks");
+        Check(!dispatch.Body.HasExceptionHandlers &&
+            calls.Count(i=>Call(i,"Terraria.ModLoader.GlobalItem","IsArmorSet"))==1 &&
+            calls.Count(i=>Call(i,"Terraria.ModLoader.GlobalItem","UpdateArmorSet")&&i.OpCode==OpCodes.Callvirt)==1,
+            "Actual GlobalItem predicate and virtual callback");
+        Console.WriteLine($"Native armor set anchors: {passed}/5 PASS");
+    }
+}

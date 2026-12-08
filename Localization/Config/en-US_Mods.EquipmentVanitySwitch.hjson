@@ -67,19 +67,24 @@ Configs: {
 			Tooltip: Default off. Requires functional vanity. Enables the remaining native per-piece effects; Mod equipment callbacks additionally require Mod equipment effects. Does not grant a set bonus.
 		}
 
+		EnableArmorSetBonuses: {
+			Label: Enable vanity armor set bonuses
+			Tooltip: Default off. Requires functional vanity and a complete independently eligible head/body/legs vanity triple; independent of piece effects. Only admitted native reward regions and recognized Mod set callbacks are supported. Mod callbacks require Mod equipment effects. Stateful or unverified native branches are not granted.
+		}
+
 		AllowVanityHead: {
 			Label: Allow head armor effects
-			Tooltip: Default on. Off prevents EVS extra piece effects from the head vanity slot without changing appearance or ordinary gear.
+			Tooltip: Default on. Off prevents EVS extra piece and set eligibility from the head vanity slot without changing appearance or ordinary gear.
 		}
 
 		AllowVanityBody: {
 			Label: Allow body armor effects
-			Tooltip: Default on. Off prevents EVS extra piece effects from the body vanity slot without changing appearance or ordinary gear.
+			Tooltip: Default on. Off prevents EVS extra piece and set eligibility from the body vanity slot without changing appearance or ordinary gear.
 		}
 
 		AllowVanityLegs: {
 			Label: Allow leg armor effects
-			Tooltip: Default on. Off prevents EVS extra piece effects from the leg vanity slot without changing appearance or ordinary gear.
+			Tooltip: Default on. Off prevents EVS extra piece and set eligibility from the leg vanity slot without changing appearance or ordinary gear.
 		}
 
 		EnableAccessoryEffects: {
@@ -94,7 +99,7 @@ Configs: {
 
 		EnableModEquipmentEffects: {
 			Label: Enable Mod equipment effects
-			Tooltip: Default off. Requires accessory effects or armor special effects for the corresponding extra grant. Allows ModItem and GlobalItem equipment callbacks, including on vanilla items. Does not gate ordinary equipment, vanity or prefixes.
+			Tooltip: Default off. Requires the corresponding accessory, armor special or armor set effect option. Allows ModItem and GlobalItem equipment callbacks, including on vanilla items. Does not gate ordinary equipment, vanity or prefixes.
 		}
 
 		EnableModSlotEffects: {
@@ -134,7 +139,7 @@ Configs: {
 
 		ExcludedArmor: {
 			Label: Excluded armor
-			Tooltip: Default empty. Listed armor receives no extra EVS piece effects. Ordinary gear and appearance remain unchanged.
+			Tooltip: Default empty. Listed armor receives no extra EVS piece effects and cannot qualify for an extra set. Ordinary gear and appearance remain unchanged.
 		}
 	}
 }

@@ -23,26 +23,29 @@ internal static class FunctionalArmorRuntime
     [ThreadStatic] private static Dictionary<Item,ArmorItem<Item>> observed;
 
     internal static void Initialize(Mod mod) { ClearWorld(); owner = mod; }
-    private static bool Context(Player p) => !Main.gameMenu && NativeAccessoryEligibility.HasWearerContext(p) &&
+    internal static bool Context(Player p) => !Main.gameMenu && NativeAccessoryEligibility.HasWearerContext(p) &&
         p.whoAmI >= 0 && p.whoAmI < Main.maxPlayers && p.whoAmI < Main.player.Length &&
         ReferenceEquals(Main.player[p.whoAmI],p) && p.armor != null && p.armor.Length >= 13;
-    private static ArmorItem<Item> Describe(Item item) => item == null || item.IsAir ? default :
+    internal static ArmorItem<Item> Describe(Item item) => item == null || item.IsAir ? default :
         new(item,item.type,item.netID,item.prefix,item.headSlot,item.bodySlot,item.legSlot,item.accessory);
     private static bool IsArmor(ArmorItem<Item> item) => item.Matches(0) || item.Matches(1) || item.Matches(2);
-    private static bool Excluded(EVSServerConfig config, Item item) =>
+    internal static bool Excluded(EVSServerConfig config, Item item) =>
         item != null && !item.IsAir && config.ExcludedArmor != null &&
         config.ExcludedArmor.Any(d => d != null && !d.IsUnloaded && d.Type == item.type);
 
     internal static void Begin(Player p)
     {
         if (committing) return;
+        FunctionalArmorSetRuntime.Disarm(p);
         bool nested = capture != null && tick == Main.GameUpdateCount;
         ClearCapture();
         try
         {
             if (nested || suspended || !NativeArmorPieceHooks.Ready || !Context(p)) return;
             var config = ModContent.GetInstance<EVSServerConfig>();
-            if (config == null || config.ExcludedArmor == null || config.ArmorOptions.Grants == ArmorGrant.None ||
+            if (config == null || config.ExcludedArmor == null || (config.ArmorOptions.Grants == ArmorGrant.None &&
+                    !(config.ArmorOptions.WantsSets && NativeArmorSetHooks.Ready &&
+                        (NativeArmorSetHooks.HasNativeRegions || config.ArmorOptions.ModCallbacks))) ||
                 !NativeAccessoryGrantHooks.CheckCurrentHooks()) return;
             if (lastDispatch.TryGetValue(p.whoAmI,out ulong previous) && previous == Main.GameUpdateCount) return;
             capture = p;
@@ -123,6 +126,7 @@ internal static class FunctionalArmorRuntime
                 p.IsItemSlotUnlockedAndUsable(10+c.Part) && NativeAccessoryEligibility.DifficultyAllowed(c.Item.Item) &&
                 FunctionalUnchanged() && baseline.All(x => Describe(x.Item) == x);
 
+            bool setQualified=ArmorSetPolicy.TryTriple(options,true,false,baseline,candidates,out var triple);
             lastDispatch[p.whoAmI] = tick;
             var result = ArmorPieceExecution<Player,Item>.Run(p,plan,options.Grants,Valid,
                 (wearer,item) => wearer.GrantArmorBenefits(item),out int entered,out var failure);
@@ -130,6 +134,8 @@ internal static class FunctionalArmorRuntime
                 Suspend("dispatch-" + result,failure);
             else if (result == AccessoryExecutionResult.Completed && entered > 0)
                 Notice("dispatch-completed grants=" + options.Grants + " pieces=" + entered);
+            if (result==AccessoryExecutionResult.Completed && setQualified && triple.All(Valid))
+                FunctionalArmorSetRuntime.Arm(p,capturedConfig,options,baseline,functionalItems,functionalStamps,triple);
         }
         catch (Exception ex) { Suspend("qualification-or-dispatch",ex); }
         finally { ClearCapture(); committing = false; }

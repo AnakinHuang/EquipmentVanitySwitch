@@ -67,19 +67,24 @@ Configs: {
 			Tooltip: 默认关闭。需要功能性时装。赋予单件原生特殊效果；模组装备回调还需要开启模组装备效果。不赋予套装奖励。
 		}
 
+		EnableArmorSetBonuses: {
+			Label: 启用时装盔甲套装奖励
+			Tooltip: 默认关闭。需要功能性时装及完整、独立合格的头部、身体、腿部时装三件套；独立于单件效果。仅支持通过验证的原生奖励区段及已识别的模组套装回调；模组回调需要启用模组装备效果。未验证或涉及共享状态的原生分支不会额外赋予。
+		}
+
 		AllowVanityHead: {
 			Label: 允许头部时装盔甲生效
-			Tooltip: 默认开启。关闭后头部时装栏不获得 EVS 额外单件效果；不影响外观或功能装备。
+			Tooltip: 默认开启。关闭后头部时装栏不获得 EVS 额外单件效果，也不参与额外套装奖励；不影响外观或功能装备。
 		}
 
 		AllowVanityBody: {
 			Label: 允许身体时装盔甲生效
-			Tooltip: 默认开启。关闭后身体时装栏不获得 EVS 额外单件效果；不影响外观或功能装备。
+			Tooltip: 默认开启。关闭后身体时装栏不获得 EVS 额外单件效果，也不参与额外套装奖励；不影响外观或功能装备。
 		}
 
 		AllowVanityLegs: {
 			Label: 允许腿部时装盔甲生效
-			Tooltip: 默认开启。关闭后腿部时装栏不获得 EVS 额外单件效果；不影响外观或功能装备。
+			Tooltip: 默认开启。关闭后腿部时装栏不获得 EVS 额外单件效果，也不参与额外套装奖励；不影响外观或功能装备。
 		}
 
 		EnableAccessoryEffects: {
@@ -94,7 +99,7 @@ Configs: {
 
 		EnableModEquipmentEffects: {
 			Label: 启用模组装备效果
-			Tooltip: 默认关闭。相应额外赋予需要开启饰品效果或盔甲特殊效果；允许额外 ModItem 与 GlobalItem 装备回调，包括原版物品上的模组回调。不控制普通装备、时装回调或词缀。
+			Tooltip: 默认关闭。相应额外赋予需要开启饰品效果、盔甲特殊效果或盔甲套装奖励；允许额外 ModItem 与 GlobalItem 装备回调，包括原版物品上的模组回调。不控制普通装备、时装回调或词缀。
 		}
 
 		EnableModSlotEffects: {
@@ -134,7 +139,7 @@ Configs: {
 
 		ExcludedArmor: {
 			Label: 排除盔甲
-			Tooltip: 默认空。名单内盔甲不获得 EVS 额外单件效果；原有功能装备及外观不变。
+			Tooltip: 默认空。名单内盔甲不获得 EVS 额外单件效果，也不参与额外套装奖励；原有功能装备及外观不变。
 		}
 	}
 }
