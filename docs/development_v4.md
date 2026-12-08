@@ -1,6 +1,6 @@
 # EVS development — v4.1.0 to v4.1.1
 
-Current: VII-A native evidence review and product design complete (14/14 + 16/16 evidence checks); VII-B ready for implementation. See native_target_evidence_vii_a1.md, native_target_evidence_vii_a2.md, product_contract.md and acceptance_contract_vii.md. Exact hook and effect feasibility are phase gates; no runtime code or target build yet. Existing four repositories and shared DS remain frozen.
+Current: VII-A native evidence review and product design complete (14/14 + 16/16 evidence checks); VII-A-r1 shared foundation source candidate committed, VII-B ready for implementation. See native_target_evidence_vii_a1.md, native_target_evidence_vii_a2.md, product_contract.md and acceptance_contract_vii.md. Exact hook and effect feasibility are phase gates; no equipment runtime or target build yet. Existing four core feature baselines remain frozen; shared foundation changes are scoped candidates.
 
 | Phase | Gate |
 | --- | --- |
@@ -45,3 +45,5 @@ Maintainer approved the welcome format and the default-on server protection cont
 ## VII-A-r1 — shared foundation source candidate
 
 The approved default-on local welcome and native server permission pages are now implemented as scoped foundation only. No visibility, equipment effects, statistics, HUD or packet behavior is advertised. Welcome currently points only to existing native settings; add truthful actual inputs when VII-B/E implements them. Read-only GetServerConfigGuestEditV1 is the shared series editor capability, not an equipment/statistics API. This is a source candidate; target build, native localization, permission and joint acceptance remain pending.
+
+Canonical five-mod DS b3524bf71b317dd1cb01977d52721b456a51c1da synchronized; historical standard restored in EVS. Shared checker and bootstrap pins updated; latest actual target acceptance remains pending.

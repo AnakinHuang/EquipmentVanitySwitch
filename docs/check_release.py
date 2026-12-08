@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "cb56f90391bb53d6355fdde5333693bc04f42e16"
+DS_PIN = "b3524bf71b317dd1cb01977d52721b456a51c1da"
 
 
 def check(root, allow_unbootstrapped=False, final=False):
