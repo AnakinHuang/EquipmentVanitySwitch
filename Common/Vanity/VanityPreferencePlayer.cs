@@ -28,9 +28,11 @@ internal sealed class VanityPreferencePlayer : ModPlayer
         return copy;
     }
 
+    internal bool CanEdit => preservedData == null;
+
     internal bool IsHidden(VanitySlotKey key) => preservedData == null && preferences.IsHidden(key);
 
-    // Future input integration must separately validate owner and native slot.
+    // Input integration must separately validate owner and native slot.
     internal bool TrySetHidden(VanitySlotKey key, bool hidden) =>
         preservedData == null && preferences.SetHidden(key, hidden);
 

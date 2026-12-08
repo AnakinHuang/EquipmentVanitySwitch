@@ -12,4 +12,13 @@ public sealed class EVSClientConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool ShowWelcomeMessage = true;
+
+    [Header("Appearance")]
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableVanityVisibility = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ControlArmorVanity = true;
 }

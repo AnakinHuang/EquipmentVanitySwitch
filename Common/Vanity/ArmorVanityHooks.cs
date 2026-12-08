@@ -1,0 +1,320 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using MonoMod.Cil;
+using MonoMod.RuntimeDetour;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.ModLoader;
+using static EquipmentVanitySwitch.Common.Vanity.NativeVanityIL;
+
+namespace EquipmentVanitySwitch.Common.Vanity;
+
+// One coherent armor capability: input/draw, frame, dust, dye and hat
+// stacks. No hooks are active for EVS behavior until all five IL edits
+// have matched and installed. No item array is rewritten.
+internal static class ArmorVanityHooks
+{
+    private const BindingFlags Methods = BindingFlags.Public | BindingFlags.NonPublic |
+        BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+    private static readonly List<ILHook> hooks = new();
+    internal static bool Active { get; private set; }
+
+    internal static void Install(Mod mod)
+    {
+        Uninstall(mod);
+        if (hooks.Count != 0 || Main.dedServ || !NativeVanityTarget.Ready)
+        {
+            mod.Logger.Info("[EVS] VII-B3a armor visibility: UNAVAILABLE | client/target/rollback gate");
+            return;
+        }
+        try
+        {
+            Add(typeof(Main), "DrawInventory", 0x04f3, typeof(void), EditInventory);
+            Add(typeof(Player), "PlayerFrame", 0x0ae8, typeof(void), il => EditEquipOverrides(il, false));
+            Add(typeof(Player), "ApplyArmorSoundAndDustChanges", 0x0b03, typeof(void), il => EditEquipOverrides(il, true));
+            Add(typeof(Player), "UpdateDyes", 0x09e6, typeof(void), EditDyes);
+            Add(typeof(PlayerDrawLayers), "GetHatStacks", 0x4bb3, typeof(int), EditHatStacks,
+                typeof(PlayerDrawSet).MakeByRefType(), typeof(int));
+            Active = true;
+            mod.Logger.Info("[EVS] VII-B3a armor visibility: INSTALLED | 5/5 incoming IL methods");
+        }
+        catch (Exception ex)
+        {
+            Uninstall(mod);
+            mod.Logger.Warn("[EVS] VII-B3a armor visibility: UNAVAILABLE | " + ex.GetType().Name + ": " + ex.Message);
+        }
+    }
+
+    private static void Add(Type owner, string name, int row, Type returns,
+        ILContext.Manipulator edit, params Type[] parameters)
+    {
+        MethodInfo method = owner.GetMethod(name, Methods, null, parameters, null);
+        Require(method != null && method.ReturnType == returns &&
+            method.MetadataToken == (0x06000000 | row), "Armor target signature: " + owner.Name + "." + name);
+        hooks.Add(new ILHook(method, edit));
+    }
+
+    internal static void Uninstall(Mod mod)
+    {
+        Active = false;
+        for (int i = hooks.Count - 1; i >= 0; i--)
+        {
+            try
+            {
+                hooks[i].Dispose();
+                hooks.RemoveAt(i);
+            }
+            catch (Exception ex)
+            {
+                // Keep failed handles for a later unload retry; the shared
+                // effective gate is already false, so no EVS behavior.
+                mod.Logger.Warn("[EVS] armor hook disposal: " + ex.Message);
+            }
+        }
+    }
+
+    private static readonly string[] equipFields = { "headSlot", "bodySlot", "legSlot" };
+    private static readonly string[] playerFields = { "head", "body", "legs" };
+
+    // Exact direct array read. The loaded player must be the receiver.
+    private static bool ArmorElement(Instruction read, int index) =>
+        read?.OpCode == OpCodes.Ldelem_Ref && Int(read.Previous, index) &&
+        read.Previous.Previous?.OpCode == OpCodes.Ldfld &&
+        Field(read.Previous.Previous, "Terraria.Player", "armor");
+
+    private static bool OwnEquipRead(Instruction i, int index, string field) =>
+        i?.OpCode == OpCodes.Ldfld && Field(i, "Terraria.Item", field) &&
+        ArmorElement(i.Previous, index) &&
+        i.Previous.Previous.Previous.Previous?.OpCode == OpCodes.Ldarg_0;
+
+    private static bool SkipOnAbsent(Instruction read)
+    {
+        Instruction value = read.Next;
+        Instruction branch = value?.Next;
+        if (branch == null)
+            return false;
+        return (Int(value, 0) && (branch.OpCode == OpCodes.Blt || branch.OpCode == OpCodes.Blt_S ||
+            branch.OpCode == OpCodes.Ble || branch.OpCode == OpCodes.Ble_S)) ||
+            (Int(value, -1) && (branch.OpCode == OpCodes.Beq || branch.OpCode == OpCodes.Beq_S));
+    }
+
+    private static void EditEquipOverrides(ILContext il, bool dust)
+    {
+        Instruction[] body = il.Body.Instructions.ToArray();
+        int limit = dust ? body.Length : Array.IndexOf(body, One(body.Where(i =>
+            VoidCall(i, "Terraria.Player", "UpdateVisibleAccessories", true)).ToArray(),
+            "PlayerFrame native visible-accessories anchor"));
+        var checks = new List<(Instruction read, int slot)>();
+        for (int row = 0; row < 3; row++)
+        {
+            string field = equipFields[row];
+            Instruction[] native = body.Take(limit).Where(i => OwnEquipRead(i, row, field)).ToArray();
+            Instruction[] vanity = body.Take(limit).Where(i => OwnEquipRead(i, row + 10, field)).ToArray();
+            Require(native.Length >= 1 && vanity.Length == 2 &&
+                Array.IndexOf(body, native[0]) < Array.IndexOf(body, vanity[0]),
+                il.Method.Name + ": expected native source and two vanity equip reads for " + field);
+            Instruction condition = vanity[0], assignment = vanity[1];
+            Instruction branch = condition.Next?.Next;
+            Instruction target = Target(branch);
+            Instruction store = assignment.Next;
+            bool correctStore = dust
+                ? StoreLocal(store) >= 0 && StoreLocal(store) == StoreLocal(native[0].Next)
+                : store?.OpCode == OpCodes.Stfld && Field(store, "Terraria.Player", playerFields[row]) &&
+                  native[0].Next?.OpCode == OpCodes.Stfld &&
+                  Field(native[0].Next, "Terraria.Player", playerFields[row]);
+            Require(SkipOnAbsent(condition) && correctStore &&
+                target == store.Next && Array.IndexOf(body, assignment) > Array.IndexOf(body, branch),
+                il.Method.Name + ": vanity override branch/store changed for " + field);
+            // Only replace the condition's value; actual assignment and
+            // native functional value are untouched.
+            checks.Add((condition, row + 10));
+        }
+        foreach (var entry in checks)
+            EmitEquipGate(il, entry.read, entry.slot);
+    }
+
+    private static bool ComparesEquipPresence(Instruction read)
+    {
+        if (SkipOnAbsent(read))
+            return true;
+        Instruction value = read.Next, branch = value?.Next;
+        return branch != null &&
+            ((Int(value, 0) && (branch.OpCode == OpCodes.Bge || branch.OpCode == OpCodes.Bge_S ||
+                branch.OpCode == OpCodes.Bgt || branch.OpCode == OpCodes.Bgt_S)) ||
+             (Int(value, -1) && (branch.OpCode == OpCodes.Bne_Un || branch.OpCode == OpCodes.Bne_Un_S)));
+    }
+
+    private static void EmitEquipGate(ILContext il, Instruction read, int slot)
+    {
+        var c = new ILCursor(il);
+        c.Goto(read, MoveType.After);
+        c.Emit(OpCodes.Ldarg_0);
+        c.Emit(OpCodes.Ldc_I4, slot);
+        c.EmitDelegate<Func<int, Player, int, int>>((original, player, index) =>
+            VanityVisibilityRuntime.ShouldHideArmor(player, index) ? -1 : original);
+    }
+
+    private static void EditDyes(ILContext il)
+    {
+        Instruction[] body = il.Body.Instructions.ToArray();
+        Instruction call = One(body.Where(i => VoidCall(i, "Terraria.Player", "UpdateItemDye", true,
+            "System.Boolean", "System.Boolean", "Terraria.Item", "Terraria.Item")).ToArray(),
+            "Native dye-loop call");
+        int callIndex = Array.IndexOf(body, call);
+        Instruction[] candidates = body.Skip(Math.Max(0, callIndex - 32)).Take(Math.Min(32, callIndex))
+            .Where(i => i.OpCode == OpCodes.Ldelem_Ref && Local(i.Previous) >= 0 &&
+                Field(i.Previous.Previous, "Terraria.Player", "armor") &&
+                i.Previous.Previous.Previous?.OpCode == OpCodes.Ldarg_0).ToArray();
+        Instruction element = One(candidates, "Native dye-loop actual armor index");
+        int index = Local(element.Previous);
+        Require(il.Body.Variables[index].VariableType.FullName == "System.Int32",
+            "Native dye-loop index type");
+        // Shared row dyes must remain. Only gate direct vanity equip
+        // eligibility checks if the initial armor dye path actually has
+        // them, and reject unknown direct vanity reads there.
+        var early = new List<(Instruction read, int slot)>();
+        for (int row = 0; row < 3; row++)
+        {
+            foreach (Instruction direct in body.Take(callIndex).Where(i => ArmorElement(i, row + 10)))
+            {
+                Instruction read = direct.Next;
+                Require(OwnEquipRead(read, row + 10, equipFields[row]) && ComparesEquipPresence(read),
+                    "Unreviewed direct armor vanity dye read: " + (row + 10));
+                early.Add((read, row + 10));
+            }
+        }
+        foreach (var entry in early)
+            EmitEquipGate(il, entry.read, entry.slot);
+        GuardVoidCall(il, call, 5, c =>
+        {
+            c.Emit(OpCodes.Ldarg_0);
+            c.Emit(OpCodes.Ldloc, il.Body.Variables[index]);
+            c.EmitDelegate<Func<Player, int, bool>>(VanityVisibilityRuntime.ShouldHideArmor);
+        });
+    }
+
+    private delegate int HatType(int original, ref PlayerDrawSet info);
+    private static void EditHatStacks(ILContext il)
+    {
+        Instruction[] body = il.Body.Instructions.ToArray();
+        Instruction read = One(body.Where(i => i.OpCode == OpCodes.Ldfld &&
+            Field(i, "Terraria.Item", "type") && ArmorElement(i.Previous, 10) &&
+            Field(i.Previous.Previous.Previous.Previous, "Terraria.DataStructures.PlayerDrawSet", "drawPlayer"))
+            .ToArray(), "Native vanity hat type");
+        Require(read.Next?.OpCode == OpCodes.Ldarg_1 &&
+            (read.Next.Next?.OpCode == OpCodes.Bne_Un || read.Next.Next?.OpCode == OpCodes.Bne_Un_S),
+            "Native hat type comparison");
+        var c = new ILCursor(il);
+        c.Goto(read, MoveType.After);
+        c.Emit(OpCodes.Ldarg_0);
+        c.EmitDelegate<HatType>((int original, ref PlayerDrawSet info) =>
+            VanityVisibilityRuntime.ShouldHideArmor(info.drawPlayer, 10) ? 0 : original);
+    }
+
+    // A1 identifies the original locals; confirm their types AND actual
+    // use in each call before attaching to them. No hardcoded screen position.
+    private const int Slot = 96, X = 98, Y = 99, Context = 100;
+
+    private static bool LocalArmorArray(Instruction i)
+    {
+        if (i?.OpCode != OpCodes.Ldfld || !Field(i, "Terraria.Player", "armor"))
+            return false;
+        Instruction owner = i.Previous;
+        return Call(owner, "Terraria.Main", "get_LocalPlayer") ||
+            (owner?.OpCode == OpCodes.Ldelem_Ref &&
+             Field(owner.Previous, "Terraria.Main", "myPlayer") &&
+             Field(owner.Previous?.Previous, "Terraria.Main", "player"));
+    }
+
+    private static Instruction ReadCoordinate(Instruction i, int local)
+    {
+        if (i?.OpCode == OpCodes.Conv_R4)
+            i = i.Previous;
+        return Local(i) == local ? i : null;
+    }
+
+    private static bool UsesArmorDrawArguments(Instruction call)
+    {
+        // Position is a real Vector2 constructed from the same two locals.
+        // Match the operands, not offsets or a nearby unrelated x/y load.
+        Instruction i = call.Previous;
+        for (int n = 0; i != null && n < 16; n++, i = i.Previous)
+        {
+            if (i.OpCode != OpCodes.Newobj || i.Operand is not MethodReference ctor ||
+                ctor.DeclaringType.FullName != "Microsoft.Xna.Framework.Vector2" ||
+                ctor.Name != ".ctor" || !ctor.Parameters.Select(p => p.ParameterType.FullName)
+                    .SequenceEqual(new[] { "System.Single", "System.Single" }))
+                continue;
+            Instruction y = ReadCoordinate(i.Previous, Y);
+            Instruction x = y == null ? null : ReadCoordinate(y.Previous, X);
+            if (x != null && Local(x.Previous) == Slot &&
+                Local(x.Previous.Previous) == Context && LocalArmorArray(x.Previous.Previous.Previous))
+                return true;
+        }
+        return false;
+    }
+
+    private static void EditInventory(ILContext il)
+    {
+        var variables = il.Body.Variables;
+        Require(variables.Count > Context && variables[Slot].VariableType.FullName == "System.Int32" &&
+            variables[Context].VariableType.FullName == "System.Int32" &&
+            Coordinate(variables[X]) && Coordinate(variables[Y]), "Native armor inventory local types");
+        Instruction[] body = il.Body.Instructions.ToArray();
+        Instruction start = One(body.Where(i => StoreLocal(i) == Slot && Int(i.Previous, 10)).ToArray(),
+            "Armor vanity loop start");
+        Instruction end = One(body.Where(i => Local(i.Previous?.Previous) == Slot && Int(i.Previous, 13) &&
+            (i.OpCode == OpCodes.Blt || i.OpCode == OpCodes.Blt_S) &&
+            Target(i) != null && Array.IndexOf(body, Target(i)) < Array.IndexOf(body, i)).ToArray(),
+            "Armor-only vanity loop bound");
+        int begin = Array.IndexOf(body, start), finish = Array.IndexOf(body, end);
+        int loopTarget = Array.IndexOf(body, Target(end));
+        Require(begin < finish && loopTarget > begin && loopTarget < finish, "Armor inventory loop order");
+        Instruction[] loop = body.Skip(begin + 1).Take(finish - begin - 1).ToArray();
+        Require(loop.Any(i => StoreLocal(i) == Context && Int(i.Previous, 9)),
+            "Armor vanity context assignment");
+        string[] inputNames = { "OverrideHover", "LeftClick", "RightClick", "MouseHover" };
+        var input = new List<Instruction>();
+        foreach (string name in inputNames)
+            input.Add(One(loop.Where(i => VoidCall(i, "Terraria.UI.ItemSlot", name, false,
+                "Terraria.Item[]", "System.Int32", "System.Int32") &&
+                Local(i.Previous) == Slot && Local(i.Previous.Previous) == Context &&
+                LocalArmorArray(i.Previous.Previous.Previous)).ToArray(),
+                "Armor vanity " + name));
+        Instruction draw = One(loop.Where(i => VoidCall(i, "Terraria.UI.ItemSlot", "Draw", false,
+            "Microsoft.Xna.Framework.Graphics.SpriteBatch", "Terraria.Item[]", "System.Int32",
+            "System.Int32", "Microsoft.Xna.Framework.Vector2", "Microsoft.Xna.Framework.Color") &&
+            UsesArmorDrawArguments(i)).ToArray(), "Armor vanity draw/position");
+        Require(input.All(i => Array.IndexOf(body, i) < Array.IndexOf(body, draw)),
+            "Armor vanity input precedes draw");
+        // All required sites are established before editing this method.
+
+        foreach (Instruction call in input)
+            GuardVoidCall(il, call, 3, c =>
+            {
+                EmitInventoryArgs(c, il);
+                c.EmitDelegate<Func<int, int, float, float, bool>>(NativeVanityButton.BlocksArmorInput);
+            });
+        var cursor = new ILCursor(il);
+        cursor.Goto(draw, MoveType.After);
+        EmitInventoryArgs(cursor, il);
+        cursor.EmitDelegate<Action<int, int, float, float>>(NativeVanityButton.DrawArmor);
+    }
+
+    private static bool Coordinate(VariableDefinition v) =>
+        v.VariableType.FullName == "System.Int32" || v.VariableType.FullName == "System.Single";
+
+    private static void EmitInventoryArgs(ILCursor c, ILContext il)
+    {
+        c.Emit(OpCodes.Ldloc, il.Body.Variables[Slot]);
+        c.Emit(OpCodes.Ldloc, il.Body.Variables[Context]);
+        c.Emit(OpCodes.Ldloc, il.Body.Variables[X]);
+        c.Emit(OpCodes.Conv_R4);
+        c.Emit(OpCodes.Ldloc, il.Body.Variables[Y]);
+        c.Emit(OpCodes.Conv_R4);
+    }
+}

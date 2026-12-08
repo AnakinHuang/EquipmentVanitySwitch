@@ -54,6 +54,15 @@ def check(root, allow_unbootstrapped=False, final=False):
             (root / "Common/Vanity/VanityPreferencePlayer.cs").is_file(), "VII-B2a native identity and character storage")
     require((root / "Common/Vanity/NativeVanityTarget.cs").is_file() and
             (root / "Common/Vanity/NativeVanitySlotBoundary.cs").is_file(), "VII-B2b native target and slot boundary")
+    require(all((root / ("Common/Vanity/" + name + ".cs")).is_file() for name in
+            ("ArmorVanityHooks", "NativeVanityIL", "NativeVanityButton", "VanityVisibilityRuntime", "VanityVisibilityPolicy")),
+            "VII-B3a armor visibility source candidate")
+    require("EnableVanityVisibility = true" in client and "ControlArmorVanity = true" in client,
+            "Armor visibility defaults")
+    for lang in ("en-US", "zh-Hans"):
+        data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        require(all(key in data for key in ("Headers.Appearance:", "EnableVanityVisibility:", "ControlArmorVanity:",
+                "ArmorVisibility:", "VanityVisibility:")), "Armor visibility localization " + lang)
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

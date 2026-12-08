@@ -3,6 +3,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using EquipmentVanitySwitch.Common.Vanity;
 
 namespace EquipmentVanitySwitch.Common;
 
@@ -15,7 +16,8 @@ internal sealed class WelcomePlayer : ModPlayer
         if (Main.dedServ || Main.netMode == NetmodeID.Server || Player.whoAmI != Main.myPlayer ||
             !ModContent.GetInstance<EVSClientConfig>().ShowWelcomeMessage)
             return;
-        // Do not advertise planned visibility, statistics or functional features.
-        Main.NewText($"{L("Title")} v{Mod.Version} · {L("Greeting")}{L("Settings")}{L("End")}", Color.White);
+        string hint = VanityVisibilityRuntime.ArmorControlsAvailable(Player)
+            ? L("ArmorVisibility") + L("Separator") : "";
+        Main.NewText($"{L("Title")} v{Mod.Version} · {L("Greeting")}{hint}{L("Settings")}{L("End")}", Color.White);
     }
 }

@@ -9,6 +9,17 @@ Configs: {
 			Label: 显示欢迎语
 			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
 		}
+		Headers.Appearance: "[i:289] 外观"
+
+		EnableVanityVisibility: {
+			Label: 启用时装可见性控制
+			Tooltip: 默认开启；关闭后恢复原生外观并保留已保存的可见性偏好。控制功能需要受支持的原生 Hook。
+		}
+
+		ControlArmorVanity: {
+			Label: 控制盔甲时装可见性
+			Tooltip: 默认开启；在受支持的头部、身体和腿部时装栏显示独立可见性按钮。关闭后恢复原生盔甲时装外观，不清除偏好。
+		}
 	}
 
 	EVSServerConfig: {
@@ -25,8 +36,15 @@ Configs: {
 Welcome: {
 	Title: "[c/F29AAE:［EVS］装备与时装][c/E3C989:切换器]"
 	Greeting: 欢迎使用！
+	ArmorVisibility: 左键点击盔甲时装可见性按钮以隐藏或显示时装
+	Separator: ；
 	Settings: 在模组设置中调整选项
 	End: 。
 }
 
 Authority.HostOnly: 仅房主可执行此服务端设置修改。
+
+VanityVisibility: {
+	Hide: 隐藏时装外观
+	Show: 显示时装外观
+}

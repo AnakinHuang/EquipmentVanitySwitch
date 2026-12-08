@@ -159,6 +159,24 @@ internal static class VanitySlotPolicyTests
             new[] { 9, 10, 11, 12, -10, -12 }.All(context => !shared.MatchesInventoryContext(context)) &&
             !default(VanitySlotKey).MatchesInventoryContext(-11), "Signed Mod vanity context only, invalid key rejected");
 
+        Check(!VanityVisibilityPolicy.Allows(Native(0, 0), false, true, true, true) &&
+            !VanityVisibilityPolicy.Allows(shared, false, true, true, true), "Visibility master dominates all categories");
+        Check(Enumerable.Range(0, 3).All(row => VanityVisibilityPolicy.Allows(Native(1, row), true, true, false, false)),
+            "Independent armor visibility category");
+        Check(Enumerable.Range(3, 7).All(row => !VanityVisibilityPolicy.Allows(Native(1, row), true, true, false, false)) &&
+            !VanityVisibilityPolicy.Allows(shared, true, true, false, false), "Armor gate never hides accessory or Mod slot");
+        Check(VanityVisibilityPolicy.Allows(Native(2, 9), true, false, true, false) &&
+            !VanityVisibilityPolicy.Allows(Native(2, 2), true, false, true, false), "Independent native accessory category");
+        Check(VanityVisibilityPolicy.Allows(shared, true, false, false, true) &&
+            VanityVisibilityPolicy.Allows(per1, true, false, false, true) &&
+            !VanityVisibilityPolicy.Allows(Native(0, 3), true, false, false, true), "Independent Mod category");
+        Check(!VanityVisibilityPolicy.Allows(default, true, true, true, true), "Invalid identity never effective");
+        restored.SetHidden(Native(0, 2), true);
+        Check(restored.IsHidden(Native(0, 2)) &&
+            !VanityVisibilityPolicy.Allows(Native(0, 2), false, true, false, false) &&
+            VanityVisibilityPolicy.Allows(Native(0, 2), true, true, false, false) &&
+            restored.IsHidden(Native(0, 2)), "Master off preserves stored preferences");
+
         Console.WriteLine($"{total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }
