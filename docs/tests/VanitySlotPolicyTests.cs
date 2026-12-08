@@ -144,6 +144,21 @@ internal static class VanitySlotPolicyTests
         Check(!fullRestore.HasHidden && fullRestore.SetHidden(extra, true),
             "Clear resets capacity and empty-state tracking");
 
+        Check(Enumerable.Range(0, 3).All(loadout => Enumerable.Range(0, 3)
+            .All(row => Native(loadout, row).MatchesInventoryContext(9))),
+            "All native armor vanity rows accept armor context");
+        Check(Enumerable.Range(0, 3).All(loadout => Enumerable.Range(3, 7)
+            .All(row => Native(loadout, row).MatchesInventoryContext(11))),
+            "All native accessory vanity rows accept accessory context");
+        Check(!Native(0, 0).MatchesInventoryContext(11) &&
+            !Native(0, 3).MatchesInventoryContext(9), "Armor/accessory context crossing rejected");
+        Check(new[] { 8, 10, 12, -10, -11, -12, 0 }.All(context =>
+            !Native(0, 0).MatchesInventoryContext(context) &&
+            !Native(0, 3).MatchesInventoryContext(context)), "Native functional/dye/foreign contexts rejected");
+        Check(shared.MatchesInventoryContext(-11) && per1.MatchesInventoryContext(-11) &&
+            new[] { 9, 10, 11, 12, -10, -12 }.All(context => !shared.MatchesInventoryContext(context)) &&
+            !default(VanitySlotKey).MatchesInventoryContext(-11), "Signed Mod vanity context only, invalid key rejected");
+
         Console.WriteLine($"{total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

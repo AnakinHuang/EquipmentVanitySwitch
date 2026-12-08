@@ -42,6 +42,15 @@ internal readonly record struct VanitySlotKey
 
     internal bool IsShared => Kind == VanitySlotKind.Mod && Loadout == SharedLoadout;
 
+    // Native ItemSlot contexts, not absolute values. -11 is Mod vanity;
+    // 11 is vanilla accessory vanity and 9 is vanilla armor vanity.
+    internal bool MatchesInventoryContext(int context) => IsValid && (Kind switch
+    {
+        VanitySlotKind.Native => context == (NativeRow < 3 ? 9 : 11),
+        VanitySlotKind.Mod => context == -11,
+        _ => false
+    });
+
     internal static bool ValidLoadout(int loadout) => loadout >= 0 && loadout < LoadoutCount;
 
     internal static bool TryNativeRow(int loadout, int row, out VanitySlotKey key)

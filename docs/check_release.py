@@ -52,6 +52,8 @@ def check(root, allow_unbootstrapped=False, final=False):
     require(proj.find("ItemGroup/Compile").get("Remove") == "docs/**/*.cs", "Exclude tests from mod project")
     require((root / "Common/Vanity/NativeVanitySlotIdentity.cs").is_file() and
             (root / "Common/Vanity/VanityPreferencePlayer.cs").is_file(), "VII-B2a native identity and character storage")
+    require((root / "Common/Vanity/NativeVanityTarget.cs").is_file() and
+            (root / "Common/Vanity/NativeVanitySlotBoundary.cs").is_file(), "VII-B2b native target and slot boundary")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
