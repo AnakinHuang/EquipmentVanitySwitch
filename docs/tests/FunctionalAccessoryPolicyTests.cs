@@ -109,6 +109,81 @@ internal static class FunctionalAccessoryPolicyTests
         Check(Plan(new[] { a }, all with { Effects = false }, new[] { Item(100) })[0].Grants ==
             AccessoryGrant.None, "Prefix-only still respects functional priority");
         Check(Plan(new[] { Extra(0, 100, true) })[0].Candidate.Key.IsShared, "Shared slot retains stable logical identity");
+        // C4: accepted-row quota, domain independence, metadata categories and invalid settings.
+        Check(all.LimitsValid && all.NativeLimit == 7 && all.UnlimitedMod && all.AllowWings && all.AllowShoes,
+            "C4 old five-argument options preserve unlimited/default behavior");
+        Check(Plan(new[] { a, b, Extra(0, 102) }, all with { NativeLimit = 0 })
+            .Select(x => x.Decision).SequenceEqual(new[] { AccessoryDecision.LimitReached, AccessoryDecision.LimitReached,
+                AccessoryDecision.Accepted }), "C4 native zero does not disable Mod grants");
+        Check(Plan(new[] { a, Extra(0, 102) }, all with { UnlimitedMod = false, ModLimit = 0 })
+            .Select(x => x.Decision).SequenceEqual(new[] { AccessoryDecision.Accepted, AccessoryDecision.LimitReached }),
+            "C4 Mod zero does not disable native grants");
+        Check(Plan(new[] { b, a }, all with { NativeLimit = 1 })
+            .Select(x => x.Decision).SequenceEqual(new[] { AccessoryDecision.Accepted, AccessoryDecision.LimitReached }),
+            "C4 deterministic native budget in actual row order");
+        Check(Plan(new[] { Extra(9, 109), Extra(2, 102), a }, all with { NativeLimit = 1, UnlimitedMod = false, ModLimit = 1 })
+            .Select(x => x.Decision).SequenceEqual(new[] { AccessoryDecision.Accepted, AccessoryDecision.Accepted,
+                AccessoryDecision.LimitReached }), "C4 independent domains and actual Mod loader order");
+        Check(Plan(new[] { a with { Item = default }, b with { Excluded = true }, Row(5, 103) },
+            all with { NativeLimit = 1 })[2].Decision == AccessoryDecision.Accepted,
+            "C4 empty and excluded rows do not spend quota");
+        Check(Plan(new[] { a, b, Row(5, 103), Row(6, 104) }, all with { NativeLimit = 1 },
+            existing: new[] { Item(101) }, coverage: new(true, true, 1, false), equip: c => c.Order != 5)
+            .Select(x => x.Decision).SequenceEqual(new[] { AccessoryDecision.ExternalOwner, AccessoryDecision.Duplicate,
+                AccessoryDecision.NativeVeto, AccessoryDecision.Accepted }), "C4 foreign, duplicate and veto do not spend quota");
+        Check(Plan(new[] { a with { Unlocked = false }, b with { DifficultyAllowed = false }, Row(5, 103) },
+            all with { NativeLimit = 1 })[2].Decision == AccessoryDecision.Accepted, "C4 locked/difficulty rows do not spend quota");
+        Check(Plan(new[] { a, b }, all with { NativeLimit = 1, Effects = false })[0].Grants == AccessoryGrant.Prefix &&
+            Plan(new[] { a, b }, all with { NativeLimit = 1, Effects = false })[1].Decision == AccessoryDecision.LimitReached,
+            "C4 prefix-only uses same physical row budget");
+        Check(Plan(new[] { a, b }, all with { NativeLimit = 1 })[0].Grants == all.Grants,
+            "C4 all enabled phases consume only one row");
+        Check(Plan(Enumerable.Range(0, 260).Select(i => Extra(i, 1000 + i)).ToArray())
+            .All(x => x.Decision == AccessoryDecision.Accepted), "C4 unlimited exceeds finite editor maximum");
+        Check(Plan(Enumerable.Range(0, 260).Select(i => Extra(i, 1000 + i)).ToArray(),
+            all with { UnlimitedMod = false, ModLimit = 250 }).Count(x => x.Decision == AccessoryDecision.Accepted) == 250,
+            "C4 finite editor maximum is enforced only in finite mode");
+        Check(Plan(new[] { Extra(0, 102) }, all with { ModSlots = false, UnlimitedMod = true })[0].Decision ==
+            AccessoryDecision.Disabled, "C4 unlimited does not bypass Mod slot permission");
+        Check(!FunctionalAccessoryPolicy.TryPlan(0, all with { NativeLimit = 8 }, default, true, empty,
+            new[] { a }, (x,y) => true, c => true, out var badNative) && badNative.Length == 0,
+            "C4 invalid native range fails closed");
+        Check(!FunctionalAccessoryPolicy.TryPlan(0, all with { UnlimitedMod = false, ModLimit = -1 }, default, true, empty,
+            new[] { Extra(0, 102) }, (x,y) => true, c => true, out var badMod) && badMod.Length == 0,
+            "C4 invalid finite Mod range fails closed");
+        Check(!FunctionalAccessoryPolicy.TryPlan(0, all with { ModLimit = 251 }, default, true, empty,
+            new[] { a }, (x,y) => true, c => true, out _), "C4 invalid stored finite value rejected even while unlimited");
+        var wing = a with { Item = Item(100, 1) };
+        var shoe = b with { Item = Item(101) with { Shoes = true } };
+        var modWing = Extra(0, 102) with { Item = Item(102) with { SampleWing = true } };
+        var modShoe = Extra(1, 103) with { Item = Item(103) with { Shoes = true } };
+        Check(Plan(new[] { wing, modWing, shoe, modShoe }, all with { AllowWings = false })
+            .Select(x => x.Decision).SequenceEqual(new[] { AccessoryDecision.CategoryDisabled, AccessoryDecision.Accepted,
+                AccessoryDecision.CategoryDisabled, AccessoryDecision.Accepted }), "C4 wing gate applies to actual and sample wings in both domains");
+        Check(Plan(new[] { shoe, modShoe, wing }, all with { AllowShoes = false })
+            .Select(x => x.Decision).SequenceEqual(new[] { AccessoryDecision.Accepted, AccessoryDecision.CategoryDisabled,
+                AccessoryDecision.CategoryDisabled }), "C4 shoe gate independent of physical slot and wing gate");
+        var mixed = modWing with { Item = modWing.Item with { Shoes = true } };
+        Check(Plan(new[] { mixed }, all with { AllowShoes = false })[0].Grants == AccessoryGrant.None &&
+            Plan(new[] { mixed }, all with { AllowWings = false })[0].Grants == AccessoryGrant.None &&
+            Plan(new[] { mixed })[0].Decision == AccessoryDecision.Accepted, "C4 mixed-category item requires both permissions");
+        Check(Plan(new[] { wing }, existing: new[] { Item(104) with { SampleWing = true } })[0].Decision ==
+            AccessoryDecision.WingsConflict, "C4 existing sample wing retains occupancy priority");
+        Check(Plan(new[] { modWing }, existing: new[] { Item(104, 2) })[0].Decision ==
+            AccessoryDecision.WingsConflict, "C4 candidate sample wing conflicts with actual wing");
+        Check(Plan(new[] { shoe, modShoe }).All(x => x.Decision == AccessoryDecision.Accepted),
+            "C4 no invented global shoe conflict when native queries permit coexistence");
+        Check(Plan(new[] { wing, b }, all with { NativeLimit = 1, AllowWings = false })[1].Decision ==
+            AccessoryDecision.Accepted, "C4 category denial does not spend quota");
+        Check(Plan(new[] { shoe }, all with { Effects = false, AllowShoes = false })[0].Grants ==
+            AccessoryGrant.None, "C4 category gate also disables prefix-only grants");
+        Check(!(all with { NativeLimit = 0, UnlimitedMod = false, ModLimit = 0 }).HasAvailableDomain &&
+            !(all with { NativeLimit = 0, ModSlots = false }).HasAvailableDomain &&
+            (all with { NativeLimit = 0, ModLimit = 0 }).HasAvailableDomain,
+            "C4 zero-domain fast path and unlimited independence");
+        Check(all != (all with { NativeLimit = 1 }) && all != (all with { ModLimit = 1 }) &&
+            all != (all with { UnlimitedMod = false }) && all != (all with { AllowWings = false }) &&
+            all != (all with { AllowShoes = false }), "C4 capture equality covers every new setting");
         Console.WriteLine($"Functional accessory policy: {total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

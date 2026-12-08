@@ -122,6 +122,18 @@ def check(root, allow_unbootstrapped=False, final=False):
             (root / "docs/tests/AccessoryOccupancyTests.csproj").is_file() and
             (root / "docs/native_functional_anchors_tests.cs.txt").is_file(),
             "VII-C3 native update dispatch and server effect policy")
+    require(all(name in server for name in ("NativeAccessoryLimit", "ModAccessoryLimit", "UnlimitedModAccessorySlots",
+            "AllowVanityWings", "AllowVanityShoes", "pending.Options.LimitsValid")) and
+            all(name in functional for name in ("LimitsValid", "HasBudget", "acceptedNative++", "acceptedMod++",
+                "CategoryDisabled", "LimitReached", "SampleWing")) and
+            "ContentSamples.ItemsByType.TryGetValue" in eligibility and
+            "options.HasAvailableDomain" in runtime and "config.Options != captureOptions" in runtime,
+            "VII-C4 effective slot limits, category policy and accepted config boundary")
+    for lang in ("en-US", "zh-Hans"):
+        data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        require(all(key in data for key in ("EffectiveSlots:", "NativeAccessoryLimit:", "ModAccessoryLimit:",
+                "UnlimitedModAccessorySlots:", "AllowVanityWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
+            "VII-C4 bilingual effective-slot settings " + lang)
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

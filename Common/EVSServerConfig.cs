@@ -41,12 +41,37 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableModSlotEffects;
 
+    [Header("EffectiveSlots")]
+    [DefaultValue(AccessoryOptions.NativeMaximum), Range(0, AccessoryOptions.NativeMaximum), Increment(1), Slider]
+    [BackgroundColor(102, 59, 75, 224)]
+    [SliderColor(242, 154, 174)]
+    public int NativeAccessoryLimit = AccessoryOptions.NativeMaximum;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool UnlimitedModAccessorySlots = true;
+
+    [DefaultValue(AccessoryOptions.ModMaximum), Range(0, AccessoryOptions.ModMaximum), Increment(1), Slider]
+    [BackgroundColor(102, 59, 75, 224)]
+    [SliderColor(242, 154, 174)]
+    public int ModAccessoryLimit = AccessoryOptions.ModMaximum;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool AllowVanityWings = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool AllowVanityShoes = true;
+
     [Header("Exclusions")]
     [BackgroundColor(102, 59, 75, 224)]
     public List<ItemDefinition> ExcludedAccessories = new();
 
     internal AccessoryOptions Options => new(EnableFunctionalVanity, EnableAccessoryEffects,
-        EnableAccessoryPrefixes, EnableModEquipmentEffects, EnableModSlotEffects);
+        EnableAccessoryPrefixes, EnableModEquipmentEffects, EnableModSlotEffects,
+        NativeAccessoryLimit, ModAccessoryLimit, UnlimitedModAccessorySlots,
+        AllowVanityWings, AllowVanityShoes);
 
     internal static bool GuestEditsAllowed =>
         ModContent.GetInstance<EVSServerConfig>()?.RestrictServerConfigChanges == false;
@@ -61,7 +86,15 @@ public sealed class EVSServerConfig : ModConfig
             var current = ModContent.GetInstance<EVSServerConfig>();
             if (current != null && (host || (!current.RestrictServerConfigChanges &&
                 pending.RestrictServerConfigChanges == current.RestrictServerConfigChanges)))
+            {
+                // UI metadata is not a server validation boundary.
+                if (!pending.Options.LimitsValid)
+                {
+                    message = NetworkText.FromKey("Mods.EquipmentVanitySwitch.Authority.InvalidSlotLimits");
+                    return false;
+                }
                 return base.AcceptClientChanges(pendingConfig, whoAmI, ref message);
+            }
         }
         message = NetworkText.FromKey("Mods.EquipmentVanitySwitch.Authority.HostOnly");
         return false;

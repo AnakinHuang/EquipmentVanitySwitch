@@ -42,6 +42,7 @@ Configs: {
 			General: "[i:509] 常规设置"
 			AccessoryEffects: 饰品效果
 			ModCompatibility: 模组兼容
+			EffectiveSlots: 生效栏位
 			Exclusions: 排除名单
 		}
 
@@ -75,6 +76,31 @@ Configs: {
 			Tooltip: 默认关闭。允许受支持的模组时装栏获得已启用的饰品或词缀效果。与物品来源无关；不覆盖其他模组已赋予的效果。
 		}
 
+		NativeAccessoryLimit: {
+			Label: 原版时装饰品生效上限
+			Tooltip: 默认 7，范围 0–7。限制获得 EVS 额外饰品效果或词缀的合格原版时装饰品数量。空栏、不合格及其他模组接管的栏位不占额度。不增减实际装备栏位。
+		}
+
+		UnlimitedModAccessorySlots: {
+			Label: 不限制模组时装饰品生效数量
+			Tooltip: 默认开启；需要模组饰品栏效果。开启后允许所有符合资格的模组时装饰品生效；关闭后使用下方有限上限，保留已保存的数值。
+		}
+
+		ModAccessoryLimit: {
+			Label: 模组时装饰品生效上限
+			Tooltip: 默认 250，范围 0–250。仅在关闭无限制且开启模组饰品栏效果时使用。按获得 EVS 额外效果的饰品计数，而非实际栏位数；0 禁止此类额外赋予。
+		}
+
+		AllowVanityWings: {
+			Label: 允许时装翅膀生效
+			Tooltip: 默认开启。关闭后，原版及受支持的模组时装栏中由原生物品属性识别的翅膀不再获得 EVS 额外效果或词缀。原有功能装备及其他模组效果不受影响。
+		}
+
+		AllowVanityShoes: {
+			Label: 允许时装鞋靴生效
+			Tooltip: 默认开启。关闭后，原版及受支持的模组时装栏中由原生物品属性识别的鞋靴不再获得 EVS 额外效果或词缀。缺少鞋靴属性的物品可能无法识别。原有功能装备及其他模组效果不受影响。
+		}
+
 		ExcludedAccessories: {
 			Label: 排除饰品
 			Tooltip: 默认空。名单内饰品不获得 EVS 额外效果或词缀；原有功能装备效果与外观不变。
@@ -91,6 +117,7 @@ Welcome: {
 }
 
 Authority.HostOnly: 仅房主可执行此服务端设置修改。
+Authority.InvalidSlotLimits: 生效饰品数量无效。原版：0–7；模组：0–250。
 
 VanityVisibility: {
 	Hide: 隐藏时装外观

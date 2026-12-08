@@ -57,13 +57,20 @@ internal static class FunctionalAccessoryRuntime
         ClearCapture();
         if (nested || suspended || !NativeAccessoryGrantHooks.Ready || !Context(player)) return;
         var config = ModContent.GetInstance<EVSServerConfig>();
-        if (config == null || config.Options.Grants == AccessoryGrant.None ||
-            !NativeAccessoryGrantHooks.CheckCurrentHooks()) return;
+        if (config == null) return;
+        var options = config.Options;
+        if (options.Grants == AccessoryGrant.None) return;
+        if (!options.LimitsValid)
+        {
+            Notice("invalid-effective-slot-limits");
+            return;
+        }
+        if (!options.HasAvailableDomain || !NativeAccessoryGrantHooks.CheckCurrentHooks()) return;
         if (lastDispatch.TryGetValue(player.whoAmI, out ulong previous) && previous == Main.GameUpdateCount) return;
         capturePlayer = player;
         captureTick = Main.GameUpdateCount;
         captureLoadout = player.CurrentLoadoutIndex;
-        captureOptions = config.Options;
+        captureOptions = options;
         observed ??= new();
     }
 
@@ -184,6 +191,7 @@ internal static class FunctionalAccessoryRuntime
             bool Valid(AccessoryCandidate<Item> candidate)
             {
                 if (!Context(player) || player.CurrentLoadoutIndex != captureLoadout ||
+                    !ReferenceEquals(ModContent.GetInstance<EVSServerConfig>(), config) ||
                     config.Options != captureOptions || Excluded(config,candidate.Item.Item) ||
                     NativeAccessoryEligibility.Describe(candidate.Item.Item) != candidate.Item ||
                     !prefixStamps.TryGetValue(candidate.Item.Item,out int prefix) || prefix != candidate.Item.Item.prefix)

@@ -42,6 +42,7 @@ Configs: {
 			General: "[i:509] General"
 			AccessoryEffects: Accessory effects
 			ModCompatibility: Mod compatibility
+			EffectiveSlots: Effective slots
 			Exclusions: Exclusions
 		}
 
@@ -75,6 +76,31 @@ Configs: {
 			Tooltip: Default off. Supported Mod vanity slots may receive enabled accessory or prefix effects regardless of item origin. Does not duplicate existing foreign grants.
 		}
 
+		NativeAccessoryLimit: {
+			Label: Native vanity accessory limit
+			Tooltip: Default 7; range 0–7. Limits the number of eligible native vanity accessories receiving extra EVS effects or prefixes. Empty, rejected and externally owned slots do not count. Does not add or remove slots.
+		}
+
+		UnlimitedModAccessorySlots: {
+			Label: Unlimited Mod vanity accessories
+			Tooltip: Default on. Requires Mod slot effects. On allows all eligible Mod vanity accessories; off uses the finite limit below. Keeps the saved finite value.
+		}
+
+		ModAccessoryLimit: {
+			Label: Mod vanity accessory limit
+			Tooltip: Default 250; range 0–250. Used only when unlimited mode is off and Mod slot effects are enabled. Counts accepted EVS accessories, not allocated slots. Zero disables extra grants in this domain.
+		}
+
+		AllowVanityWings: {
+			Label: Allow vanity wing effects
+			Tooltip: Default on. Off prevents extra EVS effects and prefixes for wings identified by native item metadata, in both native and supported Mod vanity slots. Ordinary equipment and foreign grants are unchanged.
+		}
+
+		AllowVanityShoes: {
+			Label: Allow vanity shoe effects
+			Tooltip: Default on. Off prevents extra EVS effects and prefixes for shoes identified by native item metadata, in both native and supported Mod vanity slots. Items without shoe metadata may not be recognized. Ordinary equipment and foreign grants are unchanged.
+		}
+
 		ExcludedAccessories: {
 			Label: Excluded accessories
 			Tooltip: Default empty. Listed accessories receive no extra EVS effects or prefixes; ordinary functional equipment and appearance remain unchanged.
@@ -91,6 +117,7 @@ Welcome: {
 }
 
 Authority.HostOnly: Only the host may make this server configuration change.
+Authority.InvalidSlotLimits: Invalid effective accessory limits. Native: 0–7; Mod: 0–250.
 
 VanityVisibility: {
 	Hide: Hide vanity appearance

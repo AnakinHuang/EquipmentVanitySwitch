@@ -1,5 +1,6 @@
 using System;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 using EquipmentVanitySwitch.Common.Vanity;
 
@@ -9,8 +10,18 @@ namespace EquipmentVanitySwitch.Common.Functional;
 // does not register a hook or invoke these queries from a world update.
 internal static class NativeAccessoryEligibility
 {
-    internal static AccessoryItem<Item> Describe(Item item) =>
-        item == null || item.IsAir ? default : new(item, item.type, item.netID, item.wingSlot);
+    internal static AccessoryItem<Item> Describe(Item item)
+    {
+        if (item == null || item.IsAir) return default;
+        // Actual metadata plus the native content sample. No provider name,
+        // private field, item mutation, or foreign registration call.
+        // Keep the actual wingSlot in the identity stamp; the sample also
+        // identifies a wing whose current metadata was temporarily changed.
+        ContentSamples.ItemsByType.TryGetValue(item.type, out var sample);
+        return new(item, item.type, item.netID, item.wingSlot,
+            sample != null && sample.wingSlot > 0,
+            item.shoeSlot > 0 || (sample != null && sample.shoeSlot > 0));
+    }
 
     internal static bool HasWearerContext(Player player) =>
         player != null && player.active && !player.dead &&
