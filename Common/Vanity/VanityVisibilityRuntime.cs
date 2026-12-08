@@ -4,12 +4,30 @@ using Terraria.ModLoader;
 
 namespace EquipmentVanitySwitch.Common.Vanity;
 
-// Intermediate B3a/B3b: only singleplayer. B3c adds wearer snapshots.
+// Owner policy and synchronized wearer appearance are separate.
 internal static class VanityVisibilityRuntime
 {
-    private static bool LocalSingleplayer(Player player) =>
-        !Main.dedServ && !Main.gameMenu && Main.netMode == NetmodeID.SinglePlayer &&
-        player != null && player.active && ReferenceEquals(player, Main.LocalPlayer);
+    private static bool Wearer(Player player) =>
+        !Main.dedServ && !Main.gameMenu && Main.netMode != NetmodeID.Server &&
+        player != null && player.active && player.whoAmI >= 0 && player.whoAmI < Main.maxPlayers &&
+        ReferenceEquals(Main.player[player.whoAmI], player);
+
+    private static bool LocalOwner(Player player) =>
+        Wearer(player) && player.whoAmI == Main.myPlayer &&
+        (Main.netMode == NetmodeID.SinglePlayer || VanityCosmeticSync.Ready);
+
+    internal static byte OwnerCategories()
+    {
+        var config = ModContent.GetInstance<EVSClientConfig>();
+        if (!config.EnableVanityVisibility)
+            return 0;
+        return (byte)((ArmorVanityHooks.Active && config.ControlArmorVanity ? 1 : 0) |
+            (AccessoryVanityHooks.Active && config.ControlAccessoryVanity ? 2 : 0) |
+            (AccessoryVanityHooks.Active && config.ControlModSlotVanity ? 4 : 0));
+    }
+
+    private static bool DomainReady(VanitySlotKey key) => key.IsValid &&
+        (key.Kind == VanitySlotKind.Native && key.NativeRow < 3 ? ArmorVanityHooks.Active : AccessoryVanityHooks.Active);
 
     private static bool Allowed(VanitySlotKey key)
     {
@@ -23,7 +41,7 @@ internal static class VanityVisibilityRuntime
     private static bool CanControl(Player player, out VanityPreferencePlayer state)
     {
         state = null;
-        return LocalSingleplayer(player) && !player.dead &&
+        return LocalOwner(player) && !player.dead &&
             player.TryGetModPlayer(out state) && state.CanEdit;
     }
 
@@ -46,7 +64,7 @@ internal static class VanityVisibilityRuntime
         player = null;
         preferences = null;
         key = default;
-        if (context != 9 || Main.dedServ || Main.gameMenu || Main.netMode != NetmodeID.SinglePlayer)
+        if (context != 9 || Main.dedServ || Main.gameMenu || Main.netMode == NetmodeID.Server)
             return false;
         Player local = Main.LocalPlayer;
         if (!CanControl(local, out preferences) ||
@@ -65,7 +83,7 @@ internal static class VanityVisibilityRuntime
         key = default;
         if ((context != 11 && context != -11) || !nativeAccepted ||
             !AccessoryVanityHooks.Active || Main.dedServ || Main.gameMenu ||
-            Main.netMode != NetmodeID.SinglePlayer)
+            Main.netMode == NetmodeID.Server)
             return false;
         Player local = Main.LocalPlayer;
         if (!CanControl(local, out preferences) ||
@@ -76,13 +94,20 @@ internal static class VanityVisibilityRuntime
         return true;
     }
 
-    private static bool Hidden(Player player, VanitySlotKey key) =>
-        LocalSingleplayer(player) && Allowed(key) &&
-        player.TryGetModPlayer(out VanityPreferencePlayer state) && state.IsHidden(key);
+    private static bool Hidden(Player player, VanitySlotKey key)
+    {
+        if (!Wearer(player) || !DomainReady(key))
+            return false;
+        if (player.whoAmI == Main.myPlayer)
+            return LocalOwner(player) && Allowed(key) &&
+                player.TryGetModPlayer(out VanityPreferencePlayer state) && state.IsHidden(key);
+        // Observers' config never changes another wearer's synced state.
+        return Main.netMode == NetmodeID.MultiplayerClient && VanityCosmeticSync.IsRemoteHidden(player, key);
+    }
 
     internal static bool ShouldHideArmor(Player player, int slot) =>
         ArmorVanityHooks.Active && slot >= 10 && slot <= 12 &&
-        LocalSingleplayer(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
+        Wearer(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
         Hidden(player, key);
 
     internal static bool ShouldHideNativeDye(Player player, int slot)
@@ -90,12 +115,12 @@ internal static class VanityVisibilityRuntime
         if (slot >= 10 && slot <= 12)
             return ShouldHideArmor(player, slot);
         return AccessoryVanityHooks.Active && slot >= 13 && slot <= 19 &&
-            LocalSingleplayer(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
+            Wearer(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
             Hidden(player, key);
     }
 
     internal static bool ShouldHideAccessory(Player player, int index, Item item, bool modded) =>
-        AccessoryVanityHooks.Active && LocalSingleplayer(player) &&
+        AccessoryVanityHooks.Active && Wearer(player) &&
         (modded || (index >= 13 && index <= 19)) &&
         NativeVanitySlotBoundary.TryResolveContribution(player, index, item, modded, true, out var key) &&
         Hidden(player, key);

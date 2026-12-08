@@ -34,7 +34,8 @@ internal static class NativeVanitySlotIdentity
         {
             ModAccessorySlot candidate = LoaderManager.Get<AccessorySlotLoader>().Get(type, player);
             if (candidate == null || candidate.Type != type || candidate.Mod == null ||
-                !VanitySlotKey.TryMod(player.CurrentLoadoutIndex, shared, candidate.FullName, out key))
+                !VanityCosmeticSync.TryRegisteredName(type, candidate, out string fullName) ||
+                !VanitySlotKey.TryMod(player.CurrentLoadoutIndex, shared, fullName, out key))
                 return false;
             slot = candidate;
             return true;

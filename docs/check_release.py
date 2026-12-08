@@ -71,6 +71,9 @@ def check(root, allow_unbootstrapped=False, final=False):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key in data for key in ("ControlAccessoryVanity:", "ControlModSlotVanity:",
                 "AccessoryVisibility:")), "Accessory visibility localization " + lang)
+    require((root / "Common/Vanity/VanityCosmeticSnapshot.cs").is_file() and
+            (root / "Common/Vanity/VanityCosmeticSync.cs").is_file() and "HandlePacket" in cs,
+            "VII-B3c bounded owner cosmetic protocol candidate")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

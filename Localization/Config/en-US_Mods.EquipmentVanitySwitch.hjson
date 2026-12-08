@@ -9,12 +9,12 @@ Configs: {
 			Label: Show welcome message
 			Tooltip: Default on. Show a short entry guide on entering a world, independently of Debug Mode.
 		}
-		Headers.Appearance: "[i:289] Appearance"
-
 		EnableVanityVisibility: {
 			Label: Enable vanity visibility controls
 			Tooltip: Default on. Off restores native appearance and retains your saved visibility preferences. Controls require supported native hooks.
 		}
+
+		Headers.Appearance: "[i:289] Appearance"
 
 		ControlArmorVanity: {
 			Label: Control armor vanity visibility

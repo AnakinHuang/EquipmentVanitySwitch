@@ -14,9 +14,9 @@ namespace EquipmentVanitySwitch.Common.Vanity;
 // foreign callbacks just to decide whether to expose a cosmetic control.
 internal static class NativeVanitySlotBoundary
 {
-    private static readonly Dictionary<Type, bool> defaultPreDraw = new();
+    private static readonly Dictionary<Type, bool> supportedSlotPath = new();
 
-    internal static void Clear() => defaultPreDraw.Clear();
+    internal static void Clear() => supportedSlotPath.Clear();
 
     internal static bool TryResolveInventory(Player player, Item[] items, int context, int index,
         bool nativeAccepted, out VanitySlotKey key)
@@ -76,11 +76,11 @@ internal static class NativeVanitySlotBoundary
             return false;
         try
         {
-            // Native input precedes the virtual PreDraw. Do not predict a
-            // foreign veto or invoke it twice. Apply the same support gate
-            // to appearance so an old preference cannot hide a slot for
-            // which EVS can no longer offer a usable control.
-            if (!UsesDefaultPreDraw(candidate.GetType()) ||
+            // A custom PreDraw or whole-slot effect override cannot be
+            // assumed to follow our native entry points. UI and appearance
+            // use the same conservative support gate. MoreAccessories 1.5.1
+            // inherits both methods; ExtraAccSlot is not a ModAccessorySlot.
+            if (!UsesSupportedPath(candidate.GetType()) ||
                 !ReferenceEquals(candidate.VanityItem, item))
                 return false;
             key = modKey;
@@ -92,9 +92,9 @@ internal static class NativeVanitySlotBoundary
         }
     }
 
-    private static bool UsesDefaultPreDraw(Type type)
+    private static bool UsesSupportedPath(Type type)
     {
-        if (defaultPreDraw.TryGetValue(type, out bool known))
+        if (supportedSlotPath.TryGetValue(type, out bool known))
             return known;
         bool result = false;
         try
@@ -102,13 +102,16 @@ internal static class NativeVanitySlotBoundary
             MethodInfo method = type.GetMethod(nameof(ModAccessorySlot.PreDraw),
                 BindingFlags.Public | BindingFlags.Instance, null,
                 new[] { typeof(AccessorySlotType), typeof(Item), typeof(Vector2), typeof(bool) }, null);
-            result = method?.DeclaringType == typeof(ModAccessorySlot);
+            MethodInfo effects = type.GetMethod(nameof(ModAccessorySlot.ApplyEquipEffects),
+                BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
+            result = method?.DeclaringType == typeof(ModAccessorySlot) &&
+                effects?.DeclaringType == typeof(ModAccessorySlot);
         }
         catch (Exception)
         {
             // Unknown draw behavior: no control, leave native UI alone.
         }
-        defaultPreDraw[type] = result;
+        supportedSlotPath[type] = result;
         return result;
     }
 }

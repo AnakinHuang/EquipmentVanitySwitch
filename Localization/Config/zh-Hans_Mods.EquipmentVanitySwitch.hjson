@@ -9,12 +9,12 @@ Configs: {
 			Label: 显示欢迎语
 			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
 		}
-		Headers.Appearance: "[i:289] 外观"
-
 		EnableVanityVisibility: {
 			Label: 启用时装可见性控制
 			Tooltip: 默认开启；关闭后恢复原生外观并保留已保存的可见性偏好。控制功能需要受支持的原生 Hook。
 		}
+
+		Headers.Appearance: "[i:289] 外观"
 
 		ControlArmorVanity: {
 			Label: 控制盔甲时装可见性

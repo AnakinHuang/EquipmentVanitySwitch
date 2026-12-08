@@ -190,6 +190,55 @@ internal static class VanitySlotPolicyTests
         Check(!VanityVisibilityPolicy.Allows(shared, false, true, true, true) && manySlots.IsHidden(shared),
             "Disabled master does not erase shared preferences");
 
+        var map = VanityCosmeticSnapshot.Fingerprint(new[] { "A/One", "B/Two", "C/Three" });
+        Check(map.Length == 32 && map.SequenceEqual(VanityCosmeticSnapshot.Fingerprint(new[] { "A/One", "B/Two", "C/Three" })) &&
+            !map.SequenceEqual(VanityCosmeticSnapshot.Fingerprint(new[] { "B/Two", "A/One", "C/Three" })),
+            "Exact deterministic registry fingerprint");
+        Check(VanityCosmeticSnapshot.TryCreate(2, 513, new[] { 0, 2 }, 3, out var snapshot) &&
+            snapshot.HidesRow(2, 0) && snapshot.HidesRow(2, 9) && !snapshot.HidesRow(2, 1) &&
+            snapshot.HidesId(2, 2) && !snapshot.HidesId(2, 1), "Native mask and sorted Mod identities");
+        Check(!snapshot.HidesRow(1, 0) && !snapshot.HidesId(1, 0), "Different wearer loadout is visible fallback");
+        byte[] ownerPacket = snapshot.Encode(VanityCosmeticSnapshot.OwnerMessage, -1, map);
+        byte[] relayPacket = snapshot.Encode(VanityCosmeticSnapshot.RelayMessage, 17, map);
+        Check(VanityCosmeticSnapshot.TryDecode(ownerPacket, true, map, 3, out int ownerId, out var ownerRoundtrip) &&
+            ownerId == -1 && ownerRoundtrip.Same(snapshot), "Owner packet cannot claim player ID");
+        Check(VanityCosmeticSnapshot.TryDecode(relayPacket, false, map, 3, out int relayId, out var relayRoundtrip) &&
+            relayId == 17 && relayRoundtrip.Same(snapshot), "Relay roundtrip with server-supplied ID");
+        Check(!VanityCosmeticSnapshot.TryDecode(relayPacket, true, map, 3, out _, out _) &&
+            !VanityCosmeticSnapshot.TryDecode(ownerPacket, false, map, 3, out _, out _), "Direction spoof rejected");
+        Check(!VanityCosmeticSnapshot.TryDecode(ownerPacket, true, new byte[32], 3, out _, out _), "Registry mismatch rejected");
+        Check(!VanityCosmeticSnapshot.TryDecode(ownerPacket.Take(ownerPacket.Length - 1).ToArray(), true, map, 3, out _, out _) &&
+            !VanityCosmeticSnapshot.TryDecode(ownerPacket.Concat(new byte[] { 0 }).ToArray(), true, map, 3, out _, out _),
+            "Truncation and trailing bytes rejected");
+        var wrongSchema = (byte[])ownerPacket.Clone(); wrongSchema[1] = 2;
+        Check(!VanityCosmeticSnapshot.TryDecode(wrongSchema, true, map, 3, out _, out _), "Unknown protocol rejected");
+        Check(!VanityCosmeticSnapshot.TryCreate(3, 0, Array.Empty<int>(), 3, out _) &&
+            !VanityCosmeticSnapshot.TryCreate(0, 1024, Array.Empty<int>(), 3, out _) &&
+            !VanityCosmeticSnapshot.TryCreate(0, -1, Array.Empty<int>(), 3, out _), "Invalid loadout and mask rejected");
+        Check(!VanityCosmeticSnapshot.TryCreate(0, 0, new[] { 1, 1 }, 3, out _) &&
+            !VanityCosmeticSnapshot.TryCreate(0, 0, new[] { 2, 0 }, 3, out _) &&
+            !VanityCosmeticSnapshot.TryCreate(0, 0, new[] { -1 }, 3, out _) &&
+            !VanityCosmeticSnapshot.TryCreate(0, 0, new[] { 3 }, 3, out _), "Duplicate, unsorted and unknown IDs rejected");
+        Check(VanityCosmeticSnapshot.TryCreate(0, 0, Enumerable.Range(0, 4096), 4096, out var largest) &&
+            largest.Encode(VanityCosmeticSnapshot.RelayMessage, 254, map).Length == VanityCosmeticSnapshot.MaxPayload &&
+            VanityCosmeticSnapshot.TryDecode(largest.Encode(VanityCosmeticSnapshot.RelayMessage, 254, map),
+                false, map, 4096, out _, out var largeRoundtrip) && largeRoundtrip.Same(largest),
+            "Maximum persisted key count fits one bounded native packet");
+        Check(!VanityCosmeticSnapshot.TryCreate(0, 0, Enumerable.Range(0, 4097), 4097, out _) &&
+            !VanityCosmeticSnapshot.TryDecode(new byte[VanityCosmeticSnapshot.MaxPayload + 1], true, map, 4097, out _, out _),
+            "Overbound snapshot rejected");
+        Check(VanityCosmeticSnapshot.EffectiveNativeMask(1023, 0) == 0 &&
+            VanityCosmeticSnapshot.EffectiveNativeMask(1023, 1) == 7 &&
+            VanityCosmeticSnapshot.EffectiveNativeMask(1023, 2) == 1016 &&
+            VanityCosmeticSnapshot.EffectiveNativeMask(1023, 7) == 1023, "Owner category effective native mask");
+        Check(VanityCosmeticSnapshot.TryFrameLength(ownerPacket.Length + 4, 1, 65535, out int frame1) &&
+            frame1 == ownerPacket.Length &&
+            VanityCosmeticSnapshot.TryFrameLength(ownerPacket.Length + 5, 2, 65535, out int frame2) &&
+            frame2 == ownerPacket.Length, "Both native mod-ID header widths");
+        Check(!VanityCosmeticSnapshot.TryFrameLength(3, 2, 100, out _) &&
+            !VanityCosmeticSnapshot.TryFrameLength(100, 1, 10, out _) &&
+            !VanityCosmeticSnapshot.TryFrameLength(65536, 1, 65536, out _) &&
+            !VanityCosmeticSnapshot.TryFrameLength(100, 3, 100, out _), "Invalid native frame extent rejected");
         Console.WriteLine($"{total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

@@ -310,8 +310,10 @@ internal static class AccessoryVanityHooks
 
     private static void Dye(Player player, bool functional, bool hidden, Item item, Item dye, int index, bool social)
     {
-        NativeVanityDye.Apply(player, functional, hidden, item, dye,
-            Active && !functional && VanityVisibilityRuntime.ShouldHideModDye(player, index, item, social));
+        bool evsHidden = Active && !functional && VanityVisibilityRuntime.ShouldHideModDye(player, index, item, social);
+        if (evsHidden && player.TryGetModPlayer(out VanityPreferencePlayer state))
+            state.MarkHiddenModDye(index);
+        NativeVanityDye.Apply(player, functional, hidden, item, dye, evsHidden);
     }
 
     private static void EditNativeVanityWrapper(ILContext il)
@@ -347,6 +349,8 @@ internal static class AccessoryVanityHooks
             ReferenceEquals(Main.CurrentPlayer, player) &&
             player.TryGetModPlayer(out ModAccessorySlotPlayer slots) &&
             slot.Type >= 0 && slot.Type < slots.LoadedSlotCount && slot.Type < slots.SlotCount &&
+            player.TryGetModPlayer(out VanityPreferencePlayer state) &&
+            state.WasHiddenModDye(slot.Type + slots.SlotCount) &&
             VanityVisibilityRuntime.ShouldHideAccessory(player, slot.Type + slots.SlotCount, item, true);
         ApplyScoped(player, item, hide);
     }

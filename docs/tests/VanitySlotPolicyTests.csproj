@@ -8,6 +8,7 @@
     <Compile Include="../../Common/Vanity/VanitySlotKey.cs" />
     <Compile Include="../../Common/Vanity/VanityPreferences.cs" />
     <Compile Include="../../Common/Vanity/VanityVisibilityPolicy.cs" />
+    <Compile Include="../../Common/Vanity/VanityCosmeticSnapshot.cs" />
     <Compile Include="VanitySlotPolicyTests.cs" />
   </ItemGroup>
 </Project>

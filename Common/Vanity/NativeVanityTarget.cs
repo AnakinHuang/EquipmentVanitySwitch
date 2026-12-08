@@ -143,10 +143,12 @@ internal sealed class NativeVanityTargetSystem : ModSystem
             (ready ? "PASS" : "UNAVAILABLE") + " | " + detail + " | no hooks installed");
         ArmorVanityHooks.Install(Mod);
         AccessoryVanityHooks.Install(Mod);
+        VanityCosmeticSync.Initialize(Mod);
     }
 
     public override void Unload()
     {
+        VanityCosmeticSync.Unload();
         AccessoryVanityHooks.Uninstall(Mod);
         ArmorVanityHooks.Uninstall(Mod);
         NativeVanitySlotBoundary.Clear();

@@ -6,24 +6,56 @@ using Terraria.ModLoader.IO;
 
 namespace EquipmentVanitySwitch.Common.Vanity;
 
-// Character-owned preference storage only. No gameplay, rendering, input,
-// network or world-tick behavior is attached to this candidate.
+// Character-owned saved preferences. Remote cosmetic state is separate and
+// never enters this save or clone.
 internal sealed class VanityPreferencePlayer : ModPlayer
 {
     private const string StorageKey = "vanityVisibility";
     private VanityPreferences preferences = new();
     private TagCompound preservedData;
+    internal uint Revision { get; private set; }
+    private HashSet<int> hiddenModDye = new();
+    private ulong dyeTick;
+    private int dyeLoadout = -1;
+
+    // Native UpdateDyes precedes UpdateEquips in the reviewed target.
+    // Only the actual accepted social dye branch can mark a hidden Mod
+    // slot for the mixed ApplyEquipVanity wing/boot contribution later.
+    internal void MarkHiddenModDye(int index)
+    {
+        ulong now = Main.GameUpdateCount;
+        int loadout = Player.CurrentLoadoutIndex;
+        if (dyeTick != now || dyeLoadout != loadout)
+        {
+            hiddenModDye.Clear();
+            dyeTick = now;
+            dyeLoadout = loadout;
+        }
+        hiddenModDye.Add(index);
+    }
+
+    internal bool WasHiddenModDye(int index) =>
+        dyeTick == Main.GameUpdateCount && dyeLoadout == Player.CurrentLoadoutIndex && hiddenModDye.Contains(index);
+    internal ushort[] CaptureNativeMasks() => preferences.CaptureNativeMasks();
+    internal VanitySlotKey[] CaptureModKeys() => preferences.CaptureModKeys();
 
     public override void Initialize()
     {
         preferences = new VanityPreferences();
         preservedData = null;
+        Revision = 0;
+        hiddenModDye = new HashSet<int>();
+        dyeLoadout = -1;
+        dyeTick = 0;
     }
 
     public override ModPlayer Clone(Player newEntity)
     {
         var copy = (VanityPreferencePlayer)base.Clone(newEntity);
         copy.preferences = preferences.Copy();
+        copy.hiddenModDye = new HashSet<int>();
+        copy.dyeLoadout = -1;
+        copy.dyeTick = 0;
         copy.preservedData = preservedData == null ? null : (TagCompound)preservedData.Clone();
         return copy;
     }
@@ -33,8 +65,29 @@ internal sealed class VanityPreferencePlayer : ModPlayer
     internal bool IsHidden(VanitySlotKey key) => preservedData == null && preferences.IsHidden(key);
 
     // Input integration must separately validate owner and native slot.
-    internal bool TrySetHidden(VanitySlotKey key, bool hidden) =>
-        preservedData == null && preferences.SetHidden(key, hidden);
+    internal bool TrySetHidden(VanitySlotKey key, bool hidden)
+    {
+        if (preservedData != null || !preferences.SetHidden(key, hidden))
+            return false;
+        unchecked { Revision++; }
+        return true;
+    }
+
+    public override void OnEnterWorld()
+    {
+        hiddenModDye.Clear();
+        dyeLoadout = -1;
+        VanityCosmeticSync.Enter(Player);
+    }
+    public override void PlayerDisconnect()
+    {
+        hiddenModDye.Clear();
+        dyeLoadout = -1;
+        VanityCosmeticSync.Disconnect(Player.whoAmI);
+    }
+    public override void SyncPlayer(int toWho, int fromWho, bool newPlayer) =>
+        VanityCosmeticSync.SyncExisting(Player, toWho, fromWho);
+    public override void PostUpdate() => VanityCosmeticSync.UpdateOwner(Player, this);
 
     public override void SaveData(TagCompound tag)
     {
