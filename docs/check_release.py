@@ -102,6 +102,15 @@ def check(root, allow_unbootstrapped=False, final=False):
             "ItemLoader.CanEquipAccessory(player, candidate.Item.Item, candidate.Key.NativeRow, false)" in eligibility and
             (root / "docs/tests/FunctionalAccessoryPolicyTests.csproj").is_file(),
             "VII-C1 functional accessory policy and explicit wearer queries")
+    execute = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
+    grant_hooks = (root / "Common/Functional/NativeAccessoryGrantHooks.cs").read_text(encoding="utf-8")
+    dispatch = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
+    require("AccessoryExecutionResult.Reentrant" in execute and "finally { ClearScope(); }" in execute and
+            all(name in grant_hooks for name in ("UpdateInfoAccessory", "UpdateEquip", "UpdateAccessory", "Functional owner-only visual/music tail")) and
+            all(name in dispatch for name in ("GrantPrefixBenefits(item)", "GrantArmorBenefits(item)", "ApplyEquipFunctional(item, hide[item])")) and
+            "ApplyEquipVanity(" not in dispatch and "RequireUnmodifiedGrantTarget(method)" in grant_hooks and
+            (root / "docs/tests/AccessoryExecutionTests.csproj").is_file(),
+            "VII-C2 native grant boundaries and scoped execution")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
