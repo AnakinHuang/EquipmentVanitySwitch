@@ -1,0 +1,6 @@
+displayName = [c/F29AAE:Equipment & Vanity] [c/E3C989:Manager] [c/F29AAE:装备与时装][c/E3C989:管理器]
+author = Yuesong Huang
+version = 0.1.0
+homepage = https://github.com/AnakinHuang/EquipmentVanityManager
+side = Both
+buildIgnore = .git/*, .idea/*, .vs/*, bin/*, obj/*, *.csproj, *.md, Properties/*, .gitignore, .editorconfig, .gitattributes, docs/*, .vscode/*, *.user, *.suo, *.tmod, *.sln.DotSettings.user, .DS_Store, Thumbs.db, description_workshop.txt

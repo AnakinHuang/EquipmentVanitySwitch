@@ -1,0 +1,4 @@
+Equipment & Vanity Manager — development scaffold (Phase VII-A).
+装备与时装管理器 — 开发骨架（Phase VII-A）。
+No gameplay changes are implemented. Not a public release.
+当前不改变游戏机制，尚未正式发行。

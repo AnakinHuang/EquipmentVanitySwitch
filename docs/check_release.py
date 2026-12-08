@@ -1,0 +1,53 @@
+"""Seed-only static checks; final release is deliberately blocked."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+from bootstrap_shared import blob_sha
+
+ROOT = Path(__file__).resolve().parents[1]
+DS_PIN = "cb56f90391bb53d6355fdde5333693bc04f42e16"
+
+
+def check(root, allow_unbootstrapped=False, final=False):
+    errors = []
+    def require(ok, message):
+        print(("PASS " if ok else "FAIL ") + message)
+        if not ok:
+            errors.append(message)
+    lock = json.loads((root / "docs/shared_baseline.json").read_text(encoding="utf-8"))
+    require(lock["files"]["docs/development_standard.md"] == DS_PIN, "Canonical DS pin")
+    for rel, sha in lock["files"].items():
+        p = root / rel
+        if not p.exists() and allow_unbootstrapped:
+            print("PENDING " + rel + " (run bootstrap_shared.py)")
+        else:
+            require(p.is_file() and blob_sha(p.read_bytes()) == sha, "Shared blob " + rel)
+    for rel, sha in {".editorconfig":"3f3a60fd42240fe0e4db815f7dedb777423e2b18", ".gitattributes":"0328a51ac8bc2b9dc344ca67de3a5d532163b538", ".gitignore":"c73b64f16fc7fb5c28a2bf4d2072d949acd454e5", "LICENSE":"fa99a5bf4935def33b8c667890f2d3c550fc56e8"}.items():
+        require(blob_sha((root / rel).read_bytes()) == sha, "Shared root " + rel)
+    build = dict(line.split(" = ", 1) for line in (root / "build.txt").read_text(encoding="utf-8").splitlines() if " = " in line)
+    name = build["displayName"]
+    require(build.get("side") == "Both" and build.get("version") == "0.1.0", "Seed metadata")
+    require(build.get("homepage") == "https://github.com/AnakinHuang/EquipmentVanityManager", "Repository identity")
+    require(len(re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]*)\]", r"\1", name).encode("utf-8")) < 128, "Clean bilingual title length")
+    for lang in ("en-US", "zh-Hans"):
+        p = root / f"Localization/Config/{lang}_Mods.EquipmentVanityManager.hjson"
+        require(p.read_text(encoding="utf-8") == 'DisplayName: "' + name + '"\n', "Root localized title " + lang)
+    proj = ET.parse(root / "EquipmentVanityManager.csproj").getroot()
+    require(proj.find("Import").get("Project") == "..\\tModLoader.targets", "Native project import")
+    cs = (root / "EquipmentVanityManager.cs").read_text(encoding="utf-8")
+    require(re.search(r"public sealed class EquipmentVanityManagerMod : Mod\s*\{\s*\}\s*$", cs) is not None, "Inert seed Mod class")
+    if final:
+        require(False, "VII-A scaffold is not a release candidate; no runtime acceptance or final assets")
+    print("Seed structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
+    return not errors
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--allow-unbootstrapped", action="store_true", help="Inspect ZIP skeleton only; does not pass shared baseline import")
+    p.add_argument("--final", action="store_true")
+    a = p.parse_args()
+    sys.exit(0 if check(ROOT, a.allow_unbootstrapped, a.final) else 1)
