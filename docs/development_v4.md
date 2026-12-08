@@ -33,3 +33,7 @@ Current: VII-A native evidence review and product design complete (14/14 + 16/16
 | Debug and evidence | Default off, bounded metadata, explicit diagnostics independent; current run logs, build and HJSON evidence, no ordinary-play substitute. |
 
 All test counts remain unspecified until actual test source exists. Import canonical DS, adopt shared tools, then prepare phase-specific runner and checklist. Before final release resolve inherited r2e/r2f verification debt and native HJSON semantics/idempotence, preserve all five provider identities and assets. No release authorization.
+
+## VII-A maintainer clarification (2026-12-08)
+
+Native duplicate/mutual-exclusion and effective set identity rules are now explicit; native reuse prioritized over a new balance engine. Server-side protection option default on, host/operator-controlled, may permit trusted guest ordinary edits when off. Shared welcome format awaits approval; cross-series implementation not started. See product_contract.md and acceptance_contract_vii.md. No runtime edits, no new tests or release authorization.
