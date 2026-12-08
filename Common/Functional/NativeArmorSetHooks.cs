@@ -21,12 +21,11 @@ internal static class NativeArmorSetHooks
     private delegate void LoaderDetour(OrigLoader orig,Player player,Item head,Item body,Item legs);
     private static readonly List<IDisposable> handles=new();
     private static readonly Dictionary<MethodInfo,MethodBase[]> expected=new();
-    private static NativeArmorSetRegion[] regions=Array.Empty<NativeArmorSetRegion>();
-    private static SetEquipIds[] ids=Array.Empty<SetEquipIds>();
+
     private static ulong checkedTick;
     private static bool checkedOnce;
     internal static bool Ready {get;private set;}
-    internal static bool HasNativeRegions => Ready && regions.Length>0;
+    internal static bool HasNativeRegions => Ready && NativeArmorSetRegions.Prepared;
 
     internal static void Install(Mod mod)
     {
@@ -49,24 +48,18 @@ internal static class NativeArmorSetHooks
                 set.Module.ResolveMethod(BitConverter.ToInt32(il,0x1d2c)).Name=="ApplyArmorSoundAndDustChanges" &&
                 set.Module.ResolveMethod(BitConverter.ToInt32(il,0x1d4a))==loader,"Original set tail");
             Require(!Applied(set).Any() && !Applied(loader).Any(),"Unreviewed direct set hooks");
-            try
-            {
-                regions=NativeArmorSetRegions.Compile(set);
-                ids=regions.Select(r=>r.Ids).ToArray();
-                mod.Logger.Info("[EVS] VII-D2 native regions candidate | admitted="+regions.Length+
-                    " keys="+string.Join(",",regions.Select(r=>r.Key)));
-            }
-            catch(Exception ex)
-            {
-                regions=Array.Empty<NativeArmorSetRegion>(); ids=Array.Empty<SetEquipIds>();
-                mod.Logger.Warn("[EVS] VII-D2 native regions UNAVAILABLE | "+ex.GetType().Name+": "+ex.Message);
-            }
+            // Atomic D2 installation: an unexpected incoming set body or
+            // partial injection refuses the entire D2 group, leaving C3/D1.
+            handles.Add(new ILHook(set,NativeArmorSetRegions.Edit));
+            Require(NativeArmorSetRegions.Prepared,"A1 native set group edit prepared");
             handles.Add(new ILHook(loader,EditLoader));
             handles.Add(new Hook(loader,(LoaderDetour)FunctionalArmorSetRuntime.AroundLoader));
             handles.Add(new Hook(set,(SetDetour)FunctionalArmorSetRuntime.AroundSet));
             foreach(var method in new[]{set,loader}) expected.Add(method,Applied(method).ToArray());
             Ready=true;
-            mod.Logger.Info("[EVS] VII-D2 set dispatch: INSTALLED | 2 targets; 3 handles; native-region coverage="+regions.Length);
+            mod.Logger.Info("[EVS] VII-D2 native groups: INSTALLED | 54 groups; 247 reads; 66 descriptions; original single pass");
+            mod.Logger.Info("[EVS] VII-D2 set dispatch: INSTALLED | 2 targets; "+handles.Count+
+                " handles; native-group coverage="+(HasNativeRegions?NativeSetGroupPolicy.Count:0));
         }
         catch(Exception ex)
         {
@@ -98,17 +91,6 @@ internal static class NativeArmorSetHooks
             FunctionalArmorSetRuntime.Suspend("hook-chain-changed",ex);
             return false;
         }
-    }
-
-    internal static bool TryGrantNative(Player p,SetEquipIds ordinary,SetEquipIds vanity,out string key)
-    {
-        key=null;
-        if(!Ready) return false;
-        int index=ArmorSetPolicy.SelectNative(ordinary,vanity,ids);
-        if(index<0) return false;
-        regions[index].Apply(p);
-        key=regions[index].Key;
-        return true;
     }
 
     private static void EditLoader(ILContext il)
@@ -149,7 +131,7 @@ internal static class NativeArmorSetHooks
     internal static void Uninstall(Mod mod)
     {
         Ready=false; checkedOnce=false; expected.Clear();
-        regions=Array.Empty<NativeArmorSetRegion>(); ids=Array.Empty<SetEquipIds>();
+        NativeArmorSetRegions.Reset();
         for(int i=handles.Count-1;i>=0;i--)
         {
             try { handles[i].Dispose(); handles.RemoveAt(i); }

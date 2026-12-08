@@ -7,9 +7,9 @@ using Terraria.ModLoader;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
-// One actual native set pass per wearer/tick. An optional extra native
-// region and explicit-triple ItemLoader pass follow the original. No
-// equipment substitution, appearance override, or Player set-pass replay.
+// One actual native set pass per wearer/tick. At most one selected
+// native condition group uses the full vanity triple; explicit-triple
+// ItemLoader callbacks follow. No equipment substitution or set replay.
 internal static class FunctionalArmorSetRuntime
 {
     private sealed class Pending
@@ -58,6 +58,10 @@ internal static class FunctionalArmorSetRuntime
         internal readonly SetRewardLedger Ledger=new();
         internal bool Invalid, Extra, InsideLoader, OrdinarySeen, ExtraSeen;
         internal int Entered;
+        internal bool SelectionConsumed,NativeStarted;
+        internal int NativeGroup=-1,NativeDescriptions;
+        internal SetEquipIds NativeIds,NormalIds;
+        internal string NativeDescription;
     }
 
     [ThreadStatic] private static Pending pending;
@@ -102,40 +106,101 @@ internal static class FunctionalArmorSetRuntime
         if (!armed) { orig(p,i); return; }
 
         var current=new Frame{Plan=plan};
-        var normalIds=new SetEquipIds(p.head,p.body,p.legs);
-        bool nativeContext=normalIds==new SetEquipIds(plan.Ordinary[0].headSlot,
-            plan.Ordinary[1].bodySlot,plan.Ordinary[2].legSlot);
         frame=current;
         try
         {
-            orig(p,i); // original always first, exception semantics retained
+            try { orig(p,i); } // single original pass; native groups execute in original order
+            catch(Exception ex)
+            {
+                if(current.NativeStarted) Suspend("native-group-original-pass-failed",ex);
+                throw; // preserve the original exception semantics, never retry
+            }
             string originalDescription=p.setBonus;
             try
             {
+                if (current.NativeStarted)
+                {
+                    if(current.NativeDescriptions!=1 || current.Invalid || !plan.Valid())
+                    {
+                        Suspend("native-group-context-changed",null);
+                        return;
+                    }
+                    current.Entered++;
+                    Notice("native-group-completed key="+NativeSetGroupPolicy.At(current.NativeGroup).Key);
+                }
                 if (current.Invalid || !current.OrdinarySeen ||
                     !NativeArmorSetHooks.CheckCurrentHooks(true) || !plan.Valid()) return;
                 current.Extra=true;
-                if (nativeContext && NativeArmorSetHooks.TryGrantNative(p,normalIds,
-                    new SetEquipIds(plan.Vanity[0].Item.Head,plan.Vanity[1].Item.Body,plan.Vanity[2].Item.Legs),
-                    out string key))
-                {
-                    current.Entered++;
-                    Notice("native-region-completed key="+key);
-                }
-                else if (plan.Vanity.All(x=>x.Item.Item.ModItem==null))
-                    Notice("native-region-not-admitted");
                 if (plan.Options.ModCallbacks && !current.Invalid && plan.Valid())
                 {
                     ItemLoader.UpdateArmorSet(p,plan.Vanity[0].Item.Item,plan.Vanity[1].Item.Item,plan.Vanity[2].Item.Item);
                     if (!current.ExtraSeen) current.Invalid=true;
                 }
                 if (current.Invalid || !plan.Valid()) Suspend("set-context-changed",null);
-                else if (current.Entered>0) Notice("dispatch-completed callbacks-and-regions="+current.Entered);
+                else if (current.Entered>0) Notice("dispatch-completed callbacks-and-groups="+current.Entered);
             }
             catch (Exception ex) { Suspend("extra-set-dispatch",ex); }
             finally { if (current.Extra) p.setBonus=originalDescription; }
         }
         finally { frame=null; }
+    }
+
+    // Called exactly once at the edited native entry. A nested native
+    // invocation cannot acquire the same frame's selection.
+    internal static int SelectNativeGroup(Player p)
+    {
+        var f=frame;
+        if(f==null || !ReferenceEquals(f.Plan.Player,p) || f.SelectionConsumed ||
+            f.Invalid || !NativeArmorSetHooks.HasNativeRegions) return -1;
+        f.SelectionConsumed=true;
+        try
+        {
+            if(!f.Plan.Valid()) return -1;
+            f.NormalIds=new(p.head,p.body,p.legs);
+            if(f.NormalIds!=new SetEquipIds(f.Plan.Ordinary[0].headSlot,
+                f.Plan.Ordinary[1].bodySlot,f.Plan.Ordinary[2].legSlot)) return -1;
+            f.NativeIds=new(f.Plan.Vanity[0].Item.Head,f.Plan.Vanity[1].Item.Body,f.Plan.Vanity[2].Item.Legs);
+            f.NativeGroup=NativeSetGroupPolicy.Select(f.NormalIds,f.NativeIds);
+            if(f.NativeGroup<0 && f.Plan.Vanity.All(x=>x.Item.Item.ModItem==null))
+                Notice("native-group-not-admitted-or-conflict");
+            return f.NativeGroup;
+        }
+        catch(Exception ex) { f.Invalid=true;Suspend("native-group-selection",ex);return -1; }
+    }
+
+    internal static bool BeginNativeGroup(Player p,int group)
+    {
+        var f=frame;
+        if(f==null || !ReferenceEquals(f.Plan.Player,p) || f.Invalid || f.NativeStarted ||
+            f.NativeGroup!=group || !NativeArmorSetHooks.HasNativeRegions) return false;
+        try
+        {
+            if(!f.Plan.Valid() || f.NormalIds!=new SetEquipIds(p.head,p.body,p.legs) ||
+                !NativeArmorSetHooks.CheckCurrentHooks(true)) return false;
+            f.NativeStarted=true;
+            return true;
+        }
+        catch(Exception ex) { f.Invalid=true;Suspend("native-group-preflight",ex);return false; }
+    }
+
+    // Called only from the selected local group. Never switch to the
+    // ordinary tuple part-way through: that would synthesize a mixed set.
+    internal static int ReadNativeEquip(Player p,int part)
+    {
+        var f=frame;
+        if(f==null || !ReferenceEquals(f.Plan.Player,p) || !f.NativeStarted)
+            throw new InvalidOperationException("Native group scope lost");
+        return part switch {0=>f.NativeIds.Head,1=>f.NativeIds.Body,2=>f.NativeIds.Legs,
+            _=>throw new InvalidOperationException("Native group part")};
+    }
+
+    internal static void RecordNativeDescription(Player p,string value)
+    {
+        var f=frame;
+        if(f==null || !ReferenceEquals(f.Plan.Player,p) || !f.NativeStarted)
+            throw new InvalidOperationException("Native description scope lost");
+        f.NativeDescriptions++;
+        f.NativeDescription=value;
     }
 
     internal static void AroundLoader(NativeArmorSetHooks.OrigLoader orig,Player p,Item h,Item b,Item l)

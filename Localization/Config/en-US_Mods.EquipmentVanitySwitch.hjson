@@ -69,7 +69,7 @@ Configs: {
 
 		EnableArmorSetBonuses: {
 			Label: Enable vanity armor set bonuses
-			Tooltip: Default off. Requires functional vanity and a complete independently eligible head/body/legs vanity triple; independent of piece effects. Only admitted native reward regions and recognized Mod set callbacks are supported. Mod callbacks require Mod equipment effects. Stateful or unverified native branches are not granted.
+			Tooltip: Default off. Requires functional vanity and a complete independently eligible head/body/legs vanity triple; independent of piece effects. Uses reviewed native set groups and recognized Mod set callbacks. Ordinary sets take priority over shared or conflicting rewards. Mod callbacks require Mod equipment effects. Unsupported target or provider behavior may prevent extra grants.
 		}
 
 		AllowVanityHead: {

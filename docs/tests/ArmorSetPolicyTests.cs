@@ -34,11 +34,34 @@ internal static class ArmorSetPolicyTests
         Check(ArmorSetPolicy.TryTriple(opts,true,false,empty,rows,out var triple)&&
             triple.SequenceEqual(rows),"original full triple, no clone");
 
-        var a=new SetEquipIds(1,2,3);var b=new SetEquipIds(4,5,6);var c2=new SetEquipIds(7,8,9);
-        Check(ArmorSetPolicy.SelectNative(a,b,new[]{a,b})==1,"different admitted native region");
-        Check(ArmorSetPolicy.SelectNative(a,a,new[]{a,b})==-1,"same native region");
-        Check(ArmorSetPolicy.SelectNative(a,c2,new[]{a,b})==-1,"unadmitted region");
-        Check(ArmorSetPolicy.SelectNative(a,b,new[]{b,b})==-1,"ambiguous region");
+        var emptyIds=new SetEquipIds(-1,-1,-1);
+        var wood=new SetEquipIds(52,32,31);
+        var boreal=new SetEquipIds(53,33,32);
+        var solar=new SetEquipIds(171,177,112);
+        var stardust=new SetEquipIds(189,190,130);
+        Check(NativeSetGroupPolicy.Count==54,"all original groups present");
+        Check(NativeSetGroupPolicy.At(0).Start==3 && NativeSetGroupPolicy.At(53).End==2635 &&
+            Enumerable.Range(0,53).All(i=>NativeSetGroupPolicy.At(i).End==NativeSetGroupPolicy.At(i+1).Start),
+            "group intervals continuous");
+        Check(NativeSetGroupPolicy.Select(solar,stardust)==43,"different complete stateful sets");
+        Check(NativeSetGroupPolicy.Select(stardust,solar)==40,"reverse stateful selection");
+        Check(NativeSetGroupPolicy.Select(wood,boreal)==-1,"same reward across wood variants");
+        Check(NativeSetGroupPolicy.Select(wood,wood)==-1,"same triple");
+        Check(NativeSetGroupPolicy.Select(emptyIds,wood)==1,"empty ordinary set permits complete vanity");
+        Check(NativeSetGroupPolicy.Select(solar,new(189,177,130))==-1,"no mixed triple");
+        Check(NativeSetGroupPolicy.Select(emptyIds,new(14,58,-1))==-1,"Wizard still needs full vanity triple");
+        Check(NativeSetGroupPolicy.Select(emptyIds,new(14,58,1))==12,"Wizard native robe predicate");
+        Check(NativeSetGroupPolicy.Select(new(157,105,98),new(157,106,98))==-1,"Beetle exclusive group");
+        Check(NativeSetGroupPolicy.Select(new(78,51,47),new(79,51,47))==-1,"Chlorophyte shared maintenance");
+        Check(NativeSetGroupPolicy.Select(new(11,20,19),new(216,20,19))==-1,"Mining repeated reward");
+        Check(NativeSetGroupPolicy.Select(new(89,56,51),new(91,56,51))==-1,"Titanium repeated reward");
+        Check(NativeSetGroupPolicy.Select(new(41,24,23),new(254,229,212))==-1,"Hallowed group priority");
+        Check(NativeSetGroupPolicy.Select(new(101,66,55),new(156,66,55))==-1,"Spectre mode conflict");
+        Check(NativeSetGroupPolicy.Select(new(261,230,213),solar)==-1 &&
+            NativeSetGroupPolicy.Select(solar,new(261,230,213))==-1,"dash conflict symmetric");
+        Check(NativeSetGroupPolicy.Select(new(103,67,56),new(169,175,110))==-1,"stealth mode conflict");
+        Check(NativeSetGroupPolicy.Select(new(204,201,145),new(210,204,152))==-1,"DD2 overlapping flags");
+        Check(NativeSetGroupPolicy.Select(emptyIds,new(999,999,999))==-1,"unknown equipment tuple");
         var ledger=new SetRewardLedger();
         object provider=new(),other=new();
         var mod=new SetRewardIdentity(false,provider,null);

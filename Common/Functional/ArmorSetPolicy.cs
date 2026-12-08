@@ -42,20 +42,4 @@ internal static class ArmorSetPolicy
         triple = qualified.Select(x => x.Candidate).ToArray();
         return true;
     }
-
-    // A unique, verified native branch only. Do not guess between
-    // overlapping matches or rerun a branch already selected normally.
-    internal static int SelectNative(SetEquipIds ordinary, SetEquipIds vanity,
-        IReadOnlyList<SetEquipIds> admitted)
-    {
-        if (admitted == null || ordinary == vanity) return -1;
-        int match = -1;
-        for (int i = 0; i < admitted.Count; i++)
-        {
-            if (admitted[i] != vanity) continue;
-            if (match >= 0) return -1;
-            match = i;
-        }
-        return match;
-    }
 }

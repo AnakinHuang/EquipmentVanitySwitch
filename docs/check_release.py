@@ -147,7 +147,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "EnableArmorSpecialEffects:", "AllowVanityHead:", "AllowVanityBody:", "AllowVanityLegs:",
             "ExcludedArmor:")), "VII-D1 bilingual settings " + lang)
     require(all((root / f"Common/Functional/{name}.cs").is_file() for name in
-            ("ArmorSetPolicy", "NativeArmorSetRegions", "FunctionalArmorSetRuntime", "NativeArmorSetHooks")) and
+            ("ArmorSetPolicy", "NativeSetGroupPolicy", "NativeArmorSetRegions", "FunctionalArmorSetRuntime", "NativeArmorSetHooks")) and
             (root / "docs/tests/ArmorSetPolicyTests.csproj").is_file() and
             (root / "docs/native_armor_set_anchors_tests.cs.txt").is_file() and
             "EnableArmorSetBonuses" in server, "VII-D2 scoped set candidate")
