@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using EquipmentVanitySwitch.Common.Vanity;
+
+internal static class VanitySlotPolicyTests
+{
+    private static int total;
+    private static int failures;
+
+    private static void Check(bool ok, string name)
+    {
+        total++;
+        if (!ok)
+            failures++;
+        Console.WriteLine((ok ? "PASS " : "FAIL ") + name);
+    }
+
+    private static VanitySlotKey Native(int loadout, int row)
+    {
+        if (!VanitySlotKey.TryNativeRow(loadout, row, out VanitySlotKey key))
+            throw new InvalidOperationException("Invalid fixture");
+        return key;
+    }
+
+    private static VanitySlotKey Mod(int loadout, bool shared, string name)
+    {
+        if (!VanitySlotKey.TryMod(loadout, shared, name, out VanitySlotKey key))
+            throw new InvalidOperationException("Invalid fixture");
+        return key;
+    }
+
+    private static int Main()
+    {
+        Check(!default(VanitySlotKey).IsValid, "Default key invalid");
+        Check(Enumerable.Range(0, 3).All(loadout =>
+            Enumerable.Range(10, 10).All(index => VanitySlotKey.TryNativeVanityIndex(loadout, index, out var key) &&
+                key == Native(loadout, index - 10))), "All three loadouts and ten vanity rows map exactly");
+        Check(!VanitySlotKey.TryNativeVanityIndex(0, 9, out _) &&
+            !VanitySlotKey.TryNativeVanityIndex(0, 20, out _), "Functional and out-of-range indexes rejected");
+        Check(!VanitySlotKey.TryNativeRow(-1, 0, out _) && !VanitySlotKey.TryNativeRow(3, 0, out _),
+            "Native loadout bounds");
+        Check(!VanitySlotKey.TryNativeRow(0, -1, out _) && !VanitySlotKey.TryNativeRow(0, 10, out _),
+            "Native row bounds");
+        Check(Native(0, 3) != Native(1, 3), "Native loadout identity independent");
+        const string slot = "ExampleMod/ExtraVanity";
+        var shared = Mod(0, true, slot);
+        var per0 = Mod(0, false, slot);
+        var per1 = Mod(1, false, slot);
+        Check(shared.IsShared && shared == Mod(2, true, slot), "Shared Mod slot stable across loadouts");
+        Check(per0 != per1 && shared != per0, "Per-loadout and shared identities independent");
+        Check(per0 != Mod(0, false, "examplemod/ExtraVanity"), "Exact case-sensitive Mod name");
+        Check(!VanitySlotKey.TryMod(3, true, slot, out _), "Even shared slots require valid active loadout");
+        Check(!VanitySlotKey.TryStoredMod(-2, slot, out _) && !VanitySlotKey.TryStoredMod(3, slot, out _),
+            "Persisted Mod loadout bounds");
+        Check(new[] { null, "", " ", "Slot", "/Slot", "Mod/", "Mod/Bad\n", "Mod/" + new string('x', 513) }
+            .All(name => !VanitySlotKey.TryStoredMod(0, name, out _)), "Malformed and oversized names rejected");
+
+        var state = new VanityPreferences();
+        Check(!state.IsHidden(Native(0, 0)) && !state.IsHidden(shared), "Default visible");
+        Check(!state.SetHidden(default, true) && !state.IsHidden(default), "Invalid key cannot hide");
+        Check(state.SetHidden(Native(0, 0), true) && state.IsHidden(Native(0, 0)) &&
+            !state.SetHidden(Native(0, 0), true), "Hide once, repeated hide no change");
+        Check(!state.IsHidden(Native(1, 0)), "Hide does not affect another loadout");
+        Check(state.SetHidden(Native(0, 0), false) && !state.IsHidden(Native(0, 0)), "Show removes stored entry");
+        state.SetHidden(Native(0, 9), true);
+        state.SetHidden(Native(2, 1), true);
+        state.SetHidden(shared, true);
+        state.SetHidden(per1, true);
+        state.SetHidden(Mod(0, false, "UninstalledMod/Vanity"), true);
+        Check(state.CaptureNativeMasks().SequenceEqual(new ushort[] { 512, 0, 2 }), "Compact native masks");
+        var keys = state.CaptureModKeys();
+        Check(keys.SequenceEqual(new[] { shared, Mod(0, false, "UninstalledMod/Vanity"), per1 }),
+            "Deterministic Mod key capture");
+        var masks = state.CaptureNativeMasks();
+        masks[0] = 0;
+        keys[0] = default;
+        Check(state.IsHidden(Native(0, 9)) && state.IsHidden(shared), "Snapshots cannot mutate stored state");
+
+        var restored = new VanityPreferences();
+        Check(restored.TryRestore(VanityPreferences.SaveSchema, state.CaptureNativeMasks(), state.CaptureModKeys()) &&
+            restored.CaptureNativeMasks().SequenceEqual(state.CaptureNativeMasks()) &&
+            restored.CaptureModKeys().SequenceEqual(state.CaptureModKeys()), "Round trip including absent Mod identity");
+        Check(!restored.TryRestore(2, state.CaptureNativeMasks(), state.CaptureModKeys()), "Unsupported schema rejected");
+        Check(!restored.TryRestore(1, new ushort[] { 0, 0 }, Array.Empty<VanitySlotKey>()), "Wrong native mask count");
+        Check(!restored.TryRestore(1, new ushort[] { 1024, 0, 0 }, Array.Empty<VanitySlotKey>()), "Unknown native mask bits");
+        Check(!restored.TryRestore(1, new ushort[3], new[] { Native(0, 0) }), "Wrong kind in Mod save list");
+        Check(!restored.TryRestore(1, new ushort[3], new[] { default(VanitySlotKey) }), "Invalid saved Mod key");
+        Check(!restored.TryRestore(1, new ushort[3], new[] { shared, shared }), "Duplicate saved identity rejected");
+        var excessive = Enumerable.Range(0, VanityPreferences.MaxSavedModKeys + 1)
+            .Select(i => Mod(0, false, "ExampleMod/Slot" + i));
+        Check(!restored.TryRestore(1, new ushort[3], excessive), "Defensive persisted-data bound");
+        Check(restored.IsHidden(Native(0, 9)) && restored.IsHidden(shared), "Invalid save leaves prior state unchanged");
+        Check(restored.TryRestore(1, new ushort[3], Array.Empty<VanitySlotKey>()) &&
+            !restored.IsHidden(Native(0, 9)) && !restored.IsHidden(shared), "Valid empty save restores defaults");
+        restored.SetHidden(per0, true);
+        restored.Clear();
+        Check(!restored.IsHidden(per0) && restored.CaptureModKeys().Length == 0, "Explicit clear");
+
+        Console.WriteLine($"{total - failures}/{total} PASS");
+        return failures == 0 ? 0 : 1;
+    }
+}

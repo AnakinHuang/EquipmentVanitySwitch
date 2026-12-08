@@ -47,6 +47,9 @@ def check(root, allow_unbootstrapped=False, final=False):
     require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage = true" in client, "Local welcome default")
     require("ConfigScope.ServerSide" in server and "RestrictServerConfigChanges = true" in server and "AcceptClientChanges" in server, "Native server protection default")
     require("OnEnterWorld" in welcome and "Mod.Version" in welcome and "Main.dedServ" in welcome, "Local entry and actual version")
+    require((root / "Common/Vanity/VanitySlotKey.cs").is_file() and (root / "Common/Vanity/VanityPreferences.cs").is_file(), "VII-B1 pure slot/preference model")
+    require((root / "docs/tests/VanitySlotPolicyTests.csproj").is_file() and (root / "docs/tests/VanitySlotPolicyTests.cs").is_file(), "Actual C# policy test project")
+    require(proj.find("ItemGroup/Compile").get("Remove") == "docs/**/*.cs", "Exclude tests from mod project")
     if final:
         require(False, "VII-A scaffold is not a release candidate; no runtime acceptance or final assets")
     print("Seed structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

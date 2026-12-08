@@ -1,3 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<Import Project="..\tModLoader.targets" />
+	<ItemGroup>
+		<Compile Remove="docs/**/*.cs" />
+	</ItemGroup>
 </Project>
