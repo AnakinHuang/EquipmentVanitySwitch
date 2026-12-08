@@ -94,6 +94,14 @@ def check(root, allow_unbootstrapped=False, final=False):
             "ObserveCompatibility" in accessory and "c.Goto(compatibility, MoveType.After)" in accessory and
             "VanityVisualTrace.IsActive" in accessory,
             "Bounded explicit read-only visual contribution diagnostics")
+    functional = (root / "Common/Functional/FunctionalAccessoryPolicy.cs").read_text(encoding="utf-8")
+    eligibility = (root / "Common/Functional/NativeAccessoryEligibility.cs").read_text(encoding="utf-8")
+    require("baselineComplete" in functional and "AntisocialCoverage" in functional and
+            "OrderBy(c => c.Key.Kind).ThenBy(c => c.Order)" in functional and
+            "ItemLoader.CanAccessoryBeEquippedWith(player, existing, candidate)" in eligibility and
+            "ItemLoader.CanEquipAccessory(player, candidate.Item.Item, candidate.Key.NativeRow, false)" in eligibility and
+            (root / "docs/tests/FunctionalAccessoryPolicyTests.csproj").is_file(),
+            "VII-C1 functional accessory policy and explicit wearer queries")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
