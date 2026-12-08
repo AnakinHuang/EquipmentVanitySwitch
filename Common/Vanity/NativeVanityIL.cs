@@ -73,6 +73,27 @@ internal static class NativeVanityIL
         };
     }
 
+    // Index includes the implicit this argument for instance methods.
+    internal static int InstanceArgument(Instruction i)
+    {
+        if (i == null)
+            return -1;
+        return i.OpCode.Code switch
+        {
+            Code.Ldarg_0 => 0, Code.Ldarg_1 => 1, Code.Ldarg_2 => 2, Code.Ldarg_3 => 3,
+            Code.Ldarg or Code.Ldarg_S => i.Operand is ParameterDefinition p ? p.Index + 1 : -1,
+            _ => -1
+        };
+    }
+
+    internal static void EmitInstanceArgument(ILCursor c, ILContext il, int argument)
+    {
+        if (argument == 0)
+            c.Emit(OpCodes.Ldarg_0);
+        else
+            c.Emit(OpCodes.Ldarg, il.Method.Parameters[argument - 1]);
+    }
+
     internal static Instruction Target(Instruction branch) => branch?.Operand switch
     {
         ILLabel label => label.Target,

@@ -20,6 +20,15 @@ Configs: {
 			Label: Control armor vanity visibility
 			Tooltip: Default on. Show independent visibility buttons for head, body and leg vanity slots when supported. Off restores native armor vanity appearance without erasing preferences.
 		}
+		ControlAccessoryVanity: {
+			Label: Control accessory vanity visibility
+			Tooltip: Default on. Control the seven native accessory vanity rows when eligible; disabled or locked rows retain native behavior.
+		}
+
+		ControlModSlotVanity: {
+			Label: Control Mod accessory vanity visibility
+			Tooltip: Default on. Control supported native-drawn Mod vanity slots. Unsupported custom paths retain native appearance. Off retains saved preferences.
+		}
 	}
 
 	EVSServerConfig: {
@@ -37,6 +46,7 @@ Welcome: {
 	Title: "[c/F29AAE:［EVS］ Equipment & Vanity] [c/E3C989:Switch]"
 	Greeting: "Welcome! "
 	ArmorVisibility: Click armor vanity visibility buttons to hide or show armor
+	AccessoryVisibility: Click accessory vanity visibility buttons to hide or show accessories
 	Separator: "; "
 	Settings: Adjust options in Mod Configuration
 	End: .

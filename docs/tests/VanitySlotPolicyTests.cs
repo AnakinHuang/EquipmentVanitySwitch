@@ -177,6 +177,19 @@ internal static class VanitySlotPolicyTests
             VanityVisibilityPolicy.Allows(Native(0, 2), true, true, false, false) &&
             restored.IsHidden(Native(0, 2)), "Master off preserves stored preferences");
 
+        Check(Enumerable.Range(3, 7).All(row => VanityVisibilityPolicy.Allows(Native(0, row), true, false, true, false)),
+            "All seven native accessory visibility rows");
+        Check(!VanityVisibilityPolicy.Allows(Native(0, 9), true, true, false, true) &&
+            !VanityVisibilityPolicy.Allows(shared, true, true, true, false), "Independent accessory and Mod gates");
+        var manySlots = new VanityPreferences();
+        var largeKeys = Enumerable.Range(0, 210).Select(i => Mod(i % 3, false, "Provider/Slot" + i)).ToArray();
+        Check(largeKeys.All(key => manySlots.SetHidden(key, true)) &&
+            largeKeys.All(manySlots.IsHidden), "Combined 160 + 50 logical Mod identities without small slot cap");
+        Check(manySlots.SetHidden(shared, true) && manySlots.SetHidden(per1, true) &&
+            !manySlots.IsHidden(per0) && manySlots.IsHidden(shared), "Shared and loadout-specific preferences independent");
+        Check(!VanityVisibilityPolicy.Allows(shared, false, true, true, true) && manySlots.IsHidden(shared),
+            "Disabled master does not erase shared preferences");
+
         Console.WriteLine($"{total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

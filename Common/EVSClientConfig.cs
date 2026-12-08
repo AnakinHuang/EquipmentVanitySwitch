@@ -21,4 +21,12 @@ public sealed class EVSClientConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool ControlArmorVanity = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ControlAccessoryVanity = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ControlModSlotVanity = true;
 }

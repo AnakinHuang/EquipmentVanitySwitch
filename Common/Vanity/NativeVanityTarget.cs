@@ -142,10 +142,12 @@ internal sealed class NativeVanityTargetSystem : ModSystem
         Mod.Logger.Info("[EVS] VII-B2b original target preflight: " +
             (ready ? "PASS" : "UNAVAILABLE") + " | " + detail + " | no hooks installed");
         ArmorVanityHooks.Install(Mod);
+        AccessoryVanityHooks.Install(Mod);
     }
 
     public override void Unload()
     {
+        AccessoryVanityHooks.Uninstall(Mod);
         ArmorVanityHooks.Uninstall(Mod);
         NativeVanitySlotBoundary.Clear();
         NativeVanityTarget.Clear();

@@ -20,6 +20,15 @@ Configs: {
 			Label: 控制盔甲时装可见性
 			Tooltip: 默认开启；在受支持的头部、身体和腿部时装栏显示独立可见性按钮。关闭后恢复原生盔甲时装外观，不清除偏好。
 		}
+		ControlAccessoryVanity: {
+			Label: 控制饰品时装可见性
+			Tooltip: 默认开启；控制可用的七个原版饰品时装栏，未解锁或禁用栏位保留原生行为。
+		}
+
+		ControlModSlotVanity: {
+			Label: 控制模组饰品时装可见性
+			Tooltip: 默认开启；控制受支持的原生绘制模组时装栏。不受支持的自定义路径保留原生外观；关闭后保留偏好。
+		}
 	}
 
 	EVSServerConfig: {
@@ -37,6 +46,7 @@ Welcome: {
 	Title: "[c/F29AAE:［EVS］装备与时装][c/E3C989:切换器]"
 	Greeting: 欢迎使用！
 	ArmorVisibility: 左键点击盔甲时装可见性按钮以隐藏或显示时装
+	AccessoryVisibility: 左键点击饰品时装可见性按钮以隐藏或显示饰品
 	Separator: ；
 	Settings: 在模组设置中调整选项
 	End: 。

@@ -18,6 +18,8 @@ internal sealed class WelcomePlayer : ModPlayer
             return;
         string hint = VanityVisibilityRuntime.ArmorControlsAvailable(Player)
             ? L("ArmorVisibility") + L("Separator") : "";
+        if (VanityVisibilityRuntime.AccessoryControlsAvailable(Player))
+            hint += L("AccessoryVisibility") + L("Separator");
         Main.NewText($"{L("Title")} v{Mod.Version} · {L("Greeting")}{hint}{L("Settings")}{L("End")}", Color.White);
     }
 }

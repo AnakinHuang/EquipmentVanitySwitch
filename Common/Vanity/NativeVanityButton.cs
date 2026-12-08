@@ -6,6 +6,7 @@ using Terraria.GameContent;
 using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace EquipmentVanitySwitch.Common.Vanity;
 
@@ -33,6 +34,21 @@ internal static class NativeVanityButton
         if (!VanityVisibilityRuntime.TryArmorControl(slot, context, out var player, out var state, out var key))
             return;
 
+        Draw(player, state, key, x, y);
+    }
+
+    internal static bool BlocksAccessoryInput(Item[] items, int context, int slot, bool accepted, int x, int y) =>
+        VanityVisibilityRuntime.TryAccessoryControl(items, context, slot, accepted, out _, out var state, out var key) &&
+        Hovered(Bounds(x, y, Texture(state.IsHidden(key))));
+
+    internal static void DrawAccessory(Item[] items, int context, int slot, bool accepted, int x, int y)
+    {
+        if (VanityVisibilityRuntime.TryAccessoryControl(items, context, slot, accepted, out var player, out var state, out var key))
+            Draw(player, state, key, x, y);
+    }
+
+    private static void Draw(Player player, VanityPreferencePlayer state, VanitySlotKey key, float x, float y)
+    {
         bool hidden = state.IsHidden(key);
         Texture2D texture = Texture(hidden);
         Rectangle bounds = Bounds(x, y, texture);

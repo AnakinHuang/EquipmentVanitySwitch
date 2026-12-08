@@ -26,13 +26,15 @@ internal static class ArmorVanityHooks
     internal static void Install(Mod mod)
     {
         Uninstall(mod);
-        if (hooks.Count != 0 || Main.dedServ || !NativeVanityTarget.Ready)
+        if (hooks.Count != 0 || Main.dedServ || !NativeVanityTarget.Ready ||
+            ModLoader.HasMod("HiddenVanity") || ModLoader.HasMod("HideVanityAccessories"))
         {
-            mod.Logger.Info("[EVS] VII-B3a armor visibility: UNAVAILABLE | client/target/rollback gate");
+            mod.Logger.Info("[EVS] VII-B3a armor visibility: UNAVAILABLE | client/target/rollback/overlapping visibility mod gate");
             return;
         }
         try
         {
+            NativeVanityDye.Bind();
             Add(typeof(Main), "DrawInventory", 0x04f3, typeof(void), EditInventory);
             Add(typeof(Player), "PlayerFrame", 0x0ae8, typeof(void), il => EditEquipOverrides(il, false));
             Add(typeof(Player), "ApplyArmorSoundAndDustChanges", 0x0b03, typeof(void), il => EditEquipOverrides(il, true));
@@ -75,6 +77,10 @@ internal static class ArmorVanityHooks
                 mod.Logger.Warn("[EVS] armor hook disposal: " + ex.Message);
             }
         }
+        // A failed accessory disposal can leave the shared dye adapter
+        // callable even when both effective feature gates are false.
+        if (hooks.Count == 0 && !AccessoryVanityHooks.HasInstalledHandles)
+            NativeVanityDye.Clear();
     }
 
     private static readonly string[] equipFields = { "headSlot", "bodySlot", "legSlot" };
@@ -189,12 +195,13 @@ internal static class ArmorVanityHooks
         }
         foreach (var entry in early)
             EmitEquipGate(il, entry.read, entry.slot);
-        GuardVoidCall(il, call, 5, c =>
-        {
-            c.Emit(OpCodes.Ldarg_0);
-            c.Emit(OpCodes.Ldloc, il.Body.Variables[index]);
-            c.EmitDelegate<Func<Player, int, bool>>(VanityVisibilityRuntime.ShouldHideArmor);
-        });
+        var cursor = new ILCursor(il);
+        cursor.Goto(call, MoveType.AfterLabel);
+        cursor.Emit(OpCodes.Ldloc, il.Body.Variables[index]);
+        cursor.EmitDelegate<Action<Player, bool, bool, Item, Item, int>>((player, functional, hidden, item, dye, slot) =>
+            NativeVanityDye.Apply(player, functional, hidden, item, dye,
+                !functional && VanityVisibilityRuntime.ShouldHideNativeDye(player, slot)));
+        cursor.Remove();
     }
 
     private delegate int HatType(int original, ref PlayerDrawSet info);
