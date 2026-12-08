@@ -1,6 +1,6 @@
 # EVS development — v4.1.0 to v4.1.1
 
-Current: VII-A1 source-level slot UI and appearance research; core implementation not started. EVS identity approved by maintainer; development branch dev/v3.0.1. See native_research.md for target evidence gate. Existing four repositories remain frozen at shared_baseline.json. No change to their refs, release metadata or DS.
+Current: VII-A1 target evidence accepted (14/14), VII-A2–A5 mechanism review in progress; core implementation not started. See native_target_evidence_vii_a1.md. A targeted native helper supplement precedes final A6 contract. EVS identity approved by maintainer; development branch dev/v3.0.1. See native_research.md for target evidence gate. Existing four repositories remain frozen at shared_baseline.json. No change to their refs, release metadata or DS.
 
 | Phase | Gate |
 | --- | --- |
