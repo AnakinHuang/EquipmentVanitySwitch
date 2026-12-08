@@ -88,6 +88,12 @@ def check(root, allow_unbootstrapped=False, final=False):
             "VII-B3-r2 physical argument mapping and actual Cecil fixture")
     require("WelcomeDelayTicks = 30" in welcome and "PlayerDisconnect()" in welcome and
             "[c/AAAAAA:- v" in welcome and "WelcomeLifecycle" in welcome, "Delayed multiline welcome")
+    trace = (root / "Common/Vanity/VanityVisualTrace.cs").read_text(encoding="utf-8")
+    require("MaxRows = 512" in trace and "Main.GameUpdateCount + 120UL" in trace and
+            "ReferenceEquals(player, wearer)" in trace and "OnWorldUnload()" in trace and
+            "ObserveCompatibility" in accessory and "c.Goto(compatibility, MoveType.After)" in accessory and
+            "VanityVisualTrace.IsActive" in accessory,
+            "Bounded explicit read-only visual contribution diagnostics")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

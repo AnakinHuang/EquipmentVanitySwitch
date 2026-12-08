@@ -306,15 +306,66 @@ internal static class AccessoryVanityHooks
             (i.Next.OpCode == OpCodes.Brfalse || i.Next.OpCode == OpCodes.Brfalse_S) &&
             Array.IndexOf(body, Target(i.Next)) > position),
             "Native vanity eligibility branch");
+        // Keep the original native predicate instruction. Observe its
+        // boolean result and reload the exact already-selected item only
+        // through the verified local/array access chain.
         var c = new ILCursor(il);
+        Instruction itemRead = compatibility.Previous;
+        Instruction indexRead = modded ? itemRead?.Previous : call.Previous?.Previous?.Previous;
+        int traceIndex = Local(indexRead);
+        bool traceShape = traceIndex >= 0 && il.Body.Variables[traceIndex].VariableType.FullName == "System.Int32" &&
+            (modded
+                ? itemRead?.OpCode == OpCodes.Ldelem_Ref &&
+                  Field(indexRead?.Previous, SlotPlayer, "exAccessorySlot") &&
+                  InstanceArgument(il, indexRead?.Previous?.Previous) == 0 &&
+                  Call(indexRead?.Previous?.Previous?.Previous, "Terraria.ModLoader.ModPlayer", "get_Player") &&
+                  InstanceArgument(il, indexRead?.Previous?.Previous?.Previous?.Previous) == 0 &&
+                  Local(call.Previous?.Previous?.Previous) == traceIndex
+                : Local(itemRead) >= 0 && Local(itemRead) == Local(call.Previous?.Previous) &&
+                  InstanceArgument(il, itemRead?.Previous) == 0);
+        if (traceShape && CompatibilitySignature(compatibility))
+        {
+            c.Goto(compatibility, MoveType.After);
+            c.EmitDelegate<Func<bool>>(VanityVisualTrace.IsActive);
+            var done = c.DefineLabel();
+            c.Emit(OpCodes.Brfalse, done);
+            c.Emit(OpCodes.Ldarg_0);
+            if (modded)
+            {
+                c.Emit(OpCodes.Call, (MethodReference)indexRead.Previous.Previous.Previous.Operand);
+                c.Emit(OpCodes.Ldarg_0);
+                c.Emit(OpCodes.Ldfld, (FieldReference)indexRead.Previous.Operand);
+                c.Emit(OpCodes.Ldloc, il.Body.Variables[traceIndex]);
+                c.Emit(OpCodes.Ldelem_Ref);
+            }
+            else c.Emit(OpCodes.Ldloc, il.Body.Variables[Local(itemRead)]);
+            c.Emit(OpCodes.Ldloc, il.Body.Variables[traceIndex]);
+            c.Emit(OpCodes.Ldc_I4, modded ? 1 : 0);
+            c.EmitDelegate<Func<bool, Player, Item, int, bool, bool>>(ObserveCompatibility);
+            c.MarkLabel(done);
+        }
+
         c.Goto(call, MoveType.AfterLabel);
         c.EmitDelegate<Action<Player, int, Item, bool>>(Visible);
         c.Remove();
     }
 
+    private static bool CompatibilitySignature(Instruction call) =>
+        call.Operand is MethodReference m && m.HasThis &&
+        m.ReturnType.FullName == "System.Boolean" &&
+        m.Parameters.Count == 1 && m.Parameters[0].ParameterType.FullName == "Terraria.Item";
+
+    private static bool ObserveCompatibility(bool incompatible, Player player, Item item, int index, bool modded)
+    {
+        VanityVisualTrace.Record(player, item, index, modded, incompatible ? "native-incompatible" : "native-compatible");
+        return incompatible;
+    }
+
     private static void Visible(Player player, int index, Item item, bool modded)
     {
-        if (VanityVisibilityRuntime.ShouldHideAccessory(player, index, item, modded))
+        bool hidden = VanityVisibilityRuntime.ShouldHideAccessory(player, index, item, modded);
+        VanityVisualTrace.Record(player, item, index, modded, hidden ? "visible-hidden-before" : "visible-native-before");
+        if (hidden)
         {
             // Native functional-hide path uses this same hook with true.
             // Preserve ModItem/GlobalItem notification exactly once;
@@ -322,6 +373,7 @@ internal static class AccessoryVanityHooks
             ItemLoader.UpdateVisibleAccessory(item, player, true);
         }
         else player.UpdateVisibleAccessory(index, item, modded);
+        VanityVisualTrace.Record(player, item, index, modded, hidden ? "visible-hidden-after" : "visible-native-after");
     }
 
     private static void EditModDyes(ILContext il)
@@ -349,6 +401,8 @@ internal static class AccessoryVanityHooks
         bool evsHidden = Active && !functional && VanityVisibilityRuntime.ShouldHideModDye(player, index, item, social);
         if (evsHidden && player.TryGetModPlayer(out VanityPreferencePlayer state))
             state.MarkHiddenModDye(index);
+        if (social && !functional)
+            VanityVisualTrace.Record(player, item, index, true, evsHidden ? "dye-hidden" : "dye-native");
         NativeVanityDye.Apply(player, functional, hidden, item, dye, evsHidden);
     }
 

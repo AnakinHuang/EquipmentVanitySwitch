@@ -60,3 +60,8 @@ VanityVisibility: {
 	Hide: Hide vanity appearance
 	Show: Show vanity appearance
 }
+
+VisualTrace: {
+	Description: Capture a short read-only local vanity contribution trace.
+	Start: "[EVS] Visual trace started. Keep the equipment unchanged for two seconds; details are in client.log."
+}

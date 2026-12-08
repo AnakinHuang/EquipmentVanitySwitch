@@ -60,3 +60,8 @@ VanityVisibility: {
 	Hide: 隐藏时装外观
 	Show: 显示时装外观
 }
+
+VisualTrace: {
+	Description: 短暂记录本地时装外观贡献，仅用于只读诊断。
+	Start: "[EVS] 已开始外观诊断。请保持装备不变约两秒，详细结果记录在 client.log。"
+}
