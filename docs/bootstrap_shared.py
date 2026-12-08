@@ -49,7 +49,7 @@ def bootstrap(root, references=(), fetch=False):
         pending[rel] = data
     missing = [p for p, data in pending.items() if data is None]
     if missing and fetch:
-        with tempfile.TemporaryDirectory(prefix="evm-reference-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="evs-reference-") as tmp:
             git("init", "--bare", "-q", tmp)
             git("-C", tmp, "fetch", "--no-tags", "--depth=1", "https://github.com/" + lock["source_repository"] + ".git", lock["source_commit"])
             if git("-C", tmp, "rev-parse", "FETCH_HEAD").decode().strip() != lock["source_commit"]:

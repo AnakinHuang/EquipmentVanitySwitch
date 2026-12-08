@@ -1,41 +1,24 @@
-# Equipment & Vanity Manager 装备与时装管理器 (EVM)
+# Equipment & Vanity Switch 装备与时装切换器 (EVS)
 
 Part of Anakin's QoL Collection · v4.1.0 development milestone · Phase VII-A.
 
 **Development scaffold, not a playable feature release.** No equipment effects, visibility hooks, config settings, HUD, buffs, packets, or public API are implemented yet. The project version 0.1.0 denotes the seed only; final series release target is v4.1.1 Stable. Do not publish this package.
 
-## Bootstrap / 初始化
+## Development checkout / 开发环境
 
-Extract the single `EquipmentVanityManager` directory under `ModSources`. Keep its name unchanged. Before the initial Git commit, import the exact shared DS and tooling:
+The repository includes the exact shared DS and tools. Clone directly into ModSources as EquipmentVanitySwitch. The original manual upload on main is historical; development is on dev/v3.0.1.
 
 ```powershell
-cd "$env:USERPROFILE\Documents\My Games\Terraria\tModLoader\ModSources\EquipmentVanityManager"
-python docs/bootstrap_shared.py
+$mods = "$env:USERPROFILE\Documents\My Games\Terraria\tModLoader\ModSources"
+cd $mods
+git clone --branch dev/v3.0.1 https://github.com/AnakinHuang/EquipmentVanitySwitch.git
+cd EquipmentVanitySwitch
 python docs/check_release.py
 python docs/test_bootstrap_shared.py
 python docs/test_normalize_text.py
 ```
 
-The bootstrap reads pinned Git blobs from sibling series repositories, verifies their Git hashes, and refuses to overwrite differing files. If no sibling has every pinned blob, use `python docs/bootstrap_shared.py --fetch` to fetch the exact SBM commit in a disposable Git repository, without changing any sibling. A custom local repository can be supplied with `--reference PATH`. Network access is only attempted with `--fetch`. The four shared files are intentionally imported rather than reconstructed from excerpts. DS is the unchanged four-mod baseline; the five-mod extension will be coordinated later.
-
-```powershell
-git init -b main
-git add -- .
-git diff --cached --stat
-git commit -m "Initialize EVM Phase VII-A project"
-git branch dev/v3.0.1
-```
-
-Create an empty GitHub repository `AnakinHuang/EquipmentVanityManager` (no auto-generated README/license), then:
-
-```powershell
-git remote add origin https://github.com/AnakinHuang/EquipmentVanityManager.git
-git push -u origin main
-git switch dev/v3.0.1
-git push -u origin dev/v3.0.1
-```
-
-The initial project requires the ordinary sibling `tModLoader.targets` provided by tML. Build + Reload is optional at this stage; target compilation is not claimed. Official icons, config classes and feature code will be added after the native design review. `check_release.py --final` deliberately rejects this scaffold.
+The project requires the sibling tModLoader.targets provided by tML. Build + Reload is not required for the read-only research phase; target compilation is not claimed. Official icons, config classes and feature code follow native design review. The --final check deliberately rejects this scaffold. The DS is the unchanged four-mod canonical baseline; the EVS-specific adoption contract is in product_contract.md.
 
 ## Design / 设计
 

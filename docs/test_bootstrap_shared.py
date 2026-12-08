@@ -12,7 +12,7 @@ class BootstrapTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name) / "EVM"
+        self.root = Path(temp.name) / "EVS"
         self.repo = Path(temp.name) / "Reference"
         (self.root / "docs").mkdir(parents=True)
         self.repo.mkdir()

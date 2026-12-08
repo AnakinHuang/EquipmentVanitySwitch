@@ -30,15 +30,15 @@ def check(root, allow_unbootstrapped=False, final=False):
     build = dict(line.split(" = ", 1) for line in (root / "build.txt").read_text(encoding="utf-8").splitlines() if " = " in line)
     name = build["displayName"]
     require(build.get("side") == "Both" and build.get("version") == "0.1.0", "Seed metadata")
-    require(build.get("homepage") == "https://github.com/AnakinHuang/EquipmentVanityManager", "Repository identity")
+    require(build.get("homepage") == "https://github.com/AnakinHuang/EquipmentVanitySwitch", "Repository identity")
     require(len(re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]*)\]", r"\1", name).encode("utf-8")) < 128, "Clean bilingual title length")
     for lang in ("en-US", "zh-Hans"):
-        p = root / f"Localization/Config/{lang}_Mods.EquipmentVanityManager.hjson"
+        p = root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson"
         require(p.read_text(encoding="utf-8") == 'DisplayName: "' + name + '"\n', "Root localized title " + lang)
-    proj = ET.parse(root / "EquipmentVanityManager.csproj").getroot()
+    proj = ET.parse(root / "EquipmentVanitySwitch.csproj").getroot()
     require(proj.find("Import").get("Project") == "..\\tModLoader.targets", "Native project import")
-    cs = (root / "EquipmentVanityManager.cs").read_text(encoding="utf-8")
-    require(re.search(r"public sealed class EquipmentVanityManagerMod : Mod\s*\{\s*\}\s*$", cs) is not None, "Inert seed Mod class")
+    cs = (root / "EquipmentVanitySwitch.cs").read_text(encoding="utf-8")
+    require(re.search(r"public sealed class EquipmentVanitySwitchMod : Mod\s*\{\s*\}\s*$", cs) is not None, "Inert seed Mod class")
     if final:
         require(False, "VII-A scaffold is not a release candidate; no runtime acceptance or final assets")
     print("Seed structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

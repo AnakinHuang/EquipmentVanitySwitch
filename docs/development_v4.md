@@ -1,6 +1,6 @@
-# EVM development — v4.1.0 to v4.1.1
+# EVS development — v4.1.0 to v4.1.1
 
-Current: VII-A scaffold and initial research; core implementation not started. Existing four repositories remain frozen at shared_baseline.json. No change to their refs, release metadata or DS.
+Current: VII-A1 source-level slot UI and appearance research; core implementation not started. EVS identity approved by maintainer; development branch dev/v3.0.1. See native_research.md for target evidence gate. Existing four repositories remain frozen at shared_baseline.json. No change to their refs, release metadata or DS.
 
 | Phase | Gate |
 | --- | --- |
@@ -21,10 +21,10 @@ Current: VII-A scaffold and initial research; core implementation not started. E
 | Each armor/accessory/Mod slot | Native button/hitbox; hidden vanity restores correct functional appearance, respects native hide setting, colors and dyes. |
 | Three loadouts, save/reload | Stable per-slot persistence, absent/disabled slots and shared mod slots handled safely. |
 | Equipment types and origin | Native and mod items in native and mod slots; switches and exclusions independent; native eligibility/difficulty honored. |
-| Prefix/base/special/set | Isolated off/on and combinations; no EVM double-dispatch; exact unsupported cases reported. |
+| Prefix/base/special/set | Isolated off/on and combinations; no EVS double-dispatch; exact unsupported cases reported. |
 | Duplicate/互斥 | Native policy preserved; no custom dedup/rebalance; inspect duplicate callbacks and existing mod restrictions. |
 | Wings/shoes/dyes | Native priority, correct restored visual state, no dye drift. |
-| Equipment-generated Buff/projectile/entity | Ordinary eligible callback behavior, no additional EVM entity control, no repeat invocation; SBM integration check. |
+| Equipment-generated Buff/projectile/entity | Ordinary eligible callback behavior, no additional EVS entity control, no repeat invocation; SBM integration check. |
 | Calamity / The Stars Above | Representative armor/set/accessory effects, no universal compatibility promise. |
 | Antisocial / Hidden Vanity / similar | Avoid double application; explicit supported coexistence or fallback. |
 | OTC / MSL / SBM / LMC | Actual appearance then opacity, motion adjustment ordering, true Buff capacity and stats, server policy and trusted editor. |

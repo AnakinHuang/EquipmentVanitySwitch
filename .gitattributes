@@ -1,0 +1,14 @@
+# Shared source and documentation use LF on every platform.
+* text=auto eol=lf
+
+# Never normalize binary resources or compiled packages.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.dll binary
+*.pdb binary
+*.tmod binary
+*.zip binary

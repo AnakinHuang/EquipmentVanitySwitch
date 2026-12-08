@@ -1,8 +1,8 @@
 using Terraria.ModLoader;
 
-namespace EquipmentVanityManager;
+namespace EquipmentVanitySwitch;
 
 // VII-A: intentionally inert; no equipment hooks or advertised API yet.
-public sealed class EquipmentVanityManagerMod : Mod
+public sealed class EquipmentVanitySwitchMod : Mod
 {
 }
