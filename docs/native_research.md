@@ -40,3 +40,7 @@ Source baseline remains fbc5776fd3a0bb1072bfb51c5d3e4da3a9ea5832, not a claim of
 ## VII-A1 evidence accepted (2026-12-08)
 
 Actual 14/14 installed-target probe, matching prior OTC SHA/MVID, independently reconciled. See [native_target_evidence_vii_a1.md](native_target_evidence_vii_a1.md) for observed tokens/anchors, appearance/effect/set/loadout candidates and targeted helper gaps. Initial coverage is not complete transitive IL analysis. A2 supplement is limited to missing helper bodies and direct draw references; no repeat broad probe or runtime test required. No hook implementation yet.
+
+## VII-A2–A6 disposition (2026-12-08)
+
+Supplemental 16/16 evidence accepted; total 30 evidence checks, not runtime tests. See [native_target_evidence_vii_a2.md](native_target_evidence_vii_a2.md). Product and acceptance contracts set for VII-B; exact scoped hook feasibility and actual set/foreign behavior remain implementation gates. No further broad probe required. No runtime implementation yet.

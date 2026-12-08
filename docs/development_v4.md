@@ -1,6 +1,6 @@
 # EVS development — v4.1.0 to v4.1.1
 
-Current: VII-A1 target evidence accepted (14/14), VII-A2–A5 mechanism review in progress; core implementation not started. See native_target_evidence_vii_a1.md. A targeted native helper supplement precedes final A6 contract. EVS identity approved by maintainer; development branch dev/v3.0.1. See native_research.md for target evidence gate. Existing four repositories remain frozen at shared_baseline.json. No change to their refs, release metadata or DS.
+Current: VII-A native evidence review and product design complete (14/14 + 16/16 evidence checks); VII-B ready for implementation. See native_target_evidence_vii_a1.md, native_target_evidence_vii_a2.md, product_contract.md and acceptance_contract_vii.md. Exact hook and effect feasibility are phase gates; no runtime code or target build yet. Existing four repositories and shared DS remain frozen.
 
 | Phase | Gate |
 | --- | --- |

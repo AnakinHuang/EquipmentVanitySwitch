@@ -1,6 +1,6 @@
 # EVS — Phase VII-A product contract
 
-Status: scope approved by maintainer, exact native contracts and configuration IDs pending. No implementation acceptance.
+Status: maintainer-approved scope; VII-A target evidence accepted, design contract set below for implementation. Exact hook feasibility and functional acceptance remain phase gates.
 
 ## Identity and authority
 
@@ -21,9 +21,9 @@ Equipment & Vanity Switch / 装备与时装切换器 (EVS); internal identity Eq
 | Duplicate/compatibility policy | Native behavior, no EVS balance/dedup engine or repair of foreign code. Preserve native slot validity and original restrictions; prevent duplicate dispatch caused by EVS. Review explicit duplicates and mutually exclusive combinations. |
 | Out of scope | No independent pet, light pet, minion, sentry or special-entity feature. Entities produced by ordinary eligible equipment callbacks are observed as integration side effects, not separately manipulated. |
 
-All effect-granting switches default off; visible vanity default follows native; visibility and effect enablement are independent. ClientSide appearance/UI and ServerSide gameplay policy; singleplayer/server authorization, host/guest changes and unmodded compatibility must be validated. Do not invent client authority or packet protocol before source research. Do not rewrite actual equipment inventory to fake a functional slot. If a required effect category cannot be safely separated, document concrete limitations and obtain a scope decision before implementation; do not fabricate equivalent behavior by subtracting guessed stats.
+All effect-granting switches default off; visible vanity default follows native; visibility and effect enablement are independent. ClientSide appearance/UI and ServerSide gameplay policy; singleplayer/server authorization, host/guest changes and unmodded compatibility must be validated. Follow the owner cosmetic / server policy contract below. Do not rewrite actual equipment inventory to fake a functional slot. If a required effect category cannot be safely separated, document concrete limitations and obtain a scope decision before implementation; do not fabricate equivalent behavior by subtracting guessed stats.
 
-## Proposed two-page layout (not serialized keys)
+## Two-page layout and intended serialized keys
 
 Client: General [i:509], Appearance [i:289], armor/accessory/Mod-slot visibility, appearance compatibility, Status display [i:395] (default-on native status once implemented), Diagnostics [i:3099] (default off). Feature-specific sections and icons to be checked against native assets and DS; omit redundant sections.
 
@@ -32,3 +32,46 @@ Server: General, armor base/effects/set bonuses, accessories and prefix, Mod ite
 ## Shared presentation
 
 Read current DS before implementation; reference MSL dual settings/permissions/statistics, OTC appearance classification/exclusions, SBM native HUD/Status Buff, LMC tooltip/controls. Use own accent for values, gold suffix, localized Status Buff title, cached compact summary with no redundant subtitle/self footer. SBM owns optional external source/warnings; known-provider tooltip capability and status index 4 proposed for integration. LMC read-only panel, safe config discovery, stable V1 schemas planned; V2 joint milestone. Explicit print and normal HUD independent of Debug Mode. No fake stats, API or Buff in scaffold.
+
+
+## VII-A6 — implementation contract (2026-12-08)
+
+These are intended configuration IDs, not implemented or advertised capabilities. Keep the parent/child gates explicit in both languages. All fields use native config, not private serialized duplicate state. Config page names EVSClientConfig (ClientSide), EVSServerConfig (ServerSide). General [i:509], Appearance [i:289], StatusDisplay [i:395], Diagnostics [i:3099]. Feature-specific icons selected from actual target native assets during UI implementation; no guessed IDs. Server options that grant additional effects are gameplay/balance choices, not automatically experimental risk; actual unsafe/experimental paths must use DS warning style or remain unsupported.
+
+| Client ID | Default | Contract |
+| --- | --- | --- |
+| EnableVanityVisibility | true | Master for owner's native/Mod vanity visibility controls and effective hiding; off restores native appearance, retains preferences. |
+| ControlArmorVanity | true | Armor vanity controls and hiding, head/body/legs independent. |
+| ControlAccessoryVanity | true | Native vanity accessory controls and hiding. |
+| ControlModSlotVanity | true | Supported Mod vanity controls and hiding. |
+| ShowStatusBuff | true | Later VII-E native real slot, local only, independent of gameplay switch. |
+| DebugMode | false | Local final Diagnostics, bounded change/fallback summaries in chat and client.log; explicit stats independent. |
+
+Client order: General (master), Appearance (three domain switches), StatusDisplay, Diagnostics. Window layout remains separately stored following MSL/OTC; no external source toggle because EVS is provider not aggregator. Native checkbox per actual slot; no list of individual slots in config. Visible by default, empty-slot preference retained; disabled/unavailable controls do not consume native input. Local appearance controls do not disable rendering of another wearer's synchronized state.
+
+| Server ID | Default | Contract |
+| --- | --- | --- |
+| EnableFunctionalVanity | false | Master, off means zero EVS extra grants; native effects untouched. |
+| EnableArmorBaseStats | false | Direct Item.defense and Item.lifeRegen only, native or Mod armor in matching eligible slot. |
+| EnableArmorSpecialEffects | false | Additional per-piece native special effects, with Mod equip/info callbacks only if EnableModEquipmentEffects. |
+| EnableArmorSetBonuses | false | Extra eligible full vanity triple, native recognition; Mod set callbacks additionally gated by EnableModEquipmentEffects. No fake mixed set. |
+| EnableAccessoryEffects | false | Native accessory equip+functional effect phases (including accessory direct stats), Mod equip/info/accessory callbacks only if EnableModEquipmentEffects. |
+| EnableAccessoryPrefixes | false | Independent native and Mod prefix callbacks via native prefix path; does not depend on accessory effects. |
+| EnableModEquipmentEffects | false | Modifier to enabled armor special, armor set and accessory effect categories. Allows ModItem and GlobalItem equipment callbacks for those extra grants, including GlobalItem on vanilla items; no arbitrary splitting inside a callback. Does not gate Mod prefix effects, native stats, existing normal equipment or ordinary UpdateVanity. |
+| EnableModSlotEffects | false | Independent additional permission for functional grants in supported Mod vanity slots, regardless of item origin. Category/prefix gates still required. |
+| ExcludedArmor | empty | ItemDefinition list, stable identity, no extra grants from listed armor and no extra set containing excluded piece. |
+| ExcludedAccessories | empty | ItemDefinition list, no extra equip/prefix grants from listed accessory. |
+
+Server order: General (master), ArmorEffects (3), AccessoryEffects (2), ModCompatibility (2), Exclusions (2). No extra permission switch that weakens native config authority. LMC must not bypass safe discovery or server permissions; exclusions use native complex controls unless actually supported. Preserve disabled child values and unresolved item definitions. Master/category/slot gates precede all extra effect calls. Visual state never grants or denies gameplay stats; pass effective vanity hide to additional functional path only for actual visual semantics, not invent a stat effect from a cosmetic preference. Some native/Mod accessory callbacks mix hideVisual with other effects; record behavior and retain native semantics rather than force universal visibility-independent callback behavior.
+
+## Native integration and persistence
+
+- Separate visibility subsystem, effect eligibility/dispatch, persistence/networking, diagnostics/statistics and integration; no dependency on four other mods. Start with pure slot keys and policy tests. Target-specific patches validate exact assembly identity, method signature and all required anchors before activation. Install/undo groups atomically for each coherent capability, no partially enabled UI that promises failed appearance. Revert hooks and clear transient state on unload. Avoid arbitrary global detours. No repeated native update or foreign callback on hover.
+- Save per-character hidden-only preferences: 3 loadouts of 10 logical native rows (armor 0..2/accessory 3..9), Mod full slot name plus shared/per-loadout key. Map slot index only at native boundary. Default visible, retain absent Mod keys, validate lengths/types and loadout; version save schema. No inventory, original hide array, equipment loadout or item data rewrites. Apply changes at next native update; no forced whole-player update.
+- Cosmetic sync: owner sends effective current loadout hidden native mask and bounded known Mod slot identities, never arbitrary player identity or item/effect data. Server derives player from sender, validates player/session/slot ownership, sizes/counts/schema, rate-limits and relays only accepted snapshot. Initial join/reconnect/loadout switch/master/domain change and actual preference change trigger snapshot; no per-tick packets. Receiving peers store per-player remote snapshot, clear on disconnect/world/unload; before valid state, use native visible fallback. No remote persistence. Exact packet IDs and native join/send order to be verified during VII-B; no custom stat sync or client request to grant effects. Both-side requirement follows tML loader negotiation; no promise that uninstalled clients can join. ServerSide ModConfig governs extra effects under normal Terraria simulation ownership.
+- Functional additions: ordinary armor 10..12 and accessories 13..19 mapped to native logical counterparts; validate actual slot and item eligibility/difficulty; custom Mod slots that replace base effects only receive supported, explicitly reviewed paths, otherwise no EVS grants. No custom duplicate/equip-veto balancing, no repair of foreign mods; EVS must not dispatch the same logical slot+phase twice. Follow native order and owner checks; exclude before dispatch; maintain normal functional slots unchanged. Other functional-vanity mods: do not automatically stack; identify actual overlapping capability and choose documented no-extra-grant fallback if unsafe. Other visibility mods: conflicting group disabled, not broad unload of foreign hooks.
+- Native set plan and mixed visual limitations in native_target_evidence_vii_a2.md. A required category that cannot be safely supported is an explicit implementation blocker, not a silently omitted option. Final implementation can adjust field names/section placement before first serialization if documented with exact evidence. No balance engine, no independent summon/pet effects.
+
+## Shared integration
+
+Use DS stable five-string rows, copied cached snapshots, requested/effective/unsupported distinct; do not invent row counts yet. Planned EVS Panel Mode index 4, exact reviewed local tooltip capability only after SBM integration audit; EVM/EVS not currently admitted by existing SBM known-provider palette/tooltip mapping. Future scoped joint change adds EVS accent/identity and native tooltip admission, never a broad whitelist. LMC read-only attachment and safe scalar configs under native authority; standalone HUD and native status remain independent. Public V1 schema frozen in VII-E, V2 only joint. Official icons later from fixed masters. Canonical four-mod DS remains unmodified until planned five-mod reconciliation.

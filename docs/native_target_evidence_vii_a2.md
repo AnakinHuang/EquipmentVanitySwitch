@@ -1,0 +1,38 @@
+# VII-A2 — Supplemental target evidence and mechanism decisions
+
+2026-12-08. Read-only installed binary evidence; no runtime implementation or functional acceptance.
+
+## Evidence
+
+- Archive run_20261208_153207_489286.zip, SHA256 26680064e8b5ea998ad82678577f5bbed05648f7edbe1b5c7f8f24a8845f1fc9; CRC good.
+- Report 15:32:07.489804 +08:00, PASS, 16/16 coverage, exit 0, stderr empty. native_helpers_il.txt 1,175,544 bytes, 44 METHOD records, SHA256 f4e23c2007590998bc77f7b4fe028cdc5c649be4a93ea137e5534c5ae3cc06c0 matches report. Prior A1 archive reopened, CRC/IL hash verified: 14/14, 2,786,185 bytes. Total 3,961,729 bytes, 30 evidence checks; not 30 feature tests.
+- Same installed target SHA256 a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141, MVID 8805824b-0d0b-4ae4-a8c3-1512ad3fe91c, Cecil 0.11.6. No further local probe needed for current research scope. Do not infer exhaustive foreign draw/callback coverage from inventory flags.
+
+## Confirmed supplemental mechanisms
+
+| Method / token | Actual evidence | Implementation consequence |
+| --- | --- | --- |
+| UpdateEquips_CanItemGrantBenefits 0x0a10 | 0..2 test head/body/leg slot >=0; 3..9 test accessory; other indices return true | Check logical functional counterpart, not vanity index. Also enforce actual usable slot, air, difficulty and relevant functional category. |
+| IsItemSlotUnlockedAndUsable 0x0a09 (A1) | 8/18 extraAccessory with expert requirement; 9/19 master requirement | No grants from locked slot even if populated; check real vanity and logical functional counterpart. |
+| RefreshInfoAccsFromItemType 0x0a0c/0x0a0d | Item overload calls integer native helper then ItemLoader.UpdateInfoAccessory at IL_000e | Mod callback gate must cover information callbacks as well as UpdateEquip/UpdateAccessory. Mechanical helper 0x0a0e also remains native special/accessory phase. |
+| ApplyArmorSoundAndDustChanges 0x0b03 | Direct functional armor reads at IL_0000–0029; vanity 10/11/12 override at IL_002a–0089; werewolf, boneArmor, frostArmor afterward | Guard vanity contributions here in addition to PlayerFrame; preserve transformations and functional source. Never call this helper a second time for extra armor sets. |
+| UpdateArmorLights 0x0aab | Reads head/body/legs; called before PlayerFrame in Player.Update | Keep native gameplay lighting ordering. Do not move visual head/body/legs writes earlier. |
+| UpdateBootVisualEffects 0x0aec | Writes vanityRocketBoots | Suppress hidden vanity boot appearance at its contribution, not actual rocketBoots or flight stats. |
+| UpdateFishingBobber 0x0aeb | Writes overrideFishingBobber for 5139..5146 | Preserve native fishing-bobber behavior; it is not player equipment appearance in EVS scope. |
+| ApplyMusicBox 0x0a1e | Type dispatch, ApplyEquipVanity owner guard | Preserve music box behavior and original owner guard. Avoid duplicate invocation when adding functional effects. |
+| DoBootsEffect 0x0a15, DoEyebrellaRainEffect 0x0a1a, SpawnHallucination 0x0a14 | Native tile/visual/entity side effects; hallucination owner guard | Do not treat all effects as pure stats. Preserve native world/owner conditions; don't introduce companion management. |
+| CurrentPlayerOverride 0x500c/0x500d | Saves previous static current-player reference, restores it on Dispose | Use existing native player context. Any EVS extra context must be scoped and cleared in finally; never assume Main.LocalPlayer for remote slot lookup. |
+| CombinedHooks.PlayerFrameEffects 0x1bc4 | PlayerLoader.FrameEffects then EquipLoader.EquipFrameEffects | Keep original dispatch once. No repeat foreign frame callback. |
+| PlayerDrawLayers.GetHatStacks 0x4bb3 | Counts functional slot 0 then vanity slot 10 at IL_0052–00a2; caps sum at 2 | Guard hidden vanity head contribution in this helper; do not mutate armor array. HeadOnlySetup 0x4b71 and other inspected layers consume computed appearance. Direct reads exist, so PlayerFrame alone is insufficient. |
+
+ApplyEquipVanity (A1 0x0a19) includes wing appearance, forced transformations, monolith shaders, CanSeeInvisibleBlocks, drone vision, tile flame effects, music, boot visuals, fishing bobber and foreign UpdateVanity. For VII-B separate reviewed character appearance contributions (wings, transformation appearance where separable, boots, armor dye/hat stack/sound/dust) from existing unrelated vanilla behavior (music, bobber, tile effects, world shader/reveal). Preserve mixed native gameplay paths rather than silently remove effects. Foreign UpdateVanity is opaque: do not globally disable, replay or rewrite it; record residual visuals when it independently overrides the selected appearance. A slot-specific adapter requires actual evidence. No claim that every foreign visual can be hidden.
+
+## Functional split and set strategy
+
+Use native eligibility and original item identity. GrantArmorBenefits has independent contiguous defense/lifeRegen writes IL_007b–00a0, native special paths on both sides, nested Info callback and UpdateEquip tail. The source-compatible strategy to investigate in VII-C/D is a narrow, target-verified scoped gate around these regions, or a validated parameterized copy of only the required native branch body if public methods cannot be safely separated. Do not subtract guessed stats. Preserve functional call path when scope absent. Scope is player + real vanity item + actual slot + phase; prohibit nested accidental EVS grants. Prefix is separate including PrefixLoader; ModItem/GlobalItem gates are for added equipment and set callbacks, not arbitrary code inside a callback. ApplyEquipFunctional has native visual and world/owner side effects, so prove actual appearance result and avoid second music/bobber/boot contribution. No second ApplyEquipVanity invocation.
+
+Additional vanilla set: A1 UpdateArmorSets 0x0a1f has a native body beginning with setBonus reset, all actual armor array reads in its final ItemLoader call (IL_1d32/3a/42); native body also calls ArmorSetDye, AddBuff and NewProjectile. Investigate parameterized native set recognition using eligible vanity equip IDs and a separate extra set description, not swapping armor or replaying full UpdateArmorSets. Native functional pass remains once, ApplyArmorSoundAndDustChanges remains once, extra native dispatch only after reviewed recognition/control-flow and side-effect checks. ItemLoader.UpdateArmorSet 0x1ef8 takes an explicit triple, checks each ModItem and GlobalItem set predicate then dispatches callbacks. This is the candidate public path for extra mod set, but callback may read actual inventory; don't fake it. Identical or mutually exclusive sets retain native sequential effect semantics, no custom balancing. A full eligible nonexcluded vanity triple is required; don't form mixed functional+vanity set. No universal second-set guarantee until VII-D verifies recognition, state assignment, native side effects and actual mods. If separation cannot meet the contract, stop that subfeature and report scope conflict, not a misleading switch.
+
+## Disposition
+
+VII-A native research evidence accepted. Product scope, proposed field IDs, authority, phase gates and test plan finalized in product_contract.md and acceptance_contract_vii.md. The implementation choice for native set body, precise IL patches and mixed visual/foreign callbacks remains a phase-specific engineering gate, not missing evidence or permission to overclaim. Proceed to VII-B using exact target identity and independently guarded/transactional hook groups. No more broad probes, no game test at this document-only step, no runtime code, no other repository/DS changes.
