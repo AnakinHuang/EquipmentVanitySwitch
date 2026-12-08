@@ -40,7 +40,9 @@ def check(root, allow_unbootstrapped=False, final=False):
     proj = ET.parse(root / "EquipmentVanitySwitch.csproj").getroot()
     require(proj.find("Import").get("Project") == "..\\tModLoader.targets", "Native project import")
     cs = (root / "EquipmentVanitySwitch.cs").read_text(encoding="utf-8")
-    require("GetServerConfigGuestEditV1" in cs and "GetStatisticsRowsV1" not in cs, "Scoped authority capability only")
+    require(all(name in cs for name in ("GetServerConfigGuestEditV1", "GetStatisticsApiVersion",
+            "GetStatisticsRowsV1", "GetHudApiVersion", "GetHudSurfaceIdsV1", "GetHudStateV1")),
+            "Scoped authority capability and statistics/HUD V1")
     client = (root / "Common/EVSClientConfig.cs").read_text(encoding="utf-8")
     server = (root / "Common/EVSServerConfig.cs").read_text(encoding="utf-8")
     welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")
