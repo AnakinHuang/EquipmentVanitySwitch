@@ -204,22 +204,54 @@ internal static class ArmorVanityHooks
         cursor.Remove();
     }
 
-    private delegate int HatType(int original, ref PlayerDrawSet info);
+    private delegate bool HatMismatch(int original, int requested, ref PlayerDrawSet info);
+
+    private static bool HatLocalRead(Instruction read, int index, string field) =>
+        read?.OpCode == OpCodes.Ldfld && Field(read, "Terraria.Item", field) &&
+        read.Previous?.OpCode == OpCodes.Ldelem_Ref &&
+        Local(read.Previous.Previous) == index &&
+        read.Previous.Previous.Previous?.OpCode == OpCodes.Ldfld &&
+        Field(read.Previous.Previous.Previous, "Terraria.Player", "armor") &&
+        read.Previous.Previous.Previous.Previous?.OpCode == OpCodes.Ldfld &&
+        Field(read.Previous.Previous.Previous.Previous, "Terraria.DataStructures.PlayerDrawSet", "drawPlayer") &&
+        read.Previous.Previous.Previous.Previous.Previous?.OpCode == OpCodes.Ldarg_0;
+
     private static void EditHatStacks(ILContext il)
     {
+        // Actual target 0x4bb3: V_1=0 functional head, then V_1=10
+        // vanity head. Both paths use ldloc, not literal array indices.
+        // Keep native null/stack/cap checks and the functional path intact.
         Instruction[] body = il.Body.Instructions.ToArray();
-        Instruction read = One(body.Where(i => i.OpCode == OpCodes.Ldfld &&
-            Field(i, "Terraria.Item", "type") && ArmorElement(i.Previous, 10) &&
-            Field(i.Previous.Previous.Previous.Previous, "Terraria.DataStructures.PlayerDrawSet", "drawPlayer"))
-            .ToArray(), "Native vanity hat type");
-        Require(read.Next?.OpCode == OpCodes.Ldarg_1 &&
-            (read.Next.Next?.OpCode == OpCodes.Bne_Un || read.Next.Next?.OpCode == OpCodes.Bne_Un_S),
-            "Native hat type comparison");
+        Instruction vanityStore = One(body.Where(i => StoreLocal(i) >= 0 &&
+            Int(i.Previous, 10)).ToArray(), "Native vanity hat index assignment");
+        int index = StoreLocal(vanityStore), split = Array.IndexOf(body, vanityStore);
+        Require(il.Body.Variables[index].VariableType.FullName == "System.Int32" &&
+            body.Count(i => StoreLocal(i) == index) == 2 &&
+            body.Take(split).Count(i => StoreLocal(i) == index && Int(i.Previous, 0)) == 1,
+            "Native functional/vanity hat index lifetime");
+        Instruction functionalRead = One(body.Take(split).Where(i => HatLocalRead(i, index, "type")).ToArray(),
+            "Native functional hat type");
+        Instruction read = One(body.Skip(split + 1).Where(i => HatLocalRead(i, index, "type")).ToArray(),
+            "Native vanity hat type");
+        Instruction branch = read.Next?.Next, functionalBranch = functionalRead.Next?.Next;
+        Instruction target = Target(branch);
+        Require(read.Next?.OpCode == OpCodes.Ldarg_1 && functionalRead.Next?.OpCode == OpCodes.Ldarg_1 &&
+            branch != null && (branch.OpCode == OpCodes.Bne_Un || branch.OpCode == OpCodes.Bne_Un_S) &&
+            functionalBranch != null && (functionalBranch.OpCode == OpCodes.Bne_Un || functionalBranch.OpCode == OpCodes.Bne_Un_S) &&
+            Target(functionalBranch) == vanityStore.Previous && target != null &&
+            Array.IndexOf(body, target) > Array.IndexOf(body, branch) &&
+            body.Skip(Array.IndexOf(body, branch) + 1).Take(Array.IndexOf(body, target) - Array.IndexOf(body, branch) - 1)
+                .Count(i => HatLocalRead(i, index, "stack")) == 2,
+            "Native hat comparison and stack contribution branches");
+        // Stack contains original type and requested type. Replace only
+        // the vanity mismatch comparison with equivalent bool plus hide
+        // predicate; keep its original native exit target.
         var c = new ILCursor(il);
-        c.Goto(read, MoveType.After);
+        c.Goto(branch, MoveType.AfterLabel);
         c.Emit(OpCodes.Ldarg_0);
-        c.EmitDelegate<HatType>((int original, ref PlayerDrawSet info) =>
-            VanityVisibilityRuntime.ShouldHideArmor(info.drawPlayer, 10) ? 0 : original);
+        c.EmitDelegate<HatMismatch>((int original, int requested, ref PlayerDrawSet info) =>
+            original != requested || VanityVisibilityRuntime.ShouldHideArmor(info.drawPlayer, 10));
+        branch.OpCode = OpCodes.Brtrue;
     }
 
     // A1 identifies the original locals; confirm their types AND actual

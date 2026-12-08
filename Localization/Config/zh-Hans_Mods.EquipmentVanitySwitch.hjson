@@ -3,23 +3,27 @@ DisplayName: "[c/F29AAE:Equipment & Vanity] [c/E3C989:Switch] [c/F29AAE:装备�
 Configs: {
 	EVSClientConfig: {
 		DisplayName: 本地设置
-		Headers.General: "[i:509] 常规设置"
+
+		Headers: {
+			General: "[i:509] 常规设置"
+			Appearance: "[i:289] 外观"
+		}
 
 		ShowWelcomeMessage: {
 			Label: 显示欢迎语
-			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
+			Tooltip: 默认开启；进入世界后短暂延迟显示简短操作指南，独立于调试模式。
 		}
+
 		EnableVanityVisibility: {
 			Label: 启用时装可见性控制
 			Tooltip: 默认开启；关闭后恢复原生外观并保留已保存的可见性偏好。控制功能需要受支持的原生 Hook。
 		}
 
-		Headers.Appearance: "[i:289] 外观"
-
 		ControlArmorVanity: {
 			Label: 控制盔甲时装可见性
 			Tooltip: 默认开启；在受支持的头部、身体和腿部时装栏显示独立可见性按钮。关闭后恢复原生盔甲时装外观，不清除偏好。
 		}
+
 		ControlAccessoryVanity: {
 			Label: 控制饰品时装可见性
 			Tooltip: 默认开启；控制可用的七个原版饰品时装栏，未解锁或禁用栏位保留原生行为。
@@ -47,9 +51,7 @@ Welcome: {
 	Greeting: 欢迎使用！
 	ArmorVisibility: 左键点击盔甲时装可见性按钮以隐藏或显示时装
 	AccessoryVisibility: 左键点击饰品时装可见性按钮以隐藏或显示饰品
-	Separator: ；
 	Settings: 在模组设置中调整选项
-	End: 。
 }
 
 Authority.HostOnly: 仅房主可执行此服务端设置修改。

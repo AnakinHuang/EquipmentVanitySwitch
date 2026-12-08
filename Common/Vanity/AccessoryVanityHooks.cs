@@ -132,9 +132,15 @@ internal static class AccessoryVanityHooks
         aggregate = -1;
         Instruction branch = call.Next, first = branch?.Next, second = first?.Next,
             third = second?.Next, fourth = third?.Next;
+        // Functional false branch goes directly to the next predicate;
+        // vanity false branch joins after an explicit unconditional jump
+        // from the true path (actual target IL_0046 -> IL_008c).
+        Instruction next = fourth?.Next, join = Target(branch);
+        bool sameJoin = next != null && join != null && (join == next ||
+            ((next.OpCode == OpCodes.Br || next.OpCode == OpCodes.Br_S) && Target(next) == join));
         Require(branch != null && (branch.OpCode == OpCodes.Brfalse || branch.OpCode == OpCodes.Brfalse_S) &&
             Int(first, 1) && Int(third, 1) && StoreLocal(second) >= 0 && StoreLocal(fourth) >= 0 &&
-            Target(branch) == fourth.Next, "Native shared-slot conflict branch changed");
+            sameJoin, "Native shared-slot conflict branch changed");
         aggregate = StoreLocal(second);
         return StoreLocal(fourth);
     }

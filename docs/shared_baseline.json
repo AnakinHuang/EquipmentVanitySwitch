@@ -1,13 +1,13 @@
 {
   "source_repository": "AnakinHuang/SummonBuffManager",
-  "source_commit": "2027e1549d0adbd801760eb986917fc1757c10a1",
+  "source_commit": "420a5c98ebb6f8c9b0a4a23a586828d75c19b846",
   "collection_milestone": "4.1.0",
   "release_target": "4.1.1",
   "files": {
-    "docs/development_standard.md": "b3524bf71b317dd1cb01977d52721b456a51c1da",
+    "docs/development_standard.md": "bb44a5a4169db51e84777de6c921580abab328ca",
     "docs/normalize_text.py": "bab6e36e4f632d4d8894b110092c28bab8547c48",
     "docs/test_normalize_text.py": "4ffcafc3e25617039cee41f47e3b0b62dbadd8ed",
-    "docs/sync_development_standard.py": "16b7987663db24c51b954c05f22e9c6177259642",
+    "docs/sync_development_standard.py": "642eb9832388b63ebcc5682a3c5d4e3560a484c6",
     "docs/development_standard_history_2026_12_07.md": "3bb157ce5bb47d40a72cae9536546882232016f9"
   },
   "siblings": [
@@ -18,7 +18,7 @@
     "OpacityTransparencyController"
   ],
   "references": {
-    "SummonBuffManager": "2027e1549d0adbd801760eb986917fc1757c10a1",
+    "SummonBuffManager": "420a5c98ebb6f8c9b0a4a23a586828d75c19b846",
     "MovementSpeedLimiter": "58b334b04619a667abcc471fc1235891a548d506",
     "LiveModConfig": "60743c9e0f04ec4dca0007fc04d25f381f5f5ec3",
     "OpacityTransparencyController": "7718ee2b0408d98b4a1ebdf3d55f463325ecc033"

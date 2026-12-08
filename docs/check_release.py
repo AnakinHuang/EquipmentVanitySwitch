@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "b3524bf71b317dd1cb01977d52721b456a51c1da"
+DS_PIN = "bb44a5a4169db51e84777de6c921580abab328ca"
 
 
 def check(root, allow_unbootstrapped=False, final=False):
@@ -61,8 +61,9 @@ def check(root, allow_unbootstrapped=False, final=False):
             "Armor visibility defaults")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
-        require(all(key in data for key in ("Headers.Appearance:", "EnableVanityVisibility:", "ControlArmorVanity:",
-                "ArmorVisibility:", "VanityVisibility:")), "Armor visibility localization " + lang)
+        require(all(key in data for key in ("EnableVanityVisibility:", "ControlArmorVanity:",
+                "ArmorVisibility:", "VanityVisibility:")) and
+            ("Headers.Appearance:" in data or re.search(r"(?m)^\s*Appearance:\s*\"\[i:289\]", data)), "Armor visibility localization " + lang)
     require((root / "Common/Vanity/AccessoryVanityHooks.cs").is_file() and
             (root / "Common/Vanity/NativeVanityDye.cs").is_file() and
             "ControlAccessoryVanity = true" in client and "ControlModSlotVanity = true" in client,
@@ -74,6 +75,13 @@ def check(root, allow_unbootstrapped=False, final=False):
     require((root / "Common/Vanity/VanityCosmeticSnapshot.cs").is_file() and
             (root / "Common/Vanity/VanityCosmeticSync.cs").is_file() and "HandlePacket" in cs,
             "VII-B3c bounded owner cosmetic protocol candidate")
+    armor = (root / "Common/Vanity/ArmorVanityHooks.cs").read_text(encoding="utf-8")
+    accessory = (root / "Common/Vanity/AccessoryVanityHooks.cs").read_text(encoding="utf-8")
+    require("HatLocalRead" in armor and "Native functional/vanity hat index lifetime" in armor and
+            "branch.OpCode = OpCodes.Brtrue" in armor and "Target(next) == join" in accessory,
+            "VII-B3-r1 local-index hat and shared conflict join repair")
+    require("WelcomeDelayTicks = 30" in welcome and "PlayerDisconnect()" in welcome and
+            "[c/AAAAAA:- v" in welcome and "WelcomeLifecycle" in welcome, "Delayed multiline welcome")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

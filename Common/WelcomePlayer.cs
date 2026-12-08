@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -10,16 +11,56 @@ namespace EquipmentVanitySwitch.Common;
 internal sealed class WelcomePlayer : ModPlayer
 {
     private static string L(string key) => Language.GetTextValue("Mods.EquipmentVanitySwitch.Welcome." + key);
+    private const int WelcomeDelayTicks = 30;
+    private int pendingTicks;
+    private static WelcomePlayer pendingOwner;
+
+    internal static void ClearPending()
+    {
+        if (pendingOwner != null) pendingOwner.pendingTicks = 0;
+        pendingOwner = null;
+    }
 
     public override void OnEnterWorld()
     {
-        if (Main.dedServ || Main.netMode == NetmodeID.Server || Player.whoAmI != Main.myPlayer ||
-            !ModContent.GetInstance<EVSClientConfig>().ShowWelcomeMessage)
+        if (Main.dedServ || Main.netMode == NetmodeID.Server || Player.whoAmI != Main.myPlayer)
             return;
-        string hint = VanityVisibilityRuntime.ArmorControlsAvailable(Player)
-            ? L("ArmorVisibility") + L("Separator") : "";
-        if (VanityVisibilityRuntime.AccessoryControlsAvailable(Player))
-            hint += L("AccessoryVisibility") + L("Separator");
-        Main.NewText($"{L("Title")} v{Mod.Version} · {L("Greeting")}{hint}{L("Settings")}{L("End")}", Color.White);
+        ClearPending();
+        if (!ModContent.GetInstance<EVSClientConfig>().ShowWelcomeMessage) return;
+        pendingOwner = this;
+        pendingTicks = WelcomeDelayTicks;
     }
+
+    public override void PlayerDisconnect()
+    {
+        if (ReferenceEquals(pendingOwner, this)) ClearPending();
+    }
+
+    public override void PostUpdate()
+    {
+        if (pendingTicks <= 0 || !ReferenceEquals(pendingOwner, this)) return;
+        if (Main.dedServ || Main.gameMenu || Main.netMode == NetmodeID.Server ||
+            Player.whoAmI != Main.myPlayer || !Player.active || !ReferenceEquals(Player, Main.LocalPlayer) ||
+            !ModContent.GetInstance<EVSClientConfig>().ShowWelcomeMessage)
+        {
+            ClearPending();
+            return;
+        }
+        if (--pendingTicks != 0) return;
+        ClearPending();
+        var hints = new List<string>();
+        if (VanityVisibilityRuntime.ArmorControlsAvailable(Player))
+            hints.Add(L("ArmorVisibility"));
+        if (VanityVisibilityRuntime.AccessoryControlsAvailable(Player))
+            hints.Add(L("AccessoryVisibility"));
+        hints.Add(L("Settings"));
+        Main.NewText($"{L("Title")} [c/AAAAAA:- v{Mod.Version}]\n{L("Greeting")}\n{string.Join("\n", hints)}",
+            new Color(242, 154, 174));
+    }
+}
+
+internal sealed class WelcomeLifecycle : ModSystem
+{
+    public override void OnWorldUnload() => WelcomePlayer.ClearPending();
+    public override void Unload() => WelcomePlayer.ClearPending();
 }

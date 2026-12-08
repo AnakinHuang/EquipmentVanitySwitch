@@ -3,23 +3,27 @@ DisplayName: "[c/F29AAE:Equipment & Vanity] [c/E3C989:Switch] [c/F29AAE:装备�
 Configs: {
 	EVSClientConfig: {
 		DisplayName: Local Settings
-		Headers.General: "[i:509] General"
+
+		Headers: {
+			General: "[i:509] General"
+			Appearance: "[i:289] Appearance"
+		}
 
 		ShowWelcomeMessage: {
 			Label: Show welcome message
-			Tooltip: Default on. Show a short entry guide on entering a world, independently of Debug Mode.
+			Tooltip: Default on. Show a short entry guide shortly after entering a world, independently of Debug Mode.
 		}
+
 		EnableVanityVisibility: {
 			Label: Enable vanity visibility controls
 			Tooltip: Default on. Off restores native appearance and retains your saved visibility preferences. Controls require supported native hooks.
 		}
 
-		Headers.Appearance: "[i:289] Appearance"
-
 		ControlArmorVanity: {
 			Label: Control armor vanity visibility
 			Tooltip: Default on. Show independent visibility buttons for head, body and leg vanity slots when supported. Off restores native armor vanity appearance without erasing preferences.
 		}
+
 		ControlAccessoryVanity: {
 			Label: Control accessory vanity visibility
 			Tooltip: Default on. Control the seven native accessory vanity rows when eligible; disabled or locked rows retain native behavior.
@@ -44,12 +48,10 @@ Configs: {
 
 Welcome: {
 	Title: "[c/F29AAE:［EVS］ Equipment & Vanity] [c/E3C989:Switch]"
-	Greeting: "Welcome! "
+	Greeting: Welcome!
 	ArmorVisibility: Click armor vanity visibility buttons to hide or show armor
 	AccessoryVisibility: Click accessory vanity visibility buttons to hide or show accessories
-	Separator: "; "
 	Settings: Adjust options in Mod Configuration
-	End: .
 }
 
 Authority.HostOnly: Only the host may make this server configuration change.
