@@ -139,13 +139,13 @@ internal static class FunctionalAccessoryRuntime
             }
 
             if (!player.TryGetModPlayer(out ModAccessorySlotPlayer slots) ||
-                slots.SlotCount < slots.LoadedSlotCount || slots.exAccessorySlot == null ||
-                slots.exAccessorySlot.Length != 2L * slots.SlotCount) return;
+                slots.LoadedSlotCount < 0 || slots.SlotCount < slots.LoadedSlotCount) return;
             var loader = LoaderManager.Get<AccessorySlotLoader>();
             for (int type = 0; type < slots.LoadedSlotCount; type++)
             {
                 var nativeSlot = loader.Get(type, player);
-                if (nativeSlot == null) return;
+                if (!Context(player) || nativeSlot == null || nativeSlot.Type != type ||
+                    !ReferenceEquals(nativeSlot.ModSlotPlayer, slots)) return;
                 // Unknown custom functional implementation may grant
                 // effects without using any of the observed native calls.
                 // Preserve it; do not assume complete conflict occupancy.
@@ -156,10 +156,13 @@ internal static class FunctionalAccessoryRuntime
                 }
                 if (!captureOptions.ModSlots) continue;
                 int index = type + slots.SlotCount;
-                Item item = slots.exAccessorySlot[index];
-                if (item == null || item.IsAir) continue;
+                // The public nonvirtual accessor reads the actual wearer's native storage.
+                // Do not access the internal array or substitute a local player.
+                Item item = nativeSlot.VanityItem;
+                if (item == null) return;
+                if (item.IsAir) continue;
                 if (!NativeVanitySlotIdentity.TryModVanity(player, index, out var slot, out var key) ||
-                    !ReferenceEquals(slot.VanityItem, item)) return;
+                    !ReferenceEquals(slot, nativeSlot) || !ReferenceEquals(slot.VanityItem, item)) return;
                 bool supportedSlot = BaseEffects(slot);
                 bool unlocked = supportedSlot && loader.ModdedIsSpecificItemSlotUnlockedAndUsable(type, player, true);
                 candidates.Add(new(key, type, NativeAccessoryEligibility.Describe(item),
