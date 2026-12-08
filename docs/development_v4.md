@@ -7,7 +7,7 @@ Current: VII-A native evidence review and product design complete (14/14 + 16/16
 | VII-A | Native mechanisms, product contracts, exact target evidence, independent switches, persistence and authority; finalize configuration keys and acceptance before coding. |
 | VII-B | Native per-slot vanity visibility, dyes, loadouts, native/mod slot UI and restoration. |
 | VII-C | Functional vanity accessories/prefix, eligible slots, exclusions and permissions. |
-| VII-D | Armor base/special/set effects and Mod item/slot compatibility. No standalone companions. |
+| VII-D | Antisocial-style native dual armor: independent vanity piece grants plus a second native Player.UpdateArmorSets pass; retain EVS base/special switches, exclusions, Mod callback gate and diagnostics. No standalone companions. |
 | VII-E | Stats/HUD/Debug, Status Buff, SBM/LMC optional integration, bilingual config and API V1. |
 | VII-F | Pinned automated checks, target Build + Reload and controlled manual/compatibility evidence. |
 | VII-G | Source and cross-series review, evidence reconciliation and scoped core freeze. |

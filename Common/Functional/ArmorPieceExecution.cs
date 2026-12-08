@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
-// Scoped to the actual wearer and actual item. No scope for ordinary
-// equipment; no stat subtraction, clone, replay or retry.
+// Scoped to the actual wearer and actual item. Ordinary equipment remains
+// untouched; duplicate item types across functional and vanity rows are allowed.
 internal static class ArmorPieceExecution<TPlayer, TItem> where TPlayer : class where TItem : class
 {
     [ThreadStatic] private static bool running, enteredNative;
@@ -23,8 +23,6 @@ internal static class ArmorPieceExecution<TPlayer, TItem> where TPlayer : class 
     internal static bool SkipModCallbacks(TPlayer player, TItem current) =>
         IsScoped(player, current) && (grants & ArmorGrant.ModCallbacks) == 0;
 
-    // Called once at the native GrantArmorBenefits entry. An unexpected
-    // same-item direct callback recursion must not repeat the entered grant.
     internal static bool SuppressRepeatedEntry(TPlayer player, TItem current)
     {
         if (!IsScoped(player, current)) return false;
@@ -57,8 +55,6 @@ internal static class ArmorPieceExecution<TPlayer, TItem> where TPlayer : class 
                 if (row.Grants == ArmorGrant.None) continue;
                 if (!c.Item.Matches(i) || !c.Unlocked || !c.DifficultyAllowed || c.Excluded)
                     return AccessoryExecutionResult.InvalidPlan;
-                foreach (var prior in accepted)
-                    if (c.Item.Conflicts(prior.Candidate.Item)) return AccessoryExecutionResult.InvalidPlan;
                 accepted.Add(row);
             }
             foreach (var row in accepted)

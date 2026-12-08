@@ -81,22 +81,22 @@ Configs: {
 
 		EnableArmorSetBonuses: {
 			Label: Enable vanity armor set bonuses
-			Tooltip: Default off. Requires functional vanity and a complete independently eligible head/body/legs vanity triple; independent of piece effects. Uses reviewed native set groups and recognized Mod set callbacks. Ordinary sets take priority over shared or conflicting rewards. Mod callbacks require Mod equipment effects. Unsupported target or provider behavior may prevent extra grants.
+			Tooltip: Default off. Requires functional vanity. After the ordinary armor-set pass, EVS swaps the vanity armor triple into the functional rows and runs the native armor-set method again. Independent of per-piece base/special grants and head/body/legs piece permissions. Native predicates decide which partial or complete sets qualify; EVS does not deduplicate identical sets or shared rewards. Explicit armor exclusions and Antisocial SocialArmor ownership are respected. Mod callbacks require Mod equipment effects.
 		}
 
 		AllowVanityHead: {
 			Label: Allow head armor effects
-			Tooltip: Default on. Off prevents EVS extra piece and set eligibility from the head vanity slot without changing appearance or ordinary gear.
+			Tooltip: Default on. Off prevents EVS extra piece grants for the head vanity slot. It does not disable the independent native set-bonus pass controlled by EnableArmorSetBonuses. Appearance and ordinary gear are unchanged.
 		}
 
 		AllowVanityBody: {
 			Label: Allow body armor effects
-			Tooltip: Default on. Off prevents EVS extra piece and set eligibility from the body vanity slot without changing appearance or ordinary gear.
+			Tooltip: Default on. Off prevents EVS extra piece grants for the body vanity slot. It does not disable the independent native set-bonus pass controlled by EnableArmorSetBonuses. Appearance and ordinary gear are unchanged.
 		}
 
 		AllowVanityLegs: {
 			Label: Allow leg armor effects
-			Tooltip: Default on. Off prevents EVS extra piece and set eligibility from the leg vanity slot without changing appearance or ordinary gear.
+			Tooltip: Default on. Off prevents EVS extra piece grants for the leg vanity slot. It does not disable the independent native set-bonus pass controlled by EnableArmorSetBonuses. Appearance and ordinary gear are unchanged.
 		}
 
 		EnableAccessoryEffects: {
@@ -245,9 +245,9 @@ Statistics: {
 	BodyGranted: Body piece granted
 	LegsGranted: Leg piece granted
 	SetRequested: Set bonuses requested
-	Qualified: Complete triple qualified
-	NativeSet: Completed native set groups
-	ModSet: Completed Mod set callbacks
+	Qualified: Extra native set pass executed
+	NativeSet: Extra native set passes
+	ModSet: Extra Mod loader passes
 	Description: Extra native set description
 	RequestedTip: "Accepted configuration or local preference, not proof of a grant."
 	LoadoutTip: "Current native loadout, one-based."
@@ -258,8 +258,8 @@ Statistics: {
 	PhaseTip: "Completed native grant phases, not number of items."
 	OccupiedTip: "Observed ordinary and foreign occupancy before EVS grants."
 	DeniedTip: "Nonempty evaluated candidates only; skipped/unobserved domains are not counted."
-	QualifiedTip: "Complete independently eligible vanity triple, not proof of a recognized set."
-	SetTip: "Completed extra native groups or Mod callbacks, not measured stat deltas."
+	QualifiedTip: "Whether EVS completed the second native armor-set pass; native set predicates still decide whether a bonus applies."
+	SetTip: "Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts."
 	DescriptionTip: "Captured native extra description, shortened for V1; ordinary set text is unchanged."
 }
 

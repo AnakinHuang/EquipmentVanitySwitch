@@ -1,31 +1,47 @@
 # Equipment & Vanity Switch 装备与时装切换器 (EVS)
 
-Part of Anakin's QoL Collection · v4.1.0 development milestone · Phase VII-A.
+Part of Anakin's QoL Collection · v4.1.1 development candidate.
 
-**Development scaffold, not a playable feature release.** No equipment effects, visibility hooks, config settings, HUD, buffs, packets, or public API are implemented yet. The project version 0.1.0 denotes the seed only; final series release target is v4.1.1 Stable. Do not publish this package.
+**Equipment & Vanity Switch extends Terraria's native equipment and vanity systems.** Its goal is to make vanity equipment a genuinely functional second equipment set while preserving the original equipment set and native game behavior.
 
-## Development checkout / 开发环境
+EVS builds on the established dual-equipment concept demonstrated by [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), independently implementing and expanding it for the broader EVS feature set. EVS independently implements and expands that concept with a broader equipment-management feature set:
 
-The repository includes the exact shared DS and tools. Clone directly into ModSources as EquipmentVanitySwitch. The original manual upload on main is historical; development is on dev/v3.0.1.
+- **Dual functional armor:** vanity armor can grant piece effects and a second native armor-set evaluation, alongside the ordinary armor set.
+- **Functional vanity accessories:** additional native and supported Mod vanity accessory slots can grant configured equipment and prefix effects.
+- **Independent appearance controls:** per-slot armor, accessory and Mod-slot vanity visibility controls.
+- **Effect controls and exclusions:** separate armor base/special/set switches, accessory effect/prefix switches, category permissions and item exclusions.
+- **Effective slot management:** native and Mod accessory limits, unlimited mode, wing/shoe eligibility and server-side authority.
+- **Statistics and HUD:** live equipment observations, a standalone statistics window and a native Status Buff entry point.
+- **Series integration:** optional Summon & Buff Manager (SBM) and Live Mod Config (LMC) integration.
+- **Engineering and localization:** bilingual configuration, bounded Debug diagnostics, automated policy tests and shared development standards.
+
+EVS is not a source-code copy of Antisocial. It is an independently developed Mod with a wider scope, configuration model, user interface, diagnostics and collection integrations.
+
+## Development status
+
+The v4.1.1 candidate is under focused D2 architecture replacement and consolidated runtime acceptance. The current feature branch is not a final release; do not treat its current commit as Workshop publication authorization.
+
+## Development checkout
+
+The project requires the sibling `tModLoader.targets` file supplied by tModLoader. To inspect the current implementation candidate:
 
 ```powershell
 $mods = "$env:USERPROFILE\Documents\My Games\Terraria\tModLoader\ModSources"
 cd $mods
-git clone --branch dev/v3.0.1 https://github.com/AnakinHuang/EquipmentVanitySwitch.git
+git clone --branch feature/v4.1.1-antisocial-style-equipment https://github.com/AnakinHuang/EquipmentVanitySwitch.git
 cd EquipmentVanitySwitch
 python docs/check_release.py
 python docs/test_bootstrap_shared.py
 python docs/test_normalize_text.py
 ```
 
-The project requires the sibling tModLoader.targets provided by tML. Build + Reload is not required for the read-only research phase; target compilation is not claimed. Official icons, config classes and feature code follow native design review. The --final check deliberately rejects this scaffold. The DS is the unchanged four-mod canonical baseline; the EVS-specific adoption contract is in product_contract.md.
+Build + Reload and controlled in-game acceptance must be completed against the pinned tModLoader target before release.
 
-## Design / 设计
+## Design and development documents
 
-- [Product contract](docs/product_contract.md) — approved scope, pending decisions and authority.
-- [Native research](docs/native_research.md) — pinned sources, initial findings and unresolved target paths.
-- [Development roadmap](docs/development_v4.md) — phases, acceptance matrix and adoption.
-- [Public API planning](docs/api_public_v1.md) — planning only; no advertised capability.
-- [Shared baseline](docs/shared_baseline.json) — canonical DS and reference hashes.
-
-中文：先完成原生装备机制研究，再实施逐栏时装可见性和功能性时装。外观与实际装备效果分离；服务端控制实际效果；特定盔甲/饰品排除为必需功能。宠物、光宠、随从等专用系统不纳入独立功能范围。所有目标行为都需要实际源码和专项验收支持。
+- [Product contract](docs/product_contract.md) — approved scope, authority and current dual-equipment behavior.
+- [Native research](docs/native_research.md) — pinned sources, target evidence and implementation decisions.
+- [Development roadmap](docs/development_v4.md) — phases and acceptance gates.
+- [Controlled acceptance contract](docs/acceptance_contract_vii.md) — manual and compatibility test scenarios.
+- [Public API planning](docs/api_public_v1.md) — API contract and integration planning.
+- [Shared baseline](docs/shared_baseline.json) — canonical shared-standard and tooling references.

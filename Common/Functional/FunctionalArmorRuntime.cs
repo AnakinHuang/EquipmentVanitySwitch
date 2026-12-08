@@ -38,16 +38,14 @@ internal static class FunctionalArmorRuntime
     {
         if (committing) return;
         EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.BeginArmor(p);
-        FunctionalArmorSetRuntime.Disarm(p);
         bool nested = capture != null && tick == Main.GameUpdateCount;
         ClearCapture();
         try
         {
             if (nested || suspended || !NativeArmorPieceHooks.Ready || !Context(p)) return;
             var config = ModContent.GetInstance<EVSServerConfig>();
-            if (config == null || config.ExcludedArmor == null || (config.ArmorOptions.Grants == ArmorGrant.None &&
-                    !(config.ArmorOptions.WantsSets && NativeArmorSetHooks.Ready &&
-                        (NativeArmorSetHooks.HasNativeRegions || config.ArmorOptions.ModCallbacks))) ||
+            if (config == null || config.ExcludedArmor == null ||
+                config.ArmorOptions.Grants == ArmorGrant.None ||
                 !NativeAccessoryGrantHooks.CheckCurrentHooks()) return;
             if (lastDispatch.TryGetValue(p.whoAmI,out ulong previous) && previous == Main.GameUpdateCount) return;
             capture = p;
@@ -90,15 +88,6 @@ internal static class FunctionalArmorRuntime
             if (foreignArmor) { Notice("external-armor-owner"); return; }
             var baseline = observed.Values.ToArray();
             if (baseline.Any(x => Describe(x.Item) != x)) return;
-            // Native functional armor must be observed where it is
-            // eligible; absence is not permission to double-grant.
-            for (int i = 0; i < 3; i++)
-            {
-                var item = p.armor[i];
-                if (Describe(item).Matches(i) && p.IsItemSlotUnlockedAndUsable(i) &&
-                    NativeAccessoryEligibility.DifficultyAllowed(item) && !observed.ContainsKey(item))
-                { Notice("native-armor-occupancy-missing"); return; }
-            }
             // Preserve the ordinary slot reference as well as each
             // observed item stamp. A foreign callback can replace a row
             // without mutating the old Item instance.
@@ -117,29 +106,26 @@ internal static class FunctionalArmorRuntime
                 Item item = p.armor[10+i];
                 if (item == null) return;
                 candidates[i] = new(i,Describe(item),
-                    p.IsItemSlotUnlockedAndUsable(i) && p.IsItemSlotUnlockedAndUsable(10+i),
+                    p.IsItemSlotUnlockedAndUsable(10+i),
                     NativeAccessoryEligibility.DifficultyAllowed(item),Excluded(capturedConfig,item));
             }
-            if (!FunctionalArmorPolicy.TryPlan(options,true,false,baseline,candidates,out var plan)) return;
+            if (!FunctionalArmorPolicy.TryPlan(options,true,false,candidates,out var plan)) return;
             bool Valid(ArmorCandidate<Item> c) => Current() &&
                 FunctionalProviderCoverage.TryReadArmor(out bool owned) && !owned &&
                 ReferenceEquals(p.armor[10+c.Part],c.Item.Item) && Describe(c.Item.Item) == c.Item &&
-                !Excluded(capturedConfig,c.Item.Item) && p.IsItemSlotUnlockedAndUsable(c.Part) &&
+                !Excluded(capturedConfig,c.Item.Item) &&
                 p.IsItemSlotUnlockedAndUsable(10+c.Part) && NativeAccessoryEligibility.DifficultyAllowed(c.Item.Item) &&
                 FunctionalUnchanged() && baseline.All(x => Describe(x.Item) == x);
 
-            bool setQualified=ArmorSetPolicy.TryTriple(options,true,false,baseline,candidates,out var triple);
             lastDispatch[p.whoAmI] = tick;
             var result = ArmorPieceExecution<Player,Item>.Run(p,plan,options.Grants,Valid,
                 (wearer,item) => wearer.GrantArmorBenefits(item),out int entered,out var failure);
             if (result == AccessoryExecutionResult.Completed)
-                EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveArmor(p,options,plan,entered,setQualified);
+                EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveArmor(p,options,plan,entered);
             if (result == AccessoryExecutionResult.Failed || (result != AccessoryExecutionResult.Completed && entered > 0))
                 Suspend("dispatch-" + result,failure);
             else if (result == AccessoryExecutionResult.Completed && entered > 0)
                 Notice("dispatch-completed grants=" + options.Grants + " pieces=" + entered);
-            if (result==AccessoryExecutionResult.Completed && setQualified && triple.All(Valid))
-                FunctionalArmorSetRuntime.Arm(p,capturedConfig,options,baseline,functionalItems,functionalStamps,triple);
         }
         catch (Exception ex) { Suspend("qualification-or-dispatch",ex); }
         finally { ClearCapture(); committing = false; }

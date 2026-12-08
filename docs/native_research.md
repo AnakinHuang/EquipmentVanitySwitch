@@ -1,5 +1,11 @@
 # Native research — VII-A initial findings and required probes
 
+## Current maintainer decision — Antisocial-style native dual equipment (2026-12-09)
+
+The Antisocial 1.7 implementation is the accepted behavioral reference for the dual-equipment feature. EVS independently implements the same native behavior: vanity armor piece grants use native grant APIs, and the vanity armor set is evaluated by a second Player.UpdateArmorSets call from ModPlayer.PostUpdateEquips after swapping armor[0..2] with armor[10..12] so vanity armor occupies the functional rows. Exact equipment references, head/body/legs and setBonus are restored in finally. The native method and its ModItem/GlobalItem loader decide which effects run.
+
+Do not retain the superseded VII-D design that selected one of 54 IL groups, rejected same-region or identical sets, or deduplicated callback identities. The only overlapping-provider guard is to avoid running EVS vanity armor effects when Antisocial's SocialArmor option already owns that capability. EVS exclusions, server authority, the Mod callback gate and D1's independent piece-effect controls remain. The Antisocial repository has no declared license; EVS does not copy its source and independently implements the behavior against tModLoader APIs. This current decision supersedes earlier research notes below where they disagree.
+
 This is a research record, not an approved hook design. Prior source reads use exact Git references; the actual installed tML assembly still needs identity and IL verification before any private hook. Target tML 1.4.4 Stable, previous reviewed source reference fbc5776fd3a0bb1072bfb51c5d3e4da3a9ea5832.
 
 ## Pinned native evidence
@@ -11,7 +17,7 @@ This is a research record, not an approved hook design. Prior source reads use e
 
 ## Mature mod research (reference only)
 
-- [Antisocial](https://github.com/JavidPack/Antisocial/blob/c5966d985123e0beeb80da4a9c6c94adb15ad277/Antisocial.cs), blob 8032a1f7050490ba72aefe200843622611e08ade. Uses UpdateEquips with native grant calls, server configuration, and a temporary armor swap for second set bonuses. Source notes limitations with special armor. Do not copy blind swaps or assume callbacks are side-effect free.
+- [Antisocial 1.7](https://github.com/JavidPack/Antisocial/blob/c5966d985123e0beeb80da4a9c6c94adb15ad277/Antisocial.cs), blob 8032a1f7050490ba72aefe200843622611e08ade. Behavioral reference for native grant calls and the second native UpdateArmorSets pass. Current EVS implementation uses the same player-visible behavior with exact reference restoration, EVS exclusions/configuration, a Mod callback gate and diagnostics; it does not copy or redistribute Antisocial source.
 - [HiddenVanity](https://github.com/direwolf420/HiddenVanity/blob/3032bc59abc57a6d4d5d3123ac3df2775635f8b5/HiddenVanity.cs), blob a408a93fc8909d0972e0524670ff5c9da4346cdd. Native appearance state restoration and multiple hooks; useful reference, not target-compatible implementation proof.
 - [ArmorSocial](https://github.com/doombubbles/ArmorSocial/blob/ff11661bae74386be58c2636e948a1a5108f71b9/ArmorSocialPlayer.cs), blob 1b5534fdde761ed1780e7c0299261c89e056c8f1. Old interface, category split reference only.
 - Hideable Vanity Accessory Slots: behavioral reference; actual source not verified. No third-party runtime code copied; license audit needed for reuse.

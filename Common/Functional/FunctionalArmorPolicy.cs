@@ -20,19 +20,18 @@ internal readonly record struct ArmorItem<T>(T Item, int Type, int NetId, int Pr
     int Head, int Body, int Legs, bool Accessory) where T : class
 {
     internal bool Present => Item != null && Type > 0;
-    // Same matching-slot semantics as UpdateEquips_CanItemGrantBenefits (A2).
-    // No localized names, guessed defense threshold or item origin test.
-    internal bool Matches(int part) => Present && !Accessory &&
+
+    // The native vanity armor row determines the accepted armor part.
+    // Do not reject a valid armor item merely because a Mod also marks it as an accessory.
+    internal bool Matches(int part) => Present &&
         (part switch { 0 => Head >= 0, 1 => Body >= 0, 2 => Legs >= 0, _ => false });
-    internal bool Conflicts(ArmorItem<T> other) => Present && other.Present &&
-        (ReferenceEquals(Item, other.Item) || Type == other.Type);
 }
 
 internal readonly record struct ArmorCandidate<T>(int Part, ArmorItem<T> Item,
     bool Unlocked, bool DifficultyAllowed, bool Excluded) where T : class;
 internal enum ArmorDecision : byte
 {
-    Accepted, Disabled, Empty, WrongKind, Locked, Difficulty, Excluded, ExternalOwner, Duplicate
+    Accepted, Disabled, Empty, WrongKind, Locked, Difficulty, Excluded, ExternalOwner
 }
 internal readonly record struct ArmorPlanRow<T>(ArmorCandidate<T> Candidate,
     ArmorDecision Decision, ArmorGrant Grants) where T : class;
@@ -43,37 +42,29 @@ internal static class FunctionalArmorPolicy
         (grants & ~(ArmorGrant.BaseStats | ArmorGrant.Special | ArmorGrant.ModCallbacks)) == 0 &&
         ((grants & ArmorGrant.ModCallbacks) == 0 || (grants & ArmorGrant.Special) != 0);
 
-    // Exactly three actual native vanity rows; ordinary and observed
-    // foreign grants take precedence. This is piece qualification only,
-    // not a set-recognition API.
+    // Functional and vanity armor are independent. This planner intentionally
+    // receives no ordinary-equipment list and cannot perform cross-slot deduplication.
     internal static bool TryPlan<T>(ArmorOptions options, bool providerKnown, bool foreignArmor,
-        IReadOnlyList<ArmorItem<T>> existing, IReadOnlyList<ArmorCandidate<T>> candidates,
-        out ArmorPlanRow<T>[] plan) where T : class
+        IReadOnlyList<ArmorCandidate<T>> candidates, out ArmorPlanRow<T>[] plan) where T : class
     {
         plan = Array.Empty<ArmorPlanRow<T>>();
-        if (!providerKnown || existing == null || candidates == null || candidates.Count != 3) return false;
-        var occupied = new List<ArmorItem<T>>();
-        foreach (var item in existing)
-        {
-            if (!item.Present) return false;
-            occupied.Add(item);
-        }
+        if (!providerKnown || candidates == null || candidates.Count != 3) return false;
+
         var result = new ArmorPlanRow<T>[3];
         for (int part = 0; part < 3; part++)
         {
             var c = candidates[part];
             if (c.Part != part) return false;
-            ArmorDecision decision = Evaluate(options, foreignArmor, occupied, c);
+            ArmorDecision decision = Evaluate(options, foreignArmor, c);
             ArmorGrant grants = decision == ArmorDecision.Accepted ? options.Grants : ArmorGrant.None;
             result[part] = new(c, decision, grants);
-            if (grants != ArmorGrant.None) occupied.Add(c.Item);
         }
         plan = result;
         return true;
     }
 
     private static ArmorDecision Evaluate<T>(ArmorOptions options, bool foreignArmor,
-        List<ArmorItem<T>> occupied, ArmorCandidate<T> c) where T : class
+        ArmorCandidate<T> c) where T : class
     {
         if (options.Grants == ArmorGrant.None || !options.Allows(c.Part)) return ArmorDecision.Disabled;
         if (!c.Item.Present) return ArmorDecision.Empty;
@@ -82,8 +73,6 @@ internal static class FunctionalArmorPolicy
         if (!c.DifficultyAllowed) return ArmorDecision.Difficulty;
         if (c.Excluded) return ArmorDecision.Excluded;
         if (foreignArmor) return ArmorDecision.ExternalOwner;
-        foreach (var item in occupied)
-            if (c.Item.Conflicts(item)) return ArmorDecision.Duplicate;
         return ArmorDecision.Accepted;
     }
 }

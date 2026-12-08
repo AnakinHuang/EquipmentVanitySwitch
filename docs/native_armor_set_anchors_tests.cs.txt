@@ -1,115 +1,58 @@
 using System;
 using System.Linq;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
 internal static class NativeArmorSetAnchorsTests
 {
-    // To be included by the consolidated C4-D-E validator alongside the
-    // existing target Cecil fixtures. These are target evidence checks,
-    // NOT proof of all native set branches or of runtime detour behavior.
     internal static void Run(AssemblyDefinition target)
     {
-        int passed=0;
-        void Check(bool ok,string name)
+        int passed = 0;
+        void Check(bool ok, string name)
         {
-            if (!ok) throw new InvalidOperationException("Native armor set anchor: "+name);
+            if (!ok) throw new InvalidOperationException("Native armor set API: " + name);
             passed++;
-            Console.WriteLine("PASS: "+name);
+            Console.WriteLine("PASS: " + name);
         }
-        var player=target.MainModule.GetType("Terraria.Player");
-        var loader=target.MainModule.GetType("Terraria.ModLoader.ItemLoader");
-        bool Call(Instruction i,string owner,string name) =>
-            (i.OpCode==OpCodes.Call || i.OpCode==OpCodes.Callvirt) &&
-            i.Operand is MethodReference m && m.DeclaringType.FullName==owner && m.Name==name;
-        var set=player.Methods.Single(m=>m.Name=="UpdateArmorSets" &&
-            m.Parameters.Select(p=>p.ParameterType.FullName).SequenceEqual(new[]{"System.Int32"}));
-        var dispatch=loader.Methods.Single(m=>m.Name=="UpdateArmorSet" &&
-            m.Parameters.Select(p=>p.ParameterType.FullName).SequenceEqual(
-                new[]{"Terraria.Player","Terraria.Item","Terraria.Item","Terraria.Item"}));
-        Check(set.MetadataToken.RID==0x0a1f && set.HasThis && set.HasBody &&
-            set.ReturnType.FullName=="System.Void","Actual Player set pass");
-        Check(dispatch.MetadataToken.RID==0x1ef8 && dispatch.IsStatic && dispatch.HasBody &&
-            dispatch.ReturnType.FullName=="System.Void","Actual explicit triple loader");
-        var body=set.Body.Instructions;
-        Check(body.Single(i=>Call(i,"Terraria.Player","ApplyArmorSoundAndDustChanges")).Offset==0x1d2b &&
-            body.Single(i=>Call(i,"Terraria.ModLoader.ItemLoader","UpdateArmorSet")).Offset==0x1d49,
-            "Original set tail order");
-        var calls=dispatch.Body.Instructions;
-        Check(calls.Count(i=>Call(i,"Terraria.ModLoader.ModItem","IsArmorSet"))==3 &&
-            calls.Count(i=>Call(i,"Terraria.ModLoader.ModItem","UpdateArmorSet")&&i.OpCode==OpCodes.Callvirt)==3,
-            "Actual ModItem predicates and virtual callbacks");
-        Check(!dispatch.Body.HasExceptionHandlers &&
-            calls.Count(i=>Call(i,"Terraria.ModLoader.GlobalItem","IsArmorSet"))==1 &&
-            calls.Count(i=>Call(i,"Terraria.ModLoader.GlobalItem","UpdateArmorSet")&&i.OpCode==OpCodes.Callvirt)==1,
-            "Actual GlobalItem predicate and virtual callback");
-        var ins=body.ToArray();
-        var indices=ins.Select((v,i)=>(v,i)).ToDictionary(x=>x.v,x=>x.i);
-        Check(ins.Length==2652 && set.Body.InitLocals && set.Body.Variables.Count==28 &&
-            !set.Body.HasExceptionHandlers && ins.Count(x=>x.OpCode==OpCodes.Ret)==1,
-            "A1 complete method layout");
-        Console.WriteLine("A1 local signature (diagnostic): "+string.Join(";",
-            set.Body.Variables.Select((v,i)=>i+":"+v.VariableType.FullName)));
-        int[] boundaries={3,26,119,138,188,250,272,295,314,336,355,382,959,990,1020,
-            1051,1070,1096,1115,1134,1167,1201,1229,1267,1311,1389,1408,1427,
-            1455,1505,1555,1611,1638,1665,1712,1786,1819,1847,1870,1908,1931,
-            2197,2226,2255,2342,2375,2400,2425,2454,2479,2507,2535,2567,2595,2635};
-        Check(boundaries.Length==55 && Enumerable.Range(0,54).All(g=>
-        {
-            int a=boundaries[g],b=boundaries[g+1];
-            return Enumerable.Range(0,ins.Length).All(n=>
+
+        var player = target.MainModule.GetType("Terraria.Player");
+        var loader = target.MainModule.GetType("Terraria.ModLoader.ItemLoader");
+        var modPlayer = target.MainModule.GetType("Terraria.ModLoader.ModPlayer");
+
+        var set = player.Methods.SingleOrDefault(m => m.Name == "UpdateArmorSets" &&
+            m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(new[] { "System.Int32" }));
+        var dispatch = loader.Methods.SingleOrDefault(m => m.Name == "UpdateArmorSet" &&
+            m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(new[]
             {
-                if(ins[n].Operand is not Instruction t) return ins[n].Operand is not Instruction[];
-                int d=indices[t];
-                return n>=a && n<b ? d>a && d<=b : d<=a || d>=b;
-            });
-        }),"54 groups have no cross-interior or repeated entry branches");
-        bool Equip(Instruction i)=>i.OpCode==OpCodes.Ldfld && i.Operand is FieldReference f &&
-            f.DeclaringType.FullName=="Terraria.Player" && f.FieldType.FullName=="System.Int32" &&
-            f.Name is ("head" or "body" or "legs");
-        bool Description(Instruction i)=>i.OpCode==OpCodes.Stfld && i.Operand is FieldReference f &&
-            f.DeclaringType.FullName=="Terraria.Player" && f.Name=="setBonus";
-        Check(ins.Count(Equip)==247 && ins.Skip(3).Take(2632).Count(Equip)==247 &&
-            Enumerable.Range(1,ins.Length-1).Where(n=>Equip(ins[n])).All(n=>ins[n-1].OpCode==OpCodes.Ldarg_0),
-            "247 exact equipment receiver anchors");
-        var guarded=new HashSet<Instruction>(ins.Skip(3).Take(2632).Where(i=>Equip(i)||Description(i)));
-        Check(ins.Count(Description)==67 && ins.Skip(3).Take(2632).Count(Description)==66 &&
-            guarded.Count==313 && ins.All(i=>i.Operand is not Instruction t || !guarded.Contains(t)),
-            "66 selected description anchors and stack-entry boundary");
-        string Number(int n)=>n.ToString(CultureInfo.InvariantCulture);
-        var lines=ins.Select(i=>
-        {
-            string op=i.OpCode.Name,arg="";
-            if(i.Operand is Instruction t)
-            {
-                if(op.EndsWith(".s",StringComparison.Ordinal)) op=op[..^2];
-                arg="@"+Number(indices[t]);
-            }
-            else if(op=="ldarg.0"){op="ldarg";arg="0";}
-            else if(op.StartsWith("ldloc",StringComparison.Ordinal)||op.StartsWith("stloc",StringComparison.Ordinal))
-            {
-                arg=i.Operand is VariableDefinition v?Number(v.Index):op.Split('.').Last();
-                op=op.Split('.')[0];
-            }
-            else if(op.StartsWith("ldc.i4",StringComparison.Ordinal))
-            {
-                arg=Number(i.Operand is int x?x:i.Operand is sbyte y?y:
-                    op=="ldc.i4.m1"?-1:int.Parse(op.Split('.').Last(),CultureInfo.InvariantCulture));
-                op="ldc.i4";
-            }
-            else if(i.Operand is float f) arg=Number(BitConverter.SingleToInt32Bits(f));
-            else if(i.Operand is string str) arg=str;
-            else if(i.Operand is MemberReference member) arg=member.FullName;
-            else if(i.Operand!=null) throw new InvalidOperationException("Unexpected A1 operand");
-            return op+"|"+arg;
-        });
-        string digest=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n",lines)))).ToLowerInvariant();
-        Check(digest=="e302f4af0763ef8063c75e1bee40c16c3605b4aec049d93d70eb672a0fae369b",
-            "A1 normalized full original set IL fingerprint");
+                "Terraria.Player", "Terraria.Item", "Terraria.Item", "Terraria.Item"
+            }));
+        var post = modPlayer.Methods.SingleOrDefault(m => m.Name == "PostUpdateEquips" &&
+            m.Parameters.Count == 0);
+
+        Check(target.MainModule.Mvid == new Guid("8805824b-0d0b-4ae4-a8c3-1512ad3fe91c"),
+            "pinned tModLoader target MVID");
+        Check(set != null && !set.IsStatic && set.ReturnType.FullName == "System.Void",
+            "Player.UpdateArmorSets instance signature");
+        Check(set.MetadataToken.ToInt32() == 0x06000a1f,
+            "Player.UpdateArmorSets metadata token");
+        Check(dispatch != null && dispatch.IsStatic && dispatch.ReturnType.FullName == "System.Void",
+            "ItemLoader.UpdateArmorSet static signature");
+        Check(dispatch.MetadataToken.ToInt32() == 0x06001ef8,
+            "ItemLoader.UpdateArmorSet metadata token");
+        Check(post != null && !post.IsStatic && post.ReturnType.FullName == "System.Void",
+            "ModPlayer.PostUpdateEquips lifecycle");
+        Check(set.Body.Instructions.Count(i => i.Operand is MethodReference m &&
+            m.DeclaringType.FullName == "Terraria.ModLoader.ItemLoader" && m.Name == "UpdateArmorSet") == 1,
+            "native set pass invokes ItemLoader once");
+        Check(dispatch.Body.Instructions.Count(i => i.Operand is MethodReference m &&
+            m.DeclaringType.FullName == "Terraria.ModLoader.ModItem" && m.Name == "UpdateArmorSet") == 3,
+            "three native ModItem set callback sites");
+        Check(dispatch.Body.Instructions.Count(i => i.Operand is MethodReference m &&
+            m.DeclaringType.FullName == "Terraria.ModLoader.GlobalItem" && m.Name == "UpdateArmorSet") == 1,
+            "native GlobalItem set callback site");
+        Check(!set.Body.ExceptionHandlers.Any() && !dispatch.Body.ExceptionHandlers.Any(),
+            "reviewed native methods have no exception regions");
+
         Console.WriteLine($"Native armor set anchors: {passed}/10 PASS");
     }
 }

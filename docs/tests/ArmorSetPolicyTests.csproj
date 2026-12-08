@@ -7,7 +7,6 @@
   <ItemGroup>
     <Compile Include="../../Common/Functional/FunctionalArmorPolicy.cs" />
     <Compile Include="../../Common/Functional/ArmorSetPolicy.cs" />
-    <Compile Include="../../Common/Functional/NativeSetGroupPolicy.cs" />
     <Compile Include="ArmorSetPolicyTests.cs" />
   </ItemGroup>
 </Project>

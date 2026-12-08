@@ -1,144 +1,72 @@
 using System;
-using System.Linq;
 using System.Reflection;
-using System.Collections.Generic;
-using Mono.Cecil.Cil;
-using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using Terraria;
 using Terraria.ModLoader;
-using static EquipmentVanitySwitch.Common.Vanity.NativeVanityIL;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
-// Independent transactional D2 group. D1/C3 remain installed on an
-// unsupported set target. No arbitrary direct gameplay detour admission.
+// The only D2 hook is a narrow gate around ItemLoader.UpdateArmorSet.
+// Player.UpdateArmorSets itself is called through its public native API
+// from FunctionalArmorSetPlayer.PostUpdateEquips; no native IL is rewritten.
 internal static class NativeArmorSetHooks
 {
-    internal delegate void OrigSet(Player player,int i);
-    private delegate void SetDetour(OrigSet orig,Player player,int i);
-    internal delegate void OrigLoader(Player player,Item head,Item body,Item legs);
-    private delegate void LoaderDetour(OrigLoader orig,Player player,Item head,Item body,Item legs);
-    private static readonly List<IDisposable> handles=new();
-    private static readonly Dictionary<MethodInfo,MethodBase[]> expected=new();
+    internal delegate void OrigLoader(Player player, Item head, Item body, Item legs);
+    private delegate void LoaderDetour(OrigLoader orig, Player player, Item head, Item body, Item legs);
 
-    private static ulong checkedTick;
-    private static bool checkedOnce;
-    internal static bool Ready {get;private set;}
-    internal static bool HasNativeRegions => Ready && NativeArmorSetRegions.Prepared;
+    private const string ReviewedMvid = "8805824b-0d0b-4ae4-a8c3-1512ad3fe91c";
+    private const int SetMethodToken = 0x06000a1f;
+    private const int LoaderMethodToken = 0x06001ef8;
+    private const BindingFlags Methods = BindingFlags.Public | BindingFlags.NonPublic |
+        BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    private static Hook loaderHook;
+
+    internal static bool Ready { get; private set; }
 
     internal static void Install(Mod mod)
     {
         Uninstall(mod);
-        if (handles.Count!=0 || !NativeArmorPieceHooks.Ready) return;
         try
         {
-            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|
-                BindingFlags.Static|BindingFlags.DeclaredOnly;
-            var set=typeof(Player).GetMethod("UpdateArmorSets",flags,null,new[]{typeof(int)},null);
-            var loader=typeof(ItemLoader).GetMethod("UpdateArmorSet",flags,null,
-                new[]{typeof(Player),typeof(Item),typeof(Item),typeof(Item)},null);
-            Require(set!=null && !set.IsStatic && set.ReturnType==typeof(void) &&
-                set.MetadataToken==0x06000a1f && set.Module.ModuleVersionId==new Guid("8805824b-0d0b-4ae4-a8c3-1512ad3fe91c") &&
-                loader!=null && loader.IsStatic && loader.ReturnType==typeof(void) &&
-                loader.MetadataToken==0x06001ef8 && loader.Module.ModuleVersionId==set.Module.ModuleVersionId,
-                "Native set signatures and target identity");
-            var il=set.GetMethodBody()?.GetILAsByteArray();
-            Require(il!=null && il.Length>0x1d4d && il[0x1d2b]==0x28 && il[0x1d49]==0x28 &&
-                set.Module.ResolveMethod(BitConverter.ToInt32(il,0x1d2c)).Name=="ApplyArmorSoundAndDustChanges" &&
-                set.Module.ResolveMethod(BitConverter.ToInt32(il,0x1d4a))==loader,"Original set tail");
-            Require(!Applied(set).Any() && !Applied(loader).Any(),"Unreviewed direct set hooks");
-            // Atomic D2 installation: an unexpected incoming set body or
-            // partial injection refuses the entire D2 group, leaving C3/D1.
-            handles.Add(new ILHook(set,NativeArmorSetRegions.Edit));
-            Require(NativeArmorSetRegions.Prepared,"A1 native set group edit prepared");
-            handles.Add(new ILHook(loader,EditLoader));
-            handles.Add(new Hook(loader,(LoaderDetour)FunctionalArmorSetRuntime.AroundLoader));
-            handles.Add(new Hook(set,(SetDetour)FunctionalArmorSetRuntime.AroundSet));
-            foreach(var method in new[]{set,loader}) expected.Add(method,Applied(method).ToArray());
-            Ready=true;
-            mod.Logger.Info("[EVS] VII-D2 native groups: INSTALLED | 54 groups; 247 reads; 66 descriptions; original single pass");
-            mod.Logger.Info("[EVS] VII-D2 set dispatch: INSTALLED | 2 targets; "+handles.Count+
-                " handles; native-group coverage="+(HasNativeRegions?NativeSetGroupPolicy.Count:0));
-            mod.Logger.Info("[EVS] VII-D2 original local signature | "+NativeArmorSetRegions.LocalSignature);
+            MethodInfo set = typeof(Player).GetMethod("UpdateArmorSets", Methods, null,
+                new[] { typeof(int) }, null);
+            MethodInfo loader = typeof(ItemLoader).GetMethod("UpdateArmorSet", Methods, null,
+                new[] { typeof(Player), typeof(Item), typeof(Item), typeof(Item) }, null);
+
+            if (set == null || set.IsStatic || set.ReturnType != typeof(void) ||
+                set.MetadataToken != SetMethodToken || set.Module.ModuleVersionId != new Guid(ReviewedMvid))
+                throw new InvalidOperationException("Native Player.UpdateArmorSets identity mismatch");
+            if (loader == null || !loader.IsStatic || loader.ReturnType != typeof(void) ||
+                loader.MetadataToken != LoaderMethodToken || loader.Module.ModuleVersionId != set.Module.ModuleVersionId)
+                throw new InvalidOperationException("Native ItemLoader.UpdateArmorSet identity mismatch");
+
+            // Do not reject other mods' existing detours. MonoMod chains the
+            // narrow wrapper around the current target and preserves orig.
+            loaderHook = new Hook(loader, (LoaderDetour)FunctionalArmorSetRuntime.AroundLoader);
+            Ready = true;
+            mod.Logger.Info("[EVS] VII-D2 set dispatch: INSTALLED | public native second pass; Mod callback gate");
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
-            string localSignature=NativeArmorSetRegions.LocalSignature;
             Uninstall(mod);
-            mod.Logger.Warn("[EVS] VII-D2 set dispatch: UNAVAILABLE | "+ex.GetType().Name+": "+ex.Message+
-                (string.IsNullOrEmpty(localSignature)?"":" | locals="+localSignature));
-        }
-    }
-
-    private static IEnumerable<MethodBase> Applied(MethodInfo method)
-    {
-        var info=DetourManager.GetDetourInfo(method);
-        foreach(var h in info.Detours) if(h.IsApplied) yield return h.Entry;
-        foreach(var h in info.ILHooks) if(h.IsApplied) yield return h.ManipulatorMethod;
-    }
-
-    internal static bool CheckCurrentHooks(bool force=false)
-    {
-        if(!Ready) return false;
-        if(!force && checkedOnce && checkedTick==Main.GameUpdateCount) return true;
-        checkedOnce=true; checkedTick=Main.GameUpdateCount;
-        try
-        {
-            Require(expected.All(x=>Applied(x.Key).SequenceEqual(x.Value)),"Set hook chain changed");
-            return true;
-        }
-        catch(Exception ex)
-        {
-            Ready=false;
-            FunctionalArmorSetRuntime.Suspend("hook-chain-changed",ex);
-            return false;
-        }
-    }
-
-    private static void EditLoader(ILContext il)
-    {
-        var body=il.Body.Instructions.ToArray();
-        Require(!il.Body.HasExceptionHandlers,"Set loader exception regions");
-        var mod=body.Where(i=>VoidCall(i,"Terraria.ModLoader.ModItem","UpdateArmorSet",true,"Terraria.Player")).ToArray();
-        var global=body.Where(i=>VoidCall(i,"Terraria.ModLoader.GlobalItem","UpdateArmorSet",true,
-            "Terraria.Player","System.String")).ToArray();
-        Require(mod.Length==3 && global.Length==1 &&
-            mod.Concat(global).All(i=>i.OpCode==OpCodes.Callvirt) &&
-            body.Count(i=>Call(i,"Terraria.ModLoader.ModItem","IsArmorSet"))==3 &&
-            body.Count(i=>Call(i,"Terraria.ModLoader.GlobalItem","IsArmorSet"))==1,
-            "Native set predicate/callback counts");
-        var targets=new HashSet<Instruction>(mod.Concat(global));
-        foreach(var ins in body)
-        {
-            Require(!targets.Contains(Target(ins)),"Direct set callback branch");
-            if(ins.Operand is Instruction[] branches) Require(!branches.Any(targets.Contains),"Set callback switch branch");
-            if(ins.Operand is ILLabel[] labels) Require(!labels.Any(l=>targets.Contains(l.Target)),"Set callback label branch");
-        }
-        foreach(var call in mod)
-        {
-            var c=new ILCursor(il);
-            c.Goto(call,MoveType.AfterLabel);
-            c.EmitDelegate<Action<ModItem,Player>>(FunctionalArmorSetRuntime.ModCallback);
-            c.Remove();
-        }
-        foreach(var call in global)
-        {
-            var c=new ILCursor(il);
-            c.Goto(call,MoveType.AfterLabel);
-            c.EmitDelegate<Action<GlobalItem,Player,string>>(FunctionalArmorSetRuntime.GlobalCallback);
-            c.Remove();
+            mod.Logger.Warn("[EVS] VII-D2 set dispatch: UNAVAILABLE | " +
+                ex.GetType().Name + ": " + ex.Message);
         }
     }
 
     internal static void Uninstall(Mod mod)
     {
-        Ready=false; checkedOnce=false; expected.Clear();
-        NativeArmorSetRegions.Reset();
-        for(int i=handles.Count-1;i>=0;i--)
+        Ready = false;
+        if (loaderHook == null) return;
+        try
         {
-            try { handles[i].Dispose(); handles.RemoveAt(i); }
-            catch(Exception ex) { mod.Logger.Warn("[EVS] set hook disposal: "+ex.Message); }
+            loaderHook.Dispose();
+            loaderHook = null;
+        }
+        catch (Exception ex)
+        {
+            mod.Logger.Warn("[EVS] set callback hook disposal: " + ex.Message);
         }
     }
 }

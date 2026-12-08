@@ -148,14 +148,25 @@ def check(root, allow_unbootstrapped=False, final=False):
         require(all(key in data for key in ("ArmorEffects:", "EnableArmorBaseStats:",
             "EnableArmorSpecialEffects:", "AllowVanityHead:", "AllowVanityBody:", "AllowVanityLegs:",
             "ExcludedArmor:")), "VII-D1 bilingual settings " + lang)
-    set_regions = (root / "Common/Functional/NativeArmorSetRegions.cs").read_text(encoding="utf-8")
+    set_runtime = (root / "Common/Functional/FunctionalArmorSetRuntime.cs").read_text(encoding="utf-8")
+    set_hooks = (root / "Common/Functional/NativeArmorSetHooks.cs").read_text(encoding="utf-8")
+    set_player = (root / "Common/Functional/FunctionalArmorSetPlayer.cs").read_text(encoding="utf-8")
+    armor_policy = (root / "Common/Functional/FunctionalArmorPolicy.cs").read_text(encoding="utf-8")
+    piece_execution = (root / "Common/Functional/ArmorPieceExecution.cs").read_text(encoding="utf-8")
     require(all((root / f"Common/Functional/{name}.cs").is_file() for name in
-            ("ArmorSetPolicy", "NativeSetGroupPolicy", "NativeArmorSetRegions", "FunctionalArmorSetRuntime", "NativeArmorSetHooks")) and
+            ("ArmorSetPolicy", "FunctionalArmorSetRuntime", "FunctionalArmorSetPlayer", "NativeArmorSetHooks")) and
+            not (root / "Common/Functional/NativeSetGroupPolicy.cs").exists() and
+            not (root / "Common/Functional/NativeArmorSetRegions.cs").exists() and
             (root / "docs/tests/ArmorSetPolicyTests.csproj").is_file() and
             (root / "docs/native_armor_set_anchors_tests.cs.txt").is_file() and
-            "EnableArmorSetBonuses" in server and "locals.Length==28" in set_regions and
-            "LocalSignature" in set_regions and "locals.SequenceEqual" not in set_regions,
-            "VII-D2 scoped set candidate and target-local guard")
+            "EnableArmorSetBonuses" in server and
+            "player.UpdateArmorSets(player.whoAmI)" in set_runtime and "finally" in set_runtime and
+            "armor[10] = ordinary[0]" in set_runtime and "armor[10] = vanity[0]" in set_runtime and
+            "extraPassModCallbacks" in set_runtime and "new Hook(loader" in set_hooks and
+            "FunctionalArmorSetRuntime.AroundLoader" in set_hooks and
+            "PostUpdateEquips" in set_player and "FunctionalArmorSetRuntime.PostUpdateEquips(Player)" in set_player and
+            "Conflicts(" not in armor_policy and ".Conflicts(" not in piece_execution,
+            "VII-D2 Antisocial-style native second pass and independent armor rows")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)

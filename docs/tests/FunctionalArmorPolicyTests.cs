@@ -17,12 +17,11 @@ internal static class FunctionalArmorPolicyTests
     public static int Main()
     {
         var all = new ArmorOptions(true,true,true,true,true,true,true);
-        var empty = Array.Empty<ArmorItem<object>>();
         var rows = new[] { Row(0,100), Row(1,101), Row(2,102) };
         ArmorPlanRow<object>[] Plan(ArmorOptions opts, ArmorCandidate<object>[] input = null,
-            ArmorItem<object>[] existing = null, bool foreign = false)
+            bool foreign = false)
         {
-            if (!FunctionalArmorPolicy.TryPlan(opts,true,foreign,existing??empty,input??rows,out var plan))
+            if (!FunctionalArmorPolicy.TryPlan(opts,true,foreign,input??rows,out var plan))
                 throw new InvalidOperationException("unexpected invalid fixture");
             return plan;
         }
@@ -38,17 +37,15 @@ internal static class FunctionalArmorPolicyTests
         Check(Plan(all with {Legs=false})[2].Decision==ArmorDecision.Disabled,"legs independent");
         Check(Plan(all,new[]{rows[0] with {Item=default},rows[1],rows[2]})[0].Decision==ArmorDecision.Empty,"empty");
         Check(Plan(all,new[]{rows[0] with {Item=Item(103,1)},rows[1],rows[2]})[0].Decision==ArmorDecision.WrongKind,"wrong part");
-        Check(Plan(all,new[]{rows[0] with {Item=rows[0].Item with {Accessory=true}},rows[1],rows[2]})[0].Decision==ArmorDecision.WrongKind,"accessory not armor");
+        Check(Plan(all,new[]{rows[0] with {Item=rows[0].Item with {Accessory=true}},rows[1],rows[2]})[0].Decision==ArmorDecision.Accepted,"valid hybrid armor remains eligible");
         Check(Plan(all,new[]{rows[0] with {Unlocked=false},rows[1],rows[2]})[0].Decision==ArmorDecision.Locked,"locked");
         Check(Plan(all,new[]{rows[0] with {DifficultyAllowed=false},rows[1],rows[2]})[0].Decision==ArmorDecision.Difficulty,"difficulty");
         Check(Plan(all,new[]{rows[0] with {Excluded=true},rows[1],rows[2]})[0].Decision==ArmorDecision.Excluded,"exclusion");
-        Check(Plan(all,existing:new[]{Item(100,0)})[0].Decision==ArmorDecision.Duplicate,"ordinary type priority");
-        Check(Plan(all,existing:new[]{rows[0].Item})[0].Decision==ArmorDecision.Duplicate,"actual observed identity");
         Check(Plan(all,foreign:true).All(x=>x.Decision==ArmorDecision.ExternalOwner),"foreign armor ownership");
-        Check(!FunctionalArmorPolicy.TryPlan(all,false,false,empty,rows,out _),"unknown owner fail closed");
-        Check(!FunctionalArmorPolicy.TryPlan(all,true,false,empty,rows.Take(2).ToArray(),out _),"incomplete rows");
-        Check(!FunctionalArmorPolicy.TryPlan(all,true,false,empty,new[]{rows[1],rows[0],rows[2]},out _),"wrong order");
-        Check(Plan(all,new[]{rows[0],rows[1] with {Item=Item(100,1)},rows[2]})[1].Decision==ArmorDecision.Duplicate,"accepted type once");
+        Check(!FunctionalArmorPolicy.TryPlan(all,false,false,rows,out _),"unknown owner fail closed");
+        Check(!FunctionalArmorPolicy.TryPlan(all,true,false,rows.Take(2).ToArray(),out _),"incomplete rows");
+        Check(!FunctionalArmorPolicy.TryPlan(all,true,false,new[]{rows[1],rows[0],rows[2]},out _),"wrong order");
+        Check(Plan(all,new[]{rows[0],rows[1] with {Item=Item(100,1)},rows[2]})[1].Decision==ArmorDecision.Accepted,"same item type across independent vanity rows is not filtered");
 
         object player = new(), other = new();
         var planAll = Plan(all);
@@ -65,6 +62,20 @@ internal static class FunctionalArmorPolicyTests
         }
         var result=ArmorPieceExecution<object,object>.Run(player,planAll,all.Grants,c=>true,Dispatch,out int n,out _);
         Check(result==AccessoryExecutionResult.Completed && n==3 && observed==3 && scoped,"exact scope and once-entry gate");
+        var shared = new ArmorItem<object>(new object(),999,999,0,1,1,1,true);
+        var sharedRows = new[] {
+            new ArmorPlanRow<object>(new ArmorCandidate<object>(0,shared,true,true,false),ArmorDecision.Accepted,all.Grants),
+            new ArmorPlanRow<object>(new ArmorCandidate<object>(1,shared,true,true,false),ArmorDecision.Accepted,all.Grants),
+            new ArmorPlanRow<object>(new ArmorCandidate<object>(2,shared,true,true,false),ArmorDecision.Accepted,all.Grants)
+        };
+        int sharedCalls=0;
+        result=ArmorPieceExecution<object,object>.Run(player,sharedRows,all.Grants,c=>true,(p,i)=>{
+            bool first=!ArmorPieceExecution<object,object>.SuppressRepeatedEntry(p,i);
+            bool second=ArmorPieceExecution<object,object>.SuppressRepeatedEntry(p,i);
+            if(first&&second)sharedCalls++;
+        },out n,out _);
+        Check(result==AccessoryExecutionResult.Completed && n==3 && sharedCalls==3,
+            "same item reference across independent vanity rows is not deduplicated");
         Check(!ArmorPieceExecution<object,object>.Running && !ArmorPieceExecution<object,object>.IsScoped(player,rows[0].Item.Item),"clear after success");
         var baseOnly=all with {Special=false};
         bool baseGate=true;

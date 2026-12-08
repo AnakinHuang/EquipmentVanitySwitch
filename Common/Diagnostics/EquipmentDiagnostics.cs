@@ -17,7 +17,7 @@ internal sealed class EquipmentDiagnostics : ModSystem
 {
     private readonly record struct AccessorySample(int Native,int Mod,int Phases,int Wings,int Shoes,
         int Occupied,int Denied,int External,int Conflict,int Budget,int Category,int Excluded);
-    private readonly record struct ArmorSample(int Pieces,int Parts,int Denied,bool SetQualified);
+    private readonly record struct ArmorSample(int Pieces,int Parts,int Denied);
     private readonly record struct SetSample(int Native,int Mod,string Description);
     private readonly record struct Observation<T,TOptions>(Player Owner,ulong Tick,int Loadout,TOptions Options,T Value)
         where T:struct where TOptions:struct
@@ -94,7 +94,7 @@ internal sealed class EquipmentDiagnostics : ModSystem
     }
 
     internal static void ObserveArmor(Player p,ArmorOptions options,ArmorPlanRow<Item>[] plan,
-        int pieces,bool setQualified)
+        int pieces)
     {
         try
         {
@@ -105,7 +105,7 @@ internal sealed class EquipmentDiagnostics : ModSystem
                 if(row.Grants!=ArmorGrant.None) parts|=1<<row.Candidate.Part;
                 else if(row.Candidate.Item.Present && row.Decision!=ArmorDecision.Disabled) denied++;
             }
-            armor=new(p,Main.GameUpdateCount,p.CurrentLoadoutIndex,options,new(pieces,parts,denied,setQualified));
+            armor=new(p,Main.GameUpdateCount,p.CurrentLoadoutIndex,options,new(pieces,parts,denied));
         }
         catch(Exception) { armor=default; }
     }
@@ -197,15 +197,13 @@ internal sealed class EquipmentDiagnostics : ModSystem
         Add("Armor.Body","Armor","BodyGranted",part(2),"GrantTip");
         Add("Armor.Legs","Armor","LegsGranted",part(4),"GrantTip");
         Add("Armor.Denied","Armor","Denied",n(ar?.Denied,armorRequested),"DeniedTip");
-        bool deniedSet=v.SetReady&&!v.SetSuspended&&!v.ArmorSuspended&&ar.HasValue&&!ar.Value.SetQualified;
-        Add("Set.State","Sets","Sample",State(setRequested,v.SetReady&&v.ArmorReady,
-            v.SetSuspended||v.ArmorSuspended,se.HasValue||deniedSet),"SampleTip");
+        Add("Set.State","Sets","Sample",State(setRequested,v.SetReady,v.SetSuspended,se.HasValue),"SampleTip");
         Add("Set.Requested","Sets","SetRequested",OnOff(b.SetBonuses),"RequestedTip");
-        Add("Set.Qualified","Sets","Qualified",!setRequested?L("Disabled"):ar.HasValue?YesNo(ar.Value.SetQualified):L("Unavailable"),"QualifiedTip");
-        Add("Set.Native","Sets","NativeSet",n(se?.Native??(deniedSet?0:(int?)null),setRequested),"SetTip");
-        Add("Set.Mod","Sets","ModSet",n(se?.Mod??(deniedSet?0:(int?)null),setRequested),"SetTip");
+        Add("Set.Qualified","Sets","Qualified",!setRequested?L("Disabled"):se.HasValue?YesNo(se.Value.Native>0):L("Unavailable"),"QualifiedTip");
+        Add("Set.Native","Sets","NativeSet",n(se?.Native,setRequested),"SetTip");
+        Add("Set.Mod","Sets","ModSet",n(se?.Mod,setRequested),"SetTip");
         Add("Set.Description","Sets","Description",!setRequested?L("Disabled"):se.HasValue?
-            (string.IsNullOrEmpty(se.Value.Description)?L("None"):se.Value.Description):deniedSet?L("None"):L("Unavailable"),"DescriptionTip");
+            (string.IsNullOrEmpty(se.Value.Description)?L("None"):se.Value.Description):L("Unavailable"),"DescriptionTip");
         var rows=result.ToArray();
         return EquipmentObservationPolicy.ValidRows(rows)?rows:Array.Empty<string[]>();
     }
