@@ -7,6 +7,8 @@ Configs: {
 		Headers: {
 			General: "[i:509] General"
 			Appearance: "[i:289] Appearance"
+			StatusDisplay: "[i:395] Status display"
+			Diagnostics: "[i:3099] Diagnostics"
 		}
 
 		ShowWelcomeMessage: {
@@ -32,6 +34,16 @@ Configs: {
 		ControlModSlotVanity: {
 			Label: Control Mod accessory vanity visibility
 			Tooltip: Default on. Control supported native-drawn Mod vanity slots. Unsupported custom paths retain native appearance. Off retains saved preferences.
+		}
+
+		ShowStatusBuff: {
+			Label: Show Status Buff
+			Tooltip: Default on. Uses one real Buff slot; waits when full. Right-click to toggle equipment statistics. No gameplay effect.
+		}
+
+		DebugMode: {
+			Label: Debug Mode
+			Tooltip: Default off. Local only; bounded, deduplicated change summaries in chat and client.log. Does not control the statistics window or explicit print.
 		}
 	}
 
@@ -149,6 +161,8 @@ Welcome: {
 	Greeting: Welcome!
 	ArmorVisibility: Click armor vanity visibility buttons to hide or show armor
 	AccessoryVisibility: Click accessory vanity visibility buttons to hide or show accessories
+	Status: Right-click the Status Buff to open equipment statistics
+	StatisticsKeys: Assign equipment statistics toggle and print keys in Controls
 	Settings: Adjust options in Mod Configuration
 }
 
@@ -163,4 +177,95 @@ VanityVisibility: {
 VisualTrace: {
 	Description: Capture a short read-only local vanity contribution trace.
 	Start: "[EVS] Visual trace started. Keep the equipment unchanged for two seconds; details are in client.log."
+}
+
+Keybinds: {
+	ToggleEquipmentStatistics.DisplayName: Toggle Equipment Statistics
+	PrintEquipmentStatistics.DisplayName: Print Equipment Statistics
+}
+
+Statistics: {
+	Title: "Equipment Statistics"
+	Unavailable: "N/A"
+	Yes: "Yes"
+	No: "No"
+	On: "On"
+	Off: "Off"
+	Disabled: "Disabled"
+	Observed: "Observed"
+	NotObserved: "Not observed"
+	Suspended: "Suspended"
+	Invalid: "Invalid limits"
+	Unlimited: "Unlimited"
+	None: "None"
+	Lock: "Lock"
+	Unlock: "Unlock"
+	Reset: "Reset"
+	DebugEnabled: "Debug Mode enabled"
+	DebugDisabled: "Debug Mode disabled"
+	Overview: "Overview"
+	Accessories: "Accessory effects"
+	Qualification: "Accessory qualification"
+	Armor: "Armor effects"
+	Sets: "Set bonuses"
+	Functional: "Functional vanity"
+	Loadout: "Loadout"
+	Visibility: "Vanity visibility"
+	ArmorControls: "Armor control capability"
+	AccessoryControls: "Native accessory control capability"
+	ModControls: "Mod slot control capability"
+	Sample: "Dispatch sample"
+	AccessoryEffects: "Accessory effects requested"
+	Prefixes: "Prefixes requested"
+	ModSlots: "Mod slot permission"
+	NativeLimit: "Native requested limit"
+	ModLimit: "Mod requested limit"
+	WingsAllowed: "Wing permission"
+	ShoesAllowed: "Shoe permission"
+	NativeGranted: "Native accessories granted"
+	ModGranted: "Mod accessories granted"
+	Phases: "Completed accessory phases"
+	WingsGranted: "Wings granted"
+	ShoesGranted: "Shoes granted"
+	Occupied: "Observed existing occupancy"
+	Denied: "Nonempty rejected candidates"
+	External: "Externally owned"
+	Conflict: "Conflict or native veto"
+	Budget: "Over budget"
+	Category: "Category denied"
+	Excluded: "Excluded items"
+	Base: "Base stats requested"
+	Special: "Special effects requested"
+	Callbacks: "Mod callbacks requested"
+	HeadAllowed: "Head permission"
+	BodyAllowed: "Body permission"
+	LegsAllowed: "Leg permission"
+	Pieces: "Armor pieces granted"
+	HeadGranted: "Head piece granted"
+	BodyGranted: "Body piece granted"
+	LegsGranted: "Leg piece granted"
+	SetRequested: "Set bonuses requested"
+	Qualified: "Complete triple qualified"
+	NativeSet: "Completed native set groups"
+	ModSet: "Completed Mod set callbacks"
+	Description: "Extra native set description"
+	RequestedTip: "Accepted configuration or local preference, not proof of a grant."
+	LoadoutTip: "Current native loadout, one-based."
+	VisibilityTip: "Local enabled category capability; not a claim that a particular button or item was drawn."
+	SampleTip: "Recent completed local dispatch only; disabled, unavailable and unobserved are distinct."
+	LimitTip: "Configured EVS accepted-row limit; not equipment capacity or actual grants."
+	GrantTip: "Rows whose requested native calls completed; opaque Mod stat changes are not measured."
+	PhaseTip: "Completed native grant phases, not number of items."
+	OccupiedTip: "Observed ordinary and foreign occupancy before EVS grants."
+	DeniedTip: "Nonempty evaluated candidates only; skipped/unobserved domains are not counted."
+	QualifiedTip: "Complete independently eligible vanity triple, not proof of a recognized set."
+	SetTip: "Completed extra native groups or Mod callbacks, not measured stat deltas."
+	DescriptionTip: "Captured native extra description, shortened for V1; ordinary set text is unchanged."
+}
+
+Buffs: {
+	EquipmentStatusBuff: {
+		DisplayName: "[c/F29AAE:Equipment & Vanity] [c/E3C989:Switch]"
+		Description: Right-click to open or close equipment statistics.
+	}
 }

@@ -12,6 +12,7 @@ internal static class FunctionalArmorRuntime
 {
     private static Mod owner;
     private static bool suspended;
+    internal static bool IsSuspended => suspended;
     private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
     private static readonly Dictionary<int,ulong> lastDispatch = new();
     [ThreadStatic] private static Player capture;
@@ -36,6 +37,7 @@ internal static class FunctionalArmorRuntime
     internal static void Begin(Player p)
     {
         if (committing) return;
+        EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.BeginArmor(p);
         FunctionalArmorSetRuntime.Disarm(p);
         bool nested = capture != null && tick == Main.GameUpdateCount;
         ClearCapture();
@@ -130,6 +132,8 @@ internal static class FunctionalArmorRuntime
             lastDispatch[p.whoAmI] = tick;
             var result = ArmorPieceExecution<Player,Item>.Run(p,plan,options.Grants,Valid,
                 (wearer,item) => wearer.GrantArmorBenefits(item),out int entered,out var failure);
+            if (result == AccessoryExecutionResult.Completed)
+                EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveArmor(p,options,plan,entered,setQualified);
             if (result == AccessoryExecutionResult.Failed || (result != AccessoryExecutionResult.Completed && entered > 0))
                 Suspend("dispatch-" + result,failure);
             else if (result == AccessoryExecutionResult.Completed && entered > 0)

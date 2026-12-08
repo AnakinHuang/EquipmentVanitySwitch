@@ -68,6 +68,7 @@ internal static class FunctionalArmorSetRuntime
     [ThreadStatic] private static Frame frame;
     private static Mod owner;
     private static bool suspended;
+    internal static bool IsSuspended => suspended;
     private static readonly HashSet<string> reported=new(StringComparer.Ordinal);
     private static readonly Dictionary<Type,MethodInfo> methods=new();
 
@@ -137,7 +138,13 @@ internal static class FunctionalArmorSetRuntime
                     if (!current.ExtraSeen) current.Invalid=true;
                 }
                 if (current.Invalid || !plan.Valid()) Suspend("set-context-changed",null);
-                else if (current.Entered>0) Notice("dispatch-completed callbacks-and-groups="+current.Entered);
+                else
+                {
+                    int native=current.NativeStarted?1:0;
+                    EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveSets(p,plan.Options,
+                        native,current.Entered-native,current.NativeDescription);
+                    if (current.Entered>0) Notice("dispatch-completed callbacks-and-groups="+current.Entered);
+                }
             }
             catch (Exception ex) { Suspend("extra-set-dispatch",ex); }
             finally { if (current.Extra) p.setBonus=originalDescription; }

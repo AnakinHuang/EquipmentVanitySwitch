@@ -5,6 +5,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using EquipmentVanitySwitch.Common.Vanity;
+using EquipmentVanitySwitch.Common.Status;
 
 namespace EquipmentVanitySwitch.Common;
 
@@ -53,6 +54,11 @@ internal sealed class WelcomePlayer : ModPlayer
             hints.Add(L("ArmorVisibility"));
         if (VanityVisibilityRuntime.AccessoryControlsAvailable(Player))
             hints.Add(L("AccessoryVisibility"));
+        int status=Player.FindBuffIndex(ModContent.BuffType<EquipmentStatusBuff>());
+        if (ModContent.GetInstance<EVSClientConfig>().ShowStatusBuff && status>=0 &&
+            status<Player.buffTime.Length && Player.buffTime[status]>0)
+            hints.Add(L("Status"));
+        hints.Add(L("StatisticsKeys"));
         hints.Add(L("Settings"));
         Main.NewText($"{L("Title")} [c/AAAAAA:- v{Mod.Version}]\n{L("Greeting")}\n{string.Join("\n", hints)}",
             new Color(242, 154, 174));

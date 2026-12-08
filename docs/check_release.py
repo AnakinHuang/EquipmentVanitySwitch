@@ -154,6 +154,11 @@ def check(root, allow_unbootstrapped=False, final=False):
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)
+    require(all((root / name).is_file() for name in
+            ("Common/Diagnostics/EquipmentDiagnostics.cs", "Common/Diagnostics/EquipmentObservationPolicy.cs",
+             "Common/Diagnostics/EquipmentStatisticsUISystem.cs", "Common/Status/EquipmentStatusBuff.cs",
+             "Common/Status/EquipmentStatusSystem.cs", "docs/tests/EquipmentObservationTests.csproj",
+             "docs/api_public_v1.md")), "VII-E statistics, independent HUD and status candidate")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

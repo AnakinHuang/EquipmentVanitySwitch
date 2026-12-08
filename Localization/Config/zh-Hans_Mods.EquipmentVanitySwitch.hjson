@@ -7,6 +7,8 @@ Configs: {
 		Headers: {
 			General: "[i:509] 常规设置"
 			Appearance: "[i:289] 外观"
+			StatusDisplay: "[i:395] 状态显示"
+			Diagnostics: "[i:3099] 诊断"
 		}
 
 		ShowWelcomeMessage: {
@@ -32,6 +34,16 @@ Configs: {
 		ControlModSlotVanity: {
 			Label: 控制模组饰品时装可见性
 			Tooltip: 默认开启；控制受支持的原生绘制模组时装栏。不受支持的自定义路径保留原生外观；关闭后保留偏好。
+		}
+
+		ShowStatusBuff: {
+			Label: 显示状态 Buff
+			Tooltip: 默认开启。占用一个真实 Buff 栏位；满栏时等待空位。右键打开或关闭装备统计；不提供属性。
+		}
+
+		DebugMode: {
+			Label: 调试模式
+			Tooltip: 默认关闭。仅本地；变化摘要写入聊天和 client.log，限频去重。不影响统计窗口或主动打印。
 		}
 	}
 
@@ -149,6 +161,8 @@ Welcome: {
 	Greeting: 欢迎使用！
 	ArmorVisibility: 左键点击盔甲时装可见性按钮以隐藏或显示时装
 	AccessoryVisibility: 左键点击饰品时装可见性按钮以隐藏或显示饰品
+	Status: 右键状态 Buff 打开装备统计
+	StatisticsKeys: 可在按键绑定中设置装备统计开关及打印快捷键
 	Settings: 在模组设置中调整选项
 }
 
@@ -163,4 +177,95 @@ VanityVisibility: {
 VisualTrace: {
 	Description: 短暂记录本地时装外观贡献，仅用于只读诊断。
 	Start: "[EVS] 已开始外观诊断。请保持装备不变约两秒，详细结果记录在 client.log。"
+}
+
+Keybinds: {
+	ToggleEquipmentStatistics.DisplayName: 切换装备统计
+	PrintEquipmentStatistics.DisplayName: 打印装备统计
+}
+
+Statistics: {
+	Title: "装备统计"
+	Unavailable: "不可用"
+	Yes: "是"
+	No: "否"
+	On: "开启"
+	Off: "关闭"
+	Disabled: "已关闭"
+	Observed: "已观察"
+	NotObserved: "未观察到"
+	Suspended: "已暂停"
+	Invalid: "上限无效"
+	Unlimited: "无限制"
+	None: "无"
+	Lock: "锁定"
+	Unlock: "解锁"
+	Reset: "重置"
+	DebugEnabled: "调试模式已开启"
+	DebugDisabled: "调试模式已关闭"
+	Overview: "概览"
+	Accessories: "饰品效果"
+	Qualification: "饰品资格"
+	Armor: "盔甲效果"
+	Sets: "套装奖励"
+	Functional: "功能性时装"
+	Loadout: "装备方案"
+	Visibility: "时装可见性"
+	ArmorControls: "盔甲可见性控制能力"
+	AccessoryControls: "原版饰品可见性控制能力"
+	ModControls: "模组栏位可见性控制能力"
+	Sample: "执行观测"
+	AccessoryEffects: "饰品效果请求"
+	Prefixes: "词缀效果请求"
+	ModSlots: "模组栏位许可"
+	NativeLimit: "原版配置上限"
+	ModLimit: "模组配置上限"
+	WingsAllowed: "翅膀许可"
+	ShoesAllowed: "鞋靴许可"
+	NativeGranted: "已赋予原版饰品"
+	ModGranted: "已赋予模组饰品"
+	Phases: "已完成饰品赋予阶段"
+	WingsGranted: "已赋予翅膀"
+	ShoesGranted: "已赋予鞋靴"
+	Occupied: "已观察原有占用"
+	Denied: "非空拒绝候选"
+	External: "其他模组接管"
+	Conflict: "冲突或原生拒绝"
+	Budget: "超出额度"
+	Category: "类别禁止"
+	Excluded: "排除物品"
+	Base: "基础属性请求"
+	Special: "特殊效果请求"
+	Callbacks: "模组回调请求"
+	HeadAllowed: "头部许可"
+	BodyAllowed: "身体许可"
+	LegsAllowed: "腿部许可"
+	Pieces: "已赋予盔甲部位"
+	HeadGranted: "已赋予头部"
+	BodyGranted: "已赋予身体"
+	LegsGranted: "已赋予腿部"
+	SetRequested: "套装奖励请求"
+	Qualified: "完整三件套资格"
+	NativeSet: "已完成原生套装组"
+	ModSet: "已完成模组套装回调"
+	Description: "额外原生套装说明"
+	RequestedTip: "已接受的配置或本地偏好，不代表效果实际生效。"
+	LoadoutTip: "当前原生装备方案，从 1 开始。"
+	VisibilityTip: "本地类别控制能力，不代表特定按钮或物品实际绘制。"
+	SampleTip: "仅最近完成的本地执行；已关闭、不可用和未观察到含义不同。"
+	LimitTip: "配置的 EVS 合格栏位数量上限，并非装备容量或实际赋予数量。"
+	GrantTip: "请求的原生调用已完成的栏位；不测量模组内部属性变化。"
+	PhaseTip: "完成的原生赋予阶段数，不是物品数量。"
+	OccupiedTip: "EVS 赋予前观察到的普通装备及其他模组占用。"
+	DeniedTip: "仅已检查的非空候选；跳过或未观察到的栏位域不计入。"
+	QualifiedTip: "完整且独立合格的时装三件套，不代表已识别套装奖励。"
+	SetTip: "已完成的额外原生条件组或模组回调，不代表实际属性增量。"
+	DescriptionTip: "捕获的额外原生说明，为 V1 截短；原有套装说明不变。"
+}
+
+Buffs: {
+	EquipmentStatusBuff: {
+		DisplayName: "[c/F29AAE:装备与时装][c/E3C989:切换器]"
+		Description: 右键打开或关闭装备统计。
+	}
 }

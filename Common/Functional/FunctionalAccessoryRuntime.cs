@@ -16,6 +16,7 @@ internal static class FunctionalAccessoryRuntime
 {
     private static Mod owner;
     private static bool suspended;
+    internal static bool IsSuspended => suspended;
     private static readonly Dictionary<Type, bool> supported = new();
     private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
     private static readonly Dictionary<int, ulong> lastDispatch = new();
@@ -52,6 +53,7 @@ internal static class FunctionalAccessoryRuntime
     private static void BeginCore(Player player)
     {
         if (committing || ArmorPieceExecution<Player,Item>.Running) return;
+        EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.BeginAccessories(player);
         // Stale/recursive capture can never become a valid plan.
         bool nested = capturePlayer != null && captureTick == Main.GameUpdateCount;
         ClearCapture();
@@ -217,6 +219,8 @@ internal static class FunctionalAccessoryRuntime
             lastDispatch[player.whoAmI] = captureTick;
             var result = NativeAccessoryGrantDispatcher.Execute(player,captureLoadout,plan,captureOptions.Grants,
                 Valid,Hide,out int entered,out var failure);
+            if (result == AccessoryExecutionResult.Completed)
+                EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveAccessories(player,captureOptions,plan,baseline.Length,entered);
             if (result == AccessoryExecutionResult.Failed || (result != AccessoryExecutionResult.Completed && entered > 0))
                 Suspend("dispatch-" + result, failure);
             else if (result == AccessoryExecutionResult.Completed && entered > 0)

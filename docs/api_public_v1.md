@@ -1,3 +1,18 @@
-# EVS Public API V1 — planning only
+# EVS public interfaces — V1 candidate
 
-No equipment, statistics or HUD API is currently implemented or advertised. The shared read-only GetServerConfigGuestEditV1(configName) capability is available as a source candidate; it is separate from the planned domain API and never grants authority. Define stable row IDs, copied five-string records, true source/scope/availability semantics and version negotiation from accepted series APIs before VII-E. Optional SBM Panel mode preferred index 4; only actual native status and committed panel publish rows. Optional LMC read-only attachment and native safe scalar config; no arbitrary callbacks. No foreign calls from hover; no fake capability or unavailable=zero. Final V2 is a joint gate preserving V1.
+Game/lifecycle thread only; no background polling, gameplay mutation, new packets or cross-mod UI ownership. Exact case and arity.
+
+| Call | Return |
+| --- | --- |
+| GetStatisticsApiVersion | int 1 |
+| GetStatisticsRowsV1 | copied string[][], 44 stable five-string rows in a living local world; empty array outside valid local context |
+| GetHudApiVersion | int 1 |
+| GetHudSurfaceIdsV1 | copied string[] containing Statistics |
+| GetHudStateV1, "Statistics" | Unavailable / Hidden / Suspended / Visible; Visible needs a recent actual committed draw |
+| GetServerConfigGuestEditV1, "EVSServerConfig" | existing read-only accepted guest policy; not authority |
+
+Malformed/unknown calls return null. Row IDs are nonlocalized; sections, labels, values and tips use active language. Observed counts are successfully completed extra native dispatch rows/phases/groups/callbacks, not stat deltas or complete third-party effect attribution. N/A and not observed distinct from disabled and measured zero. Only evaluated nonempty rows count in rejected categories. No raw mutable game objects. Native extra set description is bounded literal text; ordinary description unchanged.
+
+SBM V1 panel mode registration pin true index 4. Only publish copied current rows while owned panel open; six-tick cadence. Missing/rejected provider uses native right click, independent keyboard and window. Registration is not committed draw proof. The existing SBM reviewed tooltip/palette provider mapping does not yet include EVS; generic safe tooltip in current SBM, exact reviewed identity/color admission deferred to joint integration. No SBM code changed. Native status temporarily uses vanilla Ironskin icon until approved EVS 30px asset; no custom draw overrides. LMC V1 read-only panel registered for both existing config pages; no custom scalar or complex-list registration, no authority change. V2 remains joint milestone.
+
+Candidate only; target compile, UI/Status Buff/consumer acceptance and final assets pending.

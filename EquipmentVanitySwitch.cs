@@ -2,6 +2,7 @@ using System.IO;
 using Terraria.ModLoader;
 using EquipmentVanitySwitch.Common.Vanity;
 using EquipmentVanitySwitch.Common;
+using EquipmentVanitySwitch.Common.Diagnostics;
 
 namespace EquipmentVanitySwitch;
 
@@ -16,6 +17,17 @@ public sealed class EquipmentVanitySwitchMod : Mod
         if (args is { Length: 2 } && args[0] is "GetServerConfigGuestEditV1" &&
             args[1] is nameof(EVSServerConfig))
             return EVSServerConfig.GuestEditsAllowed;
+        if (args is { Length: 1 } && args[0] is string call)
+            return call switch
+            {
+                "GetStatisticsApiVersion" or "GetHudApiVersion" => 1,
+                "GetStatisticsRowsV1" => EquipmentDiagnostics.GetRows(),
+                "GetHudSurfaceIdsV1" => new[] { "Statistics" },
+                _ => null
+            };
+        if (args is { Length: 2 } && args[0] is "GetHudStateV1" && args[1] is "Statistics")
+            return EquipmentDiagnostics.TryLocalPlayer(out _)
+                ? ModContent.GetInstance<EquipmentStatisticsUISystem>().PublicState : "Unavailable";
         return null;
     }
 }

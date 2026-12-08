@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Common/Diagnostics/EquipmentObservationPolicy.cs" />
+    <Compile Include="../../Common/UI/EquipmentStatisticsPolicy.cs" />
+    <Compile Include="../../Common/Status/StatusBuffPolicy.cs" />
+    <Compile Include="EquipmentObservationTests.cs" />
+  </ItemGroup>
+</Project>

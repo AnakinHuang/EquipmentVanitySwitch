@@ -29,4 +29,14 @@ public sealed class EVSClientConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool ControlModSlotVanity = true;
+
+    [Header("StatusDisplay")]
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ShowStatusBuff = true;
+
+    [Header("Diagnostics")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool DebugMode;
 }
