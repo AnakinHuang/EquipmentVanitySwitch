@@ -97,19 +97,37 @@ internal static class NativeAccessoryGrantHooks
         }
     }
 
-    // Scope-specific source review: Calamity's prefix wrapper calls the
-    // original once and adds native prefix balance; scopes IL changes only
-    // the visibility-dependent zoom assignment. Preserve both in-place.
-    // Do not grant a general assembly exemption.
+    // Actual r1 client identity + narrow public source review. The prefix
+    // rework either forwards once or replaces the vanilla prefix effect;
+    // do not replay the original or assume its entry observer always runs.
+    // Ordinary accessory equip/functional calls still supply occupancy.
+    // The scopes edit changes visibility-dependent zoom. No assembly-wide
+    // exemption; other binary revisions and changed chains fail closed.
     private static bool ReviewedCalamity(MethodInfo target, MethodBase entry, bool detour)
     {
-        if (entry == null || !ModLoader.TryGetMod("CalamityMod", out var mod) ||
+        if (entry is not MethodInfo method || !ModLoader.TryGetMod("CalamityMod", out var mod) ||
             entry.DeclaringType?.Assembly != mod.Code ||
-            entry.DeclaringType.FullName != "CalamityMod.ILEditing.ILChanges" ||
-            mod.Version.Major != 2 || mod.Version.Minor != 2 || mod.Version.Build != 4)
+            entry.Module.ModuleVersionId != new Guid("7614607c-68d0-4303-b15c-f81f41595072") ||
+            mod.Version.Major != 2 || mod.Version.Minor != 2 || mod.Version.Build != 4 ||
+            method.ReturnType != typeof(void))
             return false;
-        return detour && target.Name == "GrantPrefixBenefits" && entry.Name == "PrefixChanges" ||
-            !detour && target.Name == "ApplyEquipFunctional" && entry.Name == "ScopesRequireVisibilityToZoom";
+        if (!detour)
+            return target.Name == "ApplyEquipFunctional" &&
+                entry.DeclaringType.FullName == "CalamityMod.ILEditing.ILChanges" &&
+                entry.Name == "ScopesRequireVisibilityToZoom";
+        if (target.Name != "GrantPrefixBenefits" ||
+            entry.DeclaringType.FullName != "CalamityMod.Prefixes.VanillaPrefixChanges.VanillaPrefixChangeSystem" ||
+            entry.Name != "OnGrantBenefits")
+            return false;
+        var args = method.GetParameters();
+        if (args.Length != 3 || args[1].ParameterType != typeof(Player) ||
+            args[2].ParameterType != typeof(Item) ||
+            !typeof(Delegate).IsAssignableFrom(args[0].ParameterType))
+            return false;
+        var invoke = args[0].ParameterType.GetMethod("Invoke");
+        var originalArgs = invoke?.GetParameters();
+        return invoke?.ReturnType == typeof(void) && originalArgs?.Length == 2 &&
+            originalArgs[0].ParameterType == typeof(Player) && originalArgs[1].ParameterType == typeof(Item);
     }
 
     private static IEnumerable<MethodBase> Applied(MethodInfo method)
