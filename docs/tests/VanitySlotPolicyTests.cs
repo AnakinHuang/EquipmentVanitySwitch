@@ -97,6 +97,53 @@ internal static class VanitySlotPolicyTests
         restored.Clear();
         Check(!restored.IsHidden(per0) && restored.CaptureModKeys().Length == 0, "Explicit clear");
 
+        Check(VanitySlotKey.TryModVanityType(170, 160, 170, out int first) && first == 0 &&
+            VanitySlotKey.TryModVanityType(170, 160, 329, out int last) && last == 159,
+            "Actual total offset and loaded Mod vanity range");
+        Check(!VanitySlotKey.TryModVanityType(170, 160, 169, out _) &&
+            !VanitySlotKey.TryModVanityType(170, 160, 330, out _) &&
+            !VanitySlotKey.TryModVanityType(170, 160, 340, out _),
+            "Functional, unloaded and beyond-range Mod indices rejected");
+        Check(!VanitySlotKey.TryModVanityType(0, 0, 0, out _) &&
+            !VanitySlotKey.TryModVanityType(5, 6, 5, out _) &&
+            !VanitySlotKey.TryModVanityType(5, -1, 5, out _) &&
+            !VanitySlotKey.TryModVanityType(5, 5, int.MinValue, out _),
+            "Malformed Mod slot dimensions rejected");
+        Check(VanitySlotKey.TryModVanityType(15, 10, 19, out int beforeType) && beforeType == 4 &&
+            VanitySlotKey.TryModVanityType(33, 20, 37, out int afterType) && afterType == 4 &&
+            Mod(1, false, slot) == per1, "Changed total slot offset does not change logical identity");
+
+        var capped = new VanityPreferences();
+        var maximum = Enumerable.Range(0, VanityPreferences.MaxSavedModKeys)
+            .Select(i => Mod(0, false, "ExampleMod/Cap" + i)).ToArray();
+        Check(maximum.All(key => capped.SetHidden(key, true)) &&
+            capped.CaptureModKeys().Length == maximum.Length, "All supported hidden preference capacity usable");
+        var extra = Mod(0, false, "ExampleMod/Extra");
+        Check(!capped.SetHidden(extra, true) && !capped.IsHidden(extra) &&
+            !capped.SetHidden(maximum[0], true) && capped.IsHidden(maximum[0]),
+            "Over-limit and repeated hide leave existing preferences intact");
+        Check(capped.SetHidden(Native(0, 0), true), "Native preference remains available at Mod storage bound");
+        var fullCopy = capped.Copy();
+        Check(fullCopy.HasHidden && fullCopy.CaptureModKeys().SequenceEqual(capped.CaptureModKeys()) &&
+            fullCopy.SetHidden(maximum[0], false) && fullCopy.SetHidden(extra, true) &&
+            capped.IsHidden(maximum[0]) && !capped.IsHidden(extra), "Deep copy and capacity reuse are isolated");
+        var fullRestore = new VanityPreferences();
+        Check(fullRestore.TryRestoreSaved(1, new[] { 1, 0, 1023 }, maximum) &&
+            fullRestore.IsHidden(Native(2, 9)) && !fullRestore.SetHidden(extra, true),
+            "Exact saved capacity round trips and restores write bound");
+        Check(!fullRestore.TryRestoreSaved(1, new[] { 65536, 0, 0 }, maximum) &&
+            !fullRestore.TryRestoreSaved(1, new[] { -1, 0, 0 }, maximum) &&
+            !fullRestore.TryRestoreSaved(1, new[] { 1024, 0, 0 }, maximum) &&
+            fullRestore.IsHidden(Native(2, 9)), "Signed saved masks validated before narrowing");
+        Check(!fullRestore.TryRestoreSaved(1, null, maximum) &&
+            !fullRestore.TryRestoreSaved(1, new[] { 0, 0 }, maximum) &&
+            fullRestore.IsHidden(maximum[0]), "Missing and malformed saved masks preserve state");
+        Check(fullRestore.SetHidden(maximum[0], false) && fullRestore.SetHidden(extra, true),
+            "Removal after restore frees one stored preference");
+        fullRestore.Clear();
+        Check(!fullRestore.HasHidden && fullRestore.SetHidden(extra, true),
+            "Clear resets capacity and empty-state tracking");
+
         Console.WriteLine($"{total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

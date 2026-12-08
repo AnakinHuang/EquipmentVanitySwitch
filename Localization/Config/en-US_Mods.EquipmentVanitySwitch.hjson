@@ -26,7 +26,7 @@ Welcome: {
 	Title: "[c/F29AAE:［EVS］ Equipment & Vanity] [c/E3C989:Switch]"
 	Greeting: "Welcome! "
 	Settings: Adjust options in Mod Configuration
-	End: "."
+	End: .
 }
 
 Authority.HostOnly: Only the host may make this server configuration change.

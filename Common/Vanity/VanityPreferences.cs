@@ -13,6 +13,9 @@ internal sealed class VanityPreferences
     internal const int MaxSavedModKeys = 4096;
 
     private readonly HashSet<VanitySlotKey> hidden = new();
+    private int hiddenModCount;
+
+    internal bool HasHidden => hidden.Count != 0;
 
     internal bool IsHidden(VanitySlotKey key) => key.IsValid && hidden.Contains(key);
 
@@ -20,10 +23,55 @@ internal sealed class VanityPreferences
     {
         if (!key.IsValid)
             return false;
-        return value ? hidden.Add(key) : hidden.Remove(key);
+        if (!value)
+        {
+            if (!hidden.Remove(key))
+                return false;
+            if (key.Kind == VanitySlotKind.Mod)
+                hiddenModCount--;
+            return true;
+        }
+
+        // Never create a snapshot that our own reader must reject. This
+        // bounds stored hidden preferences, not the player's usable slots.
+        if (key.Kind == VanitySlotKind.Mod && hiddenModCount >= MaxSavedModKeys)
+            return false;
+        if (!hidden.Add(key))
+            return false;
+        if (key.Kind == VanitySlotKind.Mod)
+            hiddenModCount++;
+        return true;
     }
 
-    internal void Clear() => hidden.Clear();
+    internal void Clear()
+    {
+        hidden.Clear();
+        hiddenModCount = 0;
+    }
+
+    internal VanityPreferences Copy()
+    {
+        var copy = new VanityPreferences();
+        copy.hidden.UnionWith(hidden);
+        copy.hiddenModCount = hiddenModCount;
+        return copy;
+    }
+
+    // NBT supports int[] directly. Check full-width signed values before
+    // narrowing them; a malformed high bit must never become a valid mask.
+    internal bool TryRestoreSaved(int schema, IReadOnlyList<int> masks, IEnumerable<VanitySlotKey> modKeys)
+    {
+        if (masks == null || masks.Count != VanitySlotKey.LoadoutCount)
+            return false;
+        var validated = new ushort[VanitySlotKey.LoadoutCount];
+        for (int i = 0; i < masks.Count; i++)
+        {
+            if (masks[i] < 0 || masks[i] > NativeMask)
+                return false;
+            validated[i] = (ushort)masks[i];
+        }
+        return TryRestore(schema, validated, modKeys);
+    }
 
     internal ushort[] CaptureNativeMasks()
     {
@@ -68,6 +116,7 @@ internal sealed class VanityPreferences
 
         hidden.Clear();
         hidden.UnionWith(next);
+        hiddenModCount = count;
         return true;
     }
 }

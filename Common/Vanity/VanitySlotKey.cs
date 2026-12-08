@@ -64,6 +64,20 @@ internal readonly record struct VanitySlotKey
         return TryNativeRow(loadout, index - FirstVanityIndex, out key);
     }
 
+    // Raw native vanity array indices are offset by the actual player's total
+    // slot count, which includes unloaded slots. Never modulo an unchecked index.
+    internal static bool TryModVanityType(int slotCount, int loadedCount, int index, out int type)
+    {
+        type = -1;
+        if (slotCount <= 0 || loadedCount < 0 || loadedCount > slotCount || index < slotCount)
+            return false;
+        int candidate = index - slotCount;
+        if (candidate >= loadedCount)
+            return false;
+        type = candidate;
+        return true;
+    }
+
     internal static bool TryMod(int activeLoadout, bool shared, string fullName, out VanitySlotKey key)
     {
         key = default;

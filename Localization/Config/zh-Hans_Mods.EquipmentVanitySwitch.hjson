@@ -24,9 +24,9 @@ Configs: {
 
 Welcome: {
 	Title: "[c/F29AAE:［EVS］装备与时装][c/E3C989:切换器]"
-	Greeting: "欢迎使用！"
+	Greeting: 欢迎使用！
 	Settings: 在模组设置中调整选项
-	End: "。"
+	End: 。
 }
 
 Authority.HostOnly: 仅房主可执行此服务端设置修改。
