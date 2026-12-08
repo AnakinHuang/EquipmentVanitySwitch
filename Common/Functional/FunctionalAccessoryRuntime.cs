@@ -51,7 +51,7 @@ internal static class FunctionalAccessoryRuntime
 
     private static void BeginCore(Player player)
     {
-        if (committing) return;
+        if (committing || ArmorPieceExecution<Player,Item>.Running) return;
         // Stale/recursive capture can never become a valid plan.
         bool nested = capturePlayer != null && captureTick == Main.GameUpdateCount;
         ClearCapture();
@@ -281,13 +281,19 @@ internal sealed class FunctionalAccessorySystem : ModSystem
     public override void PostSetupContent()
     {
         FunctionalAccessoryRuntime.Initialize(Mod);
+        FunctionalArmorRuntime.Initialize(Mod);
         NativeAccessoryGrantHooks.Install(Mod);
     }
-    public override void ClearWorld() => FunctionalAccessoryRuntime.ClearWorld();
-    public override void OnWorldUnload() => FunctionalAccessoryRuntime.ClearWorld();
+    public override void ClearWorld()
+    {
+        FunctionalAccessoryRuntime.ClearWorld();
+        FunctionalArmorRuntime.ClearWorld();
+    }
+    public override void OnWorldUnload() => ClearWorld();
     public override void Unload()
     {
         NativeAccessoryGrantHooks.Uninstall(Mod);
         FunctionalAccessoryRuntime.Unload();
+        FunctionalArmorRuntime.Unload();
     }
 }

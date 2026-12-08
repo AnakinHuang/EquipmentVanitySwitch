@@ -71,6 +71,10 @@ internal static class NativeAccessoryGrantHooks
             foreach (var target in targets)
                 expectedHooks.Add(target, Applied(target).ToArray());
             Ready = true;
+            if (NativeArmorPieceHooks.Prepared)
+                mod.Logger.Info("[EVS] VII-D1 armor piece: INSTALLED | scoped native base/special region");
+            else
+                mod.Logger.Warn("[EVS] VII-D1 armor piece: UNAVAILABLE | native region mismatch");
             mod.Logger.Info("[EVS] VII-C3 functional accessory: INSTALLED | 5/5 incoming methods; original prefix retained; pre-derived dispatch");
             return true;
         }
@@ -87,6 +91,7 @@ internal static class NativeAccessoryGrantHooks
     internal static void Uninstall(Mod mod)
     {
         Ready = false;
+        NativeArmorPieceHooks.Reset();
         equipLocked = null;
         expectedHooks.Clear();
         checkedOnce = false;
@@ -173,12 +178,18 @@ internal static class NativeAccessoryGrantHooks
         }
     }
 
-    private static void ObserveEntry(ILContext il)
+    private static void ObserveEntry(ILContext il, bool armor = false)
     {
         var c = new ILCursor(il);
         c.Emit(OpCodes.Ldarg_0);
         c.Emit(OpCodes.Ldarg_1);
         c.EmitDelegate<Action<Player, Item>>(FunctionalAccessoryRuntime.Observe);
+        if (armor)
+        {
+            c.Emit(OpCodes.Ldarg_0);
+            c.Emit(OpCodes.Ldarg_1);
+            c.EmitDelegate<Action<Player,Item>>(FunctionalArmorRuntime.Observe);
+        }
     }
 
     private static void EditPrefix(ILContext il)
@@ -211,14 +222,20 @@ internal static class NativeAccessoryGrantHooks
         var c = new ILCursor(il);
         c.Emit(OpCodes.Ldarg_0);
         c.EmitDelegate<Action<Player>>(FunctionalAccessoryRuntime.Begin);
+        c.Emit(OpCodes.Ldarg_0);
+        c.EmitDelegate<Action<Player>>(FunctionalArmorRuntime.Begin);
         c.Goto(loader, MoveType.After);
         c.Emit(OpCodes.Ldarg_0);
         c.EmitDelegate<Action<Player>>(FunctionalAccessoryRuntime.Commit);
+        c.Emit(OpCodes.Ldarg_0);
+        c.EmitDelegate<Action<Player>>(FunctionalArmorRuntime.Commit);
         foreach (var ret in body.Where(i => i.OpCode == OpCodes.Ret))
         {
             c.Goto(ret, MoveType.AfterLabel);
             c.Emit(OpCodes.Ldarg_0);
             c.EmitDelegate<Action<Player>>(FunctionalAccessoryRuntime.End);
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Action<Player>>(FunctionalArmorRuntime.End);
         }
     }
 
@@ -252,7 +269,8 @@ internal static class NativeAccessoryGrantHooks
             c.Emit(OpCodes.Ldarg_0);
             c.Emit(OpCodes.Ldarg_1);
             c.EmitDelegate<Func<Player, Item, bool>>((player, item) =>
-                Ready && AccessoryExecution<Player, Item>.SkipModCallbacks(player, item, phase));
+                (Ready && AccessoryExecution<Player, Item>.SkipModCallbacks(player, item, phase)) ||
+                (phase == AccessoryPhase.Equip && ArmorPieceExecution<Player,Item>.SkipModCallbacks(player,item)));
         });
     }
 
@@ -269,8 +287,9 @@ internal static class NativeAccessoryGrantHooks
         Require(EquipmentVanitySwitch.Common.Vanity.NativeArgumentLayout.MatchesInstance(il.Method,
             "Terraria.Player", "Terraria.Item"), "Functional equip physical signature");
         var call = Callback(il, "UpdateEquip", "Terraria.Item", "Terraria.Player");
+        NativeArmorPieceHooks.Edit(il);
         GuardCallback(il, call, 2, AccessoryPhase.Equip);
-        ObserveEntry(il);
+        ObserveEntry(il, true);
     }
 
     private static void EditFunctional(ILContext il)

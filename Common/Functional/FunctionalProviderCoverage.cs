@@ -11,7 +11,7 @@ internal static class FunctionalProviderCoverage
 {
     private static Mod antisocial;
     private static Func<Mod, string, ModConfig> getConfig;
-    private static PropertyInfo nativeCount, modSlots;
+    private static PropertyInfo nativeCount, modSlots, socialArmor;
     private static bool extraKnown;
 
     internal static void Initialize(Mod owner)
@@ -33,6 +33,7 @@ internal static class FunctionalProviderCoverage
             if (reader == null || reader.ReturnType != typeof(ModConfig)) return;
             nativeCount = configType.GetProperty("SocialAccessories", BindingFlags.Instance | BindingFlags.Public);
             modSlots = configType.GetProperty("ModdedAccessorySlots", BindingFlags.Instance | BindingFlags.Public);
+            socialArmor = configType.GetProperty("SocialArmor", BindingFlags.Instance | BindingFlags.Public);
             if (nativeCount?.PropertyType != typeof(int) || modSlots?.PropertyType != typeof(bool)) return;
             getConfig = (Func<Mod, string, ModConfig>)reader.CreateDelegate(typeof(Func<Mod, string, ModConfig>));
         }
@@ -62,11 +63,28 @@ internal static class FunctionalProviderCoverage
         catch { return false; }
     }
 
+    // Separate domain: unrelated ExtraAccSlot versions do not decide armor ownership.
+    internal static bool TryReadArmor(out bool owned)
+    {
+        owned = false;
+        if (antisocial == null) return true;
+        if (getConfig == null || socialArmor?.PropertyType != typeof(bool)) return false;
+        try
+        {
+            var config = getConfig(antisocial,"ServerConfig");
+            if (config == null || config.Mod != antisocial || config.Mode != ConfigScope.ServerSide ||
+                config.GetType() != socialArmor.DeclaringType) return false;
+            owned = (bool)socialArmor.GetValue(config);
+            return true;
+        }
+        catch { return false; }
+    }
+
     internal static void Clear()
     {
         antisocial = null;
         getConfig = null;
-        nativeCount = modSlots = null;
+        nativeCount = modSlots = socialArmor = null;
         extraKnown = false;
     }
 }

@@ -134,6 +134,18 @@ def check(root, allow_unbootstrapped=False, final=False):
         require(all(key in data for key in ("EffectiveSlots:", "NativeAccessoryLimit:", "ModAccessoryLimit:",
                 "UnlimitedModAccessorySlots:", "AllowVanityWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
             "VII-C4 bilingual effective-slot settings " + lang)
+    require(all((root / f"Common/Functional/{name}.cs").is_file() for name in
+            ("FunctionalArmorPolicy", "ArmorPieceExecution", "NativeArmorPieceHooks", "FunctionalArmorRuntime")) and
+            (root / "docs/tests/FunctionalArmorPolicyTests.csproj").is_file() and
+            all(name in server for name in ("EnableArmorBaseStats", "EnableArmorSpecialEffects",
+                "AllowVanityHead", "AllowVanityBody", "AllowVanityLegs", "ExcludedArmor")) and
+            "NativeArmorPieceHooks.Edit(il)" in grant_hooks and "FunctionalArmorRuntime.Commit" in grant_hooks,
+            "VII-D1 armor piece candidate")
+    for lang in ("en-US", "zh-Hans"):
+        data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        require(all(key in data for key in ("ArmorEffects:", "EnableArmorBaseStats:",
+            "EnableArmorSpecialEffects:", "AllowVanityHead:", "AllowVanityBody:", "AllowVanityLegs:",
+            "ExcludedArmor:")), "VII-D1 bilingual settings " + lang)
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

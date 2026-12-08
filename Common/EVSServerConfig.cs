@@ -23,6 +23,27 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableFunctionalVanity;
 
+    [Header("ArmorEffects")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableArmorBaseStats;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableArmorSpecialEffects;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool AllowVanityHead = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool AllowVanityBody = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool AllowVanityLegs = true;
+
     [Header("AccessoryEffects")]
     [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -67,6 +88,12 @@ public sealed class EVSServerConfig : ModConfig
     [Header("Exclusions")]
     [BackgroundColor(102, 59, 75, 224)]
     public List<ItemDefinition> ExcludedAccessories = new();
+
+    [BackgroundColor(102, 59, 75, 224)]
+    public List<ItemDefinition> ExcludedArmor = new();
+
+    internal ArmorOptions ArmorOptions => new(EnableFunctionalVanity, EnableArmorBaseStats,
+        EnableArmorSpecialEffects, EnableModEquipmentEffects, AllowVanityHead, AllowVanityBody, AllowVanityLegs);
 
     internal AccessoryOptions Options => new(EnableFunctionalVanity, EnableAccessoryEffects,
         EnableAccessoryPrefixes, EnableModEquipmentEffects, EnableModSlotEffects,
