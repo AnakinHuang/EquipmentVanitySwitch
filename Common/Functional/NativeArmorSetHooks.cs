@@ -60,11 +60,14 @@ internal static class NativeArmorSetHooks
             mod.Logger.Info("[EVS] VII-D2 native groups: INSTALLED | 54 groups; 247 reads; 66 descriptions; original single pass");
             mod.Logger.Info("[EVS] VII-D2 set dispatch: INSTALLED | 2 targets; "+handles.Count+
                 " handles; native-group coverage="+(HasNativeRegions?NativeSetGroupPolicy.Count:0));
+            mod.Logger.Info("[EVS] VII-D2 original local signature | "+NativeArmorSetRegions.LocalSignature);
         }
         catch(Exception ex)
         {
+            string localSignature=NativeArmorSetRegions.LocalSignature;
             Uninstall(mod);
-            mod.Logger.Warn("[EVS] VII-D2 set dispatch: UNAVAILABLE | "+ex.GetType().Name+": "+ex.Message);
+            mod.Logger.Warn("[EVS] VII-D2 set dispatch: UNAVAILABLE | "+ex.GetType().Name+": "+ex.Message+
+                (string.IsNullOrEmpty(localSignature)?"":" | locals="+localSignature));
         }
     }
 

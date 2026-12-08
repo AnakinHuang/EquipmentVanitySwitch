@@ -148,11 +148,14 @@ def check(root, allow_unbootstrapped=False, final=False):
         require(all(key in data for key in ("ArmorEffects:", "EnableArmorBaseStats:",
             "EnableArmorSpecialEffects:", "AllowVanityHead:", "AllowVanityBody:", "AllowVanityLegs:",
             "ExcludedArmor:")), "VII-D1 bilingual settings " + lang)
+    set_regions = (root / "Common/Functional/NativeArmorSetRegions.cs").read_text(encoding="utf-8")
     require(all((root / f"Common/Functional/{name}.cs").is_file() for name in
             ("ArmorSetPolicy", "NativeSetGroupPolicy", "NativeArmorSetRegions", "FunctionalArmorSetRuntime", "NativeArmorSetHooks")) and
             (root / "docs/tests/ArmorSetPolicyTests.csproj").is_file() and
             (root / "docs/native_armor_set_anchors_tests.cs.txt").is_file() and
-            "EnableArmorSetBonuses" in server, "VII-D2 scoped set candidate")
+            "EnableArmorSetBonuses" in server and "locals.Length==28" in set_regions and
+            "LocalSignature" in set_regions and "locals.SequenceEqual" not in set_regions,
+            "VII-D2 scoped set candidate and target-local guard")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)

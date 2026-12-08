@@ -19,7 +19,8 @@ internal static class NativeArmorSetRegions
 {
     internal const string Fingerprint="e302f4af0763ef8063c75e1bee40c16c3605b4aec049d93d70eb672a0fae369b";
     internal static bool Prepared {get;private set;}
-    internal static void Reset()=>Prepared=false;
+    internal static string LocalSignature {get;private set;}="";
+    internal static void Reset(){Prepared=false;LocalSignature="";}
 
     internal static void Edit(ILContext il)
     {
@@ -31,15 +32,13 @@ internal static class NativeArmorSetRegions
         var indices=body.Select((instruction,index)=>(instruction,index)).ToDictionary(x=>x.instruction,x=>x.index);
         Require(Digest(il,body,indices)==Fingerprint,"A1 normalized full set IL fingerprint");
         var locals=il.Body.Variables.Select(v=>v.VariableType.FullName).ToArray();
-        Require(il.Body.InitLocals && locals.Length==28 &&
-            locals.SequenceEqual(Enumerable.Range(0,28).Select(n=>n switch
-            {
-                9 or 10 or 11 or 27=>"System.Single",
-                15 or 17=>"System.Boolean",
-                20=>"Microsoft.Xna.Framework.Color",
-                23=>"Microsoft.Xna.Framework.Vector2",
-                _=>"System.Int32"
-            })),"A1 original locals");
+        // The edit never reads or writes an original local: it appends one
+        // Int32 selection local. The exact target MVID, metadata token,
+        // complete normalized IL fingerprint, initialized-local flag and
+        // local count identify this original body. Do not gate on a guessed
+        // compiler-local type map that is unrelated to the injected stack.
+        Require(il.Body.InitLocals && locals.Length==28,"A1 initialized local count");
+        LocalSignature=string.Join(";",locals.Select((type,index)=>index+":"+type));
 
         var reads=new List<(Instruction Instruction,int Group,int Part)>();
         var stores=new List<(Instruction Instruction,int Group)>();

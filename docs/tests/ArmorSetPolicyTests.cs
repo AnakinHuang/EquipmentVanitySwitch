@@ -52,6 +52,9 @@ internal static class ArmorSetPolicyTests
         Check(NativeSetGroupPolicy.Select(emptyIds,new(14,58,-1))==-1,"Wizard still needs full vanity triple");
         Check(NativeSetGroupPolicy.Select(emptyIds,new(14,58,1))==12,"Wizard native robe predicate");
         Check(NativeSetGroupPolicy.Select(new(157,105,98),new(157,106,98))==-1,"Beetle exclusive group");
+        Check(NativeSetGroupPolicy.Select(emptyIds,new(78,51,47))==24 &&
+            NativeSetGroupPolicy.Select(wood,new(78,51,47))==24,
+            "Chlorophyte/Leaf Crystal vanity bonus with empty or distinct ordinary set");
         Check(NativeSetGroupPolicy.Select(new(78,51,47),new(79,51,47))==-1,"Chlorophyte shared maintenance");
         Check(NativeSetGroupPolicy.Select(new(11,20,19),new(216,20,19))==-1,"Mining repeated reward");
         Check(NativeSetGroupPolicy.Select(new(89,56,51),new(91,56,51))==-1,"Titanium repeated reward");

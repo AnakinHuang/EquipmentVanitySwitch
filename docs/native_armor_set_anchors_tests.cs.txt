@@ -52,6 +52,8 @@ internal static class NativeArmorSetAnchorsTests
         Check(ins.Length==2652 && set.Body.InitLocals && set.Body.Variables.Count==28 &&
             !set.Body.HasExceptionHandlers && ins.Count(x=>x.OpCode==OpCodes.Ret)==1,
             "A1 complete method layout");
+        Console.WriteLine("A1 local signature (diagnostic): "+string.Join(";",
+            set.Body.Variables.Select((v,i)=>i+":"+v.VariableType.FullName)));
         int[] boundaries={3,26,119,138,188,250,272,295,314,336,355,382,959,990,1020,
             1051,1070,1096,1115,1134,1167,1201,1229,1267,1311,1389,1408,1427,
             1455,1505,1555,1611,1638,1665,1712,1786,1819,1847,1870,1908,1931,
