@@ -1,1 +1,32 @@
 DisplayName: "[c/F29AAE:Equipment & Vanity] [c/E3C989:Switch] [c/F29AAE:装备与时装][c/E3C989:切换器]"
+
+Configs: {
+	EVSClientConfig: {
+		DisplayName: 本地设置
+		Headers.General: "[i:509] 常规设置"
+
+		ShowWelcomeMessage: {
+			Label: 显示欢迎语
+			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
+		}
+	}
+
+	EVSServerConfig: {
+		DisplayName: 服务端设置
+		Headers.General: "[i:509] 常规设置"
+
+		RestrictServerConfigChanges: {
+			Label: 仅允许房主修改服务端设置
+			Tooltip: 默认开启；关闭后普通玩家可申请修改普通服务端设置。仅房主或离线服务器管理员可修改此限制。
+		}
+	}
+}
+
+Welcome: {
+	Title: "[c/F29AAE:［EVS］装备与时装][c/E3C989:切换器]"
+	Greeting: "欢迎使用！"
+	Settings: 在模组设置中调整选项
+	End: "。"
+}
+
+Authority.HostOnly: 仅房主可执行此服务端设置修改。

@@ -1,4 +1,4 @@
-"""Seed-only static checks; final release is deliberately blocked."""
+"""Shared foundation structural checks; final release is deliberately blocked."""
 import argparse
 import json
 from pathlib import Path
@@ -34,11 +34,19 @@ def check(root, allow_unbootstrapped=False, final=False):
     require(len(re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]*)\]", r"\1", name).encode("utf-8")) < 128, "Clean bilingual title length")
     for lang in ("en-US", "zh-Hans"):
         p = root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson"
-        require(p.read_text(encoding="utf-8") == 'DisplayName: "' + name + '"\n', "Root localized title " + lang)
+        data = p.read_text(encoding="utf-8")
+        require(data.splitlines()[0] == 'DisplayName: "' + name + '"', "Root localized title " + lang)
+        require(all(key in data for key in ("EVSClientConfig:", "EVSServerConfig:", "ShowWelcomeMessage:", "RestrictServerConfigChanges:", "Welcome:", "Authority.HostOnly:")), "Shared foundation localization " + lang)
     proj = ET.parse(root / "EquipmentVanitySwitch.csproj").getroot()
     require(proj.find("Import").get("Project") == "..\\tModLoader.targets", "Native project import")
     cs = (root / "EquipmentVanitySwitch.cs").read_text(encoding="utf-8")
-    require(re.search(r"public sealed class EquipmentVanitySwitchMod : Mod\s*\{\s*\}\s*$", cs) is not None, "Inert seed Mod class")
+    require("GetServerConfigGuestEditV1" in cs and "GetStatisticsRowsV1" not in cs, "Scoped authority capability only")
+    client = (root / "Common/EVSClientConfig.cs").read_text(encoding="utf-8")
+    server = (root / "Common/EVSServerConfig.cs").read_text(encoding="utf-8")
+    welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")
+    require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage = true" in client, "Local welcome default")
+    require("ConfigScope.ServerSide" in server and "RestrictServerConfigChanges = true" in server and "AcceptClientChanges" in server, "Native server protection default")
+    require("OnEnterWorld" in welcome and "Mod.Version" in welcome and "Main.dedServ" in welcome, "Local entry and actual version")
     if final:
         require(False, "VII-A scaffold is not a release candidate; no runtime acceptance or final assets")
     print("Seed structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

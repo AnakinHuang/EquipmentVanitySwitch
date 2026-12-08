@@ -1,0 +1,15 @@
+using System.ComponentModel;
+using Terraria.ModLoader.Config;
+
+namespace EquipmentVanitySwitch.Common;
+
+[BackgroundColor(73, 44, 57, 216)]
+public sealed class EVSClientConfig : ModConfig
+{
+    public override ConfigScope Mode => ConfigScope.ClientSide;
+
+    [Header("General")]
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ShowWelcomeMessage = true;
+}

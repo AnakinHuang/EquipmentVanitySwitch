@@ -41,3 +41,7 @@ Native duplicate/mutual-exclusion and effective set identity rules are now expli
 ## Shared convenience approval and slot-provider expansion
 
 Maintainer approved the welcome format and the default-on server protection contract, with discretion to choose simpler evidence-backed implementation. Extra Accessory Slot and More Accessories added to reference and controlled compatibility matrix; Antisocial coexistence must not double grant. Shared runtime changes and canonical DS synchronization are a separate scoped series gate, not a VII-A feature acceptance.
+
+## VII-A-r1 — shared foundation source candidate
+
+The approved default-on local welcome and native server permission pages are now implemented as scoped foundation only. No visibility, equipment effects, statistics, HUD or packet behavior is advertised. Welcome currently points only to existing native settings; add truthful actual inputs when VII-B/E implements them. Read-only GetServerConfigGuestEditV1 is the shared series editor capability, not an equipment/statistics API. This is a source candidate; target build, native localization, permission and joint acceptance remain pending.
