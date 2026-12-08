@@ -37,11 +37,47 @@ Configs: {
 
 	EVSServerConfig: {
 		DisplayName: Server Settings
-		Headers.General: "[i:509] General"
+
+		Headers: {
+			General: "[i:509] General"
+			AccessoryEffects: Accessory effects
+			ModCompatibility: Mod compatibility
+			Exclusions: Exclusions
+		}
 
 		RestrictServerConfigChanges: {
 			Label: Restrict server config changes to host
 			Tooltip: Default on. Off allows guests to request ordinary server config changes. Only the host or offline server operator can change this restriction.
+		}
+
+		EnableFunctionalVanity: {
+			Label: Enable functional vanity
+			Tooltip: Default off. Server controls extra vanity grants; off leaves ordinary functional equipment and other mods unchanged.
+		}
+
+		EnableAccessoryEffects: {
+			Label: Enable accessory effects
+			Tooltip: Default off. Requires functional vanity. Grants eligible native accessory stats and effects without duplicating existing functional equipment.
+		}
+
+		EnableAccessoryPrefixes: {
+			Label: Enable accessory prefix benefits
+			Tooltip: Default off. Requires functional vanity; independent of accessory effects. Retains native and Mod prefix paths.
+		}
+
+		EnableModEquipmentEffects: {
+			Label: Enable Mod equipment effects
+			Tooltip: Default off. Requires accessory effects. Allows extra ModItem and GlobalItem equipment callbacks, including on vanilla items. Does not gate ordinary equipment, vanity or prefixes.
+		}
+
+		EnableModSlotEffects: {
+			Label: Enable Mod accessory slot effects
+			Tooltip: Default off. Supported Mod vanity slots may receive enabled accessory or prefix effects regardless of item origin. Does not duplicate existing foreign grants.
+		}
+
+		ExcludedAccessories: {
+			Label: Excluded accessories
+			Tooltip: Default empty. Listed accessories receive no extra EVS effects or prefixes; ordinary functional equipment and appearance remain unchanged.
 		}
 	}
 }

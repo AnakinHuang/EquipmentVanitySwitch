@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Collections.Generic;
+using EquipmentVanitySwitch.Common.Functional;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -16,6 +18,35 @@ public sealed class EVSServerConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool RestrictServerConfigChanges = true;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableFunctionalVanity;
+
+    [Header("AccessoryEffects")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableAccessoryEffects;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableAccessoryPrefixes;
+
+    [Header("ModCompatibility")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableModEquipmentEffects;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableModSlotEffects;
+
+    [Header("Exclusions")]
+    [BackgroundColor(102, 59, 75, 224)]
+    public List<ItemDefinition> ExcludedAccessories = new();
+
+    internal AccessoryOptions Options => new(EnableFunctionalVanity, EnableAccessoryEffects,
+        EnableAccessoryPrefixes, EnableModEquipmentEffects, EnableModSlotEffects);
 
     internal static bool GuestEditsAllowed =>
         ModContent.GetInstance<EVSServerConfig>()?.RestrictServerConfigChanges == false;

@@ -37,11 +37,47 @@ Configs: {
 
 	EVSServerConfig: {
 		DisplayName: 服务端设置
-		Headers.General: "[i:509] 常规设置"
+
+		Headers: {
+			General: "[i:509] 常规设置"
+			AccessoryEffects: 饰品效果
+			ModCompatibility: 模组兼容
+			Exclusions: 排除名单
+		}
 
 		RestrictServerConfigChanges: {
 			Label: 仅允许房主修改服务端设置
 			Tooltip: 默认开启；关闭后普通玩家可申请修改普通服务端设置。仅房主或离线服务器管理员可修改此限制。
+		}
+
+		EnableFunctionalVanity: {
+			Label: 启用功能性时装
+			Tooltip: 默认关闭。服务端控制额外功能性时装；关闭后原有功能装备及其他模组效果不受影响。
+		}
+
+		EnableAccessoryEffects: {
+			Label: 启用饰品效果
+			Tooltip: 默认关闭。需要功能性时装总开关。按原生资格赋予额外饰品属性与功能，不重复原有功能装备。
+		}
+
+		EnableAccessoryPrefixes: {
+			Label: 启用饰品词缀加成
+			Tooltip: 默认关闭。需要功能性时装总开关；独立于饰品效果，保留原生及模组词缀路径。
+		}
+
+		EnableModEquipmentEffects: {
+			Label: 启用模组装备效果
+			Tooltip: 默认关闭。需要饰品效果；允许额外 ModItem 与 GlobalItem 装备回调，包括原版物品上的模组回调。不控制普通装备、时装回调或词缀。
+		}
+
+		EnableModSlotEffects: {
+			Label: 启用模组饰品栏效果
+			Tooltip: 默认关闭。允许受支持的模组时装栏获得已启用的饰品或词缀效果。与物品来源无关；不覆盖其他模组已赋予的效果。
+		}
+
+		ExcludedAccessories: {
+			Label: 排除饰品
+			Tooltip: 默认空。名单内饰品不获得 EVS 额外效果或词缀；原有功能装备效果与外观不变。
 		}
 	}
 }

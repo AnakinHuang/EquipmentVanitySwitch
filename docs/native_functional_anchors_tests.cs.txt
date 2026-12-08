@@ -1,0 +1,58 @@
+using System;
+using System.Linq;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+
+internal static class NativeFunctionalAnchorsTests
+{
+    internal static void Run(AssemblyDefinition target)
+    {
+        int passed = 0;
+        void Check(bool ok, string name)
+        {
+            if (!ok) throw new InvalidOperationException("Native functional anchor: " + name);
+            passed++;
+            Console.WriteLine("PASS: " + name);
+        }
+        var player = target.MainModule.GetType("Terraria.Player");
+        MethodDefinition Method(string name, params string[] types) =>
+            player.Methods.Single(m=>m.Name==name && m.Parameters.Select(p=>p.ParameterType.FullName).SequenceEqual(types));
+        bool Call(Instruction i,string owner,string name) => i.Operand is MethodReference m &&
+            (i.OpCode==OpCodes.Call || i.OpCode==OpCodes.Callvirt) && m.DeclaringType.FullName==owner && m.Name==name;
+        Instruction One(MethodDefinition method,string owner,string name) =>
+            method.Body.Instructions.Single(i=>Call(i,owner,name));
+        var update=Method("UpdateEquips","System.Int32");
+        var equip=Method("GrantArmorBenefits","Terraria.Item");
+        var prefix=Method("GrantPrefixBenefits","Terraria.Item");
+        var functional=Method("ApplyEquipFunctional","Terraria.Item","System.Boolean");
+        var info=Method("RefreshInfoAccsFromItemType","Terraria.Item");
+        Check(update.MetadataToken.RID==0x0a11 && update.HasThis && update.ReturnType.FullName=="System.Void","Actual UpdateEquips target");
+        var p=One(update,"Terraria.Player","GrantPrefixBenefits");
+        var e=One(update,"Terraria.Player","GrantArmorBenefits");
+        var f=One(update,"Terraria.Player","ApplyEquipFunctional");
+        var l=One(update,"Terraria.ModLoader.PlayerLoader","UpdateEquips");
+        Check(p.Offset<e.Offset && e.Offset<f.Offset && f.Offset<l.Offset && l.Offset==0x01d6,"Original pre-derived phase ordering");
+        Check(equip.MetadataToken.RID==0x0a12 && One(equip,"Terraria.ModLoader.ItemLoader","UpdateEquip").Offset==0x2183,
+            "Actual equip callback anchor");
+        Check(One(info,"Terraria.ModLoader.ItemLoader","UpdateInfoAccessory").Offset==0x000e,"Actual info callback anchor");
+        var fc=One(functional,"Terraria.ModLoader.ItemLoader","UpdateAccessory");
+        var tail=functional.Body.Instructions.Where(i=>i.Offset>fc.Offset).ToArray();
+        Check(functional.MetadataToken.RID==0x0a1c && fc.Offset==0x2056 && tail.Last().OpCode==OpCodes.Ret &&
+            tail.Any(i=>Call(i,"Terraria.Player","ApplyMusicBox")) && tail.Any(i=>Call(i,"Terraria.Player","ApplyWilsonBeard")) &&
+            tail.Any(i=>Call(i,"Terraria.Item","SetDefaults")), "Actual owner presentation tail");
+        Check(prefix.MetadataToken.RID==0x0a13 &&
+            One(prefix,"Terraria.ModLoader.PrefixLoader","ApplyAccessoryEffects")!=null,"Actual independent prefix callback");
+        var locked=target.MainModule.GetType("Terraria.UI.ItemSlot").Methods.Single(m=>m.Name=="isEquipLocked" &&
+            m.Parameters.Count==1 && m.Parameters[0].ParameterType.FullName=="System.Int32");
+        Check(locked.IsStatic && locked.ReturnType.FullName=="System.Boolean" && locked.HasBody,"Actual native equip-lock signature");
+        var slot=target.MainModule.GetType("Terraria.ModLoader.ModAccessorySlot").Methods.Single(m=>m.Name=="ApplyEquipEffects");
+        Check(One(slot,"Terraria.Player","GrantPrefixBenefits").Offset<One(slot,"Terraria.Player","GrantArmorBenefits").Offset &&
+            One(slot,"Terraria.Player","GrantArmorBenefits").Offset<One(slot,"Terraria.Player","ApplyEquipFunctional").Offset &&
+            One(slot,"Terraria.Player","ApplyEquipFunctional").Offset<One(slot,"Terraria.Player","ApplyEquipVanity").Offset,
+            "Actual default Mod slot native phase order");
+        var slotPlayer=target.MainModule.GetType("Terraria.ModLoader.Default.ModAccessorySlotPlayer").Methods.Single(m=>m.Name=="UpdateEquips");
+        Check(One(slotPlayer,"Terraria.ModLoader.AccessorySlotLoader","ModdedIsSpecificItemSlotUnlockedAndUsable").Offset<
+            One(slotPlayer,"Terraria.ModLoader.AccessorySlotLoader","CustomUpdateEquips").Offset,"Actual native Mod eligibility before update");
+        Console.WriteLine($"Native functional anchors: {passed}/9 PASS");
+    }
+}

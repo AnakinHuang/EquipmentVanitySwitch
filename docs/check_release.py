@@ -111,6 +111,17 @@ def check(root, allow_unbootstrapped=False, final=False):
             "ApplyEquipVanity(" not in dispatch and "RequireUnmodifiedGrantTarget(method)" in grant_hooks and
             (root / "docs/tests/AccessoryExecutionTests.csproj").is_file(),
             "VII-C2 native grant boundaries and scoped execution")
+    runtime = (root / "Common/Functional/FunctionalAccessoryRuntime.cs").read_text(encoding="utf-8")
+    require(all(("public bool " + name + ";") in server for name in
+            ("EnableFunctionalVanity", "EnableAccessoryEffects", "EnableAccessoryPrefixes", "EnableModEquipmentEffects", "EnableModSlotEffects")) and
+            "List<ItemDefinition> ExcludedAccessories = new()" in server and
+            "FunctionalAccessoryRuntime.Commit" in grant_hooks and "FunctionalAccessoryRuntime.Observe" in grant_hooks and
+            "ModdedIsSpecificItemSlotUnlockedAndUsable(type, player, true)" in runtime and
+            "FunctionalProviderCoverage.TryRead" in runtime and "CheckCurrentHooks()" in runtime and
+            "AccessoryOccupancy<Item>" in runtime and "native-functional-occupancy-missing" in runtime and
+            (root / "docs/tests/AccessoryOccupancyTests.csproj").is_file() and
+            (root / "docs/native_functional_anchors_tests.cs.txt").is_file(),
+            "VII-C3 native update dispatch and server effect policy")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
