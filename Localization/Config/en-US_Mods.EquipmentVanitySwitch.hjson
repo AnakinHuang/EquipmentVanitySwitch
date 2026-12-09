@@ -56,7 +56,7 @@ Configs: {
 		DisplayName: Server Settings
 
 		Headers: {
-			ServerAuthority: "[i:509] Server authority"
+			ServerSettings: "[i:509] Server settings"
 			General: "[i:509] General"
 			ArmorEffects: Armor effects
 			AccessoryEffects: Accessory effects
@@ -107,7 +107,7 @@ Configs: {
 
 		EnableAccessoryEffects: {
 			Label: Enable accessory effects
-			Tooltip: Default off. Requires functional vanity. Grants each eligible vanity accessory's native stats and effects independently; duplicate accessories and multiple wings may stack, subject to explicit exclusions and category permissions.
+			Tooltip: Default off. Requires functional vanity. Grants each eligible vanity accessory's native stats and effects independently; duplicate accessory items may stack. Additional vanity-wing effects alongside an already-applied wing are controlled by AllowMultipleWings.
 		}
 
 		EnableAccessoryPrefixes: {
@@ -147,7 +147,12 @@ Configs: {
 
 		AllowVanityWings: {
 			Label: Allow vanity wing effects
-			Tooltip: Default on. Off prevents extra EVS effects and prefixes for wings identified by native item metadata, in both native and supported Mod vanity slots. Ordinary equipment and foreign grants are unchanged.
+			Tooltip: Default on. Off prevents all extra EVS effects and prefixes for wings identified by native item metadata in native and supported Mod vanity slots. Independent of AllowMultipleWings; ordinary equipment and foreign grants are unchanged.
+		}
+
+		AllowMultipleWings: {
+			Label: Allow multiple wings
+			Tooltip: Default off. If a wing effect has already been granted by ordinary functional equipment or another provider earlier in the current equipment update, EVS does not grant an additional vanity-wing effect. Turn on to allow EVS vanity-wing effects alongside an already active wing. If no other wing effect is active, a vanity wing can still receive EVS effects. This does not change slot acceptance, item placement, native wing calculations or normal/foreign effects.
 		}
 
 		AllowVanityShoes: {
@@ -232,6 +237,7 @@ Statistics: {
 	NativeLimit: Native requested limit
 	ModLimit: Mod requested limit
 	WingsAllowed: Wing permission
+	MultipleWings: Allow multiple wings
 	ShoesAllowed: Shoe permission
 	NativeGranted: Native accessories granted
 	ModGranted: Mod accessories granted
@@ -243,6 +249,7 @@ Statistics: {
 	External: Externally owned
 	Budget: Over budget
 	Category: Category denied
+	WingLimit: Additional wings suppressed
 	Excluded: Excluded items
 	Base: Base stats requested
 	Special: Special effects requested
@@ -268,6 +275,7 @@ Statistics: {
 	PhaseTip: "Completed native grant phases, not number of items."
 	OccupiedTip: "Observed ordinary and foreign occupancy before EVS grants."
 	DeniedTip: "Nonempty evaluated candidates only; skipped/unobserved domains are not counted."
+	WingLimitTip: "Vanity wing candidates suppressed because a wing effect was already observed while AllowMultipleWings is off."
 	QualifiedTip: "Whether EVS completed the second native armor-set pass; native set predicates still decide whether a bonus applies."
 	SetTip: "Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts."
 	DescriptionTip: "Captured native vanity set description, shortened in this row; the full text appears in armor item tooltips."

@@ -18,7 +18,7 @@ internal enum AccessoryGrant : byte
 internal readonly record struct AccessoryOptions(bool Master, bool Effects, bool Prefixes,
     bool ModCallbacks, bool ModSlots, int NativeLimit = 7, int ModLimit = 250,
     bool UnlimitedMod = true, bool AllowWings = true, bool AllowShoes = true,
-    bool UnlimitedNative = true)
+    bool UnlimitedNative = true, bool AllowMultipleWings = false)
 {
     internal const int NativeMaximum = 7;
     internal const int ModMaximum = 250;
@@ -38,7 +38,7 @@ internal readonly record struct AccessoryOptions(bool Master, bool Effects, bool
 internal enum AccessoryDecision : byte
 {
     Accepted, Disabled, UnsupportedSlot, ExternalOwner, Empty, NoApplicableGrant,
-    Locked, Excluded, CategoryDisabled, LimitReached
+    Locked, Excluded, CategoryDisabled, WingStackingDisabled, LimitReached
 }
 
 internal readonly record struct AntisocialCoverage(bool Loaded, bool Verified, int NativeCount, bool ModSlots)
@@ -66,12 +66,18 @@ internal readonly record struct AccessoryCandidate<T>(VanitySlotKey Key, int Ord
 internal readonly record struct AccessoryPlanRow<T>(AccessoryCandidate<T> Candidate,
     AccessoryDecision Decision, AccessoryGrant Grants) where T : class;
 
-// Baseline occupancy is checked by the runtime for completeness/diagnostics only.
-// It never vetoes duplicate, wing or native pair-compatibility stacking.
+// Baseline occupancy is required for completeness and to observe an earlier native/foreign wing effect.
+// It never vetoes duplicate identity/type or native pair compatibility. AllowMultipleWings only decides
+// whether EVS adds a vanity-wing effect after a wing effect was already observed; it never changes slot admission.
 internal static class FunctionalAccessoryPolicy
 {
     internal static bool TryPlan<T>(int loadout, AccessoryOptions options, AntisocialCoverage antisocial,
         bool baselineComplete, IReadOnlyList<AccessoryCandidate<T>> candidates,
+        out AccessoryPlanRow<T>[] plan) where T : class =>
+        TryPlan(loadout, options, antisocial, baselineComplete, false, candidates, out plan);
+
+    internal static bool TryPlan<T>(int loadout, AccessoryOptions options, AntisocialCoverage antisocial,
+        bool baselineComplete, bool existingWingActive, IReadOnlyList<AccessoryCandidate<T>> candidates,
         out AccessoryPlanRow<T>[] plan) where T : class
     {
         plan = Array.Empty<AccessoryPlanRow<T>>();
@@ -103,7 +109,7 @@ internal static class FunctionalAccessoryPolicy
                 requestedGrants &= ~(AccessoryGrant.Prefix | AccessoryGrant.Effects);
             if ((requestedGrants & (AccessoryGrant.Effects | AccessoryGrant.Functional)) == 0)
                 requestedGrants &= ~AccessoryGrant.ModEquipmentCallbacks;
-            AccessoryDecision decision = Evaluate(c, options, antisocial, acceptedNative, acceptedMod, requestedGrants);
+            AccessoryDecision decision = Evaluate(c, options, antisocial, acceptedNative, acceptedMod, existingWingActive, requestedGrants);
             var grants = decision == AccessoryDecision.Accepted ? requestedGrants : AccessoryGrant.None;
             result.Add(new(c, decision, grants));
             if (grants == AccessoryGrant.None) continue;
@@ -115,7 +121,7 @@ internal static class FunctionalAccessoryPolicy
     }
 
     private static AccessoryDecision Evaluate<T>(AccessoryCandidate<T> c, AccessoryOptions options,
-        AntisocialCoverage antisocial, int acceptedNative, int acceptedMod,
+        AntisocialCoverage antisocial, int acceptedNative, int acceptedMod, bool existingWingActive,
         AccessoryGrant requestedGrants) where T : class
     {
         if (c.Key.Kind == VanitySlotKind.Mod && !options.ModSlots) return AccessoryDecision.Disabled;
@@ -127,6 +133,8 @@ internal static class FunctionalAccessoryPolicy
         if (c.Excluded) return AccessoryDecision.Excluded;
         if ((c.Item.IsWing && !options.AllowWings) || (c.Item.Shoes && !options.AllowShoes))
             return AccessoryDecision.CategoryDisabled;
+        if (c.Item.IsWing && existingWingActive && !options.AllowMultipleWings)
+            return AccessoryDecision.WingStackingDisabled;
         if (!options.HasBudget(c.Key.Kind, acceptedNative, acceptedMod))
             return AccessoryDecision.LimitReached;
         return AccessoryDecision.Accepted;

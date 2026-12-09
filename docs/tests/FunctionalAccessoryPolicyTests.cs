@@ -31,9 +31,10 @@ internal static class FunctionalAccessoryPolicyTests
         new(Mod(order, 0, shared), order, Item(type), true, true, true, true, false);
     private static readonly AccessoryOptions all = new(true, true, true, true, true);
     private static AccessoryPlanRow<object>[] Plan(AccessoryCandidate<object>[] rows,
-        AccessoryOptions? options = null, AntisocialCoverage coverage = default, bool baselineComplete = true)
+        AccessoryOptions? options = null, AntisocialCoverage coverage = default, bool baselineComplete = true,
+        bool existingWingActive = false)
     {
-        if (!FunctionalAccessoryPolicy.TryPlan(0, options ?? all, coverage, baselineComplete, rows, out var result))
+        if (!FunctionalAccessoryPolicy.TryPlan(0, options ?? all, coverage, baselineComplete, existingWingActive, rows, out var result))
             throw new Exception("Invalid fixture");
         return result;
     }
@@ -79,10 +80,20 @@ internal static class FunctionalAccessoryPolicyTests
             "Same Item reference in two vanity rows is accepted twice");
         Check(Plan(new[] { a, b with { Item = Item(100) } }).All(x => x.Decision == AccessoryDecision.Accepted),
             "Same item type in two vanity rows is accepted twice");
-        Check(Plan(new[] { Row(3, 110, 1), Row(4, 111, 2) }).All(x => x.Decision == AccessoryDecision.Accepted),
-            "Multiple actual wings may stack");
-        Check(Plan(new[] { Row(3, 110, 0, true), Row(4, 111, 0, true) }).All(x => x.Decision == AccessoryDecision.Accepted),
-            "Multiple sample-classified wings may stack");
+        Check(Plan(new[] { Row(3, 110, 1), Row(4, 111, 2) }, all with { AllowMultipleWings = true }).All(x => x.Decision == AccessoryDecision.Accepted),
+            "Multiple actual wings may stack when enabled");
+        Check(Plan(new[] { Row(3, 110, 0, true), Row(4, 111, 0, true) }, all with { AllowMultipleWings = true }).All(x => x.Decision == AccessoryDecision.Accepted),
+            "Multiple sample-classified wings may stack when enabled");
+        Check(Plan(new[] { Row(3, 110, 1) }, existingWingActive: true)[0].Decision == AccessoryDecision.WingStackingDisabled,
+            "Default off suppresses an extra vanity wing after a wing effect was observed");
+        Check(Plan(new[] { Row(3, 110, 1) }, existingWingActive: false)[0].Decision == AccessoryDecision.Accepted,
+            "Default off still allows a vanity wing when no other wing effect is active");
+        Check(Plan(new[] { Row(3, 110, 1) }, all with { AllowMultipleWings = true }, existingWingActive: true)[0].Decision == AccessoryDecision.Accepted,
+            "AllowMultipleWings permits an additional vanity wing alongside an existing wing");
+        Check(Plan(new[] { a }, existingWingActive: true)[0].Decision == AccessoryDecision.Accepted,
+            "Existing wing state never suppresses non-wing accessories");
+        Check(Plan(new[] { Row(3, 110, 1), Row(4, 111, 2) }, existingWingActive: false).All(x => x.Decision == AccessoryDecision.Accepted),
+            "EVS does not impose an internal wing cap when no prior wing effect exists");
 
         var atsAll = new AntisocialCoverage(true, true, -1, true);
         Check(Plan(new[] { a }, coverage: atsAll)[0].Decision == AccessoryDecision.ExternalOwner,

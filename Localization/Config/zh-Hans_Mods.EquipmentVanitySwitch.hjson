@@ -56,7 +56,7 @@ Configs: {
 		DisplayName: 服务端设置
 
 		Headers: {
-			ServerAuthority: "[i:509] 服务端权限"
+			ServerSettings: "[i:509] 服务端设置"
 			General: "[i:509] 常规设置"
 			ArmorEffects: 盔甲效果
 			AccessoryEffects: 饰品效果
@@ -107,7 +107,7 @@ Configs: {
 
 		EnableAccessoryEffects: {
 			Label: 启用饰品效果
-			Tooltip: 默认关闭。需要功能性时装总开关。每个符合条件的时装饰品独立执行原生属性与效果；允许重复饰品及多个翅膀叠加，但仍遵循明确的排除项和类别许可。
+			Tooltip: 默认关闭。需要功能性时装总开关。每个时装饰品独立执行原生属性与效果；重复饰品可以叠加。若已有翅膀效果，是否额外赋予时装翅膀效果由“允许多个翅膀同时生效”单独控制。
 		}
 
 		EnableAccessoryPrefixes: {
@@ -147,7 +147,12 @@ Configs: {
 
 		AllowVanityWings: {
 			Label: 允许时装翅膀生效
-			Tooltip: 默认开启。关闭后，原版及受支持的模组时装栏中由原生物品属性识别的翅膀不再获得 EVS 额外效果或词缀。原有功能装备及其他模组效果不受影响。
+			Tooltip: 默认开启。关闭后，原版及受支持的模组时装栏中由原生物品属性识别的翅膀不再获得 EVS 额外效果或词缀，与“允许多个翅膀同时生效”独立。原有功能装备及其他模组效果不受影响。
+		}
+
+		AllowMultipleWings: {
+			Label: 允许多个翅膀同时生效
+			Tooltip: 默认关闭。若普通功能装备或其他模组已在本次装备更新中先行赋予翅膀效果，EVS 不会再额外赋予时装翅膀效果。开启后，允许 EVS 时装翅膀与已生效翅膀同时获得额外效果。若没有其他翅膀效果，时装翅膀仍可获得 EVS 效果。此选项不改变栏位准入、物品放置、原生翅膀计算，也不修改普通装备或其他模组的效果。
 		}
 
 		AllowVanityShoes: {
@@ -232,6 +237,7 @@ Statistics: {
 	NativeLimit: 原版配置上限
 	ModLimit: 模组配置上限
 	WingsAllowed: 翅膀许可
+	MultipleWings: 允许多个翅膀
 	ShoesAllowed: 鞋靴许可
 	NativeGranted: 已赋予原版饰品
 	ModGranted: 已赋予模组饰品
@@ -243,6 +249,7 @@ Statistics: {
 	External: 其他模组接管
 	Budget: 超出额度
 	Category: 类别禁止
+	WingLimit: 已有翅膀时抑制额外效果
 	Excluded: 排除物品
 	Base: 基础属性请求
 	Special: 特殊效果请求
@@ -268,6 +275,7 @@ Statistics: {
 	PhaseTip: "完成的原生赋予阶段数，不是物品数量。"
 	OccupiedTip: "EVS 赋予前观察到的普通装备及其他模组占用。"
 	DeniedTip: "仅已检查的非空候选；跳过或未观察到的栏位域不计入。"
+	WingLimitTip: "关闭允许多个翅膀时，若已观察到其他翅膀效果，则不再赋予额外时装翅膀效果。"
 	QualifiedTip: "表示 EVS 已完成第二次原生盔甲套装计算；是否触发奖励仍由原生套装判断决定。"
 	SetTip: "表示第二次原生套装计算及 ItemLoader 分发是否完成；不测量属性增量或单个回调次数。"
 	DescriptionTip: "捕获的原生时装套装说明；此统计行会截短显示，完整内容见盔甲物品提示。"

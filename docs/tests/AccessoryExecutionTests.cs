@@ -120,6 +120,8 @@ internal static class AccessoryExecutionTests
         calls.Clear();
         Check(Run(new[] { a with { Decision = AccessoryDecision.Locked, Grants = AccessoryGrant.None }, b },
             calls, out entered, out _) == AccessoryExecutionResult.Completed && entered == 3, "Denied row retains no phase");
+        Check(Run(new[] { a with { Decision = AccessoryDecision.WingStackingDisabled, Grants = AccessoryGrant.None }, b },
+            calls, out entered, out _) == AccessoryExecutionResult.Completed && entered == 3, "Wing stacking opt-out does not block unrelated vanity rows");
         Check(!Exec.IsScoped(player,b.Candidate.Item.Item,AccessoryPhase.Functional), "Successful execution clears scope");
         calls.Clear();
         Check(Run(Array.Empty<AccessoryPlanRow<object>>(), calls, out entered, out _, AccessoryGrant.None) ==

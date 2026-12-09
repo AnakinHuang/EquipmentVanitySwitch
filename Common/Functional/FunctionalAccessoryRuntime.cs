@@ -179,8 +179,9 @@ internal static class FunctionalAccessoryRuntime
                 prefixStamps[item] = item.prefix;
             }
 
+            bool existingWingActive = baseline.Any(i => i.IsWing);
             if (!FunctionalAccessoryPolicy.TryPlan(captureLoadout, captureOptions, coverage, true,
-                candidates, out var plan)) { Notice("qualification-plan-unavailable"); return; }
+                existingWingActive, candidates, out var plan)) { Notice("qualification-plan-unavailable"); return; }
             if (baseline.Any(i => NativeAccessoryEligibility.Describe(i.Item) != i)) return;
 
             bool Valid(AccessoryCandidate<Item> candidate)
@@ -240,6 +241,7 @@ internal static class FunctionalAccessoryRuntime
                     " accepted-native=" + acceptedNative + " accepted-mod=" + acceptedMod +
                     " prefix=" + prefixCalls + " equip=" + equipCalls + " functional=" + functionalCalls +
                     " baseline=" + baseline.Length + " phases=" + entered +
+                    " multiple-wings=" + captureOptions.AllowMultipleWings + " existing-wing=" + existingWingActive +
                     " antisocial-native=" + coverage.NativeCount + " antisocial-mod=" + coverage.ModSlots);
             }
         }
