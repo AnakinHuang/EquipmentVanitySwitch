@@ -31,7 +31,19 @@ internal static class ArmorSetPolicyTests
             "different native IL groups are not compared or restricted");
         Check(ArmorSetPolicy.ShouldReplay(enabled with { Head = false, Body = false, Legs = false },
             true, false, true), "per-part piece permissions do not gate the independent set pass");
-        Console.WriteLine($"Armor set replay policy: {total - failed}/{total} PASS");
+        Check(ArmorSetTooltipPolicy.ShouldShowBonus(true, "Leaf crystal shards"),
+            "worn armor receives a nonempty vanity set description");
+        Check(!ArmorSetTooltipPolicy.ShouldShowBonus(false, "Leaf crystal shards"),
+            "non-armor items do not receive vanity set descriptions");
+        Check(!ArmorSetTooltipPolicy.ShouldShowBonus(true, ""),
+            "empty native set descriptions are not fabricated");
+        Check(ArmorSetTooltipPolicy.ShouldShowSourceMod(true, "Terraria (Vanilla)"),
+            "source footer is shown when enabled");
+        Check(!ArmorSetTooltipPolicy.ShouldShowSourceMod(false, "Calamity Mod"),
+            "source footer can be hidden independently");
+        Check(!ArmorSetTooltipPolicy.ShouldShowSourceMod(true, ""),
+            "source footer is omitted when no source is available");
+        Console.WriteLine($"Armor set replay and tooltip policy: {total - failed}/{total} PASS");
         return failed == 0 ? 0 : 1;
     }
 }
