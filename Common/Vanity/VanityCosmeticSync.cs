@@ -237,9 +237,9 @@ internal static class VanityCosmeticSync
         return data.Length == length ? data : null;
     }
 
-    private static bool ActiveSender(int id) => id >= 0 && id < Players &&
+    private static bool ActiveSender(int id) => id >= 0 && id < Players && id < Main.player.Length && id < Netplay.Clients.Length &&
         Main.player[id] != null && Main.player[id].active &&
-        Netplay.Clients[id].IsConnected() && Netplay.Clients[id].State == 10;
+        Netplay.Clients[id] != null && Netplay.Clients[id].IsConnected() && Netplay.Clients[id].State == 10;
 
     internal static void Receive(BinaryReader reader, int who)
     {
@@ -342,7 +342,8 @@ internal static class VanityCosmeticSync
     internal static bool IsRemoteHidden(Player player, VanitySlotKey key)
     {
         int id = player.whoAmI;
-        if (!Ready || id < 0 || id >= Players || remote[id] is not VanityCosmeticSnapshot snapshot)
+        if (!Ready || id < 0 || id >= Players || id >= Main.player.Length || !player.active ||
+            !ReferenceEquals(Main.player[id], player) || remote[id] is not VanityCosmeticSnapshot snapshot)
             return false;
         int loadout = player.CurrentLoadoutIndex;
         if (key.Kind == VanitySlotKind.Native)

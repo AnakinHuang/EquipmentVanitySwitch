@@ -45,6 +45,23 @@ internal static class AccessoryExecutionTests
             calls.SequenceEqual(new[] { "prefix", "equip", "prefix", "equip", "functional", "functional" }),
             "Native per-item prefix/equip then functional order");
         calls.Clear();
+        VanitySlotKey.TryMod(0,false,"Provider/A",out var ma);
+        VanitySlotKey.TryMod(0,false,"Provider/B",out var mb);
+        var modA=a with { Candidate=a.Candidate with { Key=ma,Order=0 } };
+        var modB=b with { Candidate=b.Candidate with { Key=mb,Order=1 } };
+        Check(Run(new[]{a,b,modA,modB},calls,out entered,out _) == AccessoryExecutionResult.Completed &&
+            entered==12 && calls.SequenceEqual(new[]{"prefix","equip","prefix","equip","functional","functional",
+                "prefix","equip","functional","prefix","equip","functional"}),"ATS mixed native and per-Mod-row order");
+        bool fullScope=false;
+        Exec.InvokeSelective(player,a.Candidate.Item.Item,AccessoryPhase.Functional,AccessoryGrant.Functional,() =>
+            fullScope=Exec.SkipModCallbacks(player,a.Candidate.Item.Item,AccessoryPhase.Functional) &&
+                !Exec.SuppressFunctionalTail(player,a.Candidate.Item.Item));
+        Check(fullScope && !Exec.IsScoped(player,a.Candidate.Item.Item,AccessoryPhase.Functional),"Full selective scope retains native tail and clears");
+        bool threw=false;
+        try { Exec.InvokeSelective(player,a.Candidate.Item.Item,AccessoryPhase.Equip,AccessoryGrant.Effects,() => throw new Exception()); }
+        catch (Exception) { threw=true; }
+        Check(threw && !Exec.IsScoped(player,a.Candidate.Item.Item,AccessoryPhase.Equip),"Full selective scope clears after exception");
+        calls.Clear();
         Check(Run(new[] { a with { Grants = AccessoryGrant.Prefix } }, calls, out entered, out _,
             AccessoryGrant.Prefix) == AccessoryExecutionResult.Completed && entered == 1 && calls.SequenceEqual(new[] { "prefix" }),
             "Prefix only calls no equip/functional");

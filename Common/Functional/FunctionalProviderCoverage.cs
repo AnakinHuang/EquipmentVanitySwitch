@@ -20,7 +20,7 @@ internal static class FunctionalProviderCoverage
         extraKnown = !ModLoader.TryGetMod("ExtraAccSlot", out var extra) ||
             (extra.Version.Major == 0 && extra.Version.Minor == 2 && extra.Version.Build == 0);
         if (!extraKnown)
-            owner.Logger.Warn("[EVS] VII-C3 unreviewed ExtraAccSlot version; no extra grants");
+            owner.Logger.Warn("[EVS] VII-C3 unreviewed ExtraAccSlot version; Standard accessory grants unavailable");
         if (!ModLoader.TryGetMod("Antisocial", out antisocial)) return;
         try
         {
@@ -44,10 +44,10 @@ internal static class FunctionalProviderCoverage
         }
     }
 
-    internal static bool TryRead(out AntisocialCoverage coverage)
+    internal static bool TryRead(out AntisocialCoverage coverage, bool fullFunctionality = false)
     {
         coverage = new(antisocial != null, false, 0, false);
-        if (!extraKnown) return false;
+        if (!extraKnown && !fullFunctionality) return false;
         if (antisocial == null) return true;
         if (getConfig == null) return false;
         try

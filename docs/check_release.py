@@ -138,13 +138,14 @@ def check(root, allow_unbootstrapped=False, final=False):
             (root / "docs/tests/AccessoryExecutionTests.csproj").is_file(),
             "VII-C2 native grant boundaries and scoped execution")
     runtime = (root / "Common/Functional/FunctionalAccessoryRuntime.cs").read_text(encoding="utf-8")
+    set_player = (root / "Common/Functional/FunctionalArmorSetPlayer.cs").read_text(encoding="utf-8")
     require(all(("public bool " + name + ";") in server for name in
             ("EnableFunctionalVanity", "EnableAccessoryEffects", "EnableAccessoryPrefixes", "EnableModEquipmentEffects", "EnableModSlotEffects")) and
             "List<ItemDefinition> ExcludedAccessories = new()" in server and
-            "FunctionalAccessoryRuntime.Commit" in grant_hooks and "FunctionalAccessoryRuntime.Observe" in grant_hooks and
+            "FunctionalAccessoryRuntime.Commit" in set_player and "FunctionalAccessoryRuntime.Observe" in grant_hooks and
             "ModdedIsSpecificItemSlotUnlockedAndUsable(type, player, true)" in runtime and
             "FunctionalProviderCoverage.TryRead" in runtime and "CheckCurrentHooks()" in runtime and
-            "AccessoryOccupancy<Item>" in runtime and "native-functional-occupancy-missing" in runtime and
+            "AccessoryOccupancy<Item>" in runtime and "baselineKnown" in runtime and
             "native-prefix-audit" in runtime and "item.prefix" in runtime and
             (root / "docs/tests/AccessoryOccupancyTests.csproj").is_file() and
             (root / "docs/native_functional_anchors_tests.cs.txt").is_file(),
@@ -214,7 +215,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             (root / "docs/tests/FunctionalArmorPolicyTests.csproj").is_file() and
             all(name in server for name in ("EnableArmorBaseStats", "EnableArmorSpecialEffects",
                 "AllowVanityHead", "AllowVanityBody", "AllowVanityLegs", "ExcludedArmor")) and
-            "NativeArmorPieceHooks.Edit(il)" in grant_hooks and "FunctionalArmorRuntime.Commit" in grant_hooks,
+            "NativeArmorPieceHooks.Edit(il)" in grant_hooks and "FunctionalArmorRuntime.Commit" in set_player,
             "VII-D1 armor piece candidate")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
@@ -338,13 +339,61 @@ def check(root, allow_unbootstrapped=False, final=False):
     ui = (root / "Common/UI/EquipmentStatisticsUIState.cs").read_text(encoding="utf-8")
     policy = (root / "Common/UI/EquipmentStatisticsPolicy.cs").read_text(encoding="utf-8")
     require('new("", 1f)' in row and "Height.Set(54, 0)" in row and "value.Top.Set(27, 0)" in row and
-            "new Color(242, 154, 174)" in row and "[c/F29AAE:" in row and "HudTooltipText.Show" in row and
+            "new Color(242, 154, 174)" in row and "EquipmentDiagnostics.ValueColor" in row and "HudTooltipText.Show" in row and
             "Height.Set(34, 0)" in section and "heading.Left.Set(8, 0)" in section and "heading.Top.Set(4, 0)" in section and
             "new ReadOnlySection(group)" in ui and "new UIScrollbar()" in ui and "RefreshTicks = 6" in policy and
             "Math.Min(480, width)" in policy and "Math.Min(520, height)" in policy,
             "Independent HUD follows series read-only presentation")
+    # E.4: native lifecycle, optional selective gates, stable V1 IDs and risk presentation.
+    full = (root / "Common/Functional/FullFunctionalityRuntime.cs").read_text(encoding="utf-8")
+    evidence = (root / "Common/Diagnostics/EquipmentObservationPolicy.cs").read_text(encoding="utf-8")
+    require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool EnableFullFunctionalityMode;', server) is not None,
+            "Full Functionality Mode is opt-in and red")
+    require(server.index("public bool EnableModEquipmentEffects;") < server.index("public bool EnableFullFunctionalityMode;") < server.index('[Header("EffectiveSlots")]'),
+            "Full Functionality Mode follows callback permission")
+    require("public override void UpdateEquips()" in set_player and
+            "FullFunctionalityRuntime.UpdateEquips(Player, config)" in set_player and
+            set_player.index("FunctionalArmorRuntime.Commit(Player)") < set_player.index("FunctionalAccessoryRuntime.Commit(Player)") and
+            "FunctionalAccessoryRuntime.Commit" not in grant_hooks and "FunctionalArmorRuntime.Commit" not in grant_hooks,
+            "One public ModPlayer dispatch entry, no duplicate IL dispatch")
+    require(all(t in full for t in ("p.GrantPrefixBenefits(item)", "p.GrantArmorBenefits(item)", "p.ApplyEquipFunctional(item,hide)",
+            "ModdedIsItemSlotUnlockedAndUsable(i,p)", "slots.SlotCount", "p.hideVisibleAccessory[index-10]", "slot.HideVisuals",
+            "options.UnlimitedNative ? 20 : 13 + options.NativeLimit", "FunctionalProviderCoverage.TryRead(out var coverage, true)",
+            "InvokeSelective")) and
+            all(t not in full for t in ("ModuleVersionId", "RequireUnmodifiedGrantTarget", "ModdedIsSpecificItemSlotUnlockedAndUsable", "VanityCosmeticSync.IsRemoteHidden", "baselineComplete")),
+            "Full native path does not depend on reviewed IL identity or extra slot admission")
+    require("options.FullFunctionality && options.ModCallbacks" in set_runtime and
+            "if (!options.FullFunctionality) player.setBonus = string.Empty;" in set_runtime and
+            "options.FullFunctionality && completed ? armor[0].headSlot" in set_runtime,
+            "Native full set path and temporary state restoration")
+    ids = re.findall(r'Add\("([^"]+)"', diagnostics)
+    require(len(ids) == 46 and len(set(ids)) == 46 and ids[-1] == "State.ExecutionMode",
+            "45 prior statistics IDs plus one appended mode ID")
+    require("new Evidence(v)" in diagnostics and "CountKey" in evidence and
+            "BeginSets" in diagnostics and "!v.ArmorSuspended?v.SetObserved" not in diagnostics and
+            "Fingerprint(Current(player))" in diagnostics and "lastChatSummary" not in diagnostics and
+            "Print();" in diagnostics and "[EVS][DIAGNOSTICS][OBS]" in diagnostics,
+            "Common status semantics, separate set evidence and log-only automatic diagnostics")
+    for lang, warning, label in (("en-US","［Use at your own risk］","Full Functionality Mode"),("zh-Hans","［后果自负］","完整功能模式")):
+        data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        risk = data.split("EnableFullFunctionalityMode: {",1)[1].split("\n\t\t}",1)[0]
+        require("[c/FF9696:"+label+"]" in risk and risk.split("Tooltip:",1)[1].strip().splitlines()[1].strip() == "[c/FF6E6E:"+warning+"]",
+                lang + ": Full Functionality risk label")
+    require((root / "docs/tests/FullFunctionalityRuntimeTests.csproj").is_file() and
+            (root / "docs/ats_parity_acceptance.md").is_file(), "Actual-source Full Functionality fixtures and target A/B gate")
+    manifest = json.loads((root / "docs/e4_test_manifest.json").read_text(encoding="utf-8"))
+    require(manifest["status"] == "AUTHORED_NOT_EXECUTED" and manifest["ds_blob"] == DS_PIN and
+            manifest["actual_passed"] is None and manifest["expected_total"] ==
+            sum(case["expected"] for group in ("csharp", "python", "native") for case in manifest[group]),
+            "Current evidence budget without fabricated runtime pass")
+    for case in manifest["csharp"]:
+        project_path = root / case["project"]
+        fixture = project_path.with_suffix(".cs")
+        require(project_path.is_file() and fixture.is_file() and
+                len(re.findall(r"\bCheck\s*\(", fixture.read_text(encoding="utf-8"))) - 1 == case["expected"],
+                "Authored C# fixture count " + project_path.stem)
     if final:
-        require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
+        require(False, "EVS final target runtime, ATS parity and approved assets remain unaccepted")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
     return not errors
 

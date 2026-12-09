@@ -7,7 +7,7 @@ namespace EquipmentVanitySwitch.Common.Functional;
 internal enum ArmorGrant : byte { None = 0, BaseStats = 1, Special = 2, ModCallbacks = 4 }
 
 internal readonly record struct ArmorOptions(bool Master, bool BaseStats, bool Special,
-    bool ModCallbacks, bool Head, bool Body, bool Legs, bool SetBonuses = false)
+    bool ModCallbacks, bool Head, bool Body, bool Legs, bool SetBonuses = false, bool FullFunctionality = false)
 {
     internal bool WantsSets => Master && SetBonuses;
     internal bool Allows(int part) => part switch { 0 => Head, 1 => Body, 2 => Legs, _ => false };

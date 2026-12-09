@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "status": "AUTHORED_NOT_EXECUTED",
+  "ds_blob": "3c607d630646b8a0c0f1929ae69d2d3446e83ad3",
+  "upstream_behavior_ref": "JavidPack/Antisocial@c5966d985123e0beeb80da4a9c6c94adb15ad277",
+  "prior_review_head": "389e95cb33f536d0826846214db013525a73eb24",
+  "historical_runner": "docs/validate_vii_f_r4_ready.py (historical only; not current gate)",
+  "csharp": [
+    {
+      "project": "docs/tests/VanitySlotPolicyTests.csproj",
+      "expected": 77
+    },
+    {
+      "project": "docs/tests/FunctionalAccessoryPolicyTests.csproj",
+      "expected": 54
+    },
+    {
+      "project": "docs/tests/AccessoryExecutionTests.csproj",
+      "expected": 26
+    },
+    {
+      "project": "docs/tests/AccessoryOccupancyTests.csproj",
+      "expected": 12
+    },
+    {
+      "project": "docs/tests/FunctionalArmorPolicyTests.csproj",
+      "expected": 31
+    },
+    {
+      "project": "docs/tests/ArmorSetPolicyTests.csproj",
+      "expected": 78
+    },
+    {
+      "project": "docs/tests/EquipmentObservationTests.csproj",
+      "expected": 41
+    },
+    {
+      "project": "docs/tests/AccessoryTooltipPolicyTests.csproj",
+      "expected": 31
+    },
+    {
+      "project": "docs/tests/FullFunctionalityRuntimeTests.csproj",
+      "expected": 18
+    }
+  ],
+  "python": [
+    {
+      "path": "docs/test_normalize_text.py",
+      "expected": 12
+    },
+    {
+      "path": "docs/test_bootstrap_shared.py",
+      "expected": 4
+    }
+  ],
+  "native": [
+    {
+      "path": "docs/native_argument_layout_tests.cs.txt",
+      "expected": 8
+    },
+    {
+      "path": "docs/native_functional_anchors_tests.cs.txt",
+      "expected": 8
+    },
+    {
+      "path": "docs/native_armor_set_anchors_tests.cs.txt",
+      "expected": 10
+    }
+  ],
+  "target_fixture_sha256": "a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141",
+  "target_fixture_mvid": "8805824b-0d0b-4ae4-a8c3-1512ad3fe91c",
+  "expected_total": 410,
+  "actual_passed": null,
+  "notes": "Counts are static authored C# Check call sites and previously pinned Python/native fixture budgets; target runner must verify actual output and exact tested HEAD. Full Functionality runtime stubs are orchestration fixtures only. Joint runner and real target A/B evidence remain mandatory."
+}

@@ -55,8 +55,8 @@ internal sealed class AccessoryTooltipSnapshot<TPlayer, TItem> where TPlayer : c
     {
         Clear();
         foreach (var row in plan)
-            if (row.Candidate.Item.Present)
-                rows.Add(row.Candidate.Key, (row, prefix(row.Candidate.Item.Item)));
+            if (row.Candidate.Item.Present && row.Candidate.Key.IsValid)
+                rows.TryAdd(row.Candidate.Key, (row, prefix(row.Candidate.Item.Item)));
         owner = player;
         tick = currentTick;
         loadout = currentLoadout;

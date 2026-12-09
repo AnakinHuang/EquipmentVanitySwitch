@@ -63,6 +63,10 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(116, 46, 53)]
     public bool EnableModEquipmentEffects;
 
+    [DefaultValue(false)]
+    [BackgroundColor(116, 46, 53)]
+    public bool EnableFullFunctionalityMode;
+
     [Header("EffectiveSlots")]
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -109,12 +113,12 @@ public sealed class EVSServerConfig : ModConfig
 
     internal ArmorOptions ArmorOptions => new(EnableFunctionalVanity, EnableArmorBaseStats,
         EnableArmorSpecialEffects, EnableModEquipmentEffects, AllowVanityHead, AllowVanityBody, AllowVanityLegs,
-        EnableArmorSetBonuses);
+        EnableArmorSetBonuses, EnableFullFunctionalityMode);
 
     internal AccessoryOptions Options => new(EnableFunctionalVanity, EnableAccessoryEffects,
         EnableAccessoryPrefixes, EnableModEquipmentEffects, EnableModSlotEffects,
         NativeAccessoryLimit, ModAccessoryLimit, UnlimitedModAccessorySlots,
-        AllowVanityWings, AllowVanityShoes, UnlimitedNativeAccessorySlots, AllowMultipleWings);
+        AllowVanityWings, AllowVanityShoes, UnlimitedNativeAccessorySlots, AllowMultipleWings, EnableFullFunctionalityMode);
 
     internal static bool GuestEditsAllowed =>
         ModContent.GetInstance<EVSServerConfig>()?.RestrictServerConfigChanges == false;

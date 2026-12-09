@@ -38,6 +38,21 @@ internal static class EquipmentObservationTests
         Check(EquipmentStatisticsPolicy.Bounds(800,600,9999,9999).X==320,"clamped position");
         Check(EquipmentStatisticsPolicy.Recent(true,10,12)&&!EquipmentStatisticsPolicy.Recent(true,10,13),"actual HUD commit freshness");
         Check(EquipmentStatisticsPolicy.HudState(true,false,true)=="Suspended","HUD not inferred from enable");
+        Check(EquipmentObservationPolicy.Resolve(false,false,false,true,false)==EquipmentEvidence.Disabled,"disabled dominates unused failures");
+        Check(EquipmentObservationPolicy.Resolve(true,false,true,false,true)==EquipmentEvidence.Invalid,"requested invalid limit");
+        Check(EquipmentObservationPolicy.Resolve(true,true,true,true,true)==EquipmentEvidence.Suspended,"actual failure dominates sample");
+        Check(EquipmentObservationPolicy.Resolve(true,true,true,false,true,true)==EquipmentEvidence.ExternalOwner,"verified external owner");
+        Check(EquipmentObservationPolicy.Resolve(true,true,false,false,false)==EquipmentEvidence.Unavailable,"unavailable selective hook");
+        Check(EquipmentObservationPolicy.Resolve(true,true,false,false,true)==EquipmentEvidence.Partial,"partial observation not full success");
+        Check(EquipmentObservationPolicy.Resolve(true,true,true,false,false)==EquipmentEvidence.NotObserved,"unobserved is not zero");
+        Check(EquipmentObservationPolicy.Resolve(true,true,true,false,true)==EquipmentEvidence.Observed,"completed observation");
+        Check(EquipmentObservationPolicy.CountKey(EquipmentEvidence.Observed,true)==null,"measured zero formatted as numeric");
+        Check(EquipmentObservationPolicy.CountKey(EquipmentEvidence.Observed,false)=="Unavailable","missing observer data");
+        Check(EquipmentObservationPolicy.CountKey(EquipmentEvidence.NotObserved,false)=="Unavailable","unobserved count");
+        Check(EquipmentObservationPolicy.CountKey(EquipmentEvidence.Disabled,true)=="Disabled","disabled dominates count");
+        Check(EquipmentObservationPolicy.CountKey(EquipmentEvidence.Partial,true)=="Partial","partial not represented as complete count");
+        Check(EquipmentObservationPolicy.Color("Observed")=="7DDC9B" && EquipmentObservationPolicy.Color("ExternalOwner")=="AAAAAA" &&
+            EquipmentObservationPolicy.Color("Partial")=="F0A66E" && EquipmentObservationPolicy.Color("Invalid")=="FF6E6E","semantic palette");
         Console.WriteLine($"Equipment observation / status / HUD policy: {total-failed}/{total} PASS");
         return failed==0?0:1;
     }

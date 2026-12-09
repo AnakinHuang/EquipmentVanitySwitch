@@ -1,3 +1,5 @@
+> Historical VII acceptance record. E.4 changes require the new scoped gate in [ats_parity_acceptance.md](ats_parity_acceptance.md); previous results remain evidence for their own commits, not the latest candidate. No independent intermediate Build + Reload is requested.
+
 # EVS VII — Controlled acceptance contract
 
 2026-12-09. VII-F r3 is complete per maintainer report. This contract now tracks the scoped follow-up defects found after r3; do not repeat unchanged r3 cases. The attached preflight ZIPs are not the completed runtime evidence and contain no client.log. New source changes still require their own target Build + Reload and focused acceptance. Use a disposable character/world and restore settings; no ordinary-play substitute.

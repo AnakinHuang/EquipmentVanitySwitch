@@ -1,3 +1,18 @@
+# Current effective product contract — E.4 candidate
+
+Supersedes earlier historical decisions below where they conflict. Maintainer-approved behavior, pending actual target acceptance. Behavioral reference: Antisocial 1.7, JavidPack, c5966d985123e0beeb80da4a9c6c94adb15ad277 (independent implementation; no copied upstream source or claim of license).
+
+- EVS extends content; native equipment qualification and calculations, third-party callbacks and exception handling belong to tML and their providers. No extra balance, duplicate item/type/reward restrictions, or new vanilla lifecycle manager.
+- ServerSide Full Functionality Mode (EnableFullFunctionalityMode), default off, red risk under ModCompatibility after EnableModEquipmentEffects. It selects ATS-style direct native equipment dispatch. Existing feature, category, exclusion and limit switches remain independent. Verified overlapping Antisocial ownership remains respected.
+- Both execution routes use the single public ModPlayer.UpdateEquips entry, armor pieces before native accessory prefix/equip, native functional, then Mod rows individually. Standard retains reviewed scoped dispatch and accepted-row limits; Full uses ATS native unlock handlers and first N physical native rows (unlimited = all seven), Mod SlotCount/native enabled predicate, and native hideVisibleAccessory/HideVisuals. Whole native calls do not require EVS MVID, visibility registry, baseline completeness or hook allowlist. Selective requests still need their verified scoped hooks, and unsupported selective effects are unavailable, not silently enabled. Full native exceptions return to tML after EVS cleanup.
+- Independent native PostUpdateEquips second set pass retains ordinary references and setBonus in finally; Full uses ATS native admission (including empty/partial sets, unless an explicit exclusion or verified external owner applies), original initial setBonus and normal native index restoration; Standard preserves prior isolated set text. Unchanged Full set text reference is not independent evidence. No reward deduplication or set multiplier.
+- Current defaults: master, grant categories, Mod slots, wing/shoe/multiple-wing permissions and Full Functionality Mode off; native/Mod unlimited on, native finite 7 and Mod finite 250; head/body/legs allowed. Client ShowSourceMod default on in StatusDisplay; gold welcome and native hover/Panel Mode as E.2.
+- Native cosmetic preference schema and packet unchanged, only actual array/owner boundary checks; no new network manager or retries. Functional hide arguments use ATS native values, not EVS visibility preferences. Visibility/dyes/functional wing and shoe appearance require target regression.
+- V1: 45 actual E.2 stable IDs preserved; State.ExecutionMode appended (46 total). Same evidence policy for standalone, Buff and explicit Print; no fabricated measured zero, unobserved occupancy/loader count is unavailable. Debug default off, bounded stable English log only; explicit Print independent.
+- Release gate: docs/ats_parity_acceptance.md. No claim of ATS numerical parity, compile or runtime pass until actual A/B target evidence. Official 30px asset still pending.
+
+## Historical development record (superseded where inconsistent)
+
 # EVS — Phase VII-A product contract
 
 Status: maintainer-approved scope; VII-A target evidence accepted, design contract set below for implementation. Exact hook feasibility and functional acceptance remain phase gates.

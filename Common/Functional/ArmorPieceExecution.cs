@@ -13,6 +13,17 @@ internal static class ArmorPieceExecution<TPlayer, TItem> where TPlayer : class 
     [ThreadStatic] private static ArmorGrant grants;
 
     internal static bool Running => running;
+    internal static void InvokeSelective(TPlayer player, TItem current, ArmorGrant allowed, Action action)
+    {
+        if (running) throw new InvalidOperationException("Recursive EVS armor scope");
+        running = true; wearer = player; item = current; grants = allowed; enteredNative = false;
+        try
+        {
+            action();
+            if (!enteredNative) throw new InvalidOperationException("EVS selective armor entry not observed");
+        }
+        finally { Clear(); running = false; }
+    }
     internal static bool IsScoped(TPlayer player, TItem current) =>
         running && wearer != null && item != null &&
         ReferenceEquals(player, wearer) && ReferenceEquals(current, item);

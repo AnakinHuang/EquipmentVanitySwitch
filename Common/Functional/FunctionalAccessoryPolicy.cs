@@ -18,7 +18,7 @@ internal enum AccessoryGrant : byte
 internal readonly record struct AccessoryOptions(bool Master, bool Effects, bool Prefixes,
     bool ModCallbacks, bool ModSlots, int NativeLimit = 7, int ModLimit = 250,
     bool UnlimitedMod = true, bool AllowWings = false, bool AllowShoes = false,
-    bool UnlimitedNative = true, bool AllowMultipleWings = false)
+    bool UnlimitedNative = true, bool AllowMultipleWings = false, bool FullFunctionality = false)
 {
     internal const int NativeMaximum = 7;
     internal const int ModMaximum = 250;

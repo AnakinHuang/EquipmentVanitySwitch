@@ -23,10 +23,11 @@ internal static class FunctionalArmorSetRuntime
     private static TooltipSample tooltipSample;
 
     private static Mod owner;
-    private static bool suspended;
+    private static bool suspended, fullFailed;
     private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
 
-    internal static bool IsSuspended => suspended;
+    internal static bool IsSuspended => ModContent.GetInstance<EVSServerConfig>()?.EnableFullFunctionalityMode == true ? fullFailed : suspended;
+    internal static bool Ready(ArmorOptions options) => NativeArmorSetHooks.Ready || (options.FullFunctionality && options.ModCallbacks);
 
     internal static void Initialize(Mod mod)
     {
@@ -57,7 +58,7 @@ internal static class FunctionalArmorSetRuntime
     internal static bool TryGetTooltip(Player player, out TooltipSnapshot snapshot)
     {
         snapshot = default;
-        if (player == null || suspended || running || !NativeArmorSetHooks.Ready ||
+        if (player == null || IsSuspended || running ||
             Main.dedServ || Main.gameMenu || !FunctionalArmorRuntime.Context(player) ||
             !EquipmentDiagnostics.TryLocalPlayer(out var local) || !ReferenceEquals(local, player))
             return false;
@@ -69,7 +70,7 @@ internal static class FunctionalArmorSetRuntime
             return false;
 
         var config = ModContent.GetInstance<EVSServerConfig>();
-        if (config == null || config.ExcludedArmor == null ||
+        if (config == null || config.ExcludedArmor == null || !Ready(config.ArmorOptions) ||
             !ArmorSetTooltipPolicy.MatchesSample(sample.Options, config.ArmorOptions,
                 FunctionalProviderCoverage.TryReadArmor(out bool foreignOwner), foreignOwner))
             return false;
@@ -78,9 +79,9 @@ internal static class FunctionalArmorSetRuntime
         {
             var item = player.armor[10 + part];
             var stamp = FunctionalArmorRuntime.Describe(item);
-            if (item == null || !ArmorSetTooltipPolicy.CurrentPartAllowed(stamp, part,
-                    !stamp.Present || player.IsItemSlotUnlockedAndUsable(10 + part),
-                    FunctionalArmorRuntime.Excluded(config, item)))
+            if (item == null || FunctionalArmorRuntime.Excluded(config, item) ||
+                (!config.EnableFullFunctionalityMode && !ArmorSetTooltipPolicy.CurrentPartAllowed(stamp, part,
+                    !stamp.Present || player.IsItemSlotUnlockedAndUsable(10 + part), false)))
                 return false;
         }
 
@@ -97,16 +98,23 @@ internal static class FunctionalArmorSetRuntime
     {
         if (running) return;
         ClearTooltipSample(player);
-        if (suspended || !NativeArmorSetHooks.Ready ||
-            !FunctionalArmorRuntime.Context(player))
-            return;
+        EquipmentDiagnostics.BeginSets(player);
+        if (player == null || player.armor == null || player.armor.Length < 13) return;
+        bool full = false;
 
         try
         {
             var config = ModContent.GetInstance<EVSServerConfig>();
             if (config == null || config.ExcludedArmor == null) return;
             var options = config.ArmorOptions;
-            if (!options.WantsSets) return;
+            full = options.FullFunctionality;
+            if (full)
+            {
+                if (EquipmentDiagnostics.TryLocalPlayer(out var activeLocal) && ReferenceEquals(activeLocal,player)) fullFailed = false;
+            }
+            else if (suspended) return;
+            if (!options.WantsSets || !Ready(options) ||
+                (!options.FullFunctionality && !FunctionalArmorRuntime.Context(player))) return;
 
             if (!FunctionalProviderCoverage.TryReadArmor(out bool foreignOwner))
             {
@@ -115,6 +123,7 @@ internal static class FunctionalArmorSetRuntime
             }
             if (foreignOwner)
             {
+                EquipmentDiagnostics.ObserveSets(player,options,0,null,null,true);
                 Notice("external-armor-owner");
                 return;
             }
@@ -130,8 +139,8 @@ internal static class FunctionalArmorSetRuntime
                 if (item == null) return;
                 var stamp = part switch { 0 => vanityHead, 1 => vanityBody, _ => vanityLegs };
                 if (!stamp.Present) continue;
-                if (!stamp.Matches(part) || !player.IsItemSlotUnlockedAndUsable(10 + part) ||
-                    FunctionalArmorRuntime.Excluded(config, item))
+                if (FunctionalArmorRuntime.Excluded(config, item) ||
+                    (!options.FullFunctionality && (!stamp.Matches(part) || !player.IsItemSlotUnlockedAndUsable(10 + part))))
                 {
                     Notice("vanity-set-candidate-unavailable");
                     return;
@@ -139,7 +148,7 @@ internal static class FunctionalArmorSetRuntime
                 hasVanityArmor = true;
             }
 
-            if (!ArmorSetPolicy.ShouldReplay(options, true, false, hasVanityArmor))
+            if (!options.FullFunctionality && !ArmorSetPolicy.ShouldReplay(options, true, false, hasVanityArmor))
             {
                 EquipmentDiagnostics.ObserveSets(player, options, 0, 0, string.Empty);
                 return;
@@ -152,7 +161,7 @@ internal static class FunctionalArmorSetRuntime
             int originalLegs = player.legs;
             string originalSetBonus = player.setBonus;
             string vanitySetBonus = string.Empty;
-            int modPasses = 0;
+            int? modPasses = null;
             bool completed = false;
 
             running = true;
@@ -171,16 +180,18 @@ internal static class FunctionalArmorSetRuntime
                 player.body = armor[1].bodySlot;
                 player.legs = armor[2].legSlot;
 
-                // Isolate the description, not gameplay effects. Never inherit
-                // ordinary equipment text when the vanity pass writes no text.
-                player.setBonus = string.Empty;
+                // Standard isolates description; Full Functionality preserves ATS's
+                // exact initial setBonus for native/foreign callbacks. An unchanged
+                // reference cannot distinguish an identical write from no write.
+                if (!options.FullFunctionality) player.setBonus = string.Empty;
                 player.UpdateArmorSets(player.whoAmI);
-                vanitySetBonus = player.setBonus ?? string.Empty;
+                vanitySetBonus = options.FullFunctionality && ReferenceEquals(player.setBonus, originalSetBonus)
+                    ? null : player.setBonus ?? string.Empty;
                 completed = true;
             }
             finally
             {
-                modPasses = modLoaderPasses;
+                modPasses = NativeArmorSetHooks.Ready ? modLoaderPasses : null;
 
                 // Restore exact references and derived appearance indices even
                 // if a third-party set callback throws or mutates the arrays.
@@ -191,9 +202,9 @@ internal static class FunctionalArmorSetRuntime
                 armor[10] = vanity[0];
                 armor[11] = vanity[1];
                 armor[12] = vanity[2];
-                player.head = originalHead;
-                player.body = originalBody;
-                player.legs = originalLegs;
+                player.head = options.FullFunctionality && completed ? armor[0].headSlot : originalHead;
+                player.body = options.FullFunctionality && completed ? armor[1].bodySlot : originalBody;
+                player.legs = options.FullFunctionality && completed ? armor[2].legSlot : originalLegs;
                 player.setBonus = originalSetBonus;
                 ClearExtraPass();
             }
@@ -206,11 +217,19 @@ internal static class FunctionalArmorSetRuntime
                     tooltipSample = new(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options,
                         new(vanityHead, vanityBody, vanityLegs, vanitySetBonus, options.ModCallbacks));
                 }
-                Notice("dispatch-completed | native-pass=1 mod-loader-passes=" + modPasses);
+                if (!Main.dedServ && ModContent.GetInstance<EVSClientConfig>().DebugMode && Main.GameUpdateCount % 30 == 0 &&
+                    EquipmentDiagnostics.TryLocalPlayer(out var debugPlayer) && ReferenceEquals(debugPlayer, player))
+                    Notice("dispatch-completed | native-pass=1 mod-loader-passes=" + (modPasses?.ToString() ?? "unobserved"));
             }
         }
         catch (Exception ex)
         {
+            if (full)
+            {
+                if (EquipmentDiagnostics.TryLocalPlayer(out var local) && ReferenceEquals(local, player)) fullFailed = true;
+                owner?.Logger.Warn("[EVS][ARMOR-SET][FAILED] mode=full exception=" + ex.GetType().Name);
+                throw;
+            }
             Suspend("vanity-set-pass", ex);
         }
     }
@@ -242,7 +261,7 @@ internal static class FunctionalArmorSetRuntime
         ClearExtraPass();
         tooltipSample = default;
         FunctionalArmorSetTooltipGlobalItem.ClearHover();
-        suspended = false;
+        suspended = fullFailed = false;
         reported.Clear();
     }
 

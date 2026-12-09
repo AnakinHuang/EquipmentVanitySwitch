@@ -47,7 +47,7 @@ internal static class FunctionalArmorRuntime
         {
             if (nested || suspended || !NativeArmorPieceHooks.Ready || !Context(p)) return;
             var config = ModContent.GetInstance<EVSServerConfig>();
-            if (config == null || config.ExcludedArmor == null ||
+            if (config == null || config.EnableFullFunctionalityMode || config.ExcludedArmor == null ||
                 config.ArmorOptions.Grants == ArmorGrant.None ||
                 !NativeAccessoryGrantHooks.CheckCurrentHooks()) return;
             if (lastDispatch.TryGetValue(p.whoAmI,out ulong previous) && previous == Main.GameUpdateCount) return;
@@ -88,7 +88,7 @@ internal static class FunctionalArmorRuntime
             if (!Current()) return;
             if (!FunctionalProviderCoverage.TryReadArmor(out bool foreignArmor))
             { Notice("provider-coverage-unavailable"); return; }
-            if (foreignArmor) { Notice("external-armor-owner"); return; }
+            if (foreignArmor) { EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveArmor(p,options,Array.Empty<ArmorPlanRow<Item>>(),0,true); Notice("external-armor-owner"); return; }
             var baseline = observed.Values.ToArray();
             if (baseline.Any(x => Describe(x.Item) != x)) return;
             // Preserve the ordinary slot reference as well as each
@@ -122,7 +122,8 @@ internal static class FunctionalArmorRuntime
 
             lastDispatch[p.whoAmI] = tick;
             var result = ArmorPieceExecution<Player,Item>.Run(p,plan,options.Grants,Valid,
-                (wearer,item) => wearer.GrantArmorBenefits(item),out int entered,out var failure);
+                (wearer,item) => { if (capturedConfig.EnableAccessoryPrefixes && item.accessory) wearer.GrantPrefixBenefits(item);
+                    wearer.GrantArmorBenefits(item); },out int entered,out var failure);
             if (result == AccessoryExecutionResult.Completed)
             {
                 EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveArmor(p,options,plan,entered);
@@ -132,7 +133,9 @@ internal static class FunctionalArmorRuntime
             }
             if (result == AccessoryExecutionResult.Failed || (result != AccessoryExecutionResult.Completed && entered > 0))
                 Suspend("dispatch-" + result,failure);
-            else if (result == AccessoryExecutionResult.Completed && entered > 0)
+            else if (result == AccessoryExecutionResult.Completed && entered > 0 && !Main.dedServ &&
+                EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var debugPlayer) && ReferenceEquals(p,debugPlayer) &&
+                ModContent.GetInstance<EVSClientConfig>().DebugMode && Main.GameUpdateCount % 30 == 0)
                 Notice("dispatch-completed grants=" + options.Grants + " pieces=" + entered);
         }
         catch (Exception ex) { Suspend("qualification-or-dispatch",ex); }
@@ -150,14 +153,27 @@ internal static class FunctionalArmorRuntime
         bool excluded = Excluded(config,item);
         bool difficulty = NativeAccessoryEligibility.DifficultyAllowed(item);
         bool known = FunctionalProviderCoverage.TryReadArmor(out bool foreign);
-        bool eligible = stamp.Matches(part) && unlocked && !excluded;
-        bool piece = eligible && NativeArmorPieceHooks.Ready && !suspended &&
+        bool eligible = !excluded && (current.FullFunctionality ? stamp.Present : stamp.Matches(part) && unlocked);
+        bool pieceFailed = current.FullFunctionality ? FullFunctionalityRuntime.ArmorFailed : suspended;
+        bool pieceReady = current.FullFunctionality ? FullFunctionalityRuntime.ArmorReady(current) : NativeArmorPieceHooks.Ready;
+        bool piece = eligible && pieceReady && !pieceFailed &&
             pieceTooltip.Completed(p,Main.GameUpdateCount,p.CurrentLoadoutIndex,current,
                 part,stamp,unlocked,difficulty,excluded);
         bool set = eligible && FunctionalArmorSetRuntime.TryGetTooltip(p,out var sample) &&
             ArmorSetTooltipPolicy.SameStamp(part switch { 0 => sample.Head, 1 => sample.Body, _ => sample.Legs },stamp);
-        return ArmorSlotTooltipPolicy.Resolve(current,part,known,foreign,suspended,
+        return ArmorSlotTooltipPolicy.Resolve(current,part,known,foreign,pieceFailed,
             FunctionalArmorSetRuntime.IsSuspended,eligible,piece,set);
+    }
+
+    internal static void ClearTooltip(Player p)
+    {
+        if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) && ReferenceEquals(local, p)) pieceTooltip.Clear();
+    }
+    internal static void PublishFull(Player p, ArmorOptions options, ArmorPlanRow<Item>[] plan)
+    {
+        if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) && ReferenceEquals(local, p))
+            try { pieceTooltip.Publish(p, Main.GameUpdateCount, p.CurrentLoadoutIndex, options, plan); }
+            catch (Exception) { pieceTooltip.Clear(); }
     }
 
     internal static void End(Player p)

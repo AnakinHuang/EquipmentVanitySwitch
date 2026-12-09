@@ -34,6 +34,7 @@ internal static class FunctionalAccessoryRuntime
         owner = mod;
         supported.Clear();
         FunctionalProviderCoverage.Initialize(mod);
+        FullFunctionalityRuntime.Initialize(mod);
     }
 
     private static bool Context(Player player) =>
@@ -64,7 +65,7 @@ internal static class FunctionalAccessoryRuntime
         var config = ModContent.GetInstance<EVSServerConfig>();
         if (config == null) return;
         var options = config.Options;
-        if (options.Grants == AccessoryGrant.None) return;
+        if (options.FullFunctionality || options.Grants == AccessoryGrant.None) return;
         if (!options.LimitsValid)
         {
             Notice("invalid-effective-slot-limits");
@@ -81,7 +82,7 @@ internal static class FunctionalAccessoryRuntime
 
     internal static void Observe(Player player, Item item)
     {
-        if (!ReferenceEquals(capturePlayer, player) || capturePlayer == null ||
+        if (ArmorPieceExecution<Player,Item>.Running || !ReferenceEquals(capturePlayer, player) || capturePlayer == null ||
             item == null || item.IsAir || !item.accessory) return;
         try { observed.Observe(NativeAccessoryEligibility.Describe(item)); }
         catch (Exception ex)
@@ -102,7 +103,7 @@ internal static class FunctionalAccessoryRuntime
         return ok;
     }
 
-    private static bool Excluded(EVSServerConfig config, Item item) =>
+    internal static bool Excluded(EVSServerConfig config, Item item) =>
         item != null && !item.IsAir && config.ExcludedAccessories != null &&
         config.ExcludedAccessories.Any(definition => definition != null && !definition.IsUnloaded && definition.Type == item.type);
 
@@ -124,22 +125,10 @@ internal static class FunctionalAccessoryRuntime
             }
             // Snapshot before closing observation: later EVS calls are
             // not part of the existing native/foreign occupancy.
-            if (!observed.TrySnapshot(NativeAccessoryEligibility.Describe, out var baseline)) return;
+            bool baselineKnown = observed.TrySnapshot(NativeAccessoryEligibility.Describe, out var baseline);
             capturePlayer = null;
-            // Verify ordinary usable native functional accessories were
-            // actually seen. Missing expected occupancy is not permission.
+            // Occupancy is diagnostic, not a prerequisite for extra equipment.
             if (player.armor == null || player.armor.Length < 20) return;
-            for (int row = 3; row <= 9; row++)
-            {
-                Item equipped = player.armor[row];
-                if (equipped != null && !equipped.IsAir && equipped.accessory &&
-                    player.IsItemSlotUnlockedAndUsable(row) && NativeAccessoryEligibility.DifficultyAllowed(equipped) &&
-                    !baseline.Any(i => ReferenceEquals(i.Item, equipped)))
-                {
-                    Notice("native-functional-occupancy-missing");
-                    return;
-                }
-            }
             var candidates = new List<AccessoryCandidate<Item>>();
             var prefixStamps = new Dictionary<Item, int>(ReferenceEqualityComparer.Instance);
             for (int index = 13; index <= 19; index++)
@@ -161,11 +150,8 @@ internal static class FunctionalAccessoryRuntime
                 // Unknown custom functional implementation may grant
                 // effects without using any of the observed native calls.
                 // Preserve it; do not assume complete conflict occupancy.
-                if (!BaseEffects(nativeSlot) && nativeSlot.FunctionalItem is Item functionalItem && !functionalItem.IsAir)
-                {
-                    Notice("custom-functional-slot-unsupported");
-                    return;
-                }
+                // Unknown ordinary effects do not veto unrelated vanity grants.
+                // Wing priority is derived from the wearer's native state.
                 if (!captureOptions.ModSlots) continue;
                 int index = type + slots.SlotCount;
                 // The public nonvirtual accessor reads the actual wearer's native storage.
@@ -182,10 +168,10 @@ internal static class FunctionalAccessoryRuntime
                 prefixStamps[item] = item.prefix;
             }
 
-            bool existingWingActive = baseline.Any(i => i.IsWing);
+            bool existingWingActive = player.wingsLogic > 0 || (baselineKnown && baseline.Any(i => i.IsWing));
             if (!FunctionalAccessoryPolicy.TryPlan(captureLoadout, captureOptions, coverage, true,
                 existingWingActive, candidates, out var plan)) { Notice("qualification-plan-unavailable"); return; }
-            if (baseline.Any(i => NativeAccessoryEligibility.Describe(i.Item) != i)) return;
+            if (baselineKnown && baseline.Any(i => NativeAccessoryEligibility.Describe(i.Item) != i)) baselineKnown = false;
 
             bool Valid(AccessoryCandidate<Item> candidate)
             {
@@ -202,14 +188,11 @@ internal static class FunctionalAccessoryRuntime
                     key == candidate.Key && ReferenceEquals(slot.VanityItem,candidate.Item.Item);
             }
 
-            // Accepted remote cosmetic state can supply the same visual
-            // argument on a dedicated server. Never use it for eligibility,
-            // grant bits, duplicate handling or server config authority.
+            // ATS functional argument, independent of EVS cosmetic preferences.
             bool Hide(AccessoryCandidate<Item> candidate) =>
-                Main.netMode == NetmodeID.Server ? VanityCosmeticSync.IsRemoteHidden(player, candidate.Key) :
-                VanityVisibilityRuntime.ShouldHideAccessory(player,
-                    candidate.Key.Kind == VanitySlotKind.Native ? candidate.Key.NativeRow + 10 : candidate.Order + slots.SlotCount,
-                    candidate.Item.Item,candidate.Key.Kind == VanitySlotKind.Mod);
+                candidate.Key.Kind == VanitySlotKind.Native
+                    ? player.hideVisibleAccessory[candidate.Key.NativeRow]
+                    : loader.Get(candidate.Order, player).HideVisuals;
 
             // Record the actual native call window, not a per-packet or
             // per-draw effect. A failed entered phase must never retry.
@@ -218,7 +201,7 @@ internal static class FunctionalAccessoryRuntime
                 Valid,Hide,out int entered,out var failure);
             if (result == AccessoryExecutionResult.Completed)
             {
-                EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveAccessories(player,captureOptions,plan,baseline.Length,entered);
+                EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveAccessories(player,captureOptions,plan,baselineKnown ? baseline.Length : null,entered,coverage);
                 if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) &&
                     ReferenceEquals(player, local))
                 {
@@ -230,7 +213,10 @@ internal static class FunctionalAccessoryRuntime
             }
             if (result == AccessoryExecutionResult.Failed || (result != AccessoryExecutionResult.Completed && entered > 0))
                 Suspend("dispatch-" + result, failure);
-            else if (result == AccessoryExecutionResult.Completed && entered > 0)
+            else if (result == AccessoryExecutionResult.Completed && entered > 0 &&
+                !Main.dedServ && EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var debugPlayer) &&
+                ReferenceEquals(player, debugPlayer) && ModContent.GetInstance<EVSClientConfig>().DebugMode &&
+                Main.GameUpdateCount % 30 == 0)
             {
                 string domain = plan.Any(row => row.Grants != AccessoryGrant.None && row.Candidate.Key.Kind == VanitySlotKind.Mod)
                     ? "native-or-mod" : "native-only";
@@ -268,11 +254,24 @@ internal static class FunctionalAccessoryRuntime
         if (config == null) return AccessoryTooltipState.Error;
         var options = config.Options;
         var described = NativeAccessoryEligibility.Describe(item);
-        bool failed = suspended || !NativeAccessoryGrantHooks.Ready;
+        bool failed = options.FullFunctionality ? FullFunctionalityRuntime.AccessoryFailed ||
+            !FullFunctionalityRuntime.AccessoryReady(options) : suspended || !NativeAccessoryGrantHooks.Ready;
         bool found = tooltip.TryRead(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options,
             key, described, item.prefix, Excluded(config, item), out var row);
         return AccessoryTooltipPolicy.Resolve(options, key.Kind, described.IsWing, described.Shoes, failed,
             found ? row.Decision : null, found ? row.Grants : AccessoryGrant.None);
+    }
+
+    internal static void ClearTooltip(Player player)
+    {
+        if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) && ReferenceEquals(local, player)) tooltip.Clear();
+    }
+
+    internal static void PublishFull(Player player, AccessoryOptions options, AccessoryPlanRow<Item>[] rows)
+    {
+        if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) && ReferenceEquals(local, player))
+            try { tooltip.Publish(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options, rows, item => item.prefix); }
+            catch (Exception) { tooltip.Clear(); }
     }
 
     internal static void End(Player player)
@@ -336,6 +335,7 @@ internal sealed class FunctionalAccessorySystem : ModSystem
         FunctionalAccessoryRuntime.ClearWorld();
         FunctionalArmorRuntime.ClearWorld();
         FunctionalArmorSetRuntime.ClearWorld();
+        FullFunctionalityRuntime.ClearWorld();
     }
     public override void OnWorldUnload() => ClearWorld();
     public override void Unload()
@@ -345,5 +345,6 @@ internal sealed class FunctionalAccessorySystem : ModSystem
         FunctionalAccessoryRuntime.Unload();
         FunctionalArmorRuntime.Unload();
         FunctionalArmorSetRuntime.Unload();
+        FullFunctionalityRuntime.Unload();
     }
 }

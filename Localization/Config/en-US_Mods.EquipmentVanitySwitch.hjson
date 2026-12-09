@@ -86,7 +86,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Local only.
-				Report bounded, deduplicated changes in chat and client.log.
+				Report bounded, deduplicated changes to client.log.
+				No automatic diagnostic chat.
 				Statistics and explicit print work independently.
 				'''
 		}
@@ -157,6 +158,8 @@ Configs: {
 				EVS does not deduplicate identical sets or shared rewards.
 				Armor exclusions and Antisocial SocialArmor ownership apply.
 				Mod set callbacks require extra Mod equipment callbacks.
+				Full Functionality Mode leaves native set admission
+				to Antisocial-style execution.
 				'''
 		}
 
@@ -232,6 +235,20 @@ Configs: {
 				'''
 		}
 
+		EnableFullFunctionalityMode: {
+			Label: "[c/FF9696:Full Functionality Mode]"
+			Tooltip:
+				'''
+				[c/FF6E6E:［Use at your own risk］]
+				Default off.
+				Use Antisocial-style native equipment execution,
+				bypassing EVS-specific compatibility restrictions.
+				Native and Mod callbacks determine equipment effects.
+				Respects enabled features, limits and exclusions.
+				May conflict with some third-party Mods.
+				'''
+		}
+
 		UnlimitedNativeAccessorySlots: {
 			Label: Unlimited native vanity accessory slots
 			Tooltip:
@@ -251,9 +268,9 @@ Configs: {
 				Default 7; range 0–7, step 1.
 				Used only when native unlimited is off.
 				Zero disables extra grants in this domain.
-				Counts eligible native vanity rows with applicable phases.
-				Empty, locked, excluded or externally owned rows
-				with no applicable phases do not count.
+				Standard counts eligible rows with applicable phases.
+				Full Functionality Mode uses the first N physical rows.
+				Exclusions and the native unlock condition still apply.
 				Expert-only items outside Expert can receive the functional
 				pass, but not prefix/armor-benefit phases.
 				'''
@@ -406,6 +423,14 @@ Statistics: {
 	Reset: Reset
 	DebugEnabled: Debug Mode enabled
 	DebugDisabled: Debug Mode disabled
+	ExternalOwner: External owner
+	Partial: Partial
+	ExecutionMode: Execution mode
+	FullMode: Full Functionality Mode
+	StandardMode: Standard
+	FullPartial: Full Functionality / path unavailable
+	StandardPartial: Standard / path unavailable
+	ExecutionModeTip: "Accepted execution route; unavailable selective paths do not silently enable disabled effects."
 	Overview: Overview
 	Accessories: Accessory effects
 	Qualification: Accessory qualification
@@ -449,7 +474,7 @@ Statistics: {
 	BodyGranted: Body piece granted
 	LegsGranted: Leg piece granted
 	SetRequested: Set bonuses requested
-	Qualified: Extra native set pass executed
+	Qualified: Extra native set calculation completed
 	NativeSet: Extra native set passes
 	ModSet: Extra Mod loader passes
 	Description: Vanity set description
@@ -457,7 +482,7 @@ Statistics: {
 	LoadoutTip: "Current native loadout, one-based."
 	VisibilityTip: "Local enabled category capability; not a claim that a particular button or item was drawn."
 	SampleTip: "Recent completed local dispatch only; disabled, unavailable and unobserved are distinct."
-	LimitTip: "Configured EVS accepted-row limit; not equipment capacity or actual grants."
+	LimitTip: "Configured limit, not capacity or actual grants. Full Functionality uses the first N native rows; Standard and Mod limits count eligible rows."
 	GrantTip: "Rows whose requested native calls completed; opaque Mod stat changes are not measured."
 	PhaseTip: "Completed native grant phases, not number of items."
 	OccupiedTip: "Observed ordinary and foreign occupancy before EVS grants."
@@ -465,7 +490,7 @@ Statistics: {
 	WingLimitTip: "Vanity wing candidates suppressed because a wing effect was already observed while AllowMultipleWings is off."
 	QualifiedTip: "Whether EVS completed the second native armor-set pass; native set predicates still decide whether a bonus applies."
 	SetTip: "Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts."
-	DescriptionTip: "Captured native vanity set description, shortened in this row; the full text appears in armor item tooltips."
+	DescriptionTip: "Observed vanity set text; full text is available on exact armor hover. Unchanged text in Full Functionality Mode is not independent evidence."
 }
 
 ArmorTooltip: {
@@ -488,6 +513,9 @@ StatusTooltip: {
 	Disabled: Disabled
 	Unavailable: N/A
 	Suspended: Suspended
+	Invalid: Invalid limits
+	ExternalOwner: External owner
+	Partial: Partial
 }
 
 AccessoryTooltip: {

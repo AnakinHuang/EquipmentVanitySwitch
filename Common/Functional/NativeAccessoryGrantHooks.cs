@@ -217,11 +217,7 @@ internal static class NativeAccessoryGrantHooks
         c.EmitDelegate<Action<Player>>(FunctionalAccessoryRuntime.Begin);
         c.Emit(OpCodes.Ldarg_0);
         c.EmitDelegate<Action<Player>>(FunctionalArmorRuntime.Begin);
-        c.Goto(loader, MoveType.After);
-        c.Emit(OpCodes.Ldarg_0);
-        c.EmitDelegate<Action<Player>>(FunctionalAccessoryRuntime.Commit);
-        c.Emit(OpCodes.Ldarg_0);
-        c.EmitDelegate<Action<Player>>(FunctionalArmorRuntime.Commit);
+        // ModPlayer.UpdateEquips owns dispatch; this hook only observes the ordinary baseline.
         foreach (var ret in body.Where(i => i.OpCode == OpCodes.Ret))
         {
             c.Goto(ret, MoveType.AfterLabel);
@@ -324,7 +320,7 @@ internal static class NativeAccessoryGrantHooks
         c.Emit(OpCodes.Ldarg_0);
         c.Emit(OpCodes.Ldarg_1);
         c.EmitDelegate<Func<Player, Item, bool>>((player, item) =>
-            Ready && AccessoryExecution<Player, Item>.IsScoped(player, item, AccessoryPhase.Functional));
+            Ready && AccessoryExecution<Player, Item>.SuppressFunctionalTail(player, item));
         var ordinary = c.DefineLabel();
         c.Emit(OpCodes.Brfalse, ordinary);
         c.Emit(OpCodes.Ret);

@@ -17,6 +17,21 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
     [ThreadStatic] private static TItem item;
     [ThreadStatic] private static AccessoryPhase phase;
     [ThreadStatic] private static AccessoryGrant grants;
+    [ThreadStatic] private static bool preserveNativeTail;
+
+    internal static bool SuppressFunctionalTail(TPlayer player, TItem current) =>
+        !preserveNativeTail && IsScoped(player, current, AccessoryPhase.Functional);
+
+    // Selective callback gate only; Full Functionality never truncates the native tail.
+    internal static void InvokeSelective(TPlayer player, TItem current, AccessoryPhase currentPhase,
+        AccessoryGrant allowed, Action action)
+    {
+        if (running) throw new InvalidOperationException("Recursive EVS accessory scope");
+        running = true; preserveNativeTail = true;
+        wearer = player; item = current; phase = currentPhase; grants = allowed;
+        try { action(); }
+        finally { ClearScope(); preserveNativeTail = false; running = false; }
+    }
 
     internal static bool IsScoped(TPlayer player, TItem current, AccessoryPhase expected) =>
         running && expected != AccessoryPhase.None && phase == expected &&
@@ -43,6 +58,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
             stillValid == null || prefix == null || equip == null || functional == null || !ValidGrants(allowed))
             return AccessoryExecutionResult.InvalidPlan;
 
+        int phaseCount = 0;
         running = true;
         try
         {
@@ -78,30 +94,40 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
             foreach (var row in accepted)
                 if (!stillValid(row.Candidate)) return AccessoryExecutionResult.Changed;
 
-            // Mirror the native split: prefix + equip per item, then the
-            // functional pass in the same deterministic slot order.
-            foreach (var row in accepted)
+            // ATS: native prefix/equip, native functional, then each Mod row's phases.
+            bool PrefixEquip(AccessoryPlanRow<TItem> row)
             {
                 if ((row.Grants & AccessoryGrant.Prefix) != 0)
                 {
-                    if (!stillValid(row.Candidate)) return AccessoryExecutionResult.Changed;
-                    entered++;
+                    if (!stillValid(row.Candidate)) return false;
+                    phaseCount++;
                     Invoke(player, row, AccessoryPhase.Prefix, prefix);
                 }
                 if ((row.Grants & AccessoryGrant.Effects) != 0)
                 {
-                    if (!stillValid(row.Candidate)) return AccessoryExecutionResult.Changed;
-                    entered++;
+                    if (!stillValid(row.Candidate)) return false;
+                    phaseCount++;
                     Invoke(player, row, AccessoryPhase.Equip, equip);
                 }
+                return true;
+            }
+            bool Functional(AccessoryPlanRow<TItem> row)
+            {
+                if ((row.Grants & AccessoryGrant.Functional) == 0) return true;
+                if (!stillValid(row.Candidate)) return false;
+                phaseCount++;
+                InvokeFunctional(player, row, functional);
+                return true;
             }
             foreach (var row in accepted)
-                if ((row.Grants & AccessoryGrant.Functional) != 0)
-                {
-                    if (!stillValid(row.Candidate)) return AccessoryExecutionResult.Changed;
-                    entered++;
-                    InvokeFunctional(player, row, functional);
-                }
+                if (row.Candidate.Key.Kind == VanitySlotKind.Native && !PrefixEquip(row))
+                    return AccessoryExecutionResult.Changed;
+            foreach (var row in accepted)
+                if (row.Candidate.Key.Kind == VanitySlotKind.Native && !Functional(row))
+                    return AccessoryExecutionResult.Changed;
+            foreach (var row in accepted)
+                if (row.Candidate.Key.Kind == VanitySlotKind.Mod && (!PrefixEquip(row) || !Functional(row)))
+                    return AccessoryExecutionResult.Changed;
             return AccessoryExecutionResult.Completed;
         }
         catch (Exception ex)
@@ -111,6 +137,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
         }
         finally
         {
+            entered = phaseCount;
             ClearScope();
             running = false;
         }

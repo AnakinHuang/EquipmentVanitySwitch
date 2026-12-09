@@ -5,6 +5,7 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.UI;
+using EquipmentVanitySwitch.Common.Diagnostics;
 
 namespace EquipmentVanitySwitch.Common.UI;
 
@@ -12,7 +13,7 @@ internal sealed class EquipmentStatisticsRow : UIElement
 {
     private readonly UIText name = new("", 1f) { IgnoresMouseInteraction = true };
     private readonly UIText value = new("", 1f) { IgnoresMouseInteraction = true, TextColor = new Color(242, 154, 174) };
-    private string label = "", formatted = "", tip = "";
+    private string id = "", label = "", formatted = "", tip = "", valueColor = "F29AAE";
     private float lastWidth = -1;
 
     internal EquipmentStatisticsRow()
@@ -26,8 +27,11 @@ internal sealed class EquipmentStatisticsRow : UIElement
 
     internal void SetRow(string[] row)
     {
-        if (label == row[2] && formatted == row[3] && tip == row[4]) return;
-        label = row[2]; formatted = row[3]; tip = row[4];
+        if (id == row[0] && label == row[2] && formatted == row[3] && tip == row[4]) return;
+        id = row[0]; label = row[2]; formatted = row[3]; tip = row[4];
+        valueColor = EquipmentDiagnostics.ValueColor(row[0],formatted);
+        int rgb = Convert.ToInt32(valueColor,16);
+        value.TextColor = new Color((rgb>>16)&255,(rgb>>8)&255,rgb&255);
         RefreshText();
     }
 
@@ -50,6 +54,6 @@ internal sealed class EquipmentStatisticsRow : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n[c/F29AAE:" + Plain(formatted) + "]" + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
+        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n[c/" + valueColor + ":" + Plain(formatted) + "]" + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
     }
 }
