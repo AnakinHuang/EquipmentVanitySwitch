@@ -6,6 +6,14 @@ The Antisocial 1.7 implementation is the accepted behavioral reference for the d
 
 Do not retain the superseded VII-D design that selected one of 54 IL groups, rejected same-region or identical sets, or deduplicated callback identities. The only overlapping-provider guard is to avoid running EVS vanity armor effects when Antisocial's SocialArmor option already owns that capability. EVS exclusions, server authority, the Mod callback gate and D1's independent piece-effect controls remain. The Antisocial repository has no declared license; EVS does not copy its source and independently implements the behavior against tModLoader APIs. This current decision supersedes earlier research notes below where they disagree.
 
+## VII-D2c — native set-bonus tooltip presentation (2026-12-09)
+
+Pinned tML source fbc5776fd3a0bb1072bfb51c5d3e4da3a9ea5832 confirms the supported path: Main.MouseText_DrawItemTooltip_GetLinesInfo appends Terraria's SetBonus line from player.setBonus for item.wornArmor; ItemLoader.ModifyTooltips then converts the full list into native TooltipLine entries. EVS preserves the ordinary player.setBonus and appends a separate GlobalItem.ModifyTooltips line for the captured second-pass description. No Main detour, setBonus concatenation, or repeated set callback is needed.
+
+The presentation sample is local-only and bound to the exact player, loadout, current vanity armor item stamps, current server options and a short freshness window. It is published only after the native second pass completes and cleared when that pass is unavailable, disabled, stale, or the world unloads. The Mod hint reports whether EVS permits the ItemLoader ModItem/GlobalItem callback dispatch; it does not claim that a particular callback actually ran. The optional gold Source Mod footer lists the owning Mods of the displayed vanity armor pieces (or Terraria vanilla content), preserving their native display-name Rich Text. Client-local ShowSourceMod defaults on under Appearance and hides only that footer, never the description or callback hint.
+
+This is a scoped tooltip aggregation surface; EVS's statistics API remains a provider surface.
+
 This is a research record, not an approved hook design. Prior source reads use exact Git references; the actual installed tML assembly still needs identity and IL verification before any private hook. Target tML 1.4.4 Stable, previous reviewed source reference fbc5776fd3a0bb1072bfb51c5d3e4da3a9ea5832.
 
 ## Pinned native evidence
