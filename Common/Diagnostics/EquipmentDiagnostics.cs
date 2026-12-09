@@ -16,7 +16,7 @@ namespace EquipmentVanitySwitch.Common.Diagnostics;
 internal sealed class EquipmentDiagnostics : ModSystem
 {
     private readonly record struct AccessorySample(int Native,int Mod,int Phases,int Wings,int Shoes,
-        int Occupied,int Denied,int External,int Conflict,int Budget,int Category,int Excluded);
+        int Occupied,int Denied,int External,int Budget,int Category,int Excluded);
     private readonly record struct ArmorSample(int Pieces,int Parts,int Denied);
     private readonly record struct SetSample(int Native,int Mod,string Description);
     private readonly record struct Observation<T,TOptions>(Player Owner,ulong Tick,int Loadout,TOptions Options,T Value)
@@ -62,7 +62,7 @@ internal sealed class EquipmentDiagnostics : ModSystem
         try
         {
             if(!Local(p)) return;
-            int native=0,mod=0,wings=0,shoes=0,denied=0,external=0,conflict=0,budget=0,category=0,excluded=0;
+            int native=0,mod=0,wings=0,shoes=0,denied=0,external=0,budget=0,category=0,excluded=0;
             foreach(var row in plan)
             {
                 if(row.Grants!=AccessoryGrant.None)
@@ -77,10 +77,6 @@ internal sealed class EquipmentDiagnostics : ModSystem
                     switch(row.Decision)
                     {
                         case AccessoryDecision.ExternalOwner: external++;break;
-                        case AccessoryDecision.Duplicate:
-                        case AccessoryDecision.WingsConflict:
-                        case AccessoryDecision.MutualExclusion:
-                        case AccessoryDecision.NativeVeto: conflict++;break;
                         case AccessoryDecision.LimitReached: budget++;break;
                         case AccessoryDecision.CategoryDisabled: category++;break;
                         case AccessoryDecision.Excluded: excluded++;break;
@@ -88,7 +84,7 @@ internal sealed class EquipmentDiagnostics : ModSystem
                 }
             }
             accessory=new(p,Main.GameUpdateCount,p.CurrentLoadoutIndex,options,
-                new(native,mod,phases,wings,shoes,occupied,denied,external,conflict,budget,category,excluded));
+                new(native,mod,phases,wings,shoes,occupied,denied,external,budget,category,excluded));
         }
         catch(Exception) { accessory=default; }
     }
@@ -181,7 +177,6 @@ internal sealed class EquipmentDiagnostics : ModSystem
         Add("Accessory.Occupied","Qualification","Occupied",n(ac?.Occupied,accRequested),"OccupiedTip");
         Add("Accessory.Denied","Qualification","Denied",n(ac?.Denied,accRequested),"DeniedTip");
         Add("Accessory.External","Qualification","External",n(ac?.External,accRequested),"DeniedTip");
-        Add("Accessory.Conflict","Qualification","Conflict",n(ac?.Conflict,accRequested),"DeniedTip");
         Add("Accessory.Budget","Qualification","Budget",n(ac?.Budget,accRequested),"DeniedTip");
         Add("Accessory.Category","Qualification","Category",n(ac?.Category,accRequested),"DeniedTip");
         Add("Accessory.Excluded","Qualification","Excluded",n(ac?.Excluded,accRequested),"DeniedTip");
