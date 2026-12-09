@@ -1,13 +1,13 @@
 # Historical Development Standard Addendum — 2026-12-09
 
-Status: partially promoted during the five-repository consolidation. The common server-protection label/tooltip/rejection wording from §1 and the visual, rule-badge, tooltip-status and source-footer rules from §4 are now incorporated into the shared `docs/development_standard.md` (canonical blob `c7512afa7368b482e7a30795777f15c113a28ea6`) across all five repositories. The dedicated `ServerAuthority` section layout proposed in §1 was not promoted: the shared standard retains `General` as the first section, matching the existing MSL/SBM majority; EVS source alignment is deferred to a later configuration phase. §2 remains an EVS-local HJSON workflow note and is subordinate to the shared localization-integrity and final-release requirements. This record does not authorize runtime changes.
+Status: superseded by the canonical five-repository Development Standard blob 1390b9ad751f9dbcae217c4c0083b4a1434335db. The former ServerAuthority proposal has been adopted as the first ServerSettings / 服务端设置 section with the shared [i:509] header. The earlier General-first decision and ServerAuthority name are historical only. The EVS-local HJSON workflow note remains subordinate to shared localization integrity and the final-release Strict gate.
 
-## 1. ServerAuthority configuration section
+## 1. Server Settings configuration section
 
 For a Mod with a ServerSide configuration page and a RestrictServerConfigChanges control:
 
-- Place RestrictServerConfigChanges in its own first section, `ServerAuthority`, before General and every feature section.
-- Use the shared settings header icon `[i:509]`: `[i:509] Server authority` / `[i:509] 服务端权限`.
+- Place RestrictServerConfigChanges in its own first section, `ServerSettings`, before General and every feature section.
+- Use the shared settings header icon `[i:509]`: `[i:509] Server settings` / `[i:509] 服务端设置`.
 - Keep the section dedicated to server-side authority; do not mix feature toggles into it.
 - ClientSide configuration pages retain General as their first section. ServerSide pages then continue with General and feature-specific sections in logical dependency order.
 - English label: `Prevent clients from modifying server-side settings`.
@@ -27,10 +27,10 @@ For a Mod with a ServerSide configuration page and a RestrictServerConfigChanges
 
 ## 3. Joint adoption disposition
 
-- Promoted to the shared DS: the common server-protection label, tooltip and rejection wording from §1; all passive badge, native tooltip status-label palette and external-source footer rules from §4.
-- Not promoted: a dedicated `ServerAuthority` first section. The shared DS keeps `General` first; EVS's current header layout is a known minority divergence to align in a later source phase.
+- Promoted to the shared DS: the common Server Settings first section, shared [i:509] header, bilingual title, server-protection label, tooltip and rejection wording from §1; all passive badge, native tooltip status-label palette and external-source footer rules from §4.
+- Superseded: the older ServerAuthority name and the temporary General-first decision. The canonical header is ServerSettings / Server settings / 服务端设置.
 - EVS-local: the routine HJSON workflow note in §2 remains scoped to EVS and cannot relax shared semantic localization integrity or the final Strict release gate.
-- The five repositories now share identical DS bytes and checker pins. No source/runtime behavior change is authorized by this historical addendum.
+- The five repositories share identical Development Standard bytes and checker pins. EVS, MSL and SBM use the first ServerSettings source section; LMC and OTC are client-only and do not create an empty section.
 
 ## 4. Series status labels, rule badges and source attribution
 

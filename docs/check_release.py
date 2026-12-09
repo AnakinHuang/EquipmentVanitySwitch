@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "c7512afa7368b482e7a30795777f15c113a28ea6"
+DS_PIN = "1390b9ad751f9dbcae217c4c0083b4a1434335db"
 
 
 def check(root, allow_unbootstrapped=False, final=False):
@@ -36,7 +36,7 @@ def check(root, allow_unbootstrapped=False, final=False):
         p = root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson"
         data = p.read_text(encoding="utf-8")
         require(data.splitlines()[0] == 'DisplayName: "' + name + '"', "Root localized title " + lang)
-        require(all(key in data for key in ("EVSClientConfig:", "EVSServerConfig:", "ShowWelcomeMessage:", "RestrictServerConfigChanges:", "ServerAuthority:", "UnlimitedNativeAccessorySlots:", "ShowSourceMod:", "SetTooltip:", "VanitySetBonus:", "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:", "Welcome:", "Authority.HostOnly:")), "Shared foundation and vanity-set tooltip localization " + lang)
+        require(all(key in data for key in ("EVSClientConfig:", "EVSServerConfig:", "ShowWelcomeMessage:", "RestrictServerConfigChanges:", "ServerSettings:", "UnlimitedNativeAccessorySlots:", "ShowSourceMod:", "SetTooltip:", "VanitySetBonus:", "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:", "Welcome:", "Authority.HostOnly:")), "Shared foundation and vanity-set tooltip localization " + lang)
     proj = ET.parse(root / "EquipmentVanitySwitch.csproj").getroot()
     require(proj.find("Import").get("Project") == "..\\tModLoader.targets", "Native project import")
     cs = (root / "EquipmentVanitySwitch.cs").read_text(encoding="utf-8")
@@ -48,8 +48,8 @@ def check(root, allow_unbootstrapped=False, final=False):
     welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")
     require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage = true" in client, "Local welcome default")
     require("ConfigScope.ServerSide" in server and "RestrictServerConfigChanges = true" in server and "AcceptClientChanges" in server, "Native server protection default")
-    require(server.index('[Header("ServerAuthority")]') < server.index("RestrictServerConfigChanges") < server.index('[Header("General")]'),
-            "ServerAuthority is the first dedicated server config section")
+    require(server.index('[Header("ServerSettings")]') < server.index("RestrictServerConfigChanges") < server.index('[Header("General")]'),
+            "ServerSettings is the first dedicated server config section")
     require("OnEnterWorld" in welcome and "Mod.Version" in welcome and "Main.dedServ" in welcome, "Local entry and actual version")
     require((root / "Common/Vanity/VanitySlotKey.cs").is_file() and (root / "Common/Vanity/VanityPreferences.cs").is_file(), "VII-B1 pure slot/preference model")
     require((root / "docs/tests/VanitySlotPolicyTests.csproj").is_file() and (root / "docs/tests/VanitySlotPolicyTests.cs").is_file(), "Actual C# policy test project")
@@ -132,20 +132,36 @@ def check(root, allow_unbootstrapped=False, final=False):
             (root / "docs/native_functional_anchors_tests.cs.txt").is_file(),
             "VII-C3 native update dispatch and server effect policy")
     require(all(name in server for name in ("NativeAccessoryLimit", "UnlimitedNativeAccessorySlots",
-            "ModAccessoryLimit", "UnlimitedModAccessorySlots", "AllowVanityWings", "AllowVanityShoes",
+            "ModAccessoryLimit", "UnlimitedModAccessorySlots", "AllowVanityWings", "AllowMultipleWings", "AllowVanityShoes",
             "pending.Options.LimitsValid")) and
             all(name in functional for name in ("LimitsValid", "HasBudget", "acceptedNative++", "acceptedMod++",
-                "CategoryDisabled", "LimitReached", "SampleWing")) and
+                "CategoryDisabled", "WingStackingDisabled", "LimitReached", "SampleWing", "existingWingActive", "AllowMultipleWings")) and
             "ContentSamples.ItemsByType.TryGetValue" in eligibility and
             "(!item.expertOnly || Main.expertMode)" in eligibility and "masterOnly" not in eligibility and
-            "options.HasAvailableDomain" in runtime and "config.Options != captureOptions" in runtime,
+            "options.HasAvailableDomain" in runtime and "config.Options != captureOptions" in runtime and
+            "baseline.Any(i => i.IsWing)" in runtime and "captureOptions.AllowMultipleWings" in runtime,
             "VII-C4 effective slot limits, category policy and accepted config boundary")
+    require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\]]+\)\]\s*public bool AllowMultipleWings;", server) is not None,
+            "AllowMultipleWings defaults off")
+    wing_tests = (root / "docs/tests/FunctionalAccessoryPolicyTests.cs").read_text(encoding="utf-8")
+    require("existingWingActive: true" in wing_tests and "existingWingActive: false" in wing_tests and
+            "AllowMultipleWings" in wing_tests, "Wing effect priority OFF/ON policy fixtures")
+    diagnostics = (root / "Common/Diagnostics/EquipmentDiagnostics.cs").read_text(encoding="utf-8")
+    require("Accessory.MultipleWings" in diagnostics and "WingLimit" in diagnostics and
+            "WingStackingDisabled" in diagnostics, "Wing setting and suppression diagnostics")
+    accessory_sources = eligibility + functional + runtime + grant_hooks + dispatch + execute
+    require(all(token not in accessory_sources for token in
+            ("CanAccessoryBeEquippedWith", "CanEquipAccessory", "CanPlayerAcceptItem", "isEquipLocked")),
+            "No extra native/Mod accessory mutual-exclusion or eligibility vetoes")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
-        require(all(key in data for key in ("EffectiveSlots:", "ServerAuthority:", "UnlimitedNativeAccessorySlots:",
+        require(all(key in data for key in ("EffectiveSlots:", "ServerSettings:", "UnlimitedNativeAccessorySlots:",
                 "NativeAccessoryLimit:", "ModAccessoryLimit:", "UnlimitedModAccessorySlots:",
-                "AllowVanityWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
+                "AllowVanityWings:", "AllowMultipleWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
             "VII-C4 bilingual effective-slot settings " + lang)
+        server_loc = data.split("EVSServerConfig: {", 1)[1].split("\\n\\t}", 1)[0]
+        require("ServerSettings:" in server_loc and server_loc.index("ServerSettings:") < server_loc.index("General:"),
+            lang + ": ServerSettings is the first server header")
     require(all((root / f"Common/Functional/{name}.cs").is_file() for name in
             ("FunctionalArmorPolicy", "ArmorPieceExecution", "NativeArmorPieceHooks", "FunctionalArmorRuntime")) and
             (root / "docs/tests/FunctionalArmorPolicyTests.csproj").is_file() and
@@ -201,7 +217,7 @@ def check(root, allow_unbootstrapped=False, final=False):
              "Common/Status/EquipmentStatusSystem.cs", "docs/tests/EquipmentObservationTests.csproj",
              "docs/api_public_v1.md")), "VII-E statistics, independent HUD and status candidate")
     require((root / "docs/development_standard_addendum_2026_12_09.md").is_file(),
-            "EVS staged ServerAuthority and HJSON DS addendum")
+            "EVS historical Server Settings and HJSON DS addendum")
     dispatcher = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
     execution = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
     require("Dictionary<VanitySlotKey, bool>" in dispatch and "hide[candidate.Key]" in dispatch,
