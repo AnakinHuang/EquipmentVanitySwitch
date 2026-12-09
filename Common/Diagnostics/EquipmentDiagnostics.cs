@@ -1,3 +1,4 @@
+using AnakinsQoL.Internal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,7 +37,6 @@ internal sealed class EquipmentDiagnostics : ModSystem
     private static ulong rowTick,lastDebug;
     private static bool debugEnabled,debugReported,pendingPrint;
     private static string lastDebugSummary;
-    private static readonly string[] EvidenceKeys = { "Disabled", "Invalid", "Suspended", "ExternalOwner", "Unavailable", "NotObserved", "Partial", "Observed" };
     private static Mod owner;
     internal static bool TryLocalPlayer(out Player player)
     {
@@ -187,35 +187,35 @@ internal sealed class EquipmentDiagnostics : ModSystem
         string key=EquipmentObservationPolicy.CountKey(state,value.HasValue);
         return key == null ? YesNo(value.Value) : L(key);
     }
-    // Status strings stay plain in V1 rows. Local consumers color only known
-    // status values, never arbitrary native descriptions.
-    internal static string ValueColor(string id,string value,string ordinary="F29AAE")
+    private static StatisticsValueState State(EquipmentEvidence evidence, bool status = false, bool hasValue = true) => evidence switch
     {
-        if(id=="Set.Description") return ordinary;
-        if(id=="State.ExecutionMode" && (value==L("FullPartial") || value==L("StandardPartial"))) return "F0A66E";
-        foreach(string key in EvidenceKeys)
-            if(value==L(key)) return EquipmentObservationPolicy.Color(key,ordinary);
-        return ordinary;
-    }
+        EquipmentEvidence.Disabled => StatisticsValueState.Disabled,
+        EquipmentEvidence.Invalid or EquipmentEvidence.Suspended => StatisticsValueState.Error,
+        EquipmentEvidence.ExternalOwner => StatisticsValueState.ExternalOwner,
+        EquipmentEvidence.Partial => StatisticsValueState.Partial,
+        EquipmentEvidence.Observed => !hasValue ? StatisticsValueState.Unavailable :
+            status ? StatisticsValueState.Observed : StatisticsValueState.Normal,
+        _ => StatisticsValueState.Unavailable
+    };
     private static string[][] Build(View v)
     {
         var result=new List<string[]>();
-        void Add(string id,string group,string label,string value,string tip)
+        void Add(string id,string group,string label,string value,string tip,StatisticsValueState state=StatisticsValueState.Normal)
         {
-            result.Add(new[]{id,L(group),L(label),EquipmentObservationPolicy.Literal(value,128),L(tip)});
+            result.Add(StatisticsRows.Row(id,L(group),L(label),EquipmentObservationPolicy.Literal(value,128),L(tip),state));
         }
         var a=v.Accessory;var b=v.Armor;
         var e=new Evidence(v);
         var ac=e.Accessories; var ar=e.Armor; var se=e.Sets;
         string n(int? value,EquipmentEvidence state)=>Count(value,state,L);
         string part(int index)=>Flag(ar.HasValue ? (ar.Value.Parts & (1<<index))!=0 : null,e.Part(index));
-        Add("State.Functional","Overview","Functional",OnOff(a.Master),"RequestedTip");
+        Add("State.Functional","Overview","Functional",OnOff(a.Master),"RequestedTip",StatisticsRows.Enabled(a.Master));
         Add("State.Loadout","Overview","Loadout",Num(v.Loadout+1),"LoadoutTip");
-        Add("Visibility.Requested","Overview","Visibility",OnOff(v.Visible),"RequestedTip");
+        Add("Visibility.Requested","Overview","Visibility",OnOff(v.Visible),"RequestedTip",StatisticsRows.Enabled(v.Visible));
         Add("Visibility.Armor","Overview","ArmorControls",YesNo((v.Visibility&1)!=0),"VisibilityTip");
         Add("Visibility.Accessory","Overview","AccessoryControls",YesNo((v.Visibility&2)!=0),"VisibilityTip");
         Add("Visibility.Mod","Overview","ModControls",YesNo((v.Visibility&4)!=0),"VisibilityTip");
-        Add("Accessory.State","Accessories","Sample",L(e.AllAccessories.ToString()),"SampleTip");
+        Add("Accessory.State","Accessories","Sample",L(e.AllAccessories.ToString()),"SampleTip",State(e.AllAccessories,status:true));
         Add("Accessory.Effects","Accessories","AccessoryEffects",OnOff(a.Effects),"RequestedTip");
         Add("Accessory.Prefix","Accessories","Prefixes",OnOff(a.Prefixes),"RequestedTip");
         Add("Accessory.ModSlots","Accessories","ModSlots",OnOff(a.ModSlots),"RequestedTip");
@@ -224,41 +224,42 @@ internal sealed class EquipmentDiagnostics : ModSystem
         Add("Accessory.WingsAllowed","Accessories","WingsAllowed",OnOff(a.AllowWings),"RequestedTip");
         Add("Accessory.MultipleWings","Accessories","MultipleWings",OnOff(a.AllowMultipleWings),"RequestedTip");
         Add("Accessory.ShoesAllowed","Accessories","ShoesAllowed",OnOff(a.AllowShoes),"RequestedTip");
-        Add("Accessory.Native","Accessories","NativeGranted",n(ac?.Native,e.Native),"GrantTip");
-        Add("Accessory.Mod","Accessories","ModGranted",n(ac?.Mod,e.Mod),"GrantTip");
-        Add("Accessory.Phases","Accessories","Phases",n(ac?.Phases,e.AllAccessories),"PhaseTip");
-        Add("Accessory.Wings","Accessories","WingsGranted",n(ac?.Wings,e.AllAccessories),"GrantTip");
-        Add("Accessory.Shoes","Accessories","ShoesGranted",n(ac?.Shoes,e.AllAccessories),"GrantTip");
-        Add("Accessory.Occupied","Qualification","Occupied",n(ac?.Occupied,e.AllAccessories),"OccupiedTip");
-        Add("Accessory.Denied","Qualification","Denied",n(ac?.Denied,e.AllAccessories),"DeniedTip");
-        Add("Accessory.External","Qualification","External",n(ac?.External,e.AllAccessories),"DeniedTip");
-        Add("Accessory.Budget","Qualification","Budget",n(ac?.Budget,e.AllAccessories),"DeniedTip");
-        Add("Accessory.Category","Qualification","Category",n(ac?.Category,e.AllAccessories),"DeniedTip");
-        Add("Accessory.WingLimit","Qualification","WingLimit",n(ac?.WingLimit,e.AllAccessories),"WingLimitTip");
-        Add("Accessory.Excluded","Qualification","Excluded",n(ac?.Excluded,e.AllAccessories),"DeniedTip");
-        Add("Armor.State","Armor","Sample",L(e.Pieces.ToString()),"SampleTip");
+        Add("Accessory.Native","Accessories","NativeGranted",n(ac?.Native,e.Native),"GrantTip",State(e.Native,hasValue:(ac?.Native).HasValue));
+        Add("Accessory.Mod","Accessories","ModGranted",n(ac?.Mod,e.Mod),"GrantTip",State(e.Mod,hasValue:(ac?.Mod).HasValue));
+        Add("Accessory.Phases","Accessories","Phases",n(ac?.Phases,e.AllAccessories),"PhaseTip",State(e.AllAccessories,hasValue:(ac?.Phases).HasValue));
+        Add("Accessory.Wings","Accessories","WingsGranted",n(ac?.Wings,e.AllAccessories),"GrantTip",State(e.AllAccessories,hasValue:(ac?.Wings).HasValue));
+        Add("Accessory.Shoes","Accessories","ShoesGranted",n(ac?.Shoes,e.AllAccessories),"GrantTip",State(e.AllAccessories,hasValue:(ac?.Shoes).HasValue));
+        Add("Accessory.Occupied","Qualification","Occupied",n(ac?.Occupied,e.AllAccessories),"OccupiedTip",State(e.AllAccessories,hasValue:(ac?.Occupied).HasValue));
+        Add("Accessory.Denied","Qualification","Denied",n(ac?.Denied,e.AllAccessories),"DeniedTip",State(e.AllAccessories,hasValue:(ac?.Denied).HasValue));
+        Add("Accessory.External","Qualification","External",n(ac?.External,e.AllAccessories),"DeniedTip",State(e.AllAccessories,hasValue:(ac?.External).HasValue));
+        Add("Accessory.Budget","Qualification","Budget",n(ac?.Budget,e.AllAccessories),"DeniedTip",State(e.AllAccessories,hasValue:(ac?.Budget).HasValue));
+        Add("Accessory.Category","Qualification","Category",n(ac?.Category,e.AllAccessories),"DeniedTip",State(e.AllAccessories,hasValue:(ac?.Category).HasValue));
+        Add("Accessory.WingLimit","Qualification","WingLimit",n(ac?.WingLimit,e.AllAccessories),"WingLimitTip",State(e.AllAccessories,hasValue:(ac?.WingLimit).HasValue));
+        Add("Accessory.Excluded","Qualification","Excluded",n(ac?.Excluded,e.AllAccessories),"DeniedTip",State(e.AllAccessories,hasValue:(ac?.Excluded).HasValue));
+        Add("Armor.State","Armor","Sample",L(e.Pieces.ToString()),"SampleTip",State(e.Pieces,status:true));
         Add("Armor.Base","Armor","Base",OnOff(b.BaseStats),"RequestedTip");
         Add("Armor.Special","Armor","Special",OnOff(b.Special),"RequestedTip");
         Add("Armor.Callbacks","Armor","Callbacks",OnOff(b.ModCallbacks),"RequestedTip");
         Add("Armor.HeadAllowed","Armor","HeadAllowed",OnOff(b.Head),"RequestedTip");
         Add("Armor.BodyAllowed","Armor","BodyAllowed",OnOff(b.Body),"RequestedTip");
         Add("Armor.LegsAllowed","Armor","LegsAllowed",OnOff(b.Legs),"RequestedTip");
-        Add("Armor.Pieces","Armor","Pieces",n(ar?.Pieces,e.Pieces),"GrantTip");
-        Add("Armor.Head","Armor","HeadGranted",part(0),"GrantTip");
-        Add("Armor.Body","Armor","BodyGranted",part(1),"GrantTip");
-        Add("Armor.Legs","Armor","LegsGranted",part(2),"GrantTip");
-        Add("Armor.Denied","Armor","Denied",n(ar?.Denied,e.Pieces),"DeniedTip");
-        Add("Set.State","Sets","Sample",L(e.Set.ToString()),"SampleTip");
+        Add("Armor.Pieces","Armor","Pieces",n(ar?.Pieces,e.Pieces),"GrantTip",State(e.Pieces,hasValue:(ar?.Pieces).HasValue));
+        Add("Armor.Head","Armor","HeadGranted",part(0),"GrantTip",State(e.Part(0),hasValue:ar.HasValue));
+        Add("Armor.Body","Armor","BodyGranted",part(1),"GrantTip",State(e.Part(1),hasValue:ar.HasValue));
+        Add("Armor.Legs","Armor","LegsGranted",part(2),"GrantTip",State(e.Part(2),hasValue:ar.HasValue));
+        Add("Armor.Denied","Armor","Denied",n(ar?.Denied,e.Pieces),"DeniedTip",State(e.Pieces,hasValue:(ar?.Denied).HasValue));
+        Add("Set.State","Sets","Sample",L(e.Set.ToString()),"SampleTip",State(e.Set,status:true));
         Add("Set.Requested","Sets","SetRequested",OnOff(b.SetBonuses),"RequestedTip");
-        Add("Set.Qualified","Sets","Qualified",Flag(se.HasValue ? se.Value.Native>0 : null,e.Set),"QualifiedTip");
-        Add("Set.Native","Sets","NativeSet",n(se?.Native,e.Set),"SetTip");
-        Add("Set.Mod","Sets","ModSet",n(se?.Mod,e.ModSet),"SetTip");
+        Add("Set.Qualified","Sets","Qualified",Flag(se.HasValue ? se.Value.Native>0 : null,e.Set),"QualifiedTip",State(e.Set,hasValue:se.HasValue));
+        Add("Set.Native","Sets","NativeSet",n(se?.Native,e.Set),"SetTip",State(e.Set,hasValue:(se?.Native).HasValue));
+        Add("Set.Mod","Sets","ModSet",n(se?.Mod,e.ModSet),"SetTip",State(e.ModSet,hasValue:(se?.Mod).HasValue));
         Add("Set.Description","Sets","Description",e.Set==EquipmentEvidence.Observed && se?.Description!=null ?
-            (se.Value.Description.Length==0?L("None"):se.Value.Description):Count(null,e.Set,L),"DescriptionTip");
+            (se.Value.Description.Length==0?L("None"):se.Value.Description):Count(null,e.Set,L),"DescriptionTip",State(e.Set,hasValue:se?.Description!=null));
         Add("State.ExecutionMode","Overview","ExecutionMode",!a.Master?L("Disabled"):
-            e.PathUnavailable?L(a.FullFunctionality?"FullPartial":"StandardPartial"):L(a.FullFunctionality?"FullMode":"StandardMode"),"ExecutionModeTip");
+            e.PathUnavailable?L(a.FullFunctionality?"FullPartial":"StandardPartial"):L(a.FullFunctionality?"FullMode":"StandardMode"),"ExecutionModeTip",
+            !a.Master?StatisticsValueState.Disabled:e.PathUnavailable?StatisticsValueState.Partial:StatisticsValueState.Normal);
         var rows=result.ToArray();
-        return EquipmentObservationPolicy.ValidRows(rows)?rows:Array.Empty<string[]>();
+        return EquipmentObservationPolicy.ValidRows(StatisticsRows.V1(rows))?rows:Array.Empty<string[]>();
     }
     private static string[][] Rows()
     {
@@ -277,7 +278,8 @@ internal sealed class EquipmentDiagnostics : ModSystem
         }
         return cachedRows;
     }
-    internal static string[][] GetRows()=>EquipmentObservationPolicy.Copy(Rows());
+    internal static string[][] GetRows()=>StatisticsRows.V1(Rows());
+    internal static string[][] GetRowsV2()=>StatisticsRows.Copy(Rows());
     internal static string StatusSummary()
     {
         var rows=Rows();
@@ -322,7 +324,7 @@ internal sealed class EquipmentDiagnostics : ModSystem
         {
             Main.NewText(group.Key,accent);
             foreach(var row in group)
-                Main.NewText(row[2]+": [c/"+ValueColor(row[0],row[3],"FFFFFF")+":"+row[3]+"]",Color.White);
+                Main.NewText(row[2]+": [c/"+StatisticsRows.Hex(row,"FFFFFF")+":"+row[3]+"]",Color.White);
         }
     }
 
@@ -339,7 +341,17 @@ internal sealed class EquipmentDiagnostics : ModSystem
         if(Main.dedServ || !ModLoader.TryGetMod("LiveModConfig",out var lmc)) return;
         try
         {
-            if(lmc.Call("GetReadOnlyPanelApiVersion") is int version && version==1)
+            bool v2=false;
+            try { v2=lmc.Call("GetReadOnlyPanelApiVersionV2") is int typed && typed==2; }
+            catch(Exception) { /* Older consumer. */ }
+            if(v2)
+            {
+                if(lmc.Call("RegisterReadOnlyPanelV2",Mod,"EquipmentStatistics",
+                    "Mods.EquipmentVanitySwitch.Statistics.Title",new[]{nameof(EVSClientConfig),nameof(EVSServerConfig)},
+                    "GetStatisticsRowsV1","GetStatisticsRowsV2") is not true)
+                    Mod.Logger.Warn("[EVS] LMC V2 read-only panel rejected; standalone retained");
+            }
+            else if(lmc.Call("GetReadOnlyPanelApiVersion") is int version && version==1)
             {
                 bool ok=lmc.Call("RegisterReadOnlyPanel",Mod,"EquipmentStatistics",
                     "Mods.EquipmentVanitySwitch.Statistics.Title",new[]{nameof(EVSClientConfig),nameof(EVSServerConfig)},

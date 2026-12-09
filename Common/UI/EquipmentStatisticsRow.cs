@@ -1,3 +1,4 @@
+using AnakinsQoL.Internal;
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -27,9 +28,10 @@ internal sealed class EquipmentStatisticsRow : UIElement
 
     internal void SetRow(string[] row)
     {
-        if (id == row[0] && label == row[2] && formatted == row[3] && tip == row[4]) return;
+        string hex = StatisticsRows.Hex(row, "F29AAE");
+        if (id == row[0] && label == row[2] && formatted == row[3] && tip == row[4] && valueColor == hex) return;
         id = row[0]; label = row[2]; formatted = row[3]; tip = row[4];
-        valueColor = EquipmentDiagnostics.ValueColor(row[0],formatted);
+        valueColor = hex;
         int rgb = Convert.ToInt32(valueColor,16);
         value.TextColor = new Color((rgb>>16)&255,(rgb>>8)&255,rgb&255);
         RefreshText();

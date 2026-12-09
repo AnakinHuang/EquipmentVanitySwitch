@@ -1,14 +1,15 @@
 {
   "source_repository": "AnakinHuang/SummonBuffManager",
-  "source_commit": "63c8609eaf409353506d59285794e283f18480a7",
+  "source_commit": "27bf6a4da47b37c6c052a977e67df462675bfe5c",
   "collection_milestone": "4.1.0",
   "release_target": "4.1.1",
   "files": {
-    "docs/development_standard.md": "f79c7c875c4089b9aab118b2e74c7316443e8f2f",
+    "docs/development_standard.md": "476a205a198dfc9eca3bbb5780c1168fb833f3ea",
     "docs/normalize_text.py": "bab6e36e4f632d4d8894b110092c28bab8547c48",
     "docs/test_normalize_text.py": "4ffcafc3e25617039cee41f47e3b0b62dbadd8ed",
     "docs/sync_development_standard.py": "642eb9832388b63ebcc5682a3c5d4e3560a484c6",
-    "docs/development_standard_history_2026_12_07.md": "3bb157ce5bb47d40a72cae9536546882232016f9"
+    "docs/development_standard_history_2026_12_07.md": "3bb157ce5bb47d40a72cae9536546882232016f9",
+    "Common/UI/StatisticsRows.cs": "ad5ac30f1b7da341b78a1c86550a9796f988ac37"
   },
   "siblings": [
     "SummonBuffManager",

@@ -16,3 +16,6 @@ Malformed/unknown calls return null. Row IDs are nonlocalized; the 45 actual E.2
 SBM V1 panel mode registration pin true index 4. Only publish copied current rows while owned panel open; six-tick cadence. Missing/rejected provider uses native right click, independent keyboard and window. Registration is not committed draw proof. SBM uses the native Buff hover chain with the same EVS summary as standalone, optional external attribution and Garnet Rose owner color; its right-click panel is distinct from hover. No provider-specific row hover override. No SBM code changed. Native status temporarily uses vanilla Ironskin icon until approved EVS 30px asset; no custom draw overrides. LMC V1 read-only panel registered for both existing config pages; no custom scalar or complex-list registration, no authority change. V2 remains joint milestone.
 
 Candidate only; target compile, UI/Status Buff/consumer acceptance and final assets pending.
+
+## Joint II
+V1 remains unchanged, including five fields and 46 IDs. See [Statistics V2](api_statistics_v2.md). V2 maps actual equipment evidence, not translated text; standalone/print, LMC and SBM compact consumers share the typed palette. No equipment or ATS parity logic changes. Joint target acceptance pending.

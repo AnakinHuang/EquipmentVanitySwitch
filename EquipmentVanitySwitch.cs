@@ -21,6 +21,8 @@ public sealed class EquipmentVanitySwitchMod : Mod
             return call switch
             {
                 "GetStatisticsApiVersion" or "GetHudApiVersion" => 1,
+                "GetStatisticsApiVersionV2" => 2,
+                "GetStatisticsRowsV2" => EquipmentDiagnostics.GetRowsV2(),
                 "GetStatisticsRowsV1" => EquipmentDiagnostics.GetRows(),
                 "GetHudSurfaceIdsV1" => new[] { "Statistics" },
                 _ => null

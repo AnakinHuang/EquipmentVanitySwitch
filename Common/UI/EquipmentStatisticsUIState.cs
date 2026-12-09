@@ -214,7 +214,7 @@ internal sealed class EquipmentStatisticsUIState : UIState
 
     private void Refresh()
     {
-        string[][] rows = AnakinsQoL.Internal.ReadOnlyStatisticsLayout.GroupRows(EquipmentDiagnostics.GetRows());
+        string[][] rows = AnakinsQoL.Internal.ReadOnlyStatisticsLayout.GroupRows(EquipmentDiagnostics.GetRowsV2());
         string culture = Terraria.Localization.Language.ActiveCulture.Name;
         bool cultureChanged = culture != cultureName;
         if (cultureChanged)
