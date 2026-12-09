@@ -36,7 +36,7 @@ def check(root, allow_unbootstrapped=False, final=False):
         p = root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson"
         data = p.read_text(encoding="utf-8")
         require(data.splitlines()[0] == 'DisplayName: "' + name + '"', "Root localized title " + lang)
-        require(all(key in data for key in ("EVSClientConfig:", "EVSServerConfig:", "ShowWelcomeMessage:", "RestrictServerConfigChanges:", "Welcome:", "Authority.HostOnly:")), "Shared foundation localization " + lang)
+        require(all(key in data for key in ("EVSClientConfig:", "EVSServerConfig:", "ShowWelcomeMessage:", "RestrictServerConfigChanges:", "ServerAuthority:", "UnlimitedNativeAccessorySlots:", "ShowSourceMod:", "SetTooltip:", "VanitySetBonus:", "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:", "Welcome:", "Authority.HostOnly:")), "Shared foundation and vanity-set tooltip localization " + lang)
     proj = ET.parse(root / "EquipmentVanitySwitch.csproj").getroot()
     require(proj.find("Import").get("Project") == "..\\tModLoader.targets", "Native project import")
     cs = (root / "EquipmentVanitySwitch.cs").read_text(encoding="utf-8")
