@@ -23,7 +23,8 @@ internal static class NativeAccessoryGrantDispatcher
         try
         {
             foreach (var row in plan)
-                if (row.Grants != AccessoryGrant.None && (row.Grants & AccessoryGrant.Effects) != 0)
+                if (row.Grants != AccessoryGrant.None &&
+                    (row.Grants & (AccessoryGrant.Effects | AccessoryGrant.Functional)) != 0)
                 {
                     if (!row.Candidate.Item.Present ||
                         !hide.TryAdd(row.Candidate.Key, effectiveHide(row.Candidate)))

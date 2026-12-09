@@ -45,21 +45,30 @@ internal static class FunctionalAccessoryPolicyTests
         Check(default(AccessoryOptions).Grants == AccessoryGrant.None, "All grant options default off");
         Check((all with { Master = false }).Grants == AccessoryGrant.None, "Master dominates children");
         Check((all with { Effects = false }).Grants == AccessoryGrant.Prefix, "Prefix independent of effects and Mod callbacks");
-        Check((all with { Prefixes = false, ModCallbacks = false }).Grants == AccessoryGrant.Effects, "Effects independent of prefix and callbacks");
-        Check((all with { Prefixes = false }).Grants == (AccessoryGrant.Effects | AccessoryGrant.ModEquipmentCallbacks),
-            "Mod equipment callbacks subordinate to effects");
+        Check((all with { Prefixes = false, ModCallbacks = false }).Grants ==
+            (AccessoryGrant.Effects | AccessoryGrant.Functional), "Armor and functional phases independent of prefix/callbacks");
+        Check((all with { Prefixes = false }).Grants ==
+            (AccessoryGrant.Effects | AccessoryGrant.Functional | AccessoryGrant.ModEquipmentCallbacks),
+            "Mod equipment callbacks subordinate to effect phases");
         Check(FunctionalAccessoryPolicy.TryPlan<object>(0, default, default, false, new[] { a }, out var inactive) &&
             inactive.Length == 0, "Inactive master does not require occupancy or foreign queries");
         Check(Plan(new[] { a })[0].Grants == all.Grants, "Eligible item gets exactly requested phase bits");
         Check(Plan(new[] { a with { Excluded = true } })[0].Decision == AccessoryDecision.Excluded, "Explicit exclusion wins");
         Check(Plan(new[] { a with { Item = default } })[0].Decision == AccessoryDecision.Empty, "Air cannot grant");
         var nonAccessory = a with { Accessory = false };
-        Check(Plan(new[] { nonAccessory })[0].Grants == (AccessoryGrant.Effects | AccessoryGrant.ModEquipmentCallbacks),
-            "Non-accessory item still receives native armor/equip effects but no prefix benefits");
+        Check(Plan(new[] { nonAccessory })[0].Grants ==
+            (AccessoryGrant.Effects | AccessoryGrant.Functional | AccessoryGrant.ModEquipmentCallbacks),
+            "Non-accessory item still receives armor/equip effects but no prefix benefits");
         Check(Plan(new[] { nonAccessory }, all with { Effects = false, Prefixes = true })[0].Decision ==
             AccessoryDecision.NoApplicableGrant, "Prefix-only phase requires an accessory item");
         Check(Plan(new[] { a with { Unlocked = false } })[0].Decision == AccessoryDecision.Locked, "Locked vanity row");
-        Check(Plan(new[] { a with { DifficultyAllowed = false } })[0].Decision == AccessoryDecision.Difficulty, "Difficulty restriction");
+        var expertOnlyNative = Plan(new[] { a with { DifficultyAllowed = false } })[0];
+        Check(expertOnlyNative.Decision == AccessoryDecision.Accepted &&
+            expertOnlyNative.Grants == (AccessoryGrant.Functional | AccessoryGrant.ModEquipmentCallbacks),
+            "Native expertOnly outside Expert retains ApplyEquipFunctional but skips prefix and armor benefits");
+        var expertOnlyMod = Plan(new[] { Extra(0, 103) with { DifficultyAllowed = false } })[0];
+        Check(expertOnlyMod.Decision == AccessoryDecision.Accepted && expertOnlyMod.Grants == all.Grants,
+            "Mod vanity slots do not receive an extra expertOnly gate");
         Check(Plan(new[] { Extra(0, 100) with { Supported = false } })[0].Decision == AccessoryDecision.UnsupportedSlot,
             "Unsupported custom slot");
         Check(Plan(new[] { Extra(0, 100) }, all with { ModSlots = false })[0].Decision == AccessoryDecision.Disabled,

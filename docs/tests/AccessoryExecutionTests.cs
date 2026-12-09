@@ -15,7 +15,7 @@ internal static class AccessoryExecutionTests
         Console.WriteLine((ok ? "PASS " : "FAIL ") + name);
     }
     private static readonly object player = new(), other = new();
-    private const AccessoryGrant All = AccessoryGrant.Effects | AccessoryGrant.Prefix | AccessoryGrant.ModEquipmentCallbacks;
+    private const AccessoryGrant All = AccessoryGrant.Effects | AccessoryGrant.Prefix | AccessoryGrant.ModEquipmentCallbacks | AccessoryGrant.Functional;
 
     private static AccessoryPlanRow<object> Row(int row, int type, AccessoryGrant grants = All)
     {

@@ -132,7 +132,7 @@ Configs: {
 
 		NativeAccessoryLimit: {
 			Label: Native vanity accessory effect limit
-			Tooltip: Default 7; range 0–7. Used only when unlimited is off. Caps the number of eligible native vanity accessories receiving EVS extra effects or prefixes. Empty, locked, difficulty-ineligible, excluded and Antisocial-owned rows do not count. Does not add or remove slots.
+			Tooltip: Default 7; range 0–7. Used only when unlimited is off. Caps the number of eligible native vanity accessories receiving EVS extra effects or prefixes. Empty, locked, excluded and Antisocial-owned rows with no applicable grant phases do not count. Native expertOnly items outside Expert may still receive the functional pass, but not prefix/armor-benefit phases. Does not add or remove slots.
 		}
 
 		UnlimitedModAccessorySlots: {

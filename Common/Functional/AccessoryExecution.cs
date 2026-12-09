@@ -26,8 +26,9 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
         IsScoped(player, current, expected) && (grants & AccessoryGrant.ModEquipmentCallbacks) == 0;
 
     private static bool ValidGrants(AccessoryGrant bits) =>
-        (bits & ~(AccessoryGrant.Effects | AccessoryGrant.Prefix | AccessoryGrant.ModEquipmentCallbacks)) == 0 &&
-        ((bits & AccessoryGrant.ModEquipmentCallbacks) == 0 || (bits & AccessoryGrant.Effects) != 0);
+        (bits & ~(AccessoryGrant.Effects | AccessoryGrant.Prefix | AccessoryGrant.ModEquipmentCallbacks | AccessoryGrant.Functional)) == 0 &&
+        ((bits & AccessoryGrant.ModEquipmentCallbacks) == 0 ||
+            (bits & (AccessoryGrant.Effects | AccessoryGrant.Functional)) != 0);
 
     internal static AccessoryExecutionResult Run(TPlayer player, int loadout,
         IReadOnlyList<AccessoryPlanRow<TItem>> plan, AccessoryGrant allowed,
@@ -64,7 +65,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
                 priorOrder = candidate.Order;
                 if (row.Grants == AccessoryGrant.None) continue;
                 if (!candidate.Item.Present || !candidate.Supported ||
-                    !candidate.Unlocked || !candidate.DifficultyAllowed || candidate.Excluded)
+                    !candidate.Unlocked || candidate.Excluded)
                     return AccessoryExecutionResult.InvalidPlan;
                 // Repeated item types/references and multiple wings in separate
                 // logical vanity rows are intentional and must remain independent.
@@ -95,7 +96,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
                 }
             }
             foreach (var row in accepted)
-                if ((row.Grants & AccessoryGrant.Effects) != 0)
+                if ((row.Grants & AccessoryGrant.Functional) != 0)
                 {
                     if (!stillValid(row.Candidate)) return AccessoryExecutionResult.Changed;
                     entered++;

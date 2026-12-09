@@ -201,9 +201,11 @@ def check(root, allow_unbootstrapped=False, final=False):
     require("Dictionary<VanitySlotKey, bool>" in dispatcher and "hide[candidate.Key]" in dispatcher,
             "VII-C accessory hide state is keyed by logical slot identity")
     require("candidate.Item.Same" not in execution and "WingSlot > 0" not in execution and
-            "Action<TPlayer, AccessoryCandidate<TItem>> functional" in execution,
+            "Action<TPlayer, AccessoryCandidate<TItem>> functional" in execution and
+            "AccessoryGrant.Functional" in execution,
             "VII-C repeated item references/types and multiple wings remain independently dispatchable")
-    require("(!item.expertOnly || Main.expertMode)" in eligibility and "masterOnly" not in eligibility,
+    require("(!item.expertOnly || Main.expertMode)" in eligibility and "masterOnly" not in eligibility and
+            "AccessoryGrant.Functional" in functional,
             "VII-C native item difficulty follows Antisocial 1.7")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")

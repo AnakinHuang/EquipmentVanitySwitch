@@ -6,7 +6,14 @@ using EquipmentVanitySwitch.Common.Vanity;
 namespace EquipmentVanitySwitch.Common.Functional;
 
 [Flags]
-internal enum AccessoryGrant : byte { None = 0, Effects = 1, Prefix = 2, ModEquipmentCallbacks = 4 }
+internal enum AccessoryGrant : byte
+{
+    None = 0,
+    Effects = 1,                 // Player.GrantArmorBenefits
+    Prefix = 2,                  // Player.GrantPrefixBenefits
+    ModEquipmentCallbacks = 4,
+    Functional = 8               // Player.ApplyEquipFunctional
+}
 
 internal readonly record struct AccessoryOptions(bool Master, bool Effects, bool Prefixes,
     bool ModCallbacks, bool ModSlots, int NativeLimit = 7, int ModLimit = 250,
@@ -23,14 +30,15 @@ internal readonly record struct AccessoryOptions(bool Master, bool Effects, bool
         kind == VanitySlotKind.Native ? UnlimitedNative || acceptedNative < NativeLimit :
         ModSlots && (UnlimitedMod || acceptedMod < ModLimit);
     internal AccessoryGrant Grants => !Master ? AccessoryGrant.None :
-        (Effects ? AccessoryGrant.Effects | (ModCallbacks ? AccessoryGrant.ModEquipmentCallbacks : AccessoryGrant.None) : AccessoryGrant.None) |
+        (Effects ? AccessoryGrant.Effects | AccessoryGrant.Functional |
+            (ModCallbacks ? AccessoryGrant.ModEquipmentCallbacks : AccessoryGrant.None) : AccessoryGrant.None) |
         (Prefixes ? AccessoryGrant.Prefix : AccessoryGrant.None);
 }
 
 internal enum AccessoryDecision : byte
 {
     Accepted, Disabled, UnsupportedSlot, ExternalOwner, Empty, NoApplicableGrant,
-    Locked, Difficulty, Excluded, CategoryDisabled, LimitReached
+    Locked, Excluded, CategoryDisabled, LimitReached
 }
 
 internal readonly record struct AntisocialCoverage(bool Loaded, bool Verified, int NativeCount, bool ModSlots)
@@ -91,6 +99,10 @@ internal static class FunctionalAccessoryPolicy
             // still runs GrantArmorBenefits and ApplyEquipFunctional for every
             // non-air, unlocked, expert-eligible vanity item.
             if (!c.Accessory) requestedGrants &= ~AccessoryGrant.Prefix;
+            if (c.Key.Kind == VanitySlotKind.Native && !c.DifficultyAllowed)
+                requestedGrants &= ~(AccessoryGrant.Prefix | AccessoryGrant.Effects);
+            if ((requestedGrants & (AccessoryGrant.Effects | AccessoryGrant.Functional)) == 0)
+                requestedGrants &= ~AccessoryGrant.ModEquipmentCallbacks;
             AccessoryDecision decision = Evaluate(c, options, antisocial, acceptedNative, acceptedMod, requestedGrants);
             var grants = decision == AccessoryDecision.Accepted ? requestedGrants : AccessoryGrant.None;
             result.Add(new(c, decision, grants));
@@ -112,7 +124,6 @@ internal static class FunctionalAccessoryPolicy
         if (!c.Item.Present) return AccessoryDecision.Empty;
         if (requestedGrants == AccessoryGrant.None) return AccessoryDecision.NoApplicableGrant;
         if (!c.Unlocked) return AccessoryDecision.Locked;
-        if (!c.DifficultyAllowed) return AccessoryDecision.Difficulty;
         if (c.Excluded) return AccessoryDecision.Excluded;
         if ((c.Item.IsWing && !options.AllowWings) || (c.Item.Shoes && !options.AllowShoes))
             return AccessoryDecision.CategoryDisabled;

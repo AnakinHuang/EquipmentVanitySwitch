@@ -175,8 +175,7 @@ internal static class FunctionalAccessoryRuntime
                 bool supportedSlot = BaseEffects(slot);
                 bool unlocked = supportedSlot && loader.ModdedIsSpecificItemSlotUnlockedAndUsable(type, player, true);
                 candidates.Add(new(key, type, NativeAccessoryEligibility.Describe(item),
-                    supportedSlot, item.accessory, unlocked, NativeAccessoryEligibility.DifficultyAllowed(item),
-                    Excluded(config, item)));
+                    supportedSlot, item.accessory, unlocked, true, Excluded(config, item)));
                 prefixStamps[item] = item.prefix;
             }
 
@@ -225,7 +224,7 @@ internal static class FunctionalAccessoryRuntime
                 int acceptedMod = plan.Count(row => row.Grants != AccessoryGrant.None && row.Candidate.Key.Kind == VanitySlotKind.Mod);
                 int prefixCalls = plan.Count(row => (row.Grants & AccessoryGrant.Prefix) != 0);
                 int equipCalls = plan.Count(row => (row.Grants & AccessoryGrant.Effects) != 0);
-                int functionalCalls = equipCalls;
+                int functionalCalls = plan.Count(row => (row.Grants & AccessoryGrant.Functional) != 0);
                 Notice("dispatch-completed " + domain + " grants=" + captureOptions.Grants +
                     " candidates-native=" + plan.Count(row => row.Candidate.Key.Kind == VanitySlotKind.Native) +
                     " accepted-native=" + acceptedNative + " accepted-mod=" + acceptedMod +

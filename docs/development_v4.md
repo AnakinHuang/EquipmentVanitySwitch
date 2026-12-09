@@ -279,7 +279,7 @@ The final product decision is that an eligible native or supported Mod vanity ac
 
 The complete ordinary/foreign observation remains required as an integrity and diagnostic baseline, but must not be converted into a duplicate/wing occupancy priority rule. AntisocialCoverage remains only to avoid EVS granting the exact SocialAccessories rows already owned by Antisocial; it does not suppress duplicate items or distinct rows. This supersedes the VII-C4 duplicate/mutual-exclusion behavior recorded in the historical sections above.
 
-The 4–5 percentage-point damage discrepancy between ATS-only and EVS-only endgame configurations is not yet attributed to a specific item. A missing Menacing prefix is a plausible lead because Menacing contributes +4% damage. The follow-up diagnostic exposes native candidate count, accepted native/Mod row counts and actual prefix/equip/functional phase counts without per-frame noise.
+The 4–5 percentage-point damage discrepancy between ATS-only and EVS-only endgame configurations is not yet attributed to a specific item. A missing Menacing prefix is a plausible lead because Menacing contributes +4% damage. The follow-up diagnostic exposes native candidate count, accepted native/Mod row counts and separate prefix, GrantArmorBenefits and ApplyEquipFunctional phase counts without per-frame noise.
 
 ### Exact vanity armor tooltip ownership
 
