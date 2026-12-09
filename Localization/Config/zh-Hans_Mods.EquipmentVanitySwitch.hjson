@@ -467,6 +467,28 @@ Statistics: {
 	DescriptionTip: "捕获的原生时装套装说明；此统计行会截短显示，完整内容见盔甲物品提示。"
 }
 
+ArmorTooltip: {
+	Effective: 盔甲栏已生效
+	Disabled: 盔甲栏未启用
+	NotEffective: 盔甲栏未生效
+	Error: 盔甲栏异常
+	ExternalOwner: 盔甲栏由其他模组接管
+}
+
+StatusTooltip: {
+	Functional: 功能性时装
+	NativeAccessories: 已赋予原版饰品
+	ModAccessories: 已赋予模组饰品
+	ArmorPieces: 已赋予盔甲部位
+	NativeSetPasses: 额外原生套装计算
+	ModSetPasses: 额外模组套装分发
+	On: 开启
+	Off: 关闭
+	Disabled: 已关闭
+	Unavailable: 不可用
+	Suspended: 已暂停
+}
+
 AccessoryTooltip: {
 	SourceMod: 所属模组：
 	VanillaSource: 泰拉瑞亚

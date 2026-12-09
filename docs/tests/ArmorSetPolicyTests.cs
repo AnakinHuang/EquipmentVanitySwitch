@@ -83,6 +83,61 @@ internal static class ArmorSetPolicyTests
         Check(!Hover(player, metadata: false), "changed item metadata");
         Check(!ArmorSetTooltipPolicy.ShouldShowBonus(true, " \n\t"), "whitespace only has no displayed bonus");
         Check(ArmorSetTooltipPolicy.ShouldShowBonus(true, "[c/FF00FF:First]\nSecond"), "nonempty rich multiline native description");
+        var pieceOptions = enabled with { BaseStats = true, SetBonuses = false };
+        ArmorSlotTooltipState Slot(ArmorOptions o, int part = 0, bool known = true,
+            bool external = false, bool pieceFailed = false, bool setFailed = false,
+            bool eligible = true, bool piece = false, bool set = false) =>
+            ArmorSlotTooltipPolicy.Resolve(o,part,known,external,pieceFailed,setFailed,eligible,piece,set);
+        Check(Slot(pieceOptions,piece:true) == ArmorSlotTooltipState.Effective,"completed piece dispatch");
+        Check(Slot(pieceOptions) == ArmorSlotTooltipState.NotEffective,"no piece sample");
+        Check(Slot(pieceOptions with { Master=false },piece:true) == ArmorSlotTooltipState.Disabled,"master off");
+        Check(Slot(pieceOptions with { Head=false },piece:true) == ArmorSlotTooltipState.Disabled,"part off without set");
+        Check(Slot(enabled with { Head=false },set:true) == ArmorSlotTooltipState.Effective,"set independent of piece permission");
+        Check(Slot(enabled) == ArmorSlotTooltipState.NotEffective,"empty or unobserved set description");
+        Check(Slot(enabled,eligible:false,set:true) == ArmorSlotTooltipState.NotEffective,"excluded or locked");
+        Check(Slot(pieceOptions,known:false,piece:true) == ArmorSlotTooltipState.NotEffective,"unknown provider");
+        Check(Slot(pieceOptions,external:true,piece:true) == ArmorSlotTooltipState.ExternalOwner,"verified external owner");
+        Check(Slot(pieceOptions,pieceFailed:true,piece:true) == ArmorSlotTooltipState.Error,"piece suspension");
+        Check(Slot(enabled,setFailed:true,set:true) == ArmorSlotTooltipState.Error,"set suspension");
+        Check(Slot(pieceOptions,setFailed:true,piece:true) == ArmorSlotTooltipState.Effective,"unused set failure irrelevant");
+        Check(Slot(enabled,pieceFailed:true,set:true) == ArmorSlotTooltipState.Effective,"unused piece failure irrelevant");
+        Check(ArmorSlotTooltipPolicy.Color(ArmorSlotTooltipState.Effective)=="7DDC9B" &&
+            ArmorSlotTooltipPolicy.Color(ArmorSlotTooltipState.Disabled)=="AAAAAA" &&
+            ArmorSlotTooltipPolicy.Color(ArmorSlotTooltipState.ExternalOwner)=="AAAAAA" &&
+            ArmorSlotTooltipPolicy.Color(ArmorSlotTooltipState.NotEffective)=="F0A66E" &&
+            ArmorSlotTooltipPolicy.Color(ArmorSlotTooltipState.Error)=="FF6E6E","shared semantic palette");
+        var pieceSnapshot = new ArmorPieceTooltipSnapshot<object,object>();
+        var candidate = new ArmorCandidate<object>(0,head,true,true,false);
+        var accepted = new ArmorPlanRow<object>(candidate,ArmorDecision.Accepted,ArmorGrant.BaseStats);
+        var denied = new ArmorPlanRow<object>(new ArmorCandidate<object>(1,body,true,true,true),
+            ArmorDecision.Excluded,ArmorGrant.None);
+        var empty = new ArmorPlanRow<object>(new ArmorCandidate<object>(2,default,true,true,false),
+            ArmorDecision.Empty,ArmorGrant.None);
+        var plan = new[] { accepted,denied,empty };
+        bool Piece(object wearer, ulong now = 55, int load = 1, ArmorOptions? opt = null,
+            ArmorItem<object>? stamp = null, int part = 0, bool unlocked = true,
+            bool difficulty = true, bool excluded = false) =>
+            pieceSnapshot.Completed(wearer,now,load,opt ?? pieceOptions,part,stamp ?? head,unlocked,difficulty,excluded);
+        Check(!Piece(player),"no sample before completed dispatch");
+        pieceSnapshot.Publish(player,50,1,pieceOptions,plan);
+        Check(Piece(player),"completed exact row");
+        Check(!Piece(player,part:1,stamp:body,excluded:true),"excluded row not completed");
+        Check(!Piece(player,part:2,stamp:default(ArmorItem<object>)),"empty row not completed");
+        Check(!Piece(player,part:3),"invalid row");
+        Check(!Piece(otherPlayer),"different wearer");
+        Check(!Piece(player,now:57),"stale tick");
+        Check(!Piece(player,now:49),"tick rollback");
+        Check(!Piece(player,load:2),"changed loadout");
+        Check(!Piece(player,opt:pieceOptions with { Special=true }),"changed accepted options");
+        Check(!Piece(player,stamp:head with { Item=new object() }),"same type replacement");
+        Check(!Piece(player,stamp:head with { Prefix=3 }),"changed prefix");
+        Check(!Piece(player,unlocked:false),"changed slot eligibility");
+        Check(!Piece(player,difficulty:false),"changed difficulty");
+        Check(!Piece(player,excluded:true),"changed exclusion");
+        plan[0]=denied;
+        Check(Piece(player),"published plan copied");
+        pieceSnapshot.Clear();
+        Check(!Piece(player),"cleared on lifecycle");
         Console.WriteLine($"Armor set replay and tooltip policy: {total - failed}/{total} PASS");
         return failed == 0 ? 0 : 1;
     }

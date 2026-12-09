@@ -265,8 +265,23 @@ def check(root, allow_unbootstrapped=False, final=False):
             "tooltips.AddRange(extra)" in set_tooltip and
             "UpdateArmorSets(" not in set_tooltip and "ItemLoader.UpdateArmorSet(" not in set_tooltip,
             "VII-F r4 Phase 3 isolated set text, exact hover and read-only presentation")
+    armor_runtime = (root / "Common/Functional/FunctionalArmorRuntime.cs").read_text(encoding="utf-8")
+    buff = (root / "Common/Status/EquipmentStatusBuff.cs").read_text(encoding="utf-8")
+    require("pieceTooltip.Publish" in armor_runtime and "pieceTooltip.Clear()" in armor_runtime and
+            "pieceTooltip.Completed" in armor_runtime and "ArmorSlotTooltipPolicy.Resolve" in armor_runtime and
+            "ArmorPieceTooltipSnapshot" in tooltip_policy and "now - tick > 6" in tooltip_policy and
+            'tooltips.Insert(0, new TooltipLine(Mod, "ArmorSlotState"' in set_tooltip and
+            "ArmorTooltip." in set_tooltip and "FunctionalArmorRuntime.TooltipState" in set_tooltip and
+            "SeriesTooltipContract = 1" in buff and "EquipmentDiagnostics.BuffSummary()" in buff and
+            "internal static string BuffSummary()" in diagnostics and "StatusTooltip." in diagnostics,
+            "VII-F r4 Phase 4-A armor status and native compact status summary")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        for section, keys in (("ArmorTooltip", ("Effective", "Disabled", "NotEffective", "Error", "ExternalOwner")),
+                              ("StatusTooltip", ("Functional", "NativeAccessories", "ModAccessories", "ArmorPieces",
+                                "NativeSetPasses", "ModSetPasses", "On", "Off", "Disabled", "Unavailable", "Suspended"))):
+            body = data.split("\n" + section + ": {", 1)[1].split("\n}", 1)[0]
+            require(all(key + ":" in body for key in keys), section + " independent localization " + lang)
         require(all(key in data for key in ("AccessoryTooltip:", "Effective:", "Disabled:",
             "NotEffective:", "Error:", "ExternalOwner:")), "VII-F bilingual accessory tooltip states " + lang)
         require(source_labels(data, lang), "Series source label and native owner " + lang)

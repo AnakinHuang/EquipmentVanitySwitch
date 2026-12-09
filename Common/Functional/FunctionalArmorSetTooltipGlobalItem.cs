@@ -60,14 +60,11 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
                 !EquipmentDiagnostics.TryLocalPlayer(out var player) || player.armor == null ||
                 !ReferenceEquals(inventory, player.armor) || slot < 10 || slot > 12 ||
                 slot >= inventory.Length || ReferenceEquals(prior, Main.HoverItem) ||
-                !SameItem(inventory[slot], Main.HoverItem) ||
-                !FunctionalArmorSetRuntime.TryGetTooltip(player, out var sample))
+                !SameItem(inventory[slot], Main.HoverItem))
                 return;
 
             var stamp = FunctionalArmorRuntime.Describe(inventory[slot]);
-            var captured = slot switch { 10 => sample.Head, 11 => sample.Body, _ => sample.Legs };
-            if (!stamp.Matches(slot - 10) || !ArmorSetTooltipPolicy.SameStamp(captured, stamp))
-                return;
+            if (!stamp.Present) return;
 
             hoveredVanityItem = Main.HoverItem;
             hoveredOriginal = inventory[slot];
@@ -78,7 +75,9 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
             hoveredStamp = stamp;
             hoveredTick = Main.GameUpdateCount;
             // Preserve the established native hover-clone behavior only.
-            Main.HoverItem.social = false;
+            if (FunctionalArmorSetRuntime.TryGetTooltip(player, out var sample) &&
+                ArmorSetTooltipPolicy.SameStamp(slot switch { 10 => sample.Head, 11 => sample.Body, _ => sample.Legs }, stamp))
+                Main.HoverItem.social = false;
         }
         catch (Exception) { ClearHover(); }
     }
@@ -99,8 +98,17 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
                     hoveredTick, Main.GameUpdateCount, ReferenceEquals(hoveredInventory, player.armor),
                     hoveredSlot, ReferenceEquals(hoveredInventory[hoveredSlot], hoveredOriginal),
                     ReferenceEquals(item, hoveredVanityItem), SameItem(hoveredOriginal, item) &&
-                    ArmorSetTooltipPolicy.SameStamp(hoveredStamp, FunctionalArmorRuntime.Describe(hoveredOriginal))) ||
-                !FunctionalArmorSetRuntime.TryGetTooltip(player, out var sample) ||
+                    ArmorSetTooltipPolicy.SameStamp(hoveredStamp, FunctionalArmorRuntime.Describe(hoveredOriginal))))
+                return;
+
+            var state = FunctionalArmorRuntime.TooltipState(player, hoveredSlot - 10, hoveredOriginal);
+            string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.ArmorTooltip." +
+                ArmorSlotTooltipPolicy.Label(state));
+            tooltips.Insert(0, new TooltipLine(Mod, "ArmorSlotState",
+                "[c/" + ArmorSlotTooltipPolicy.Color(state) + ":［" + label + "］]"));
+
+            // Status is independent of the optional set-description block.
+            if (!FunctionalArmorSetRuntime.TryGetTooltip(player, out var sample) ||
                 !ArmorSetTooltipPolicy.ShouldShowBonus(true, sample.Description))
                 return;
 

@@ -467,6 +467,28 @@ Statistics: {
 	DescriptionTip: "Captured native vanity set description, shortened in this row; the full text appears in armor item tooltips."
 }
 
+ArmorTooltip: {
+	Effective: Armor slot effective
+	Disabled: Armor slot disabled
+	NotEffective: Armor slot not effective
+	Error: Armor slot error
+	ExternalOwner: Armor slot managed by another mod
+}
+
+StatusTooltip: {
+	Functional: Functional vanity
+	NativeAccessories: Native accessories granted
+	ModAccessories: Mod accessories granted
+	ArmorPieces: Armor pieces granted
+	NativeSetPasses: Extra native set passes
+	ModSetPasses: Extra Mod set dispatches
+	On: On
+	Off: Off
+	Disabled: Disabled
+	Unavailable: N/A
+	Suspended: Suspended
+}
+
 AccessoryTooltip: {
 	SourceMod: "Source Mod:"
 	VanillaSource: Terraria

@@ -25,7 +25,9 @@ public sealed class EquipmentStatusBuff : ModBuff
     public override void ModifyBuffText(ref string buffName, ref string tip, ref int rare)
     {
         if (!EquipmentDiagnostics.TryLocalPlayer(out _)) return;
-        tip = EquipmentDiagnostics.StatusSummary() + (string.IsNullOrEmpty(tip) ? "" : "\n" + tip);
+        string summary = EquipmentDiagnostics.BuffSummary();
+        if (!string.IsNullOrEmpty(summary))
+            tip = summary + (string.IsNullOrEmpty(tip) ? "" : "\n[c/AAAAAA:" + tip + "]");
     }
 
     // Keep native drawing inherited: SBM rejects unreviewed PreDraw/PostDraw

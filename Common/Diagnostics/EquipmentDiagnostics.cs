@@ -232,6 +232,36 @@ internal sealed class EquipmentDiagnostics : ModSystem
             L("Pieces")+": "+Value("Armor.Pieces")+" | "+L("NativeSet")+": "+Value("Set.Native")+
             " | "+L("ModSet")+": "+Value("Set.Mod");
     }
+    // Reviewed compact native Buff summary: read the same bounded local
+    // observations directly, without building or copying the expanded rows.
+    // Separate localization ownership from the statistics window and chat.
+    internal static string BuffSummary()
+    {
+        string B(string key) => Language.GetTextValue("Mods.EquipmentVanitySwitch.StatusTooltip." + key);
+        string Line(string key, string value, string color = "F29AAE") =>
+            "[c/E3C989:" + B(key) + ":] [c/" + color + ":" + value + "]";
+        string Count(string key, int? value, bool requested, bool failed) =>
+            !requested ? Line(key,B("Disabled"),"AAAAAA") :
+            failed ? Line(key,B("Suspended"),"FF6E6E") :
+            !value.HasValue ? Line(key,B("Unavailable"),"AAAAAA") :
+            Line(key,value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        if (!TryLocalPlayer(out var player)) return "";
+        var v = Current(player);
+        bool a = v.Accessory.Grants != AccessoryGrant.None && v.Accessory.HasAvailableDomain;
+        bool b = v.Armor.Grants != ArmorGrant.None;
+        bool s = v.Armor.WantsSets;
+        var ac = v.AccessoryReady && !v.AccessorySuspended ? v.AccessoryObserved : null;
+        var ar = v.ArmorReady && !v.ArmorSuspended ? v.ArmorObserved : null;
+        var se = v.SetReady && !v.SetSuspended && !v.ArmorSuspended ? v.SetObserved : null;
+        return string.Join("\n",
+            Line("Functional",B(v.Accessory.Master ? "On" : "Off"),v.Accessory.Master ? "F29AAE" : "AAAAAA"),
+            Count("NativeAccessories",ac?.Native,a,v.AccessorySuspended || !v.Accessory.LimitsValid),
+            Count("ModAccessories",ac?.Mod,a && v.Accessory.ModSlots,v.AccessorySuspended || !v.Accessory.LimitsValid),
+            Count("ArmorPieces",ar?.Pieces,b,v.ArmorSuspended),
+            Count("NativeSetPasses",se?.Native,s,v.SetSuspended),
+            Count("ModSetPasses",se?.Mod,s && v.Armor.ModCallbacks,v.SetSuspended));
+    }
+
     private static void Chat(string s)
     {
         var color=new Color(242,154,174);

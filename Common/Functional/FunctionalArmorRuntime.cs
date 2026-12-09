@@ -15,6 +15,7 @@ internal static class FunctionalArmorRuntime
     internal static bool IsSuspended => suspended;
     private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
     private static readonly Dictionary<int,ulong> lastDispatch = new();
+    private static readonly ArmorPieceTooltipSnapshot<Player,Item> pieceTooltip = new();
     [ThreadStatic] private static Player capture;
     [ThreadStatic] private static EVSServerConfig capturedConfig;
     [ThreadStatic] private static ArmorOptions options;
@@ -38,6 +39,8 @@ internal static class FunctionalArmorRuntime
     {
         if (committing) return;
         EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.BeginArmor(p);
+        if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) &&
+            ReferenceEquals(local, p)) pieceTooltip.Clear();
         bool nested = capture != null && tick == Main.GameUpdateCount;
         ClearCapture();
         try
@@ -121,7 +124,12 @@ internal static class FunctionalArmorRuntime
             var result = ArmorPieceExecution<Player,Item>.Run(p,plan,options.Grants,Valid,
                 (wearer,item) => wearer.GrantArmorBenefits(item),out int entered,out var failure);
             if (result == AccessoryExecutionResult.Completed)
+            {
                 EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveArmor(p,options,plan,entered);
+                if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) &&
+                    ReferenceEquals(local,p))
+                    pieceTooltip.Publish(p,Main.GameUpdateCount,p.CurrentLoadoutIndex,options,plan);
+            }
             if (result == AccessoryExecutionResult.Failed || (result != AccessoryExecutionResult.Completed && entered > 0))
                 Suspend("dispatch-" + result,failure);
             else if (result == AccessoryExecutionResult.Completed && entered > 0)
@@ -129,6 +137,27 @@ internal static class FunctionalArmorRuntime
         }
         catch (Exception ex) { Suspend("qualification-or-dispatch",ex); }
         finally { ClearCapture(); committing = false; }
+    }
+
+    // Read-only row evidence; no gameplay callbacks on hover.
+    internal static ArmorSlotTooltipState TooltipState(Player p, int part, Item item)
+    {
+        var config = ModContent.GetInstance<EVSServerConfig>();
+        if (config == null || config.ExcludedArmor == null) return ArmorSlotTooltipState.Error;
+        var current = config.ArmorOptions;
+        var stamp = Describe(item);
+        bool unlocked = p.IsItemSlotUnlockedAndUsable(10 + part);
+        bool excluded = Excluded(config,item);
+        bool difficulty = NativeAccessoryEligibility.DifficultyAllowed(item);
+        bool known = FunctionalProviderCoverage.TryReadArmor(out bool foreign);
+        bool eligible = stamp.Matches(part) && unlocked && !excluded;
+        bool piece = eligible && NativeArmorPieceHooks.Ready && !suspended &&
+            pieceTooltip.Completed(p,Main.GameUpdateCount,p.CurrentLoadoutIndex,current,
+                part,stamp,unlocked,difficulty,excluded);
+        bool set = eligible && FunctionalArmorSetRuntime.TryGetTooltip(p,out var sample) &&
+            ArmorSetTooltipPolicy.SameStamp(part switch { 0 => sample.Head, 1 => sample.Body, _ => sample.Legs },stamp);
+        return ArmorSlotTooltipPolicy.Resolve(current,part,known,foreign,suspended,
+            FunctionalArmorSetRuntime.IsSuspended,eligible,piece,set);
     }
 
     internal static void End(Player p)
@@ -155,7 +184,7 @@ internal static class FunctionalArmorRuntime
     }
     internal static void ClearWorld()
     {
-        ClearCapture(); suspended = false; committing = false; reported.Clear(); lastDispatch.Clear();
+        pieceTooltip.Clear(); ClearCapture(); suspended = false; committing = false; reported.Clear(); lastDispatch.Clear();
     }
     internal static void Unload() { ClearWorld(); owner = null; }
 }
