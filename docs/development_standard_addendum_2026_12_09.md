@@ -1,6 +1,6 @@
-# Proposed Development Standard Addendum — 2026-12-09
+# Historical Development Standard Addendum — 2026-12-09
 
-Status: adopted locally by EVS on its v4.1.1 feature branch; pending promotion during the five-repository joint review. The canonical shared Development Standard and other Mod repositories are intentionally unchanged in this follow-up.
+Status: partially promoted during the five-repository consolidation. The common server-protection label/tooltip/rejection wording from §1 and the visual, rule-badge, tooltip-status and source-footer rules from §4 are now incorporated into the shared `docs/development_standard.md` (canonical blob `c7512afa7368b482e7a30795777f15c113a28ea6`) across all five repositories. The dedicated `ServerAuthority` section layout proposed in §1 was not promoted: the shared standard retains `General` as the first section, matching the existing MSL/SBM majority; EVS source alignment is deferred to a later configuration phase. §2 remains an EVS-local HJSON workflow note and is subordinate to the shared localization-integrity and final-release requirements. This record does not authorize runtime changes.
 
 ## 1. ServerAuthority configuration section
 
@@ -25,9 +25,12 @@ For a Mod with a ServerSide configuration page and a RestrictServerConfigChanges
 - Intentional localization content changes still require bilingual review; this rule does not silently approve semantic changes.
 - The final v4.1.1 release retains the separately reviewed strict/semantic localization integrity gate. Routine nonblocking development evidence is not a final-release Strict PASS.
 
-## 3. Joint adoption boundary
+## 3. Joint adoption disposition
 
-The EVS feature branch implements this addendum locally. MSL, LMC, OTC and SBM are not changed here. Promote the rule into the canonical shared Development Standard, reconcile header titles/icons and LMC policy-aware presentation, update all five DS pins/checkers, and verify identical canonical bytes during the planned joint review.
+- Promoted to the shared DS: the common server-protection label, tooltip and rejection wording from §1; all passive badge, native tooltip status-label palette and external-source footer rules from §4.
+- Not promoted: a dedicated `ServerAuthority` first section. The shared DS keeps `General` first; EVS's current header layout is a known minority divergence to align in a later source phase.
+- EVS-local: the routine HJSON workflow note in §2 remains scoped to EVS and cannot relax shared semantic localization integrity or the final Strict release gate.
+- The five repositories now share identical DS bytes and checker pins. No source/runtime behavior change is authorized by this historical addendum.
 
 ## 4. Series status labels, rule badges and source attribution
 
