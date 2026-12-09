@@ -20,8 +20,8 @@ internal static class NativeAccessoryEligibility
         ReferenceEquals(Main.CurrentPlayer, player) &&
         VanitySlotKey.ValidLoadout(player.CurrentLoadoutIndex);
 
-    // Antisocial 1.7 applies the expertOnly condition, but does not add a
-    // masterOnly veto to the native vanity grant path.
+    // Match Antisocial 1.7's expert-mode item condition without adding
+    // a separate higher-tier world-mode veto.
     internal static bool DifficultyAllowed(Item item) => item != null &&
         (!item.expertOnly || Main.expertMode);
 
