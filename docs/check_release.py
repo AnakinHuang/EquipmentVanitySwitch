@@ -159,7 +159,12 @@ def check(root, allow_unbootstrapped=False, final=False):
                 "NativeAccessoryLimit:", "ModAccessoryLimit:", "UnlimitedModAccessorySlots:",
                 "AllowVanityWings:", "AllowMultipleWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
             "VII-C4 bilingual effective-slot settings " + lang)
-        server_loc = data.split("EVSServerConfig: {", 1)[1].split("\\n\\t}", 1)[0]
+        server_loc = data[data.index("EVSServerConfig: {"):]
+        expected_server_header = 'ServerSettings: "[i:509] Server settings"' if lang == "en-US" else 'ServerSettings: "[i:509] 服务端设置"'
+        require(expected_server_header in server_loc and server_loc.index("ServerSettings:") < server_loc.index("General:"),
+            lang + ": ServerSettings title, icon and first server header")
+        require(server_loc.index("RestrictServerConfigChanges:") < server_loc.index("EnableFunctionalVanity:"),
+            lang + ": server protection precedes feature settings")
         require("ServerSettings:" in server_loc and server_loc.index("ServerSettings:") < server_loc.index("General:"),
             lang + ": ServerSettings is the first server header")
     require(all((root / f"Common/Functional/{name}.cs").is_file() for name in
