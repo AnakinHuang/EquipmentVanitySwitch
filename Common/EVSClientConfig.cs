@@ -30,6 +30,10 @@ public sealed class EVSClientConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool ControlModSlotVanity = true;
 
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ShowSourceMod = true;
+
     [Header("StatusDisplay")]
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
