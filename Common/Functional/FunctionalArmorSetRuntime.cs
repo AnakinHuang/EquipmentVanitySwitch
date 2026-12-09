@@ -16,6 +16,12 @@ internal static class FunctionalArmorSetRuntime
     [ThreadStatic] private static int modLoaderPasses;
     [ThreadStatic] private static bool running;
 
+    internal readonly record struct TooltipSnapshot(ArmorItem<Item> Head, ArmorItem<Item> Body,
+        ArmorItem<Item> Legs, string Description, bool ModCallbacksAllowed);
+    private readonly record struct TooltipSample(Player Owner, ulong Tick, int Loadout,
+        ArmorOptions Options, TooltipSnapshot Value);
+    private static TooltipSample tooltipSample;
+
     private static Mod owner;
     private static bool suspended;
     private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
@@ -42,9 +48,43 @@ internal static class FunctionalArmorSetRuntime
         orig(player, head, body, legs);
     }
 
+    private static void ClearTooltipSample(Player player)
+    {
+        if (EquipmentDiagnostics.TryLocalPlayer(out var local) && ReferenceEquals(local, player))
+            tooltipSample = default;
+    }
+
+    internal static bool TryGetTooltip(Player player, out TooltipSnapshot snapshot)
+    {
+        snapshot = default;
+        if (player == null || Main.dedServ || Main.gameMenu ||
+            !EquipmentDiagnostics.TryLocalPlayer(out var local) || !ReferenceEquals(local, player))
+            return false;
+
+        var sample = tooltipSample;
+        if (!ReferenceEquals(sample.Owner, player) || Main.GameUpdateCount < sample.Tick ||
+            Main.GameUpdateCount - sample.Tick > 6 || player.CurrentLoadoutIndex != sample.Loadout ||
+            player.armor == null || player.armor.Length < 13)
+            return false;
+
+        var config = ModContent.GetInstance<EVSServerConfig>();
+        if (config == null || !sample.Options.WantsSets || config.ArmorOptions != sample.Options)
+            return false;
+
+        if (FunctionalArmorRuntime.Describe(player.armor[10]) != sample.Value.Head ||
+            FunctionalArmorRuntime.Describe(player.armor[11]) != sample.Value.Body ||
+            FunctionalArmorRuntime.Describe(player.armor[12]) != sample.Value.Legs)
+            return false;
+
+        snapshot = sample.Value;
+        return !string.IsNullOrWhiteSpace(snapshot.Description);
+    }
+
     internal static void PostUpdateEquips(Player player)
     {
-        if (suspended || running || !NativeArmorSetHooks.Ready ||
+        if (running) return;
+        ClearTooltipSample(player);
+        if (suspended || !NativeArmorSetHooks.Ready ||
             !FunctionalArmorRuntime.Context(player))
             return;
 
@@ -67,12 +107,15 @@ internal static class FunctionalArmorSetRuntime
             }
 
             Item[] vanity = { player.armor[10], player.armor[11], player.armor[12] };
+            var vanityHead = FunctionalArmorRuntime.Describe(vanity[0]);
+            var vanityBody = FunctionalArmorRuntime.Describe(vanity[1]);
+            var vanityLegs = FunctionalArmorRuntime.Describe(vanity[2]);
             bool hasVanityArmor = false;
             for (int part = 0; part < 3; part++)
             {
                 Item item = vanity[part];
                 if (item == null) return;
-                var stamp = FunctionalArmorRuntime.Describe(item);
+                var stamp = part switch { 0 => vanityHead, 1 => vanityBody, _ => vanityLegs };
                 if (!stamp.Present) continue;
                 if (!stamp.Matches(part) || !player.IsItemSlotUnlockedAndUsable(10 + part) ||
                     FunctionalArmorRuntime.Excluded(config, item))
@@ -142,6 +185,11 @@ internal static class FunctionalArmorSetRuntime
             if (completed)
             {
                 EquipmentDiagnostics.ObserveSets(player, options, 1, modPasses, vanitySetBonus);
+                if (EquipmentDiagnostics.TryLocalPlayer(out var local) && ReferenceEquals(local, player))
+                {
+                    tooltipSample = new(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options,
+                        new(vanityHead, vanityBody, vanityLegs, vanitySetBonus, options.ModCallbacks));
+                }
                 Notice("dispatch-completed | native-pass=1 mod-loader-passes=" + modPasses);
             }
         }
@@ -176,6 +224,7 @@ internal static class FunctionalArmorSetRuntime
     internal static void ClearWorld()
     {
         ClearExtraPass();
+        tooltipSample = default;
         suspended = false;
         reported.Clear();
     }
