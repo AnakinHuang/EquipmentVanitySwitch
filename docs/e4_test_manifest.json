@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "AUTHORED_NOT_EXECUTED",
-  "ds_blob": "3c607d630646b8a0c0f1929ae69d2d3446e83ad3",
+  "ds_blob": "f79c7c875c4089b9aab118b2e74c7316443e8f2f",
   "upstream_behavior_ref": "JavidPack/Antisocial@c5966d985123e0beeb80da4a9c6c94adb15ad277",
   "prior_review_head": "389e95cb33f536d0826846214db013525a73eb24",
   "historical_runner": "docs/validate_vii_f_r4_ready.py (historical only; not current gate)",
@@ -71,5 +71,7 @@
   "target_fixture_mvid": "8805824b-0d0b-4ae4-a8c3-1512ad3fe91c",
   "expected_total": 410,
   "actual_passed": null,
-  "notes": "Counts are static authored C# Check call sites and previously pinned Python/native fixture budgets; target runner must verify actual output and exact tested HEAD. Full Functionality runtime stubs are orchestration fixtures only. Joint runner and real target A/B evidence remain mandatory."
+  "notes": "Counts are static authored C# Check call sites and previously pinned Python/native fixture budgets; target runner must verify actual output and exact tested HEAD. Full Functionality runtime stubs are orchestration fixtures only. Joint runner and real target A/B evidence remain mandatory.",
+  "prior_e4_ds_blob": "3c607d630646b8a0c0f1929ae69d2d3446e83ad3",
+  "f2_presentation_parent": "f3144af3d4bbb78a1342e8873ad9a3d20ed14109"
 }

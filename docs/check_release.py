@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "3c607d630646b8a0c0f1929ae69d2d3446e83ad3"
+DS_PIN = "f79c7c875c4089b9aab118b2e74c7316443e8f2f"
 
 
 def authority_key(data, key):
@@ -338,9 +338,9 @@ def check(root, allow_unbootstrapped=False, final=False):
     section = (root / "Common/UI/ReadOnlySection.cs").read_text(encoding="utf-8")
     ui = (root / "Common/UI/EquipmentStatisticsUIState.cs").read_text(encoding="utf-8")
     policy = (root / "Common/UI/EquipmentStatisticsPolicy.cs").read_text(encoding="utf-8")
-    require('new("", 1f)' in row and "Height.Set(54, 0)" in row and "value.Top.Set(27, 0)" in row and
+    require('new("", 1f)' in row and "Height.Set(64, 0)" in row and "ReadOnlyStatisticsLayout.Band(value, 27, 27)" in row and
             "new Color(242, 154, 174)" in row and "EquipmentDiagnostics.ValueColor" in row and "HudTooltipText.Show" in row and
-            "Height.Set(34, 0)" in section and "heading.Left.Set(8, 0)" in section and "heading.Top.Set(4, 0)" in section and
+            "Height.Set(34, 0)" in section and "band.Left.Set(8, 0)" in section and "ReadOnlyStatisticsLayout.Band(heading, 4, 26)" in section and
             "new ReadOnlySection(group)" in ui and "new UIScrollbar()" in ui and "RefreshTicks = 6" in policy and
             "Math.Min(480, width)" in policy and "Math.Min(520, height)" in policy,
             "Independent HUD follows series read-only presentation")
@@ -392,6 +392,10 @@ def check(root, allow_unbootstrapped=False, final=False):
         require(project_path.is_file() and fixture.is_file() and
                 len(re.findall(r"\bCheck\s*\(", fixture.read_text(encoding="utf-8"))) - 1 == case["expected"],
                 "Authored C# fixture count " + project_path.stem)
+    require("ReadOnlyStatisticsLayout.GroupRows" in ui and "ReadOnlyStatisticsLayout.Section" in ui, "F.2 grouped full read-only layout")
+    import hashlib
+    layout_raw = (root / "Common/UI/ReadOnlyStatisticsLayout.cs").read_bytes()
+    require(hashlib.sha1(b"blob " + str(len(layout_raw)).encode() + b"\0" + layout_raw).hexdigest() == "9586acd2173d971f04027d0778a1c613cfc50ef6", "Shared full statistics layout source")
     if final:
         require(False, "EVS final target runtime, ATS parity and approved assets remain unaccepted")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
