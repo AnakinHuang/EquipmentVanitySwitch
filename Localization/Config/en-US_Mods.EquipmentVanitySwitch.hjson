@@ -36,6 +36,11 @@ Configs: {
 			Tooltip: Default on. Control supported native-drawn Mod vanity slots. Unsupported custom paths retain native appearance. Off retains saved preferences.
 		}
 
+		ShowSourceMod: {
+			Label: Show source Mod in set tooltips
+			Tooltip: Default on. Show a gold source footer in EVS vanity set-bonus tooltips. Does not hide the set description or Mod callback hint.
+		}
+
 		ShowStatusBuff: {
 			Label: Show Status Buff
 			Tooltip: Default on. Uses one real Buff slot; waits when full. Right-click to toggle equipment statistics. No gameplay effect.
@@ -248,7 +253,7 @@ Statistics: {
 	Qualified: Extra native set pass executed
 	NativeSet: Extra native set passes
 	ModSet: Extra Mod loader passes
-	Description: Extra native set description
+	Description: Vanity set description
 	RequestedTip: "Accepted configuration or local preference, not proof of a grant."
 	LoadoutTip: "Current native loadout, one-based."
 	VisibilityTip: "Local enabled category capability; not a claim that a particular button or item was drawn."
@@ -260,7 +265,16 @@ Statistics: {
 	DeniedTip: "Nonempty evaluated candidates only; skipped/unobserved domains are not counted."
 	QualifiedTip: "Whether EVS completed the second native armor-set pass; native set predicates still decide whether a bonus applies."
 	SetTip: "Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts."
-	DescriptionTip: "Captured native extra description, shortened for V1; ordinary set text is unchanged."
+	DescriptionTip: "Captured native vanity set description, shortened in this row; the full text appears in armor item tooltips."
+}
+
+SetTooltip: {
+	VanitySetBonus: Vanity set bonus
+	ModCallbacksAllowed: Mod set callbacks: Allowed by EVS.
+	ModCallbacksDisabled: Mod set callbacks: Disabled by EVS.
+	ModCallbacksHint: Enable "Mod equipment effects" in EVS Server Settings to allow ModItem and GlobalItem set callbacks.
+	SourceMod: Source Mod
+	VanillaSource: Terraria (Vanilla)
 }
 
 Buffs: {
