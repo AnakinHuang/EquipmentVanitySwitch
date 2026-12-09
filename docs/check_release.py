@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "888860f948860e26efd535728479ee37fbd92fba"
+DS_PIN = "3c607d630646b8a0c0f1929ae69d2d3446e83ad3"
 
 
 def authority_key(data, key):
@@ -311,6 +311,38 @@ def check(root, allow_unbootstrapped=False, final=False):
     require("(!item.expertOnly || Main.expertMode)" in eligibility and "masterOnly" not in eligibility and
             "AccessoryGrant.Functional" in functional,
             "VII-C native item difficulty follows Antisocial 1.7")
+    # E.2: verify actual config ordering, native warning semantics, and independent HUD.
+    require(client.index('[Header("StatusDisplay")]') < client.index("public bool ShowStatusBuff") <
+            client.index("public bool ShowSourceMod") < client.index('[Header("Diagnostics")]'),
+            "Status source setting after Status Buff and before Diagnostics")
+    require(re.search(r'\[Header\("ModCompatibility"\)\]\s*\[DefaultValue\(false\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool EnableModEquipmentEffects;', server) is not None,
+            "Extra Mod equipment callback risk row")
+    require('[c/E3C989:{L("Greeting")}]' in welcome and "GetAssignedKeys()" in welcome and
+            "EquipmentStatisticsUISystem.ToggleKey" in welcome and "EquipmentStatisticsUISystem.PrintKey" in welcome and
+            'L("StatisticsKeys")' not in welcome, "Gold greeting and actual keyboard bindings")
+    for lang, warning in (("en-US", "［Use at your own risk］"), ("zh-Hans", "［后果自负］")):
+        data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        local = data.split("EVSClientConfig: {", 1)[1].split("EVSServerConfig: {", 1)[0]
+        require(local.index("ShowStatusBuff:") < local.index("ShowSourceMod:") < local.index("DebugMode:"),
+                lang + ": status localization order")
+        risk = data.split("EnableModEquipmentEffects: {", 1)[1].split("\n\t\t}", 1)[0]
+        require("[c/FF9696:" in risk and risk.split("Tooltip:", 1)[1].strip().splitlines()[1].strip() == "[c/FF6E6E:" + warning + "]",
+                lang + ": native risk label and warning")
+    status_system = (root / "Common/Status/EquipmentStatusSystem.cs").read_text(encoding="utf-8")
+    require('RegisterStatusBuffV1", Mod, buffType, true, 4, true' in status_system and
+            "IsStatusBuffPanelOpenV1" in status_system and "PublishStatusBuffRowsV1" in status_system and
+            "EquipmentDiagnostics.BuffSummary()" in buff and not re.search(r"\boverride\s+\w+\s+(?:PreDraw|PostDraw)\s*\(", buff),
+            "SBM Panel Mode, native hover and inherited drawing")
+    row = (root / "Common/UI/EquipmentStatisticsRow.cs").read_text(encoding="utf-8")
+    section = (root / "Common/UI/ReadOnlySection.cs").read_text(encoding="utf-8")
+    ui = (root / "Common/UI/EquipmentStatisticsUIState.cs").read_text(encoding="utf-8")
+    policy = (root / "Common/UI/EquipmentStatisticsPolicy.cs").read_text(encoding="utf-8")
+    require('new("", 1f)' in row and "Height.Set(54, 0)" in row and "value.Top.Set(27, 0)" in row and
+            "new Color(242, 154, 174)" in row and "[c/F29AAE:" in row and "HudTooltipText.Show" in row and
+            "Height.Set(34, 0)" in section and "heading.Left.Set(8, 0)" in section and "heading.Top.Set(4, 0)" in section and
+            "new ReadOnlySection(group)" in ui and "new UIScrollbar()" in ui and "RefreshTicks = 6" in policy and
+            "Math.Min(480, width)" in policy and "Math.Min(520, height)" in policy,
+            "Independent HUD follows series read-only presentation")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

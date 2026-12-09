@@ -60,7 +60,7 @@ public sealed class EVSServerConfig : ModConfig
 
     [Header("ModCompatibility")]
     [DefaultValue(false)]
-    [BackgroundColor(102, 59, 75, 224)]
+    [BackgroundColor(116, 46, 53)]
     public bool EnableModEquipmentEffects;
 
     [Header("EffectiveSlots")]

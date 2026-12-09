@@ -13,12 +13,7 @@ Configs: {
 
 		ShowWelcomeMessage: {
 			Label: Show welcome message
-			Tooltip:
-				'''
-				Default on.
-				Show a short local entry guide after entering a world.
-				Independent of Debug Mode.
-				'''
+			Tooltip: Default on. Show a short entry guide on entering a world, independently of Debug Mode.
 		}
 
 		EnableVanityVisibility: {
@@ -63,6 +58,17 @@ Configs: {
 				'''
 		}
 
+		ShowStatusBuff: {
+			Label: Show Status Buff
+			Tooltip:
+				'''
+				Default on. Show the local equipment statistics shortcut.
+				Uses one native Buff slot; waits for a free slot when full.
+				Right-click to open or close the statistics window.
+				No gameplay effect.
+				'''
+		}
+
 		ShowSourceMod: {
 			Label: Show source Mod
 			Tooltip:
@@ -72,17 +78,6 @@ Configs: {
 				accessory and vanity set tooltips.
 				Native items show Terraria.
 				Does not hide status, descriptions or callback hints.
-				'''
-		}
-
-		ShowStatusBuff: {
-			Label: Show Status Buff
-			Tooltip:
-				'''
-				Default on. Show the local equipment statistics shortcut.
-				Uses one native Buff slot; waits for a free slot when full.
-				Right-click to open or close the statistics window.
-				No gameplay effect.
 				'''
 		}
 
@@ -157,7 +152,8 @@ Configs: {
 				After the ordinary set pass, run the native set calculation
 				again with the vanity armor in the functional rows.
 				Independent of base/special effects and part permissions.
-				Native predicates decide whether partial or complete sets qualify.
+				Native predicates decide whether partial
+				or complete sets qualify.
 				EVS does not deduplicate identical sets or shared rewards.
 				Armor exclusions and Antisocial SocialArmor ownership apply.
 				Mod set callbacks require extra Mod equipment callbacks.
@@ -215,20 +211,24 @@ Configs: {
 				'''
 				Default off; requires functional vanity.
 				Shared by native and enabled Mod vanity accessory slots.
-				Independent of accessory effects; retains native and Mod prefixes.
+				Independent of accessory effects;
+				retains native and Mod prefixes.
 				'''
 		}
 
 		EnableModEquipmentEffects: {
-			Label: Allow extra Mod equipment callbacks
+			Label: "[c/FF9696:Allow extra Mod equipment callbacks]"
 			Tooltip:
 				'''
+				[c/FF6E6E:［Use at your own risk］]
 				Default off.
 				Requires the corresponding accessory, armor special
 				or set effect option.
 				Allows extra ModItem and GlobalItem equipment callbacks,
 				including callbacks on native items.
-				Does not gate ordinary equipment, vanity callbacks or prefixes.
+				May conflict with some Mod equipment mechanics.
+				Does not gate ordinary equipment, vanity callbacks
+				or prefixes.
 				'''
 		}
 
@@ -361,10 +361,11 @@ Configs: {
 Welcome: {
 	Title: "[c/F29AAE:［EVS］ Equipment & Vanity] [c/E3C989:Switch]"
 	Greeting: Welcome!
-	ArmorVisibility: Click armor vanity visibility buttons to hide or show armor
-	AccessoryVisibility: Click accessory vanity visibility buttons to hide or show accessories
-	Status: Right-click the Status Buff to open equipment statistics
-	StatisticsKeys: Assign equipment statistics toggle and print keys in Controls
+	ArmorVisibility: Left-click armor vanity buttons to hide or show appearance
+	AccessoryVisibility: Left-click accessory vanity buttons to hide or show appearance
+	Status: Right-click the Status Buff to toggle equipment statistics
+	Toggle: Press {0} to toggle equipment statistics
+	Print: Press {0} to print equipment statistics
 	Settings: Adjust options in Mod Configuration
 }
 

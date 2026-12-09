@@ -6,7 +6,8 @@ using EquipmentVanitySwitch.Common.Diagnostics;
 namespace EquipmentVanitySwitch.Common.Status;
 
 // Real native, presentation-only Buff. Temporary native texture until the
-// approved EVS fixed-master icon is supplied in presentation polish.
+// approved EVS fixed-master icon is supplied in the collection asset pass.
+// Native ModifyBuffText owns hover content in both standalone and SBM Panel Mode.
 public sealed class EquipmentStatusBuff : ModBuff
 {
     // Local presentation capability, not a public Mod.Call API version.

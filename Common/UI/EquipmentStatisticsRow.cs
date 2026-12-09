@@ -50,6 +50,6 @@ internal sealed class EquipmentStatisticsRow : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n" + Plain(formatted) + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
+        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n[c/F29AAE:" + Plain(formatted) + "]" + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
     }
 }

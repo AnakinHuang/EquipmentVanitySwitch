@@ -13,12 +13,7 @@ Configs: {
 
 		ShowWelcomeMessage: {
 			Label: 显示欢迎语
-			Tooltip:
-				'''
-				默认开启。
-				进入世界后短暂延迟显示本地操作指南。
-				独立于调试模式。
-				'''
+			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
 		}
 
 		EnableVanityVisibility: {
@@ -63,6 +58,17 @@ Configs: {
 				'''
 		}
 
+		ShowStatusBuff: {
+			Label: 显示状态 Buff
+			Tooltip:
+				'''
+				默认开启。显示本地装备统计快捷入口。
+				占用一个原生 Buff 栏位；满栏时等待空位。
+				右键打开或关闭统计窗口。
+				不提供额外属性。
+				'''
+		}
+
 		ShowSourceMod: {
 			Label: 显示所属模组
 			Tooltip:
@@ -72,17 +78,6 @@ Configs: {
 				显示所属模组。
 				原版物品显示泰拉瑞亚。
 				不影响状态、描述或回调提示。
-				'''
-		}
-
-		ShowStatusBuff: {
-			Label: 显示状态 Buff
-			Tooltip:
-				'''
-				默认开启。显示本地装备统计快捷入口。
-				占用一个原生 Buff 栏位；满栏时等待空位。
-				右键打开或关闭统计窗口。
-				不提供额外属性。
 				'''
 		}
 
@@ -220,14 +215,16 @@ Configs: {
 		}
 
 		EnableModEquipmentEffects: {
-			Label: 允许额外模组装备回调
+			Label: "[c/FF9696:允许额外模组装备回调]"
 			Tooltip:
 				'''
+				[c/FF6E6E:［后果自负］]
 				默认关闭。
 				需要对应的饰品效果、盔甲特殊效果
 				或套装奖励开关。
-				允许额外 ModItem 和 GlobalItem 装备回调，
+				允许额外执行 ModItem 和 GlobalItem 装备回调，
 				包括原版物品上的回调。
+				可能与部分模组的装备机制冲突。
 				不控制普通装备、时装回调或词缀。
 				'''
 		}
@@ -361,10 +358,11 @@ Configs: {
 Welcome: {
 	Title: "[c/F29AAE:［EVS］装备与时装][c/E3C989:切换器]"
 	Greeting: 欢迎使用！
-	ArmorVisibility: 左键点击盔甲时装可见性按钮以隐藏或显示时装
-	AccessoryVisibility: 左键点击饰品时装可见性按钮以隐藏或显示饰品
-	Status: 右键状态 Buff 打开装备统计
-	StatisticsKeys: 可在按键绑定中设置装备统计开关及打印快捷键
+	ArmorVisibility: 左键点击盔甲时装按钮隐藏或显示外观
+	AccessoryVisibility: 左键点击饰品时装按钮隐藏或显示外观
+	Status: 右键状态 Buff 开关装备统计
+	Toggle: 按 {0} 开关装备统计
+	Print: 按 {0} 打印装备统计
 	Settings: 在模组设置中调整选项
 }
 
