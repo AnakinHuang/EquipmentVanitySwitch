@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Terraria;
-using Terraria.GameContent;
 using Terraria.ModLoader;
 using Terraria.UI.Chat;
 
@@ -51,18 +49,6 @@ internal static class SourceModTooltip
         return heading + " " + title.Replace('[', '［').Replace(']', '］');
     }
 
-    internal static void AppendLines(Mod owner, List<TooltipLine> tooltips, string name, string footer)
-    {
-        if (string.IsNullOrEmpty(footer)) return;
-        var font = FontAssets.MouseText.Value;
-        float scale = Math.Max(0.1f, Main.UIScale);
-        int width = Math.Clamp((int)(Main.screenWidth / scale) - 100, 100, 480);
-        float lineHeight = Math.Max(20f, font.MeasureString("Ag").Y + 4f);
-        int lines = Math.Clamp((int)((Main.screenHeight / scale - 100) / lineHeight), 2, 24);
-        string wrapped = HudTooltipText.Wrap(footer, font, width, lines);
-        int index = 0;
-        foreach (string line in wrapped.Split('\n'))
-            if (line.Length > 0)
-                tooltips.Add(new TooltipLine(owner, name + index++, line));
-    }
+    internal static void AppendLines(Mod owner, List<TooltipLine> tooltips, string name, string footer) =>
+        HudTooltipText.AppendNativeLines(owner, tooltips, name, footer);
 }

@@ -11,6 +11,24 @@ ROOT = Path(__file__).resolve().parents[1]
 DS_PIN = "1390b9ad751f9dbcae217c4c0083b4a1434335db"
 
 
+def authority_key(data, key):
+    # Accept the two native serializer layouts for these root keys only.
+    # This is a structural check, not a general HJSON semantic comparator.
+    if re.search(r"(?m)^Authority\." + re.escape(key) + r":\s*\S", data):
+        return True
+    match = re.search(r"(?ms)^Authority:\s*\{\s*\n(.*?)^\}", data)
+    return bool(match and re.search(r"(?m)^\s+" + re.escape(key) + r":\s*\S", match.group(1)))
+
+
+def source_labels(data, lang):
+    # Native HJSON may retain or remove optional quotes around these values.
+    label, vanilla = ("Source Mod:", "Terraria") if lang == "en-US" else ("所属模组：", "泰拉瑞亚")
+    def scalar(key, value):
+        choices = re.escape(value) + "|" + re.escape(json.dumps(value, ensure_ascii=False))
+        return bool(re.search(r"(?m)^[ \t]*" + key + r":[ \t]*(?:" + choices + r")[ \t]*$", data))
+    return scalar("SourceMod", label) and scalar("VanillaSource", vanilla)
+
+
 def check(root, allow_unbootstrapped=False, final=False):
     errors = []
     def require(ok, message):
@@ -36,7 +54,7 @@ def check(root, allow_unbootstrapped=False, final=False):
         p = root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson"
         data = p.read_text(encoding="utf-8")
         require(data.splitlines()[0] == 'DisplayName: "' + name + '"', "Root localized title " + lang)
-        require(all(key in data for key in ("EVSClientConfig:", "EVSServerConfig:", "ShowWelcomeMessage:", "RestrictServerConfigChanges:", "ServerSettings:", "UnlimitedNativeAccessorySlots:", "ShowSourceMod:", "SetTooltip:", "VanitySetBonus:", "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:", "Welcome:", "Authority.HostOnly:")), "Shared foundation and vanity-set tooltip localization " + lang)
+        require(all(key in data for key in ("EVSClientConfig:", "EVSServerConfig:", "ShowWelcomeMessage:", "RestrictServerConfigChanges:", "ServerSettings:", "UnlimitedNativeAccessorySlots:", "ShowSourceMod:", "SetTooltip:", "VanitySetBonus:", "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:", "Welcome:")) and authority_key(data, "HostOnly"), "Shared foundation and vanity-set tooltip localization " + lang)
     proj = ET.parse(root / "EquipmentVanitySwitch.csproj").getroot()
     require(proj.find("Import").get("Project") == "..\\tModLoader.targets", "Native project import")
     cs = (root / "EquipmentVanitySwitch.cs").read_text(encoding="utf-8")
@@ -152,7 +170,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             server.index("public bool AllowVanityWings"), "Native/Mod accessory domain and category section order")
     source_footer = (root / "Common/UI/SourceModTooltip.cs").read_text(encoding="utf-8")
     require(all(token in source_footer for token in ("SafeCaption", "source.DisplayName", "vanillaSource",
-            "ChatManager.Regexes.Format", "HudTooltipText.Wrap", "StringComparison.Ordinal", "E3C989")),
+            "ChatManager.Regexes.Format", "HudTooltipText.AppendNativeLines", "StringComparison.Ordinal", "E3C989")),
             "Series owner footer and native item attribution")
     status = (root / "Common/Functional/AccessoryTooltipPolicy.cs").read_text(encoding="utf-8")
     hover = (root / "Common/Functional/FunctionalAccessoryTooltipGlobalItem.cs").read_text(encoding="utf-8")
@@ -181,7 +199,7 @@ def check(root, allow_unbootstrapped=False, final=False):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key in data for key in ("EffectiveSlots:", "ModEffectiveSlots:", "AccessoryCategories:", "ServerSettings:", "UnlimitedNativeAccessorySlots:",
                 "NativeAccessoryLimit:", "ModAccessoryLimit:", "UnlimitedModAccessorySlots:",
-                "AllowVanityWings:", "AllowMultipleWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
+                "AllowVanityWings:", "AllowMultipleWings:", "AllowVanityShoes:")) and authority_key(data, "InvalidSlotLimits"),
             "VII-C4 bilingual effective-slot settings " + lang)
         server_loc = data[data.index("EVSServerConfig: {"):]
         expected_server_header = 'ServerSettings: "[i:509] Server settings"' if lang == "en-US" else 'ServerSettings: "[i:509] 服务端设置"'
@@ -234,17 +252,27 @@ def check(root, allow_unbootstrapped=False, final=False):
             "PostUpdateEquips" in set_player and "FunctionalArmorSetRuntime.PostUpdateEquips(Player)" in set_player and
             "Conflicts(" not in armor_policy and ".Conflicts(" not in piece_execution,
             "VII-D2 Antisocial-style native second pass and independent armor rows")
+    require("player.setBonus = string.Empty;" in set_runtime and
+            set_runtime.index("player.setBonus = string.Empty;") < set_runtime.index("player.UpdateArmorSets(player.whoAmI)") <
+            set_runtime.index("player.setBonus = originalSetBonus;") and
+            "ArmorSetTooltipPolicy.MatchesSample" in set_runtime and
+            "ArmorSetTooltipPolicy.CurrentPartAllowed" in set_runtime and
+            "FunctionalArmorRuntime.Excluded(config, item)" in set_runtime and
+            "ArmorSetTooltipPolicy.SameStamp" in set_runtime and
+            "ArmorSetTooltipPolicy.ExactHover" in set_tooltip and
+            "ReferenceEquals(hoveredInventory[hoveredSlot], hoveredOriginal)" in set_tooltip and
+            'HudTooltipText.AppendNativeLines(Mod, extra, "VanitySetDescription", sample.Description, full: true)' in set_tooltip and
+            "tooltips.AddRange(extra)" in set_tooltip and
+            "UpdateArmorSets(" not in set_tooltip and "ItemLoader.UpdateArmorSet(" not in set_tooltip,
+            "VII-F r4 Phase 3 isolated set text, exact hover and read-only presentation")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key in data for key in ("AccessoryTooltip:", "Effective:", "Disabled:",
             "NotEffective:", "Error:", "ExternalOwner:")), "VII-F bilingual accessory tooltip states " + lang)
-        require(('SourceMod: "Source Mod:"' if lang == "en-US" else "SourceMod: 所属模组：") in data and
-                ("VanillaSource: Terraria" if lang == "en-US" else "VanillaSource: 泰拉瑞亚") in data,
-                "Series source label and native owner " + lang)
+        require(source_labels(data, lang), "Series source label and native owner " + lang)
         for section in ("AccessoryTooltip", "SetTooltip"):
             body = data.split("\n" + section + ": {", 1)[1].split("\n}", 1)[0]
-            require(('SourceMod: "Source Mod:"' if lang == "en-US" else "SourceMod: 所属模组：") in body and
-                    ("VanillaSource: Terraria" if lang == "en-US" else "VanillaSource: 泰拉瑞亚") in body,
+            require(source_labels(body, lang),
                     section + " independent source localization " + lang)
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)
         require(all(key in data for key in ("ShowSourceMod:", "SetTooltip:", "VanitySetBonus:",

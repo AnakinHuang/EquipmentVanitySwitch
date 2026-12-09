@@ -8,6 +8,7 @@ using ReLogic.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ModLoader.UI;
+using Terraria.ModLoader;
 using Terraria.UI.Chat;
 
 namespace EquipmentVanitySwitch.Common.UI;
@@ -173,6 +174,41 @@ internal static class HudTooltipText
         if (truncated && lines.Count > 0)
             lines[lines.Count - 1] = "...";
         return string.Join("\n", lines);
+    }
+
+    // Append only EVS-owned lines. Full native set descriptions are never
+    // truncated to the overlay's 24-line budget. Native item drawing is retained.
+    internal static void AppendNativeLines(Mod owner, List<TooltipLine> target, string name,
+        string text, bool full = false, string color = null)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        var font = FontAssets.MouseText.Value;
+        float scale = Math.Max(0.1f, Main.UIScale);
+        int width = Math.Clamp((int)(Main.screenWidth / scale) - 100, 100, PreferredWidth);
+        float lineHeight = Math.Max(20f, font.MeasureString("Ag").Y + 4f);
+        int limit = full ? int.MaxValue :
+            Math.Clamp((int)((Main.screenHeight / scale - 100) / lineHeight), 2, MaxLines);
+        // A multiline native chat tag must stay intact. Also leave unknown
+        // registered tag handlers to Terraria rather than invoking them here.
+        foreach (Match tag in ChatManager.Regexes.Format.Matches(text))
+        {
+            if (tag.Value.Contains('\n') || tag.Value.Contains('\r') ||
+                !Regex.IsMatch(tag.Value, @"^\[c/[0-9a-fA-F]{6,8}:[^\[\]\r\n]+\]$"))
+            {
+                target.Add(new TooltipLine(owner, name + "0", text));
+                return;
+            }
+        }
+        string wrapped = Wrap(text, font, width, limit);
+        int index = 0;
+        foreach (string line in wrapped.Split('\n'))
+        {
+            if (!full && line.Length == 0) continue;
+            var entry = new TooltipLine(owner, name + index++, line);
+            if (color != null && color == "AAAAAA")
+                entry.OverrideColor = new Color(170, 170, 170);
+            target.Add(entry);
+        }
     }
 
     internal static void Clear()

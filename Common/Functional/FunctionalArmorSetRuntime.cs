@@ -57,7 +57,8 @@ internal static class FunctionalArmorSetRuntime
     internal static bool TryGetTooltip(Player player, out TooltipSnapshot snapshot)
     {
         snapshot = default;
-        if (player == null || Main.dedServ || Main.gameMenu ||
+        if (player == null || suspended || running || !NativeArmorSetHooks.Ready ||
+            Main.dedServ || Main.gameMenu || !FunctionalArmorRuntime.Context(player) ||
             !EquipmentDiagnostics.TryLocalPlayer(out var local) || !ReferenceEquals(local, player))
             return false;
 
@@ -68,12 +69,24 @@ internal static class FunctionalArmorSetRuntime
             return false;
 
         var config = ModContent.GetInstance<EVSServerConfig>();
-        if (config == null || !sample.Options.WantsSets || config.ArmorOptions != sample.Options)
+        if (config == null || config.ExcludedArmor == null ||
+            !ArmorSetTooltipPolicy.MatchesSample(sample.Options, config.ArmorOptions,
+                FunctionalProviderCoverage.TryReadArmor(out bool foreignOwner), foreignOwner))
             return false;
 
-        if (FunctionalArmorRuntime.Describe(player.armor[10]) != sample.Value.Head ||
-            FunctionalArmorRuntime.Describe(player.armor[11]) != sample.Value.Body ||
-            FunctionalArmorRuntime.Describe(player.armor[12]) != sample.Value.Legs)
+        for (int part = 0; part < 3; part++)
+        {
+            var item = player.armor[10 + part];
+            var stamp = FunctionalArmorRuntime.Describe(item);
+            if (item == null || !ArmorSetTooltipPolicy.CurrentPartAllowed(stamp, part,
+                    !stamp.Present || player.IsItemSlotUnlockedAndUsable(10 + part),
+                    FunctionalArmorRuntime.Excluded(config, item)))
+                return false;
+        }
+
+        if (!ArmorSetTooltipPolicy.SameStamp(sample.Value.Head, FunctionalArmorRuntime.Describe(player.armor[10])) ||
+            !ArmorSetTooltipPolicy.SameStamp(sample.Value.Body, FunctionalArmorRuntime.Describe(player.armor[11])) ||
+            !ArmorSetTooltipPolicy.SameStamp(sample.Value.Legs, FunctionalArmorRuntime.Describe(player.armor[12])))
             return false;
 
         snapshot = sample.Value;
@@ -158,8 +171,11 @@ internal static class FunctionalArmorSetRuntime
                 player.body = armor[1].bodySlot;
                 player.legs = armor[2].legSlot;
 
+                // Isolate the description, not gameplay effects. Never inherit
+                // ordinary equipment text when the vanity pass writes no text.
+                player.setBonus = string.Empty;
                 player.UpdateArmorSets(player.whoAmI);
-                vanitySetBonus = player.setBonus;
+                vanitySetBonus = player.setBonus ?? string.Empty;
                 completed = true;
             }
             finally
