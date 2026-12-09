@@ -181,13 +181,7 @@ internal static class FunctionalAccessoryRuntime
             }
 
             if (!FunctionalAccessoryPolicy.TryPlan(captureLoadout, captureOptions, coverage, true,
-                baseline, candidates, (a,b) => NativeAccessoryEligibility.CanCoexist(player,a,b),
-                candidate => candidate.Key.Kind == VanitySlotKind.Native
-                    ? NativeAccessoryEligibility.CanEquipNative(player,candidate,NativeAccessoryGrantHooks.IsEquipLocked)
-                    : !NativeAccessoryGrantHooks.IsEquipLocked(candidate.Item.Type) &&
-                        loader.CanPlayerAcceptItem(player,candidate.Order,candidate.Item.Item,-10) &&
-                        ItemLoader.CanEquipAccessory(player,candidate.Item.Item,candidate.Order,true),
-                out var plan)) { Notice("qualification-plan-unavailable"); return; }
+                candidates, out var plan)) { Notice("qualification-plan-unavailable"); return; }
             if (baseline.Any(i => NativeAccessoryEligibility.Describe(i.Item) != i)) return;
 
             bool Valid(AccessoryCandidate<Item> candidate)
@@ -227,9 +221,17 @@ internal static class FunctionalAccessoryRuntime
             {
                 string domain = plan.Any(row => row.Grants != AccessoryGrant.None && row.Candidate.Key.Kind == VanitySlotKind.Mod)
                     ? "native-or-mod" : "native-only";
+                int acceptedNative = plan.Count(row => row.Grants != AccessoryGrant.None && row.Candidate.Key.Kind == VanitySlotKind.Native);
+                int acceptedMod = plan.Count(row => row.Grants != AccessoryGrant.None && row.Candidate.Key.Kind == VanitySlotKind.Mod);
+                int prefixCalls = plan.Count(row => (row.Grants & AccessoryGrant.Prefix) != 0);
+                int equipCalls = plan.Count(row => (row.Grants & AccessoryGrant.Effects) != 0);
+                int functionalCalls = equipCalls;
                 Notice("dispatch-completed " + domain + " grants=" + captureOptions.Grants +
-                    " baseline=" + baseline.Length + " phases=" + entered + " antisocial-native=" + coverage.NativeCount +
-                    " antisocial-mod=" + coverage.ModSlots);
+                    " candidates-native=" + plan.Count(row => row.Candidate.Key.Kind == VanitySlotKind.Native) +
+                    " accepted-native=" + acceptedNative + " accepted-mod=" + acceptedMod +
+                    " prefix=" + prefixCalls + " equip=" + equipCalls + " functional=" + functionalCalls +
+                    " baseline=" + baseline.Length + " phases=" + entered +
+                    " antisocial-native=" + coverage.NativeCount + " antisocial-mod=" + coverage.ModSlots);
             }
         }
         catch (Exception ex) { Suspend("qualification-or-dispatch-exception",ex); }

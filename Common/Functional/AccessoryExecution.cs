@@ -33,7 +33,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
         IReadOnlyList<AccessoryPlanRow<TItem>> plan, AccessoryGrant allowed,
         Func<AccessoryCandidate<TItem>, bool> stillValid,
         Action<TPlayer, TItem> prefix, Action<TPlayer, TItem> equip,
-        Action<TPlayer, TItem> functional, out int entered, out Exception failure)
+        Action<TPlayer, AccessoryCandidate<TItem>> functional, out int entered, out Exception failure)
     {
         entered = 0;
         failure = null;
@@ -47,7 +47,6 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
         {
             var accepted = new List<AccessoryPlanRow<TItem>>();
             var keys = new HashSet<VanitySlotKey>();
-            var items = new List<AccessoryItem<TItem>>();
             int priorDomain = -1, priorOrder = -1;
             foreach (var row in plan)
             {
@@ -67,11 +66,8 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
                 if (!candidate.Item.Present || !candidate.Supported || !candidate.Accessory ||
                     !candidate.Unlocked || !candidate.DifficultyAllowed || candidate.Excluded)
                     return AccessoryExecutionResult.InvalidPlan;
-                foreach (var existing in items)
-                    if (candidate.Item.Same(existing) ||
-                        (candidate.Item.WingSlot > 0 && existing.WingSlot > 0))
-                        return AccessoryExecutionResult.InvalidPlan;
-                items.Add(candidate.Item);
+                // Repeated item types/references and multiple wings in separate
+                // logical vanity rows are intentional and must remain independent.
                 accepted.Add(row);
             }
 
@@ -103,7 +99,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
                 {
                     if (!stillValid(row.Candidate)) return AccessoryExecutionResult.Changed;
                     entered++;
-                    Invoke(player, row, AccessoryPhase.Functional, functional);
+                    InvokeFunctional(player, row, functional);
                 }
             return AccessoryExecutionResult.Completed;
         }
@@ -127,6 +123,17 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
         grants = row.Grants;
         phase = current;
         try { action(player, item); }
+        finally { ClearScope(); }
+    }
+
+    private static void InvokeFunctional(TPlayer player, AccessoryPlanRow<TItem> row,
+        Action<TPlayer, AccessoryCandidate<TItem>> action)
+    {
+        wearer = player;
+        item = row.Candidate.Item.Item;
+        grants = row.Grants;
+        phase = AccessoryPhase.Functional;
+        try { action(player, row.Candidate); }
         finally { ClearScope(); }
     }
 

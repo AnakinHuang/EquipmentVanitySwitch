@@ -14,11 +14,12 @@ public sealed class EVSServerConfig : ModConfig
 {
     public override ConfigScope Mode => ConfigScope.ServerSide;
 
-    [Header("General")]
+    [Header("ServerAuthority")]
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool RestrictServerConfigChanges = true;
 
+    [Header("General")]
     [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableFunctionalVanity;
@@ -67,6 +68,10 @@ public sealed class EVSServerConfig : ModConfig
     public bool EnableModSlotEffects;
 
     [Header("EffectiveSlots")]
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool UnlimitedNativeAccessorySlots = true;
+
     [DefaultValue(AccessoryOptions.NativeMaximum), Range(0, AccessoryOptions.NativeMaximum), Increment(1), Slider]
     [BackgroundColor(102, 59, 75, 224)]
     [SliderColor(242, 154, 174)]
@@ -103,7 +108,7 @@ public sealed class EVSServerConfig : ModConfig
     internal AccessoryOptions Options => new(EnableFunctionalVanity, EnableAccessoryEffects,
         EnableAccessoryPrefixes, EnableModEquipmentEffects, EnableModSlotEffects,
         NativeAccessoryLimit, ModAccessoryLimit, UnlimitedModAccessorySlots,
-        AllowVanityWings, AllowVanityShoes);
+        AllowVanityWings, AllowVanityShoes, UnlimitedNativeAccessorySlots);
 
     internal static bool GuestEditsAllowed =>
         ModContent.GetInstance<EVSServerConfig>()?.RestrictServerConfigChanges == false;

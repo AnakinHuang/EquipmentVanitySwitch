@@ -225,6 +225,7 @@ internal static class FunctionalArmorSetRuntime
     {
         ClearExtraPass();
         tooltipSample = default;
+        FunctionalArmorSetTooltipGlobalItem.ClearHover();
         suspended = false;
         reported.Clear();
     }

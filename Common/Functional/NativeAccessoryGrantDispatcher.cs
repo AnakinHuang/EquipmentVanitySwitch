@@ -5,8 +5,6 @@ using EquipmentVanitySwitch.Common.Vanity;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
-// C3 supplies the verified complete occupancy/plan, current server policy,
-// and actual slot identity validator. No caller from a game update in C2.
 internal static class NativeAccessoryGrantDispatcher
 {
     internal static AccessoryExecutionResult Execute(Player player, int loadout,
@@ -20,15 +18,15 @@ internal static class NativeAccessoryGrantDispatcher
         if (!NativeAccessoryGrantHooks.Ready || !NativeAccessoryEligibility.HasWearerContext(player) ||
             player.CurrentLoadoutIndex != loadout || plan == null || stillValid == null || effectiveHide == null)
             return AccessoryExecutionResult.InvalidPlan;
-        // Identity and per-item visual input resolved before any grant;
-        // visibility is never used to decide membership or grant bits.
-        var hide = new Dictionary<Item, bool>(ReferenceEqualityComparer.Instance);
+
+        var hide = new Dictionary<VanitySlotKey, bool>();
         try
         {
             foreach (var row in plan)
                 if (row.Grants != AccessoryGrant.None && (row.Grants & AccessoryGrant.Effects) != 0)
                 {
-                    if (!row.Candidate.Item.Present || !hide.TryAdd(row.Candidate.Item.Item, effectiveHide(row.Candidate)))
+                    if (!row.Candidate.Item.Present ||
+                        !hide.TryAdd(row.Candidate.Key, effectiveHide(row.Candidate)))
                         return AccessoryExecutionResult.InvalidPlan;
                 }
         }
@@ -43,7 +41,7 @@ internal static class NativeAccessoryGrantDispatcher
                 player.CurrentLoadoutIndex == loadout && stillValid(candidate),
             (wearer, item) => wearer.GrantPrefixBenefits(item),
             (wearer, item) => wearer.GrantArmorBenefits(item),
-            (wearer, item) => wearer.ApplyEquipFunctional(item, hide[item]),
+            (wearer, candidate) => wearer.ApplyEquipFunctional(candidate.Item.Item, hide[candidate.Key]),
             out entered, out failure);
     }
 }

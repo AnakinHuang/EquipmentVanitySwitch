@@ -31,7 +31,7 @@ internal static class AccessoryExecutionTests
         Exec.Run(player, 0, rows, allowed, valid ?? (_ => true),
             (p,i) => { calls.Add("prefix"); onPrefix?.Invoke(p,i); },
             (p,i) => { calls.Add("equip"); onEquip?.Invoke(p,i); },
-            (p,i) => { calls.Add("functional"); onFunctional?.Invoke(p,i); },
+            (p,candidate) => { calls.Add("functional"); onFunctional?.Invoke(p,candidate.Item.Item); },
             out entered, out failure);
 
     private static int Main()
@@ -76,9 +76,21 @@ internal static class AccessoryExecutionTests
             "Unordered rows cannot dispatch");
         Check(Run(new[] { a, a }, calls, out entered, out _) == AccessoryExecutionResult.InvalidPlan && entered == 0,
             "Repeated logical row cannot dispatch");
+        calls.Clear();
         Check(Run(new[] { a, b with { Candidate = b.Candidate with { Item = a.Candidate.Item } } },
-            calls, out entered, out _) == AccessoryExecutionResult.InvalidPlan && entered == 0,
-            "Repeated actual item cannot dispatch");
+            calls, out entered, out _) == AccessoryExecutionResult.Completed && entered == 6 &&
+            calls.SequenceEqual(new[] { "prefix", "equip", "prefix", "equip", "functional", "functional" }),
+            "Same Item reference in distinct vanity rows dispatches independently");
+        calls.Clear();
+        var sameType = b with { Candidate = b.Candidate with
+            { Item = new(new object(), a.Candidate.Item.Type, a.Candidate.Item.NetId, 0) } };
+        Check(Run(new[] { a, sameType }, calls, out entered, out _) == AccessoryExecutionResult.Completed &&
+            entered == 6, "Same item type in distinct vanity rows dispatches independently");
+        calls.Clear();
+        var wingA = a with { Candidate = a.Candidate with { Item = new(new object(), 100, 100, 1) } };
+        var wingB = b with { Candidate = b.Candidate with { Item = new(new object(), 101, 101, 2) } };
+        Check(Run(new[] { wingA, wingB }, calls, out entered, out _) == AccessoryExecutionResult.Completed &&
+            entered == 6, "Multiple wing items dispatch independently");
         Check(Run(new[] { a with { Grants = AccessoryGrant.ModEquipmentCallbacks } }, calls, out entered, out _) ==
             AccessoryExecutionResult.InvalidPlan && entered == 0, "Callback bit requires effect bit");
         Check(Run(new[] { a }, calls, out entered, out _, AccessoryGrant.Prefix) == AccessoryExecutionResult.InvalidPlan &&

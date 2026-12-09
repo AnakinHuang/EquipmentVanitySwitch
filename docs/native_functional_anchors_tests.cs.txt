@@ -42,9 +42,6 @@ internal static class NativeFunctionalAnchorsTests
             tail.Any(i=>Call(i,"Terraria.Item","SetDefaults")), "Actual owner presentation tail");
         Check(prefix.MetadataToken.RID==0x0a13 &&
             One(prefix,"Terraria.ModLoader.PrefixLoader","ApplyAccessoryEffects")!=null,"Actual independent prefix callback");
-        var locked=target.MainModule.GetType("Terraria.UI.ItemSlot").Methods.Single(m=>m.Name=="isEquipLocked" &&
-            m.Parameters.Count==1 && m.Parameters[0].ParameterType.FullName=="System.Int32");
-        Check(locked.IsStatic && locked.ReturnType.FullName=="System.Boolean" && locked.HasBody,"Actual native equip-lock signature");
         var slot=target.MainModule.GetType("Terraria.ModLoader.ModAccessorySlot").Methods.Single(m=>m.Name=="ApplyEquipEffects");
         Check(One(slot,"Terraria.Player","GrantPrefixBenefits").Offset<One(slot,"Terraria.Player","GrantArmorBenefits").Offset &&
             One(slot,"Terraria.Player","GrantArmorBenefits").Offset<One(slot,"Terraria.Player","ApplyEquipFunctional").Offset &&
@@ -53,6 +50,6 @@ internal static class NativeFunctionalAnchorsTests
         var slotPlayer=target.MainModule.GetType("Terraria.ModLoader.Default.ModAccessorySlotPlayer").Methods.Single(m=>m.Name=="UpdateEquips");
         Check(One(slotPlayer,"Terraria.ModLoader.AccessorySlotLoader","ModdedIsSpecificItemSlotUnlockedAndUsable").Offset<
             One(slotPlayer,"Terraria.ModLoader.AccessorySlotLoader","CustomUpdateEquips").Offset,"Actual native Mod eligibility before update");
-        Console.WriteLine($"Native functional anchors: {passed}/9 PASS");
+        Console.WriteLine($"Native functional anchors: {passed}/8 PASS");
     }
 }

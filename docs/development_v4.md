@@ -22,7 +22,7 @@ Current: VII-A native evidence review and product design complete (14/14 + 16/16
 | Three loadouts, save/reload | Stable per-slot persistence, absent/disabled slots and shared mod slots handled safely. |
 | Equipment types and origin | Native and mod items in native and mod slots; switches and exclusions independent; native eligibility/difficulty honored. |
 | Prefix/base/special/set | Isolated off/on and combinations; no EVS double-dispatch; exact unsupported cases reported. |
-| Duplicate/互斥 | Native policy preserved; no custom dedup/rebalance; inspect duplicate callbacks and existing mod restrictions. |
+| Duplicate/互斥 | Vanity accessory rows stack independently; no duplicate, wing or native mutual-exclusion filtering. Keep explicit EVS gates and verified same-row provider ownership only. |
 | Wings/shoes/dyes | Native priority, correct restored visual state, no dye drift. |
 | Equipment-generated Buff/projectile/entity | Ordinary eligible callback behavior, no additional EVS entity control, no repeat invocation; SBM integration check. |
 | Calamity / The Stars Above | Representative armor/set/accessory effects, no universal compatibility promise. |
@@ -267,3 +267,26 @@ Before consolidated validation, review caught the inherited scaffold checker sti
 ### VII-D2c — native set-bonus tooltip presentation (2026-12-09)
 
 The successful second native set pass now publishes its captured vanity description to the local worn-armor tooltip through GlobalItem.ModifyTooltips. The ordinary player.setBonus remains untouched. Presentation is bound to the current local player, loadout, exact vanity item stamps, current options and a short freshness window. The tooltip uses the EVS pink heading, a truthful Mod callback gate hint, and an optional gold Source Mod footer that preserves Mod display-name Rich Text. ShowSourceMod is client-local, default on, and scoped only to the source footer. Native tooltip rendering is retained; no Main detour or extra set execution. Source review and policy tests are authored; local Build + Reload and bilingual visual acceptance remain pending.
+
+
+## VII-F follow-up — native accessory parity, tooltip hover and settings authority (2026-12-09)
+
+Maintainer confirms VII-F r3 was completed in the previous session. This follow-up is scoped to the defects discovered after that acceptance; unchanged r3 coverage is not reopened without a reason.
+
+### Native accessory parity with Antisocial 1.7
+
+The final product decision is that an eligible native or supported Mod vanity accessory row is an independent native grant opportunity. The Antisocial 1.7 loop is the behavioral reference: prefix benefits, armor benefits, then functional accessory effects. EVS must not add duplicate-type/reference, wing-conflict, ItemLoader.CanAccessoryBeEquippedWith, ItemLoader.CanEquipAccessory, ItemSlot.isEquipLocked or Mod-slot CanPlayerAcceptItem vetoes. Multiple copies/types and multiple wings may stack when the corresponding explicit EVS gates are enabled. Preserve native vanity-row usability, difficulty, explicit exclusions, configured finite budgets, category permissions, callback policy and actual Mod slot identity.
+
+The complete ordinary/foreign observation remains required as an integrity and diagnostic baseline, but must not be converted into a duplicate/wing occupancy priority rule. AntisocialCoverage remains only to avoid EVS granting the exact SocialAccessories rows already owned by Antisocial; it does not suppress duplicate items or distinct rows. This supersedes the VII-C4 duplicate/mutual-exclusion behavior recorded in the historical sections above.
+
+The 4–5 percentage-point damage discrepancy between ATS-only and EVS-only endgame configurations is not yet attributed to a specific item. A missing Menacing prefix is a plausible lead because Menacing contributes +4% damage. The follow-up diagnostic exposes native candidate count, accepted native/Mod row counts and actual prefix/equip/functional phase counts without per-frame noise.
+
+### Exact vanity armor tooltip ownership
+
+The vanity set description is shown only on the exact item hovered in the native EquipArmorVanity context (armor array rows 10–12). Capture the hovered item after the native ItemSlot hover call, require a current valid set snapshot, set the hovered copy's social flag false for native wearable-tooltip behavior, and bind ModifyTooltips to that exact item reference and current UI tick. Do not attach the vanity description to ordinary functional armor or unrelated inventory armor. Color only the Source Mod label gold; preserve each source Mod DisplayName Rich Text without wrapping it in another color tag. Clear hover identity on non-vanity hover, world clear and unload.
+
+### Effective-slot settings and ServerAuthority section
+
+Native and Mod accessory domains each have an independent default-on unlimited toggle followed by a finite slider. Native finite range remains 0–7; the saved finite value remains validated and retained while unlimited is enabled. The ServerSide config page begins with a dedicated ServerAuthority section and RestrictServerConfigChanges; General follows. EN label: “Prevent clients from modifying server-side settings”. ZH label: “禁止客户端修改服务端设置”. The standard header uses the accepted [i:509] settings icon. Existing host/guest authorization behavior is unchanged.
+
+The shared canonical Development Standard remains pinned for this EVS-only implementation. The ServerAuthority wording/order/icon and routine HJSON acceptance rule are recorded in docs/development_standard_addendum_2026_12_09.md for promotion during the later five-repository joint review. No other Mod repository is changed in this follow-up.

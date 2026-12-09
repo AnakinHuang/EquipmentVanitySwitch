@@ -32,9 +32,9 @@ internal static class ArmorSetPolicyTests
         Check(ArmorSetPolicy.ShouldReplay(enabled with { Head = false, Body = false, Legs = false },
             true, false, true), "per-part piece permissions do not gate the independent set pass");
         Check(ArmorSetTooltipPolicy.ShouldShowBonus(true, "Leaf crystal shards"),
-            "worn armor receives a nonempty vanity set description");
+            "exact hovered vanity armor item receives a nonempty set description");
         Check(!ArmorSetTooltipPolicy.ShouldShowBonus(false, "Leaf crystal shards"),
-            "non-armor items do not receive vanity set descriptions");
+            "functional armor and unrelated items do not receive vanity set descriptions");
         Check(!ArmorSetTooltipPolicy.ShouldShowBonus(true, ""),
             "empty native set descriptions are not fabricated");
         Check(ArmorSetTooltipPolicy.ShouldShowSourceMod(true, "Terraria (Vanilla)"),

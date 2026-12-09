@@ -56,6 +56,7 @@ Configs: {
 		DisplayName: 服务端设置
 
 		Headers: {
+			ServerAuthority: "[i:509] 服务端权限"
 			General: "[i:509] 常规设置"
 			ArmorEffects: 盔甲效果
 			AccessoryEffects: 饰品效果
@@ -65,8 +66,8 @@ Configs: {
 		}
 
 		RestrictServerConfigChanges: {
-			Label: 仅允许房主修改服务端设置
-			Tooltip: 默认开启；关闭后普通玩家可申请修改普通服务端设置。仅房主或离线服务器管理员可修改此限制。
+			Label: 禁止客户端修改服务端设置
+			Tooltip: 默认开启。启用后，禁止客户端修改服务端设置，仅房主可以修改。关闭后，已连接的玩家可以通过服务器原生验证申请修改普通服务端设置。仅房主或离线服务器管理员可以修改此保护选项。
 		}
 
 		EnableFunctionalVanity: {
@@ -106,7 +107,7 @@ Configs: {
 
 		EnableAccessoryEffects: {
 			Label: 启用饰品效果
-			Tooltip: 默认关闭。需要功能性时装总开关。按原生资格赋予额外饰品属性与功能，不重复原有功能装备。
+			Tooltip: 默认关闭。需要功能性时装总开关。每个符合条件的时装饰品独立执行原生属性与效果；允许重复饰品及多个翅膀叠加，但仍遵循明确的排除项和类别许可。
 		}
 
 		EnableAccessoryPrefixes: {
@@ -121,12 +122,17 @@ Configs: {
 
 		EnableModSlotEffects: {
 			Label: 启用模组饰品栏效果
-			Tooltip: 默认关闭。允许受支持的模组时装栏获得已启用的饰品或词缀效果。与物品来源无关；不覆盖其他模组已赋予的效果。
+			Tooltip: 默认关闭。允许受支持的模组时装栏获得已启用的饰品或词缀效果。与物品来源无关；不会重复赋予已由其他饰品栏模组接管的栏位效果。
+		}
+
+		UnlimitedNativeAccessorySlots: {
+			Label: 不限制原版时装饰品生效数量
+			Tooltip: 默认开启。开启后，所有符合条件的原版时装饰品均可获得 EVS 额外效果或词缀；关闭后使用下方有限上限。保留已保存的有限数值，不增加或减少实际装备栏位。
 		}
 
 		NativeAccessoryLimit: {
 			Label: 原版时装饰品生效上限
-			Tooltip: 默认 7，范围 0–7。限制获得 EVS 额外饰品效果或词缀的合格原版时装饰品数量。空栏、不合格及其他模组接管的栏位不占额度。不增减实际装备栏位。
+			Tooltip: 默认 7，范围 0–7。仅在关闭无限制时使用。限制获得 EVS 额外饰品效果或词缀的合格原版时装饰品数量。空栏、未解锁、难度不符、排除及已由 Antisocial 接管的栏位不占额度。不增减实际装备栏位。
 		}
 
 		UnlimitedModAccessorySlots: {
@@ -171,7 +177,7 @@ Welcome: {
 	Settings: 在模组设置中调整选项
 }
 
-Authority.HostOnly: 仅房主可执行此服务端设置修改。
+Authority.HostOnly: 仅房主可以修改服务端设置。
 Authority.InvalidSlotLimits: 生效饰品数量无效。原版：0–7；模组：0–250。
 
 VanityVisibility: {

@@ -33,19 +33,23 @@ internal static class AccessoryOccupancyTests
         capture.Observe(a);
         Check(capture.TrySnapshot(Current,out snapshot) && snapshot.Length == 1, "Three native phases do not triple occupancy");
         capture.Observe(b);
-        Check(capture.TrySnapshot(Current,out snapshot) && snapshot.Length == 2, "Two physical copies retained");
+        Check(capture.TrySnapshot(Current,out snapshot) && snapshot.Length == 2, "Two physical copies of one type remain distinct");
         capture.Observe(c);
-        Check(capture.TrySnapshot(Current,out snapshot) && snapshot.Length == 3, "Foreign wing occupancy retained");
-        VanitySlotKey.TryNativeRow(0,3,out var key);
-        var candidate = new AccessoryCandidate<object>(key,3,new(new object(),100,100,0),true,true,true,true,false);
+        Check(capture.TrySnapshot(Current,out snapshot) && snapshot.Length == 3, "Foreign wing occupancy remains observable");
+
+        VanitySlotKey.TryNativeRow(0,3,out var keyA);
+        VanitySlotKey.TryNativeRow(0,4,out var keyB);
+        var sameTypeA = new AccessoryCandidate<object>(keyA,3,a,true,true,true,true,false);
+        var sameTypeB = new AccessoryCandidate<object>(keyB,4,b,true,true,true,true,false);
         var options = new AccessoryOptions(true,true,true,true,true);
-        Check(FunctionalAccessoryPolicy.TryPlan(0,options,default,true,snapshot,new[] { candidate },
-            (a,b)=>true,_=>true,out var plan) && plan[0].Decision == AccessoryDecision.Duplicate,
-            "Observed foreign/native duplicate denies additional grant");
-        Check(FunctionalAccessoryPolicy.TryPlan(0,options,default,true,snapshot,
-            new[] { candidate with { Item = new(new object(),105,105,3) } },
-            (a,b)=>true,_=>true,out plan) && plan[0].Decision == AccessoryDecision.WingsConflict,
-            "Observed external wings deny second wings");
+        Check(FunctionalAccessoryPolicy.TryPlan(0,options,default,true,new[] { sameTypeA, sameTypeB },out var plan) &&
+            plan.All(x => x.Decision == AccessoryDecision.Accepted),
+            "Observed duplicate item types do not suppress independent vanity grants");
+        var sameReferenceB = sameTypeB with { Item = a };
+        Check(FunctionalAccessoryPolicy.TryPlan(0,options,default,true,new[] { sameTypeA, sameReferenceB },out plan) &&
+            plan.All(x => x.Decision == AccessoryDecision.Accepted),
+            "Repeated Item reference in two vanity rows remains independently grantable");
+
         current[a.Item] = a with { Type = 200 };
         Check(!capture.TrySnapshot(Current,out snapshot) && snapshot.Length == 0, "Changed item before plan invalidates snapshot");
         current[a.Item] = a;

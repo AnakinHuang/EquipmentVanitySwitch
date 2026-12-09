@@ -2,9 +2,9 @@ namespace EquipmentVanitySwitch.Common.Functional;
 
 internal static class ArmorSetTooltipPolicy
 {
-    internal static bool ShouldShowBonus(bool wornArmor, string description) =>
-        wornArmor && !string.IsNullOrWhiteSpace(description);
+    internal static bool ShouldShowBonus(bool exactHoveredVanityArmor, string description) =>
+        exactHoveredVanityArmor && !string.IsNullOrWhiteSpace(description);
 
-    internal static bool ShouldShowSourceMod(bool showSourceMod, string sourceMods) =>
-        showSourceMod && !string.IsNullOrWhiteSpace(sourceMods);
+    internal static bool ShouldShowSourceMod(bool enabled, string source) =>
+        enabled && !string.IsNullOrWhiteSpace(source);
 }

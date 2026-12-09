@@ -48,6 +48,8 @@ def check(root, allow_unbootstrapped=False, final=False):
     welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")
     require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage = true" in client, "Local welcome default")
     require("ConfigScope.ServerSide" in server and "RestrictServerConfigChanges = true" in server and "AcceptClientChanges" in server, "Native server protection default")
+    require(server.index('[Header("ServerAuthority")]') < server.index("RestrictServerConfigChanges") < server.index('[Header("General")]'),
+            "ServerAuthority is the first dedicated server config section")
     require("OnEnterWorld" in welcome and "Mod.Version" in welcome and "Main.dedServ" in welcome, "Local entry and actual version")
     require((root / "Common/Vanity/VanitySlotKey.cs").is_file() and (root / "Common/Vanity/VanityPreferences.cs").is_file(), "VII-B1 pure slot/preference model")
     require((root / "docs/tests/VanitySlotPolicyTests.csproj").is_file() and (root / "docs/tests/VanitySlotPolicyTests.cs").is_file(), "Actual C# policy test project")
@@ -100,10 +102,9 @@ def check(root, allow_unbootstrapped=False, final=False):
     eligibility = (root / "Common/Functional/NativeAccessoryEligibility.cs").read_text(encoding="utf-8")
     require("baselineComplete" in functional and "AntisocialCoverage" in functional and
             "OrderBy(c => c.Key.Kind).ThenBy(c => c.Order)" in functional and
-            "ItemLoader.CanAccessoryBeEquippedWith(player, existing, candidate)" in eligibility and
-            "ItemLoader.CanEquipAccessory(player, candidate.Item.Item, candidate.Key.NativeRow, false)" in eligibility and
-            (root / "docs/tests/FunctionalAccessoryPolicyTests.csproj").is_file(),
-            "VII-C1 functional accessory policy and explicit wearer queries")
+            "CanAccessoryBeEquippedWith" not in eligibility and "CanEquipAccessory" not in eligibility and
+            "Same(" not in functional,
+            "VII-C1 native-style accessory stacking and provider ownership policy")
     execute = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
     grant_hooks = (root / "Common/Functional/NativeAccessoryGrantHooks.cs").read_text(encoding="utf-8")
     dispatch = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
@@ -124,8 +125,9 @@ def check(root, allow_unbootstrapped=False, final=False):
             (root / "docs/tests/AccessoryOccupancyTests.csproj").is_file() and
             (root / "docs/native_functional_anchors_tests.cs.txt").is_file(),
             "VII-C3 native update dispatch and server effect policy")
-    require(all(name in server for name in ("NativeAccessoryLimit", "ModAccessoryLimit", "UnlimitedModAccessorySlots",
-            "AllowVanityWings", "AllowVanityShoes", "pending.Options.LimitsValid")) and
+    require(all(name in server for name in ("NativeAccessoryLimit", "UnlimitedNativeAccessorySlots",
+            "ModAccessoryLimit", "UnlimitedModAccessorySlots", "AllowVanityWings", "AllowVanityShoes",
+            "pending.Options.LimitsValid")) and
             all(name in functional for name in ("LimitsValid", "HasBudget", "acceptedNative++", "acceptedMod++",
                 "CategoryDisabled", "LimitReached", "SampleWing")) and
             "ContentSamples.ItemsByType.TryGetValue" in eligibility and
@@ -133,8 +135,9 @@ def check(root, allow_unbootstrapped=False, final=False):
             "VII-C4 effective slot limits, category policy and accepted config boundary")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
-        require(all(key in data for key in ("EffectiveSlots:", "NativeAccessoryLimit:", "ModAccessoryLimit:",
-                "UnlimitedModAccessorySlots:", "AllowVanityWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
+        require(all(key in data for key in ("EffectiveSlots:", "ServerAuthority:", "UnlimitedNativeAccessorySlots:",
+                "NativeAccessoryLimit:", "ModAccessoryLimit:", "UnlimitedModAccessorySlots:",
+                "AllowVanityWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
             "VII-C4 bilingual effective-slot settings " + lang)
     require(all((root / f"Common/Functional/{name}.cs").is_file() for name in
             ("FunctionalArmorPolicy", "ArmorPieceExecution", "NativeArmorPieceHooks", "FunctionalArmorRuntime")) and
@@ -167,7 +170,10 @@ def check(root, allow_unbootstrapped=False, final=False):
             "CurrentLoadoutIndex != sample.Loadout" in set_runtime and
             "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
             "ModCallbacksHint" in set_tooltip and "source.DisplayName" in set_tooltip and
-            "ModifyTooltips" in set_tooltip and "ShouldShowSourceMod" in tooltip_policy and
+            "ModifyTooltips" in set_tooltip and "On_ItemSlot.MouseHover_ItemArray_int_int" in set_tooltip and
+            "ReferenceEquals(item, hoveredVanityItem)" in set_tooltip and
+            "Main.HoverItem.social = false" in set_tooltip and "item.wornArmor" not in set_tooltip and
+            "ShouldShowSourceMod" in tooltip_policy and
             "EnableArmorSetBonuses" in server and
             "player.UpdateArmorSets(player.whoAmI)" in set_runtime and "finally" in set_runtime and
             "armor[10] = ordinary[0]" in set_runtime and "armor[10] = vanity[0]" in set_runtime and
@@ -199,3 +205,5 @@ if __name__ == "__main__":
     p.add_argument("--final", action="store_true")
     a = p.parse_args()
     sys.exit(0 if check(ROOT, a.allow_unbootstrapped, a.final) else 1)
+
+require((root / "docs/development_standard_addendum_2026_12_09.md").is_file(), "EVS staged DS addendum")

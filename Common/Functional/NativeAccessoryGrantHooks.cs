@@ -8,7 +8,6 @@ using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using Terraria;
 using Terraria.ModLoader;
-using Terraria.UI;
 using static EquipmentVanitySwitch.Common.Vanity.NativeVanityIL;
 
 namespace EquipmentVanitySwitch.Common.Functional;
@@ -22,7 +21,6 @@ internal static class NativeAccessoryGrantHooks
     private const BindingFlags Methods = BindingFlags.Public | BindingFlags.NonPublic |
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
     private static readonly List<ILHook> hooks = new();
-    private static Func<int, bool> equipLocked;
     private static readonly Dictionary<MethodInfo, MethodBase[]> expectedHooks = new();
     private static ulong checkedTick;
     private static bool checkedOnce;
@@ -44,7 +42,6 @@ internal static class NativeAccessoryGrantHooks
             var update = typeof(Player).GetMethods(Methods).Single(m => m.Name == "UpdateEquips" &&
                 m.MetadataToken == 0x06000a11 && !m.IsStatic && m.ReturnType == typeof(void) &&
                 m.GetMethodBody() != null);
-            var locked = Method(typeof(ItemSlot), "isEquipLocked", 0, typeof(bool), true, typeof(int));
             OriginalCall(info, 0x000e, "Terraria.ModLoader.ItemLoader", "UpdateInfoAccessory");
             OriginalCall(equip, 0x2183, "Terraria.ModLoader.ItemLoader", "UpdateEquip");
             OriginalCall(functional, 0x2056, "Terraria.ModLoader.ItemLoader", "UpdateAccessory");
@@ -53,7 +50,7 @@ internal static class NativeAccessoryGrantHooks
             // An unreviewed direct detour could replay the native call or
             // inject effects outside our scoped guards. Ordinary loader
             // ModItem/GlobalItem/ModPrefix callbacks are not rejected.
-            var targets = new[] { info, equip, functional, prefix, locked, update };
+            var targets = new[] { info, equip, functional, prefix, update };
             foreach (var method in targets)
             {
                 RequireUnmodifiedGrantTarget(method);
@@ -62,7 +59,6 @@ internal static class NativeAccessoryGrantHooks
                         " owner=" + entry.DeclaringType?.FullName + "." + entry.Name +
                         " mvid=" + entry.Module.ModuleVersionId);
             }
-            equipLocked = (Func<int, bool>)locked.CreateDelegate(typeof(Func<int, bool>));
             hooks.Add(new ILHook(info, EditInfo));
             hooks.Add(new ILHook(equip, EditEquip));
             hooks.Add(new ILHook(functional, EditFunctional));
@@ -86,13 +82,10 @@ internal static class NativeAccessoryGrantHooks
         }
     }
 
-    internal static bool IsEquipLocked(int type) => !Ready || equipLocked == null || equipLocked(type);
-
     internal static void Uninstall(Mod mod)
     {
         Ready = false;
         NativeArmorPieceHooks.Reset();
-        equipLocked = null;
         expectedHooks.Clear();
         checkedOnce = false;
         for (int i = hooks.Count - 1; i >= 0; i--)

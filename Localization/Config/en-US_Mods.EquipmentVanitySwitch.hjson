@@ -56,6 +56,7 @@ Configs: {
 		DisplayName: Server Settings
 
 		Headers: {
+			ServerAuthority: "[i:509] Server authority"
 			General: "[i:509] General"
 			ArmorEffects: Armor effects
 			AccessoryEffects: Accessory effects
@@ -65,8 +66,8 @@ Configs: {
 		}
 
 		RestrictServerConfigChanges: {
-			Label: Restrict server config changes to host
-			Tooltip: Default on. Off allows guests to request ordinary server config changes. Only the host or offline server operator can change this restriction.
+			Label: Prevent clients from modifying server-side settings
+			Tooltip: Default on. Prevents clients from modifying server-side settings; only the host can change them. When off, connected clients may request ordinary server-setting changes through native server validation. Only the host or offline server operator can change this protection.
 		}
 
 		EnableFunctionalVanity: {
@@ -106,7 +107,7 @@ Configs: {
 
 		EnableAccessoryEffects: {
 			Label: Enable accessory effects
-			Tooltip: Default off. Requires functional vanity. Grants eligible native accessory stats and effects without duplicating existing functional equipment.
+			Tooltip: Default off. Requires functional vanity. Grants each eligible vanity accessory's native stats and effects independently; duplicate accessories and multiple wings may stack, subject to explicit exclusions and category permissions.
 		}
 
 		EnableAccessoryPrefixes: {
@@ -121,12 +122,17 @@ Configs: {
 
 		EnableModSlotEffects: {
 			Label: Enable Mod accessory slot effects
-			Tooltip: Default off. Supported Mod vanity slots may receive enabled accessory or prefix effects regardless of item origin. Does not duplicate existing foreign grants.
+			Tooltip: Default off. Supported Mod vanity slots may receive enabled accessory or prefix effects regardless of item origin. EVS does not re-grant slots already owned by another accessory mod.
+		}
+
+		UnlimitedNativeAccessorySlots: {
+			Label: Unlimited native vanity accessory effects
+			Tooltip: Default on. When enabled, every eligible native vanity accessory can receive EVS extra effects or prefixes. When disabled, use the finite limit below. Keeps the saved finite value and does not add or remove slots.
 		}
 
 		NativeAccessoryLimit: {
-			Label: Native vanity accessory limit
-			Tooltip: Default 7; range 0–7. Limits the number of eligible native vanity accessories receiving extra EVS effects or prefixes. Empty, rejected and externally owned slots do not count. Does not add or remove slots.
+			Label: Native vanity accessory effect limit
+			Tooltip: Default 7; range 0–7. Used only when unlimited is off. Caps the number of eligible native vanity accessories receiving EVS extra effects or prefixes. Empty, locked, difficulty-ineligible, excluded and Antisocial-owned rows do not count. Does not add or remove slots.
 		}
 
 		UnlimitedModAccessorySlots: {
@@ -171,7 +177,7 @@ Welcome: {
 	Settings: Adjust options in Mod Configuration
 }
 
-Authority.HostOnly: Only the host may make this server configuration change.
+Authority.HostOnly: Only the host can modify server-side settings.
 Authority.InvalidSlotLimits: Invalid effective accessory limits. Native: 0–7; Mod: 0–250.
 
 VanityVisibility: {
