@@ -118,7 +118,9 @@ internal sealed class FunctionalAccessoryTooltipGlobalItem : GlobalItem
             Mod source = original.ModItem?.Mod;
             if (client?.ShowSourceMod == true)
                 SourceModTooltip.AppendLines(Mod, tooltips, "AccessorySourceMod",
-                    SourceModTooltip.Format(Mod, source));
+                    SourceModTooltip.Format(Mod, source,
+                        Language.GetTextValue("Mods.EquipmentVanitySwitch.AccessoryTooltip.SourceMod"),
+                        Language.GetTextValue("Mods.EquipmentVanitySwitch.AccessoryTooltip.VanillaSource")));
         }
         catch (Exception) { ClearHover(); } // Presentation failure must preserve the native tooltip.
     }

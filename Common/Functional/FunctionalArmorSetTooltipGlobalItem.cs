@@ -98,7 +98,7 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
             Mod source = armor.Item.ModItem?.Mod;
             string identity = source?.Name ?? "Terraria";
             if (!seen.Add(identity)) return;
-            string footer = SourceModTooltip.Format(Mod, source);
+            string footer = SourceModTooltip.Format(Mod, source, L("SourceMod"), L("VanillaSource"));
             if (!string.IsNullOrEmpty(footer)) names.Add(footer);
         }
     }

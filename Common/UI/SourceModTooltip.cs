@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI.Chat;
 
@@ -14,9 +13,6 @@ namespace EquipmentVanitySwitch.Common.UI;
 internal static class SourceModTooltip
 {
     private static readonly Regex ColorTag = new(@"\[c/[0-9a-fA-F]{6,8}:([^\[\]\r\n]+)\]", RegexOptions.Compiled);
-
-    private static string L(string key) =>
-        Language.GetTextValue("Mods.EquipmentVanitySwitch.SetTooltip." + key);
 
     private static string Plain(string text) => ChatManager.Regexes.Format.Replace(text ?? "", match =>
     {
@@ -37,12 +33,12 @@ internal static class SourceModTooltip
         return string.IsNullOrWhiteSpace(title) ? fallback : title;
     }
 
-    internal static string Format(Mod owner, Mod source)
+    internal static string Format(Mod owner, Mod source, string label, string vanillaSource)
     {
         if (source != null && string.Equals(source.Name, owner.Name, StringComparison.Ordinal))
             return "";
-        string title = source == null ? L("VanillaSource") : SafeCaption(source.DisplayName, source.Name);
-        string heading = "[c/E3C989:" + L("SourceMod") + "]";
+        string title = source == null ? vanillaSource : SafeCaption(source.DisplayName, source.Name);
+        string heading = "[c/E3C989:" + label + "]";
         foreach (Match boundary in Regex.Matches(title, @"(?<=\]) +(?=\[c/[0-9a-fA-F]{6}:[\u3400-\u9FFF])"))
         {
             string first = title[..boundary.Index];

@@ -151,7 +151,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             server.index("public bool UnlimitedModAccessorySlots") < server.index('[Header("AccessoryCategories")]') <
             server.index("public bool AllowVanityWings"), "Native/Mod accessory domain and category section order")
     source_footer = (root / "Common/UI/SourceModTooltip.cs").read_text(encoding="utf-8")
-    require(all(token in source_footer for token in ("SafeCaption", "source.DisplayName", "VanillaSource",
+    require(all(token in source_footer for token in ("SafeCaption", "source.DisplayName", "vanillaSource",
             "ChatManager.Regexes.Format", "HudTooltipText.Wrap", "StringComparison.Ordinal", "E3C989")),
             "Series owner footer and native item attribution")
     status = (root / "Common/Functional/AccessoryTooltipPolicy.cs").read_text(encoding="utf-8")
@@ -160,7 +160,8 @@ def check(root, allow_unbootstrapped=False, final=False):
             "VanitySlotKey", "ReferenceEquals", "currentTick - tick > 6")) and
             "tooltip.Publish" in runtime and "tooltip.Clear()" in runtime and
             "Math.Abs(slotContext)" in hover and "ReferenceEquals(inventory[index], original)" in hover and
-            "client?.ShowSourceMod == true" in hover and "SourceModTooltip.Format(Mod, source)" in hover and
+            "client?.ShowSourceMod == true" in hover and "SourceModTooltip.Format(Mod, source," in hover and
+            "AccessoryTooltip.SourceMod" in hover and "AccessoryTooltip.VanillaSource" in hover and
             'tooltips.Insert(0, new TooltipLine(Mod, "AccessorySlotState"' in hover and
             "GrantPrefixBenefits(" not in hover and "GrantArmorBenefits(" not in hover and
             "ApplyEquipFunctional(" not in hover and
@@ -220,7 +221,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "Main.GameUpdateCount - sample.Tick > 6" in set_runtime and
             "CurrentLoadoutIndex != sample.Loadout" in set_runtime and
             "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
-            "ModCallbacksHint" in set_tooltip and "SourceModTooltip.Format(Mod, source)" in set_tooltip and
+            "ModCallbacksHint" in set_tooltip and 'SourceModTooltip.Format(Mod, source, L("SourceMod"), L("VanillaSource"))' in set_tooltip and
             "ModifyTooltips" in set_tooltip and "On_ItemSlot.MouseHover_ItemArray_int_int" in set_tooltip and
             "ReferenceEquals(item, hoveredVanityItem)" in set_tooltip and
             "Main.HoverItem.social = false" in set_tooltip and "item.wornArmor" not in set_tooltip and
@@ -240,6 +241,11 @@ def check(root, allow_unbootstrapped=False, final=False):
         require(('SourceMod: "Source Mod:"' if lang == "en-US" else "SourceMod: 所属模组：") in data and
                 ("VanillaSource: Terraria" if lang == "en-US" else "VanillaSource: 泰拉瑞亚") in data,
                 "Series source label and native owner " + lang)
+        for section in ("AccessoryTooltip", "SetTooltip"):
+            body = data.split("\n" + section + ": {", 1)[1].split("\n}", 1)[0]
+            require(('SourceMod: "Source Mod:"' if lang == "en-US" else "SourceMod: 所属模组：") in body and
+                    ("VanillaSource: Terraria" if lang == "en-US" else "VanillaSource: 泰拉瑞亚") in body,
+                    section + " independent source localization " + lang)
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)
         require(all(key in data for key in ("ShowSourceMod:", "SetTooltip:", "VanitySetBonus:",
             "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:")),

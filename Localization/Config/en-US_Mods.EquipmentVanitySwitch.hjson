@@ -13,27 +13,54 @@ Configs: {
 
 		ShowWelcomeMessage: {
 			Label: Show welcome message
-			Tooltip: Default on. Show a short entry guide shortly after entering a world, independently of Debug Mode.
+			Tooltip:
+				'''
+				Default on.
+				Show a short local entry guide after entering a world.
+				Independent of Debug Mode.
+				'''
 		}
 
 		EnableVanityVisibility: {
 			Label: Enable vanity visibility controls
-			Tooltip: Default on. Off restores native appearance and retains your saved visibility preferences. Controls require supported native hooks.
+			Tooltip:
+				'''
+				Default on. Master switch for vanity visibility controls.
+				Off restores native appearance and retains saved preferences.
+				Requires supported native hooks.
+				'''
 		}
 
 		ControlArmorVanity: {
 			Label: Control armor vanity visibility
-			Tooltip: Default on. Show independent visibility buttons for head, body and leg vanity slots when supported. Off restores native armor vanity appearance without erasing preferences.
+			Tooltip:
+				'''
+				Default on. Requires vanity visibility controls.
+				Show separate head, body and leg visibility buttons
+				on supported vanity slots.
+				Off restores native appearance and retains preferences.
+				'''
 		}
 
 		ControlAccessoryVanity: {
 			Label: Control accessory vanity visibility
-			Tooltip: Default on. Control the seven native accessory vanity rows when eligible; disabled or locked rows retain native behavior.
+			Tooltip:
+				'''
+				Default on. Requires vanity visibility controls.
+				Control the seven native accessory vanity rows.
+				Locked or disabled rows retain native behavior.
+				'''
 		}
 
 		ControlModSlotVanity: {
 			Label: Control Mod accessory vanity visibility
-			Tooltip: Default on. Control supported native-drawn Mod vanity slots. Unsupported custom paths retain native appearance. Off retains saved preferences.
+			Tooltip:
+				'''
+				Default on. Requires vanity visibility controls.
+				Control supported native-drawn Mod vanity slots.
+				Unsupported custom paths retain native appearance.
+				Off retains saved preferences.
+				'''
 		}
 
 		ShowSourceMod: {
@@ -41,19 +68,32 @@ Configs: {
 			Tooltip:
 				'''
 				Default on.
-				Show the source Mod at the bottom of equipped accessory and vanity set tooltips.
-				Native items show Terraria; status, descriptions and callback hints are unchanged.
+				Show source attribution at the bottom of equipped
+				accessory and vanity set tooltips.
+				Native items show Terraria.
+				Does not hide status, descriptions or callback hints.
 				'''
 		}
 
 		ShowStatusBuff: {
 			Label: Show Status Buff
-			Tooltip: Default on. Uses one real Buff slot; waits when full. Right-click to toggle equipment statistics. No gameplay effect.
+			Tooltip:
+				'''
+				Default on. Show the local equipment statistics shortcut.
+				Uses one native Buff slot; waits for a free slot when full.
+				Right-click to open or close the statistics window.
+				No gameplay effect.
+				'''
 		}
 
 		DebugMode: {
 			Label: Debug Mode
-			Tooltip: Default off. Local only; bounded, deduplicated change summaries in chat and client.log. Does not control the statistics window or explicit print.
+			Tooltip:
+				'''
+				Default off. Local only.
+				Report bounded, deduplicated changes in chat and client.log.
+				Statistics and explicit print work independently.
+				'''
 		}
 	}
 
@@ -82,39 +122,79 @@ Configs: {
 			Tooltip:
 				'''
 				Default off.
-				Master switch for all extra EVS vanity equipment effects and prefixes.
-				Off retains other settings and leaves ordinary equipment and other mods unchanged.
+				Master switch for extra EVS vanity effects and prefixes.
+				Off retains other settings and leaves ordinary
+				equipment and other mods unchanged.
 				'''
 		}
 
 		EnableArmorBaseStats: {
 			Label: Enable vanity armor base stats
-			Tooltip: Default off. Requires functional vanity and an eligible part. Adds only the native direct defense and life regeneration region, independently of special effects.
+			Tooltip:
+				'''
+				Default off. Requires functional vanity and an eligible part.
+				Adds only native direct defense and life regeneration.
+				Independent of the special-effects switch.
+				'''
 		}
 
 		EnableArmorSpecialEffects: {
 			Label: Enable vanity armor special effects
-			Tooltip: Default off. Requires functional vanity. Enables the remaining native per-piece effects; Mod equipment callbacks additionally require Mod equipment effects. Does not grant a set bonus.
+			Tooltip:
+				'''
+				Default off. Requires functional vanity.
+				Enables the remaining native per-piece effects.
+				Mod callbacks also require extra Mod equipment callbacks.
+				Does not grant a set bonus.
+				'''
 		}
 
 		EnableArmorSetBonuses: {
 			Label: Enable vanity armor set bonuses
-			Tooltip: Default off. Requires functional vanity. After the ordinary armor-set pass, EVS swaps the vanity armor triple into the functional rows and runs the native armor-set method again. Independent of per-piece base/special grants and head/body/legs piece permissions. Native predicates decide which partial or complete sets qualify; EVS does not deduplicate identical sets or shared rewards. Explicit armor exclusions and Antisocial SocialArmor ownership are respected. Mod callbacks require Mod equipment effects.
+			Tooltip:
+				'''
+				Default off. Requires functional vanity.
+				After the ordinary set pass, run the native set calculation
+				again with the vanity armor in the functional rows.
+				Independent of base/special effects and part permissions.
+				Native predicates decide whether partial or complete sets qualify.
+				EVS does not deduplicate identical sets or shared rewards.
+				Armor exclusions and Antisocial SocialArmor ownership apply.
+				Mod set callbacks require extra Mod equipment callbacks.
+				'''
 		}
 
 		AllowVanityHead: {
 			Label: Allow head armor effects
-			Tooltip: Default on. Off prevents EVS extra piece grants for the head vanity slot. It does not disable the independent native set-bonus pass controlled by EnableArmorSetBonuses. Appearance and ordinary gear are unchanged.
+			Tooltip:
+				'''
+				Default on.
+				Off prevents extra EVS piece effects for the head vanity slot.
+				The independent vanity set-bonus pass is unaffected.
+				Appearance and ordinary equipment are unchanged.
+				'''
 		}
 
 		AllowVanityBody: {
 			Label: Allow body armor effects
-			Tooltip: Default on. Off prevents EVS extra piece grants for the body vanity slot. It does not disable the independent native set-bonus pass controlled by EnableArmorSetBonuses. Appearance and ordinary gear are unchanged.
+			Tooltip:
+				'''
+				Default on.
+				Off prevents extra EVS piece effects for the body vanity slot.
+				The independent vanity set-bonus pass is unaffected.
+				Appearance and ordinary equipment are unchanged.
+				'''
 		}
 
 		AllowVanityLegs: {
 			Label: Allow leg armor effects
-			Tooltip: Default on. Off prevents EVS extra piece grants for the leg vanity slot. It does not disable the independent native set-bonus pass controlled by EnableArmorSetBonuses. Appearance and ordinary gear are unchanged.
+			Tooltip:
+				'''
+				Default on.
+				Off prevents extra EVS piece effects for the legs vanity slot.
+				The independent vanity set-bonus pass is unaffected.
+				Appearance and ordinary equipment are unchanged.
+				'''
 		}
 
 		EnableAccessoryEffects: {
@@ -123,7 +203,8 @@ Configs: {
 				'''
 				Default off; requires functional vanity.
 				Shared by native and enabled Mod vanity accessory slots.
-				Each eligible accessory executes native effects independently; duplicates may stack.
+				Each eligible accessory executes native effects separately;
+				duplicate accessories may stack.
 				Wings and shoes also require their category permissions.
 				'''
 		}
@@ -134,7 +215,7 @@ Configs: {
 				'''
 				Default off; requires functional vanity.
 				Shared by native and enabled Mod vanity accessory slots.
-				Independent of accessory effects; retains native and Mod prefix paths.
+				Independent of accessory effects; retains native and Mod prefixes.
 				'''
 		}
 
@@ -143,8 +224,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default off.
-				Requires the corresponding accessory, armor special or set effect option.
-				Allows extra ModItem and GlobalItem callbacks, including on native items.
+				Requires the corresponding accessory, armor special
+				or set effect option.
+				Allows extra ModItem and GlobalItem equipment callbacks,
+				including callbacks on native items.
 				Does not gate ordinary equipment, vanity callbacks or prefixes.
 				'''
 		}
@@ -154,9 +237,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default on.
-				No cap on eligible native vanity rows receiving enabled effects or prefixes.
+				No cap on eligible native vanity rows receiving
+				enabled effects or prefixes.
 				Off uses the limit below and retains its saved value.
-				Does not change allocated slots or control Mod slots.
+				Does not change actual slots or control Mod slots.
 				'''
 		}
 
@@ -165,10 +249,13 @@ Configs: {
 			Tooltip:
 				'''
 				Default 7; range 0–7, step 1.
-				Used only when native unlimited is off; zero disables extra grants in this domain.
-				Counts eligible native vanity rows with applicable grant phases.
-				Empty, locked, excluded or externally owned rows without applicable phases do not count.
-				Expert-only items outside Expert can still receive the functional pass, but not prefix/armor-benefit phases.
+				Used only when native unlimited is off.
+				Zero disables extra grants in this domain.
+				Counts eligible native vanity rows with applicable phases.
+				Empty, locked, excluded or externally owned rows
+				with no applicable phases do not count.
+				Expert-only items outside Expert can receive the functional
+				pass, but not prefix/armor-benefit phases.
 				'''
 		}
 
@@ -177,9 +264,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default off; requires functional vanity.
-				Allows supported Mod vanity slots to receive enabled accessory effects or prefixes.
-				Independent of item origin; does not bypass the effect switches above.
-				Slots already owned by another accessory mod are not granted again.
+				Allows supported Mod vanity slots to receive enabled
+				accessory effects or prefixes, regardless of item origin.
+				Does not bypass the effect switches above.
+				Slots already owned by another accessory mod are not re-granted.
 				'''
 		}
 
@@ -188,9 +276,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default on; requires Mod vanity accessory slot permission.
-				No cap on eligible Mod vanity rows receiving enabled effects or prefixes.
+				No cap on eligible Mod vanity rows receiving
+				enabled effects or prefixes.
 				Off uses the limit below and retains its saved value.
-				Does not change allocated slots or control native slots.
+				Does not change actual slots or control native slots.
 				'''
 		}
 
@@ -199,9 +288,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default 250; range 0–250, step 1.
-				Used only when Mod unlimited is off and Mod vanity accessory slots are allowed.
+				Used only when Mod unlimited is off and
+				Mod vanity accessory slots are allowed.
 				Counts eligible rows receiving extra EVS effects or prefixes.
-				Does not change allocated slots; zero disables extra grants in this domain.
+				Does not change actual slots; zero disables extra grants.
 				'''
 		}
 
@@ -210,9 +300,11 @@ Configs: {
 			Tooltip:
 				'''
 				Default off.
-				Allows wings identified by native item metadata in native and supported Mod vanity slots to receive enabled extra effects or prefixes.
-				Still subject to multiple-wing, slot and other restrictions.
-				Ordinary equipment and foreign grants are unchanged.
+				Allows wings identified by native item metadata
+				in native and supported Mod vanity slots
+				to receive enabled extra effects or prefixes.
+				Multiple-wing, slot and other restrictions still apply.
+				Ordinary equipment and foreign effects are unchanged.
 				'''
 		}
 
@@ -221,9 +313,12 @@ Configs: {
 			Tooltip:
 				'''
 				Default off; requires vanity wing permission.
-				Off suppresses extra vanity-wing effects after an ordinary or foreign wing effect has already been observed.
-				Without another wing effect, an eligible vanity wing can still receive EVS effects.
-				On permits additional wing effects without changing slot admission, placement or native wing calculations.
+				Off suppresses extra vanity-wing effects if an ordinary
+				or foreign wing effect has already been observed.
+				Without another wing effect, an eligible vanity wing can
+				still receive EVS effects.
+				On permits additional wing effects without changing
+				slot admission, placement or native wing calculations.
 				'''
 		}
 
@@ -232,20 +327,33 @@ Configs: {
 			Tooltip:
 				'''
 				Default off.
-				Allows shoes identified by native item metadata in native and supported Mod vanity slots to receive enabled extra effects or prefixes.
+				Allows shoes identified by native item metadata
+				in native and supported Mod vanity slots
+				to receive enabled extra effects or prefixes.
 				Items without shoe metadata may not be recognized.
-				Ordinary equipment and foreign grants are unchanged.
+				Ordinary equipment and foreign effects are unchanged.
 				'''
 		}
 
 		ExcludedAccessories: {
 			Label: Excluded accessories
-			Tooltip: Default empty. Listed accessories receive no extra EVS effects or prefixes; ordinary functional equipment and appearance remain unchanged.
+			Tooltip:
+				'''
+				Default empty.
+				Listed accessories receive no extra EVS effects or prefixes.
+				Ordinary equipment effects and appearance are unchanged.
+				'''
 		}
 
 		ExcludedArmor: {
 			Label: Excluded armor
-			Tooltip: Default empty. Listed armor receives no extra EVS piece effects and cannot qualify for an extra set. Ordinary gear and appearance remain unchanged.
+			Tooltip:
+				'''
+				Default empty.
+				Listed armor receives no extra EVS piece effects
+				and cannot qualify for an extra set.
+				Ordinary equipment and appearance are unchanged.
+				'''
 		}
 	}
 }
@@ -360,6 +468,8 @@ Statistics: {
 }
 
 AccessoryTooltip: {
+	SourceMod: "Source Mod:"
+	VanillaSource: Terraria
 	Effective: Accessory slot effective
 	Disabled: Accessory slot disabled
 	NotEffective: Accessory slot not effective
