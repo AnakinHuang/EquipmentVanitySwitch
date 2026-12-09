@@ -225,6 +225,16 @@ internal static class FunctionalAccessoryRuntime
                 int prefixCalls = plan.Count(row => (row.Grants & AccessoryGrant.Prefix) != 0);
                 int equipCalls = plan.Count(row => (row.Grants & AccessoryGrant.Effects) != 0);
                 int functionalCalls = plan.Count(row => (row.Grants & AccessoryGrant.Functional) != 0);
+                string nativePrefixAudit = string.Join(";", plan
+                    .Where(row => row.Candidate.Key.Kind == VanitySlotKind.Native && row.Candidate.Item.Present)
+                    .Select(row =>
+                    {
+                        Item item = row.Candidate.Item.Item;
+                        return "slot=" + row.Candidate.Key.NativeRow + ",type=" + item.type +
+                            ",prefix=" + item.prefix + ",accessory=" + row.Candidate.Accessory +
+                            ",grant=" + ((row.Grants & AccessoryGrant.Prefix) != 0);
+                    }));
+                Notice("native-prefix-audit " + (string.IsNullOrEmpty(nativePrefixAudit) ? "none" : nativePrefixAudit));
                 Notice("dispatch-completed " + domain + " grants=" + captureOptions.Grants +
                     " candidates-native=" + plan.Count(row => row.Candidate.Key.Kind == VanitySlotKind.Native) +
                     " accepted-native=" + acceptedNative + " accepted-mod=" + acceptedMod +

@@ -104,6 +104,8 @@ def check(root, allow_unbootstrapped=False, final=False):
             "OrderBy(c => c.Key.Kind).ThenBy(c => c.Order)" in functional and
             "CanAccessoryBeEquippedWith" not in eligibility and "CanEquipAccessory" not in eligibility and
             "if (!c.Accessory) requestedGrants &= ~AccessoryGrant.Prefix;" in functional and
+            "AccessoryGrant.Functional" in functional and
+            "c.Key.Kind == VanitySlotKind.Native && !c.DifficultyAllowed" in functional and
             "Same(" not in functional,
             "VII-C1 native-style accessory stacking and provider ownership policy")
     execute = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
@@ -111,7 +113,9 @@ def check(root, allow_unbootstrapped=False, final=False):
     dispatch = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
     require("AccessoryExecutionResult.Reentrant" in execute and "finally { ClearScope(); }" in execute and
             all(name in grant_hooks for name in ("UpdateInfoAccessory", "UpdateEquip", "UpdateAccessory", "Functional owner-only visual/music tail")) and
-            all(name in dispatch for name in ("GrantPrefixBenefits(item)", "GrantArmorBenefits(item)", "ApplyEquipFunctional(item, hide[item])")) and
+            all(name in dispatch for name in ("GrantPrefixBenefits(item)", "GrantArmorBenefits(item)",
+                "ApplyEquipFunctional(candidate.Item.Item, hide[candidate.Key])")) and
+            "AccessoryGrant.Functional" in execute and
             "ApplyEquipVanity(" not in dispatch and "RequireUnmodifiedGrantTarget(method)" in grant_hooks and
             (root / "docs/tests/AccessoryExecutionTests.csproj").is_file(),
             "VII-C2 native grant boundaries and scoped execution")
@@ -123,6 +127,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "ModdedIsSpecificItemSlotUnlockedAndUsable(type, player, true)" in runtime and
             "FunctionalProviderCoverage.TryRead" in runtime and "CheckCurrentHooks()" in runtime and
             "AccessoryOccupancy<Item>" in runtime and "native-functional-occupancy-missing" in runtime and
+            "native-prefix-audit" in runtime and "item.prefix" in runtime and
             (root / "docs/tests/AccessoryOccupancyTests.csproj").is_file() and
             (root / "docs/native_functional_anchors_tests.cs.txt").is_file(),
             "VII-C3 native update dispatch and server effect policy")
@@ -132,6 +137,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             all(name in functional for name in ("LimitsValid", "HasBudget", "acceptedNative++", "acceptedMod++",
                 "CategoryDisabled", "LimitReached", "SampleWing")) and
             "ContentSamples.ItemsByType.TryGetValue" in eligibility and
+            "(!item.expertOnly || Main.expertMode)" in eligibility and "masterOnly" not in eligibility and
             "options.HasAvailableDomain" in runtime and "config.Options != captureOptions" in runtime,
             "VII-C4 effective slot limits, category policy and accepted config boundary")
     for lang in ("en-US", "zh-Hans"):

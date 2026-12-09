@@ -95,9 +95,9 @@ internal static class FunctionalAccessoryPolicy
         foreach (var c in candidates.OrderBy(c => c.Key.Kind).ThenBy(c => c.Order))
         {
             AccessoryGrant requestedGrants = options.Grants;
-            // Antisocial grants prefix benefits only to accessory items, but it
-            // still runs GrantArmorBenefits and ApplyEquipFunctional for every
-            // non-air, unlocked, expert-eligible vanity item.
+            // Antisocial grants prefix benefits only to accessory items.
+            // Native expertOnly gates the prefix/armor-benefit pass, not the
+            // later functional pass; Mod vanity slots have no extra gate.
             if (!c.Accessory) requestedGrants &= ~AccessoryGrant.Prefix;
             if (c.Key.Kind == VanitySlotKind.Native && !c.DifficultyAllowed)
                 requestedGrants &= ~(AccessoryGrant.Prefix | AccessoryGrant.Effects);
