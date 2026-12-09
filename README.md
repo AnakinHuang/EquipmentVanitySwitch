@@ -4,9 +4,9 @@ Part of Anakin's QoL Collection · v4.1.1 development candidate.
 
 **Equipment & Vanity Switch extends Terraria's native equipment and vanity systems.** Its goal is to make vanity equipment a genuinely functional second equipment set while preserving the original equipment set and native game behavior.
 
-EVS builds on the established dual-equipment concept demonstrated by [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), independently implementing and expanding it for the broader EVS feature set. EVS independently implements and expands that concept with a broader equipment-management feature set:
+EVS builds on the established dual-equipment concept demonstrated by [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), independently implementing and expanding it with a broader equipment-management feature set:
 
-- **Dual functional armor:** vanity armor can grant piece effects and a second native armor-set evaluation, alongside the ordinary armor set.
+- **Dual functional armor:** vanity armor can grant piece effects and a second native armor-set evaluation, alongside the ordinary armor set, with separate native set-bonus descriptions and Mod callback/source hints.
 - **Functional vanity accessories:** additional native and supported Mod vanity accessory slots can grant configured equipment and prefix effects.
 - **Independent appearance controls:** per-slot armor, accessory and Mod-slot vanity visibility controls.
 - **Effect controls and exclusions:** separate armor base/special/set switches, accessory effect/prefix switches, category permissions and item exclusions.
