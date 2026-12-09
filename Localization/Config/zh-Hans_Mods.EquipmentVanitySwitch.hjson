@@ -13,7 +13,11 @@ Configs: {
 
 		ShowWelcomeMessage: {
 			Label: 显示欢迎语
-			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
+			Tooltip:
+				'''
+				默认开启。进入世界时显示简短操作指南。
+				独立于调试模式。
+				'''
 		}
 
 		EnableVanityVisibility: {
@@ -62,7 +66,7 @@ Configs: {
 			Label: 显示状态 Buff
 			Tooltip:
 				'''
-				默认开启。显示本地装备统计快捷入口。
+				默认开启。显示本地装备统计的状态 Buff 快捷入口。
 				占用一个原生 Buff 栏位；满栏时等待空位。
 				右键打开或关闭统计窗口。
 				不提供额外属性。
@@ -110,7 +114,14 @@ Configs: {
 
 		RestrictServerConfigChanges: {
 			Label: 禁止客户端修改服务端设置
-			Tooltip: 默认开启。启用后，禁止客户端修改服务端设置，仅房主可以修改。关闭后，已连接的玩家可以通过服务器原生验证申请修改普通服务端设置。仅房主或离线服务器管理员可以修改此保护选项。
+			Tooltip:
+				'''
+				默认开启。禁止客户端修改服务端设置，
+				仅房主可以修改。
+				关闭后，已连接的客户端可以通过服务器原生验证，
+				申请修改普通服务端设置。
+				仅房主或离线服务器管理员可以修改此保护选项。
+				'''
 		}
 
 		EnableFunctionalVanity: {
@@ -128,7 +139,7 @@ Configs: {
 			Label: 启用时装盔甲基础属性
 			Tooltip:
 				'''
-				默认关闭。需要功能性时装及对应部位资格。
+				默认关闭。需要功能性时装总开关及对应部位许可。
 				仅赋予原生直接防御和生命回复。
 				独立于特殊效果开关。
 				'''
@@ -138,7 +149,7 @@ Configs: {
 			Label: 启用时装盔甲特殊效果
 			Tooltip:
 				'''
-				默认关闭。需要功能性时装。
+				默认关闭。需要功能性时装总开关。
 				赋予其余原生单件特殊效果。
 				模组回调还需要允许额外模组装备回调。
 				不赋予套装奖励。
@@ -376,8 +387,8 @@ Welcome: {
 	Greeting: 欢迎使用！
 	ArmorVisibility: 左键点击盔甲时装按钮隐藏或显示外观
 	AccessoryVisibility: 左键点击饰品时装按钮隐藏或显示外观
-	Status: 右键状态 Buff 开关装备统计
-	Toggle: 按 {0} 开关装备统计
+	Status: 右键状态 Buff 打开或关闭装备统计窗口
+	Toggle: 按 {0} 打开或关闭装备统计窗口
 	Print: 按 {0} 打印装备统计
 	Settings: 在模组设置中调整选项
 }
@@ -396,7 +407,7 @@ VisualTrace: {
 }
 
 Keybinds: {
-	ToggleEquipmentStatistics.DisplayName: 切换装备统计
+	ToggleEquipmentStatistics.DisplayName: 打开 / 关闭装备统计窗口
 	PrintEquipmentStatistics.DisplayName: 打印装备统计
 }
 
@@ -419,7 +430,7 @@ Statistics: {
 	Reset: 重置
 	DebugEnabled: 调试模式已开启
 	DebugDisabled: 调试模式已关闭
-	ExternalOwner: 外部接管
+	ExternalOwner: 其他模组接管
 	Partial: 部分可用
 	ExecutionMode: 执行模式
 	FullMode: 完整功能模式
@@ -445,13 +456,13 @@ Statistics: {
 	NativeLimit: 原版配置上限
 	ModLimit: 模组配置上限
 	WingsAllowed: 翅膀许可
-	MultipleWings: 允许多个翅膀
+	MultipleWings: 多翅膀许可
 	ShoesAllowed: 鞋靴许可
-	NativeGranted: 已赋予原版饰品
-	ModGranted: 已赋予模组饰品
-	Phases: 已完成饰品赋予阶段
-	WingsGranted: 已赋予翅膀
-	ShoesGranted: 已赋予鞋靴
+	NativeGranted: 原版饰品完成栏位数
+	ModGranted: 模组饰品完成栏位数
+	Phases: 已完成饰品效果阶段
+	WingsGranted: 翅膀效果完成数
+	ShoesGranted: 鞋靴效果完成数
 	Occupied: 已观察原有占用
 	Denied: 非空拒绝候选
 	External: 其他模组接管
@@ -465,10 +476,10 @@ Statistics: {
 	HeadAllowed: 头部许可
 	BodyAllowed: 身体许可
 	LegsAllowed: 腿部许可
-	Pieces: 已赋予盔甲部位
-	HeadGranted: 已赋予头部
-	BodyGranted: 已赋予身体
-	LegsGranted: 已赋予腿部
+	Pieces: 盔甲效果完成部位数
+	HeadGranted: 头部效果已完成
+	BodyGranted: 身体效果已完成
+	LegsGranted: 腿部效果已完成
 	SetRequested: 套装奖励请求
 	Qualified: 额外原生套装计算已完成
 	NativeSet: 额外原生套装计算
@@ -479,7 +490,11 @@ Statistics: {
 	VisibilityTip: "本地类别控制能力，不代表特定按钮或物品实际绘制。"
 	SampleTip: "仅最近完成的本地执行；已关闭、不可用和未观察到含义不同。"
 	LimitTip: "配置上限，并非装备容量或实际赋予数量。完整功能模式取前 N 个原版栏；标准模式及模组上限按合格栏计数。"
-	GrantTip: "请求的原生调用已完成的栏位；不测量模组内部属性变化。"
+	GrantTip:
+		'''
+		请求的原生调用已完成的栏位；
+		不测量模组内部属性变化。
+		'''
 	PhaseTip: "完成的原生赋予阶段数，不是物品数量。"
 	OccupiedTip: "EVS 赋予前观察到的普通装备及其他模组占用。"
 	DeniedTip: "仅已检查的非空候选；跳过或未观察到的栏位域不计入。"
@@ -499,9 +514,9 @@ ArmorTooltip: {
 
 StatusTooltip: {
 	Functional: 功能性时装
-	NativeAccessories: 已赋予原版饰品
-	ModAccessories: 已赋予模组饰品
-	ArmorPieces: 已赋予盔甲部位
+	NativeAccessories: 原版饰品完成栏位数
+	ModAccessories: 模组饰品完成栏位数
+	ArmorPieces: 盔甲效果完成部位数
 	NativeSetPasses: 额外原生套装计算
 	ModSetPasses: 额外模组套装分发
 	On: 开启
@@ -510,7 +525,7 @@ StatusTooltip: {
 	Unavailable: 不可用
 	Suspended: 已暂停
 	Invalid: 上限无效
-	ExternalOwner: 外部接管
+	ExternalOwner: 其他模组接管
 	Partial: 部分可用
 }
 
@@ -536,6 +551,6 @@ SetTooltip: {
 Buffs: {
 	EquipmentStatusBuff: {
 		DisplayName: "[c/F29AAE:装备与时装][c/E3C989:切换器]"
-		Description: 右键打开或关闭装备统计。
+		Description: 右键打开或关闭装备统计窗口。
 	}
 }

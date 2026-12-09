@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "46bb7f1bd42ab31f206ac002cbb6bdc178ba704d"
+DS_PIN = "9b04ee5357c17ba90be7881c15654f7d9a916af5"
 
 
 def authority_key(data, key):

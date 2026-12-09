@@ -13,7 +13,11 @@ Configs: {
 
 		ShowWelcomeMessage: {
 			Label: Show welcome message
-			Tooltip: Default on. Show a short entry guide on entering a world, independently of Debug Mode.
+			Tooltip:
+				'''
+				Default on. Show a short entry guide on entering a world.
+				Independent of debug mode.
+				'''
 		}
 
 		EnableVanityVisibility: {
@@ -62,10 +66,11 @@ Configs: {
 			Label: Show status Buff
 			Tooltip:
 				'''
-				Default on. Show the local equipment statistics shortcut.
+				Default on. Show a status Buff shortcut
+				to local equipment statistics.
 				Uses one native Buff slot; waits for a free slot when full.
 				Right-click to open or close the statistics window.
-				No gameplay effect.
+				Provides no gameplay bonuses.
 				'''
 		}
 
@@ -110,7 +115,15 @@ Configs: {
 
 		RestrictServerConfigChanges: {
 			Label: Prevent clients from modifying server-side settings
-			Tooltip: Default on. Prevents clients from modifying server-side settings; only the host can change them. When off, connected clients may request ordinary server-setting changes through native server validation. Only the host or offline server operator can change this protection.
+			Tooltip:
+				'''
+				Default on. Prevents clients from modifying
+				server-side settings; only the host can change them.
+				When off, connected clients may request ordinary
+				server-side changes through native server validation.
+				Only the host or offline server operator
+				can change this protection.
+				'''
 		}
 
 		EnableFunctionalVanity: {
@@ -128,7 +141,7 @@ Configs: {
 			Label: Enable vanity armor base stats
 			Tooltip:
 				'''
-				Default off. Requires functional vanity and an eligible part.
+				Default off. Requires the functional vanity master switch and an eligible part.
 				Adds only native direct defense and life regeneration.
 				Independent of the special-effects switch.
 				'''
@@ -138,7 +151,7 @@ Configs: {
 			Label: Enable vanity armor special effects
 			Tooltip:
 				'''
-				Default off. Requires functional vanity.
+				Default off. Requires the functional vanity master switch.
 				Enables the remaining native per-piece effects.
 				Mod callbacks also require extra Mod equipment callbacks.
 				Does not grant a set bonus.
@@ -149,7 +162,7 @@ Configs: {
 			Label: Enable vanity armor set bonuses
 			Tooltip:
 				'''
-				Default off. Requires functional vanity.
+				Default off. Requires the functional vanity master switch.
 				After the ordinary set pass, run the native set calculation
 				again with the vanity armor in the functional rows.
 				Independent of base/special effects and part permissions.
@@ -200,7 +213,7 @@ Configs: {
 			Label: Enable vanity accessory effects
 			Tooltip:
 				'''
-				Default off; requires functional vanity.
+				Default off; requires the functional vanity master switch.
 				Shared by native and enabled Mod vanity accessory slots.
 				Each eligible accessory executes native effects separately;
 				duplicate accessories may stack.
@@ -212,7 +225,7 @@ Configs: {
 			Label: Enable vanity accessory prefix benefits
 			Tooltip:
 				'''
-				Default off; requires functional vanity.
+				Default off; requires the functional vanity master switch.
 				Shared by native and enabled Mod vanity accessory slots.
 				Independent of accessory effects;
 				retains native and Mod prefixes.
@@ -236,7 +249,7 @@ Configs: {
 		}
 
 		EnableFullFunctionalityMode: {
-			Label: "[c/FF9696:Enable Full Functionality Mode]"
+			Label: "[c/FF9696:Enable full functionality mode]"
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
@@ -280,7 +293,7 @@ Configs: {
 			Label: Allow Mod vanity accessory slot effects
 			Tooltip:
 				'''
-				Default off; requires functional vanity.
+				Default off; requires the functional vanity master switch.
 				Allows supported Mod vanity slots to receive enabled
 				accessory effects or prefixes, regardless of item origin.
 				Does not bypass the effect switches above.
@@ -380,7 +393,7 @@ Welcome: {
 	Greeting: Welcome!
 	ArmorVisibility: Left-click armor vanity buttons to hide or show appearance
 	AccessoryVisibility: Left-click accessory vanity buttons to hide or show appearance
-	Status: Right-click the Status Buff to toggle equipment statistics
+	Status: Right-click the status Buff to toggle equipment statistics
 	Toggle: Press {0} to toggle equipment statistics
 	Print: Press {0} to print equipment statistics
 	Settings: Adjust options in Mod Configuration
@@ -400,8 +413,8 @@ VisualTrace: {
 }
 
 Keybinds: {
-	ToggleEquipmentStatistics.DisplayName: Toggle Equipment Statistics
-	PrintEquipmentStatistics.DisplayName: Print Equipment Statistics
+	ToggleEquipmentStatistics.DisplayName: Toggle equipment statistics window
+	PrintEquipmentStatistics.DisplayName: Print equipment statistics
 }
 
 Statistics: {
@@ -449,13 +462,13 @@ Statistics: {
 	NativeLimit: Native requested limit
 	ModLimit: Mod requested limit
 	WingsAllowed: Wing permission
-	MultipleWings: Allow multiple wings
+	MultipleWings: Multiple-wing permission
 	ShoesAllowed: Shoe permission
-	NativeGranted: Native accessories granted
-	ModGranted: Mod accessories granted
+	NativeGranted: Native accessory rows completed
+	ModGranted: Mod accessory rows completed
 	Phases: Completed accessory phases
-	WingsGranted: Wings granted
-	ShoesGranted: Shoes granted
+	WingsGranted: Wing grants completed
+	ShoesGranted: Footwear grants completed
 	Occupied: Observed existing occupancy
 	Denied: Nonempty rejected candidates
 	External: Externally owned
@@ -469,10 +482,10 @@ Statistics: {
 	HeadAllowed: Head permission
 	BodyAllowed: Body permission
 	LegsAllowed: Leg permission
-	Pieces: Armor pieces granted
-	HeadGranted: Head piece granted
-	BodyGranted: Body piece granted
-	LegsGranted: Leg piece granted
+	Pieces: Armor pieces completed
+	HeadGranted: Head piece completed
+	BodyGranted: Body piece completed
+	LegsGranted: Leg piece completed
 	SetRequested: Set bonuses requested
 	Qualified: Extra native set calculation completed
 	NativeSet: Extra native set passes
@@ -483,7 +496,11 @@ Statistics: {
 	VisibilityTip: "Local enabled category capability; not a claim that a particular button or item was drawn."
 	SampleTip: "Recent completed local dispatch only; disabled, unavailable and unobserved are distinct."
 	LimitTip: "Configured limit, not capacity or actual grants. Full Functionality uses the first N native rows; Standard and Mod limits count eligible rows."
-	GrantTip: "Rows whose requested native calls completed; opaque Mod stat changes are not measured."
+	GrantTip:
+		'''
+		Rows whose requested native calls completed;
+		opaque Mod stat changes are not measured.
+		'''
 	PhaseTip: "Completed native grant phases, not number of items."
 	OccupiedTip: "Observed ordinary and foreign occupancy before EVS grants."
 	DeniedTip: "Nonempty evaluated candidates only; skipped/unobserved domains are not counted."
@@ -503,9 +520,9 @@ ArmorTooltip: {
 
 StatusTooltip: {
 	Functional: Functional vanity
-	NativeAccessories: Native accessories granted
-	ModAccessories: Mod accessories granted
-	ArmorPieces: Armor pieces granted
+	NativeAccessories: Native accessory rows completed
+	ModAccessories: Mod accessory rows completed
+	ArmorPieces: Armor pieces completed
 	NativeSetPasses: Extra native set passes
 	ModSetPasses: Extra Mod set dispatches
 	On: On
