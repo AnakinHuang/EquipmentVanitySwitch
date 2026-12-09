@@ -194,6 +194,17 @@ def check(root, allow_unbootstrapped=False, final=False):
              "Common/Diagnostics/EquipmentStatisticsUISystem.cs", "Common/Status/EquipmentStatusBuff.cs",
              "Common/Status/EquipmentStatusSystem.cs", "docs/tests/EquipmentObservationTests.csproj",
              "docs/api_public_v1.md")), "VII-E statistics, independent HUD and status candidate")
+    require((root / "docs/development_standard_addendum_2026_12_09.md").is_file(),
+            "EVS staged ServerAuthority and HJSON DS addendum")
+    dispatcher = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
+    execution = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
+    require("Dictionary<VanitySlotKey, bool>" in dispatcher and "hide[candidate.Key]" in dispatcher,
+            "VII-C accessory hide state is keyed by logical slot identity")
+    require("candidate.Item.Same" not in execution and "WingSlot > 0" not in execution and
+            "Action<TPlayer, AccessoryCandidate<TItem>> functional" in execution,
+            "VII-C repeated item references/types and multiple wings remain independently dispatchable")
+    require("(!item.expertOnly || Main.expertMode)" in eligibility and "masterOnly" not in eligibility,
+            "VII-C native item difficulty follows Antisocial 1.7")
     if final:
         require(False, "EVS implementation is incomplete; no final runtime acceptance or assets")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
@@ -207,4 +218,3 @@ if __name__ == "__main__":
     a = p.parse_args()
     sys.exit(0 if check(ROOT, a.allow_unbootstrapped, a.final) else 1)
 
-require((root / "docs/development_standard_addendum_2026_12_09.md").is_file(), "EVS staged DS addendum")
