@@ -204,7 +204,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "EVS staged ServerAuthority and HJSON DS addendum")
     dispatcher = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
     execution = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
-    require("Dictionary<VanitySlotKey, bool>" in dispatcher and "hide[candidate.Key]" in dispatcher,
+    require("Dictionary<VanitySlotKey, bool>" in dispatch and "hide[candidate.Key]" in dispatch,
             "VII-C accessory hide state is keyed by logical slot identity")
     require("candidate.Item.Same" not in execution and "WingSlot > 0" not in execution and
             "Action<TPlayer, AccessoryCandidate<TItem>> functional" in execution and
