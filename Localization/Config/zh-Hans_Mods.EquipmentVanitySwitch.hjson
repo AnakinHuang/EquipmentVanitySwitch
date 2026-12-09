@@ -241,7 +241,6 @@ Statistics: {
 	Occupied: 已观察原有占用
 	Denied: 非空拒绝候选
 	External: 其他模组接管
-	Conflict: 冲突或原生拒绝
 	Budget: 超出额度
 	Category: 类别禁止
 	Excluded: 排除物品
