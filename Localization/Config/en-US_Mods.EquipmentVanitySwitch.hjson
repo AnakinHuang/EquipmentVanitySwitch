@@ -241,7 +241,6 @@ Statistics: {
 	Occupied: Observed existing occupancy
 	Denied: Nonempty rejected candidates
 	External: Externally owned
-	Conflict: Conflict or native veto
 	Budget: Over budget
 	Category: Category denied
 	Excluded: Excluded items
