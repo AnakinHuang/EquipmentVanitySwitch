@@ -18,6 +18,7 @@ import zipfile
 BRANCH = "feature/v4.1.1-antisocial-style-equipment"
 SOURCE_PIN = "6edff97c878b068d35c94a099fdc45ab623a4ae2"
 DOCS_PIN = "e0545e883375598615ef8810f80390e9d489755b"
+RUNNER_PIN = "f285aea3fe7fde5391c762b4f8c2a07db82d9355"
 DS = "1390b9ad751f9dbcae217c4c0083b4a1434335db"
 NAME = "EquipmentVanitySwitch"
 
@@ -329,6 +330,7 @@ class Runner:
             "runner": "VII_F_r4",
             "source_pin": SOURCE_PIN,
             "docs_pin": DOCS_PIN,
+            "runner_parent": RUNNER_PIN,
             "ds": DS,
             "started": now(),
             "status": "STARTED",
@@ -342,8 +344,11 @@ class Runner:
             self.stopped()
             self.safe_git_state()
             self.pin = self.git_text("rev-parse", "HEAD")
-            require(self.git_text("rev-parse", "HEAD^") == DOCS_PIN,
-                    "Unexpected runner commit parent; pull the reviewed r4 branch and do not cherry-pick partial commits")
+            report["pin"] = self.pin
+            require(self.git_text("rev-parse", "HEAD^") == RUNNER_PIN and
+                    self.git_text("rev-parse", "HEAD^^") == DOCS_PIN and
+                    self.git_text("rev-parse", "HEAD^^^") == SOURCE_PIN,
+                    "Unexpected pinned commit chain; pull the reviewed r4 branch and do not cherry-pick partial commits")
             self.git("fetch", "origin", BRANCH)
             require(self.git_text("rev-parse", "FETCH_HEAD") == self.pin,
                     "Local HEAD differs from origin. Run git pull --ff-only origin " + BRANCH)
@@ -359,7 +364,7 @@ class Runner:
             require(not self.status(), "Structural checks changed the worktree")
             require(blob((self.repo / "docs/development_standard.md").read_bytes()) == DS,
                     "Canonical Development Standard blob mismatch")
-            self.snapshot("before_build")
+            report["before_build"] = self.snapshot("before_build")
             for name, expected in PY_TESTS:
                 self.test(report, name, expected,
                           [sys.executable, "docs/" + name],
@@ -418,7 +423,7 @@ class Runner:
             self.safe_git_state()
             prior = json.loads((self.folder / "sync_report.json").read_text(encoding="utf-8"))
             head = self.git_text("rev-parse", "HEAD")
-            require(prior.get("pin") in (None, head) and
+            require(prior.get("pin") == head and
                     prior.get("status") == "SYNC_AND_SCOPED_TESTS_PASS",
                     "No successful scoped test report for this exact HEAD")
             self.target()
