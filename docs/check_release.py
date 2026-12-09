@@ -162,9 +162,12 @@ def check(root, allow_unbootstrapped=False, final=False):
             not (root / "Common/Functional/NativeArmorSetRegions.cs").exists() and
             (root / "docs/tests/ArmorSetPolicyTests.csproj").is_file() and
             (root / "docs/native_armor_set_anchors_tests.cs.txt").is_file() and
-            "ShowSourceMod" in client and "TryGetTooltip" in set_runtime and
+            "public bool ShowSourceMod = true;" in client and "TryGetTooltip" in set_runtime and
+            "Main.GameUpdateCount - sample.Tick > 6" in set_runtime and
+            "CurrentLoadoutIndex != sample.Loadout" in set_runtime and
             "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
-            "ModCallbacksHint" in set_tooltip and "ShouldShowSourceMod" in tooltip_policy and
+            "ModCallbacksHint" in set_tooltip and "source.DisplayName" in set_tooltip and
+            "ModifyTooltips" in set_tooltip and "ShouldShowSourceMod" in tooltip_policy and
             "EnableArmorSetBonuses" in server and
             "player.UpdateArmorSets(player.whoAmI)" in set_runtime and "finally" in set_runtime and
             "armor[10] = ordinary[0]" in set_runtime and "armor[10] = vanity[0]" in set_runtime and
