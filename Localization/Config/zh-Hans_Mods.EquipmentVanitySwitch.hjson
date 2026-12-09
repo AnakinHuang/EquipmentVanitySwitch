@@ -540,7 +540,7 @@ AccessoryTooltip: {
 }
 
 SetTooltip: {
-	VanitySetBonus: "时装套装奖励"
+	VanitySetBonus: 时装套装奖励
 	ModCallbacksAllowed: "模组套装回调：EVS 已允许。"
 	ModCallbacksDisabled: "模组套装回调：EVS 已关闭。"
 	ModCallbacksHint: 在 EVS 服务端设置中启用“允许额外模组装备回调”，以允许 ModItem 与 GlobalItem 套装回调。

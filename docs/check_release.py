@@ -374,7 +374,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "Fingerprint(Current(player))" in diagnostics and "lastChatSummary" not in diagnostics and
             "Print();" in diagnostics and "[EVS][DIAGNOSTICS][OBS]" in diagnostics,
             "Common status semantics, separate set evidence and log-only automatic diagnostics")
-    for lang, warning, label in (("en-US","［Use at your own risk］","Enable Full Functionality Mode"),("zh-Hans","［后果自负］","启用完整功能模式")):
+    for lang, warning, label in (("en-US","［Use at your own risk］","Enable full functionality mode"),("zh-Hans","［后果自负］","启用完整功能模式")):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         risk = data.split("EnableFullFunctionalityMode: {",1)[1].split("\n\t\t}",1)[0]
         require("[c/FF9696:"+label+"]" in risk and risk.split("Tooltip:",1)[1].strip().splitlines()[1].strip() == "[c/FF6E6E:"+warning+"]",
