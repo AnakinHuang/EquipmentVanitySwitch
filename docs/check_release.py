@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "9b04ee5357c17ba90be7881c15654f7d9a916af5"
+DS_PIN = "8eb7a5eec70315ac6f9ec4126f240651ed5c018e"
 
 
 def authority_key(data, key):
@@ -47,7 +47,7 @@ def check(root, allow_unbootstrapped=False, final=False):
         require(blob_sha((root / rel).read_bytes()) == sha, "Shared root " + rel)
     build = dict(line.split(" = ", 1) for line in (root / "build.txt").read_text(encoding="utf-8").splitlines() if " = " in line)
     name = build["displayName"]
-    require(build.get("side") == "Both" and build.get("version") == "0.1.0", "Seed metadata")
+    require(build.get("side") == "Both" and build.get("version") == "4.1.0", "Joint validation candidate metadata")
     require(build.get("homepage") == "https://github.com/AnakinHuang/EquipmentVanitySwitch", "Repository identity")
     require(len(re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]*)\]", r"\1", name).encode("utf-8")) < 128, "Clean bilingual title length")
     for lang in ("en-US", "zh-Hans"):

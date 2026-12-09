@@ -1,6 +1,6 @@
 # Equipment & Vanity Switch 装备与时装切换器 (EVS)
 
-Part of Anakin's QoL Collection · v4.1.1 development candidate.
+Part of Anakin's QoL Collection · **v4.1.0 Joint Validation Candidate / 联合验收候选** · v4.1.1 Stable is the release target.
 
 **Equipment & Vanity Switch extends Terraria's native equipment and vanity systems.** Its goal is to make vanity equipment a genuinely functional second equipment set while preserving the original equipment set and native game behavior.
 
@@ -19,7 +19,7 @@ EVS is not a source-code copy of Antisocial. It is an independently developed Mo
 
 ## Development status
 
-The v4.1.1 candidate is under focused D2 architecture replacement and consolidated runtime acceptance. The current feature branch is not a final release; do not treat its current commit as Workshop publication authorization.
+The v4.1.0 candidate is under consolidated runtime acceptance. The development branch is not a final release; do not treat its current commit as Workshop publication authorization.
 
 ## Development checkout
 
@@ -28,7 +28,7 @@ The project requires the sibling `tModLoader.targets` file supplied by tModLoade
 ```powershell
 $mods = "$env:USERPROFILE\Documents\My Games\Terraria\tModLoader\ModSources"
 cd $mods
-git clone --branch feature/v4.1.1-antisocial-style-equipment https://github.com/AnakinHuang/EquipmentVanitySwitch.git
+git clone --branch dev/v4.1.0 https://github.com/AnakinHuang/EquipmentVanitySwitch.git
 cd EquipmentVanitySwitch
 python docs/check_release.py
 python docs/test_bootstrap_shared.py
