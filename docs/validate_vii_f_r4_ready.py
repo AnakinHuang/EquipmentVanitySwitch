@@ -18,7 +18,8 @@ import zipfile
 BRANCH = "feature/v4.1.1-antisocial-style-equipment"
 SOURCE_PIN = "6edff97c878b068d35c94a099fdc45ab623a4ae2"
 DOCS_PIN = "e0545e883375598615ef8810f80390e9d489755b"
-RUNNER_PIN = "f285aea3fe7fde5391c762b4f8c2a07db82d9355"
+RUNNER_PIN = "464593f675e3dfc45bf5b213ed71c810cb9724cb"
+PREVIOUS_RUNNER_PIN = "f285aea3fe7fde5391c762b4f8c2a07db82d9355"
 DS = "1390b9ad751f9dbcae217c4c0083b4a1434335db"
 NAME = "EquipmentVanitySwitch"
 
@@ -346,8 +347,9 @@ class Runner:
             self.pin = self.git_text("rev-parse", "HEAD")
             report["pin"] = self.pin
             require(self.git_text("rev-parse", "HEAD^") == RUNNER_PIN and
-                    self.git_text("rev-parse", "HEAD^^") == DOCS_PIN and
-                    self.git_text("rev-parse", "HEAD^^^") == SOURCE_PIN,
+                    self.git_text("rev-parse", "HEAD^^") == PREVIOUS_RUNNER_PIN and
+                    self.git_text("rev-parse", "HEAD^^^") == DOCS_PIN and
+                    self.git_text("rev-parse", "HEAD^^^^") == SOURCE_PIN,
                     "Unexpected pinned commit chain; pull the reviewed r4 branch and do not cherry-pick partial commits")
             self.git("fetch", "origin", BRANCH)
             require(self.git_text("rev-parse", "FETCH_HEAD") == self.pin,
@@ -358,7 +360,6 @@ class Runner:
                 "path": str(target), "sha256": sha(target),
                 "cecil_sha256": sha(cecil), "mvid_expected": MVID,
             }
-            require(self.git_text("rev-parse", "HEAD^") == DOCS_PIN, "Source pin changed")
             self.run([sys.executable, "docs/normalize_text.py", "--preflight"])
             self.run([sys.executable, "docs/check_release.py"])
             require(not self.status(), "Structural checks changed the worktree")
