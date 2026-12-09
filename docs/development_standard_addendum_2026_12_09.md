@@ -28,3 +28,33 @@ For a Mod with a ServerSide configuration page and a RestrictServerConfigChanges
 ## 3. Joint adoption boundary
 
 The EVS feature branch implements this addendum locally. MSL, LMC, OTC and SBM are not changed here. Promote the rule into the canonical shared Development Standard, reconcile header titles/icons and LMC policy-aware presentation, update all five DS pins/checkers, and verify identical canonical bytes during the planned joint review.
+
+## 4. Series status labels, rule badges and source attribution
+
+### 4.1 Existing passive visual rule-badge standard
+
+- Reuse the existing canonical shared Development Standard §5.2 rule-badge appearance. Do not introduce a competing badge shape, emoji, generic rounded pill or custom icon treatment.
+- The accepted reference implementations are SBM `Common/Hud/RuleBadge.cs` and LMC `Common/UI/RiskMark.cs`. Both use the same passive 14x14 UI-pixel chamfered-square geometry, one-pixel dark outline `#0C121D`, and pale exclamation symbol `#FFEBEB`; the badge has no independent hitbox, animation or texture allocation.
+- Preserve the established state treatment: rejected uses the red fill `#B94848`; accepted/corrected rule marks use the owning provider's established accent. Independent states remain independent; when both rejection and correction are present, draw red first and orange/secondary below it with a 2px gap. Do not reinterpret these rule marks as generic gameplay status, debuff or prediction indicators.
+- This 14x14 icon badge is for compact UI surfaces that already display rule/risk marks. Native item tooltips remain native text; do not attempt to inject a 14x14 UIElement into a TooltipLine.
+
+### 4.2 Native tooltip status labels
+
+- Status labels in native tooltips use supported Terraria rich-text color tags and a standalone localized fullwidth-bracket label: `[c/RRGGBB:［localized status］]`. Keep the fullwidth brackets inside the color tag; do not use ASCII square brackets inside the tag, because the native color-tag parser uses ASCII `]` as its terminator.
+- Keep each status label on its own line. Preserve native tooltip drawing, complete supported Rich Text, original item/provider descriptions and normal wrapping. Do not create a custom tooltip renderer or invoke arbitrary third-party tag handlers.
+- The following semantic text colors are the collection-wide status palette. They apply to tooltip status labels only and do not replace per-Mod theme accents, the accepted 14x14 rule-badge fills, native config row colors or the collection gold:
+  - Success / confirmed effective: `#7DDC9B`.
+  - Neutral / disabled, unavailable or externally owned: `#AAAAAA`.
+  - Warning / not effective, unresolved or normally suppressed: `#F0A66E`.
+  - Error / actual execution failure or invalid runtime state: `#FF6E6E`.
+  - Source attribution: collection gold `#E3C989`.
+- A success label requires observed completion or confirmed applicability, not merely an enabled setting, accepted request or registered API. Normal exclusions, category switches, finite limits and other expected policy outcomes are not runtime errors. Reserve error for an actual failure or corrupted/unavailable execution state. External ownership is neutral unless the provider reports a real error.
+- Keep each provider's state vocabulary localized and truthful. EVS uses its approved accessory-slot states; SBM uses its approved rule states. API request mode and actual effective mode remain distinct; if a request falls back, show the effective mode. A missing/unregistered API must not be presented as a successful API state.
+
+### 4.3 External-source footer
+
+- Follow canonical shared Development Standard §5.2 and the accepted LMC reference `Common/UI/ConfigLocalization.cs::OwnerFooter`: aggregators append an optional source footer at the very bottom, after provider content and warnings. Use the localized gold label `Source Mod` / `所属模组`, followed by the provider's complete canonical bilingual `Mod.DisplayName` with its supported original Rich Text colors.
+- Do not recolor the provider's entire display name, shorten it to an internal Mod.Name, duplicate the provider title, or place the footer above the content. Providers do not append a self-source footer to their own UI.
+- `ShowSourceMod` is client-local, defaults on, belongs under Appearance and is read at hover time. Turning it off hides only the optional source footer; it must not hide status labels, warnings, descriptions, scope or identity required for operation.
+- Apply the same footer composition to every eligible EVS aggregated source tooltip (accessory and vanity armor set). The footer format and placement must match other collection aggregators.
+
