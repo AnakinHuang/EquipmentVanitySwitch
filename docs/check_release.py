@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "476a205a198dfc9eca3bbb5780c1168fb833f3ea"
+DS_PIN = "46bb7f1bd42ab31f206ac002cbb6bdc178ba704d"
 
 
 def authority_key(data, key):
@@ -374,7 +374,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "Fingerprint(Current(player))" in diagnostics and "lastChatSummary" not in diagnostics and
             "Print();" in diagnostics and "[EVS][DIAGNOSTICS][OBS]" in diagnostics,
             "Common status semantics, separate set evidence and log-only automatic diagnostics")
-    for lang, warning, label in (("en-US","［Use at your own risk］","Full Functionality Mode"),("zh-Hans","［后果自负］","完整功能模式")):
+    for lang, warning, label in (("en-US","［Use at your own risk］","Enable Full Functionality Mode"),("zh-Hans","［后果自负］","启用完整功能模式")):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         risk = data.split("EnableFullFunctionalityMode: {",1)[1].split("\n\t\t}",1)[0]
         require("[c/FF9696:"+label+"]" in risk and risk.split("Tooltip:",1)[1].strip().splitlines()[1].strip() == "[c/FF6E6E:"+warning+"]",
@@ -399,6 +399,18 @@ def check(root, allow_unbootstrapped=False, final=False):
     typed_raw = (root / "Common/UI/StatisticsRows.cs").read_bytes()
     require(hashlib.sha1(b"blob " + str(len(typed_raw)).encode() + b"\0" + typed_raw).hexdigest() == "ad5ac30f1b7da341b78a1c86550a9796f988ac37", "Shared V2 statistics source")
     require("GetStatisticsApiVersionV2" in cs and "GetStatisticsRowsV2" in cs, "Additive V2 statistics")
+    require(server.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 2 and
+            'lmc.Call("RegisterScalarEditor",Mod,typeof(global::EquipmentVanitySwitch.Common.UI.IntegerPrecisionElement),typeof(int))' in diagnostics,
+            "Both slot precision settings and optional scalar compatibility")
+    for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png", 512), ("Common/Status/EquipmentStatusBuff.png", 30)):
+        data = (root / name).read_bytes() if (root / name).is_file() else b""
+        require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and
+                int.from_bytes(data[16:20], "big") == size and int.from_bytes(data[20:24], "big") == size,
+                "Native placeholder or final asset dimensions " + name)
+    require("override string Texture" not in buff and (root / "Common/Status/EquipmentStatusBuff.png").is_file() and
+            (root / "icon_small.png").is_file() and
+            (root / "Common/Status/EquipmentStatusBuff.png").read_bytes() == (root / "icon_small.png").read_bytes(),
+            "Native status texture exact small icon copy")
     if final:
         require(False, "EVS final target runtime, ATS parity and approved assets remain unaccepted")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

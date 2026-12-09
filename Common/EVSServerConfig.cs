@@ -1,3 +1,4 @@
+using EquipmentVanitySwitch.Common.UI;
 using System.ComponentModel;
 using System.Collections.Generic;
 using EquipmentVanitySwitch.Common.Functional;
@@ -72,9 +73,10 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool UnlimitedNativeAccessorySlots = true;
 
-    [DefaultValue(AccessoryOptions.NativeMaximum), Range(0, AccessoryOptions.NativeMaximum), Increment(1), Slider]
+    [DefaultValue(AccessoryOptions.NativeMaximum), Range(0, AccessoryOptions.NativeMaximum), Increment(1)]
     [BackgroundColor(102, 59, 75, 224)]
     [SliderColor(242, 154, 174)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
     public int NativeAccessoryLimit = AccessoryOptions.NativeMaximum;
 
     [Header("ModEffectiveSlots")]
@@ -86,9 +88,10 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool UnlimitedModAccessorySlots = true;
 
-    [DefaultValue(AccessoryOptions.ModMaximum), Range(0, AccessoryOptions.ModMaximum), Increment(1), Slider]
+    [DefaultValue(AccessoryOptions.ModMaximum), Range(0, AccessoryOptions.ModMaximum), Increment(1)]
     [BackgroundColor(102, 59, 75, 224)]
     [SliderColor(242, 154, 174)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
     public int ModAccessoryLimit = AccessoryOptions.ModMaximum;
 
     [Header("AccessoryCategories")]

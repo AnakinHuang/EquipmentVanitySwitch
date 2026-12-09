@@ -341,6 +341,13 @@ internal sealed class EquipmentDiagnostics : ModSystem
         if(Main.dedServ || !ModLoader.TryGetMod("LiveModConfig",out var lmc)) return;
         try
         {
+            if(lmc.Call("GetScalarEditorApiVersion") is int scalarVersion && scalarVersion==1 &&
+                lmc.Call("RegisterScalarEditor",Mod,typeof(global::EquipmentVanitySwitch.Common.UI.IntegerPrecisionElement),typeof(int)) is not true)
+                Mod.Logger.Warn("[EVS] LMC integer precision scalar rejected");
+        }
+        catch(Exception ex){Mod.Logger.Warn("[EVS] LMC scalar registration unavailable: "+ex.GetType().Name);}
+        try
+        {
             bool v2=false;
             try { v2=lmc.Call("GetReadOnlyPanelApiVersionV2") is int typed && typed==2; }
             catch(Exception) { /* Older consumer. */ }

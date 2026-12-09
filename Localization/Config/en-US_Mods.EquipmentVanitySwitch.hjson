@@ -17,7 +17,7 @@ Configs: {
 		}
 
 		EnableVanityVisibility: {
-			Label: Enable vanity visibility controls
+			Label: Enable vanity visibility controls (master switch)
 			Tooltip:
 				'''
 				Default on. Master switch for vanity visibility controls.
@@ -27,7 +27,7 @@ Configs: {
 		}
 
 		ControlArmorVanity: {
-			Label: Control armor vanity visibility
+			Label: Enable armor vanity visibility controls
 			Tooltip:
 				'''
 				Default on. Requires vanity visibility controls.
@@ -38,7 +38,7 @@ Configs: {
 		}
 
 		ControlAccessoryVanity: {
-			Label: Control accessory vanity visibility
+			Label: Enable accessory vanity visibility controls
 			Tooltip:
 				'''
 				Default on. Requires vanity visibility controls.
@@ -48,7 +48,7 @@ Configs: {
 		}
 
 		ControlModSlotVanity: {
-			Label: Control Mod accessory vanity visibility
+			Label: Enable mod accessory vanity visibility controls
 			Tooltip:
 				'''
 				Default on. Requires vanity visibility controls.
@@ -59,7 +59,7 @@ Configs: {
 		}
 
 		ShowStatusBuff: {
-			Label: Show Status Buff
+			Label: Show status Buff
 			Tooltip:
 				'''
 				Default on. Show the local equipment statistics shortcut.
@@ -70,7 +70,7 @@ Configs: {
 		}
 
 		ShowSourceMod: {
-			Label: Show source Mod
+			Label: Show source mod
 			Tooltip:
 				'''
 				Default on.
@@ -82,7 +82,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: Debug Mode
+			Label: Enable debug mode
 			Tooltip:
 				'''
 				Default off. Local only.
@@ -114,7 +114,7 @@ Configs: {
 		}
 
 		EnableFunctionalVanity: {
-			Label: Enable functional vanity (master)
+			Label: Enable functional vanity (master switch)
 			Tooltip:
 				'''
 				Default off.
@@ -236,7 +236,7 @@ Configs: {
 		}
 
 		EnableFullFunctionalityMode: {
-			Label: "[c/FF9696:Full Functionality Mode]"
+			Label: "[c/FF9696:Enable Full Functionality Mode]"
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]

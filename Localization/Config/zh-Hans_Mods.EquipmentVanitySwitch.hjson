@@ -17,7 +17,7 @@ Configs: {
 		}
 
 		EnableVanityVisibility: {
-			Label: 启用时装可见性控制
+			Label: 启用时装可见性控制（总开关）
 			Tooltip:
 				'''
 				默认开启。时装可见性控制的总开关。
@@ -27,7 +27,7 @@ Configs: {
 		}
 
 		ControlArmorVanity: {
-			Label: 控制盔甲时装可见性
+			Label: 启用盔甲时装可见性控制
 			Tooltip:
 				'''
 				默认开启。需要启用时装可见性控制。
@@ -38,7 +38,7 @@ Configs: {
 		}
 
 		ControlAccessoryVanity: {
-			Label: 控制饰品时装可见性
+			Label: 启用饰品时装可见性控制
 			Tooltip:
 				'''
 				默认开启。需要启用时装可见性控制。
@@ -48,7 +48,7 @@ Configs: {
 		}
 
 		ControlModSlotVanity: {
-			Label: 控制模组饰品时装可见性
+			Label: 启用模组饰品时装可见性控制
 			Tooltip:
 				'''
 				默认开启。需要启用时装可见性控制。
@@ -82,7 +82,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: 调试模式
+			Label: 启用调试模式
 			Tooltip:
 				'''
 				默认关闭。仅本地。
@@ -232,7 +232,7 @@ Configs: {
 		}
 
 		EnableFullFunctionalityMode: {
-			Label: "[c/FF9696:完整功能模式]"
+			Label: "[c/FF9696:启用完整功能模式]"
 			Tooltip:
 				'''
 				[c/FF6E6E:［后果自负］]
