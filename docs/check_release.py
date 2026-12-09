@@ -150,6 +150,9 @@ def check(root, allow_unbootstrapped=False, final=False):
             "ExcludedArmor:")), "VII-D1 bilingual settings " + lang)
     set_runtime = (root / "Common/Functional/FunctionalArmorSetRuntime.cs").read_text(encoding="utf-8")
     set_hooks = (root / "Common/Functional/NativeArmorSetHooks.cs").read_text(encoding="utf-8")
+    set_tooltip = (root / "Common/Functional/FunctionalArmorSetTooltipGlobalItem.cs").read_text(encoding="utf-8")
+    tooltip_policy = (root / "Common/Functional/ArmorSetTooltipPolicy.cs").read_text(encoding="utf-8")
+    client = (root / "Common/EVSClientConfig.cs").read_text(encoding="utf-8")
     set_player = (root / "Common/Functional/FunctionalArmorSetPlayer.cs").read_text(encoding="utf-8")
     armor_policy = (root / "Common/Functional/FunctionalArmorPolicy.cs").read_text(encoding="utf-8")
     piece_execution = (root / "Common/Functional/ArmorPieceExecution.cs").read_text(encoding="utf-8")
@@ -159,6 +162,9 @@ def check(root, allow_unbootstrapped=False, final=False):
             not (root / "Common/Functional/NativeArmorSetRegions.cs").exists() and
             (root / "docs/tests/ArmorSetPolicyTests.csproj").is_file() and
             (root / "docs/native_armor_set_anchors_tests.cs.txt").is_file() and
+            "ShowSourceMod" in client and "TryGetTooltip" in set_runtime and
+            "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
+            "ModCallbacksHint" in set_tooltip and "ShouldShowSourceMod" in tooltip_policy and
             "EnableArmorSetBonuses" in server and
             "player.UpdateArmorSets(player.whoAmI)" in set_runtime and "finally" in set_runtime and
             "armor[10] = ordinary[0]" in set_runtime and "armor[10] = vanity[0]" in set_runtime and
@@ -170,6 +176,9 @@ def check(root, allow_unbootstrapped=False, final=False):
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)
+        require(all(key in data for key in ("ShowSourceMod:", "SetTooltip:", "VanitySetBonus:",
+            "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:")),
+            "VII-D2 bilingual set tooltip and source attribution " + lang)
     require(all((root / name).is_file() for name in
             ("Common/Diagnostics/EquipmentDiagnostics.cs", "Common/Diagnostics/EquipmentObservationPolicy.cs",
              "Common/Diagnostics/EquipmentStatisticsUISystem.cs", "Common/Status/EquipmentStatusBuff.cs",
