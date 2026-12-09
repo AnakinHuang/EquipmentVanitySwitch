@@ -16,6 +16,7 @@ internal static class FunctionalAccessoryRuntime
 {
     private static Mod owner;
     private static bool suspended;
+    private static readonly AccessoryTooltipSnapshot<Player,Item> tooltip = new();
     internal static bool IsSuspended => suspended;
     private static readonly Dictionary<Type, bool> supported = new();
     private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
@@ -54,6 +55,8 @@ internal static class FunctionalAccessoryRuntime
     {
         if (committing || ArmorPieceExecution<Player,Item>.Running) return;
         EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.BeginAccessories(player);
+        if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) &&
+            ReferenceEquals(player, local)) tooltip.Clear();
         // Stale/recursive capture can never become a valid plan.
         bool nested = capturePlayer != null && captureTick == Main.GameUpdateCount;
         ClearCapture();
@@ -214,7 +217,17 @@ internal static class FunctionalAccessoryRuntime
             var result = NativeAccessoryGrantDispatcher.Execute(player,captureLoadout,plan,captureOptions.Grants,
                 Valid,Hide,out int entered,out var failure);
             if (result == AccessoryExecutionResult.Completed)
+            {
                 EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.ObserveAccessories(player,captureOptions,plan,baseline.Length,entered);
+                if (EquipmentVanitySwitch.Common.Diagnostics.EquipmentDiagnostics.TryLocalPlayer(out var local) &&
+                    ReferenceEquals(player, local))
+                {
+                    // Tooltip failure must not suspend the already completed native grants.
+                    try { tooltip.Publish(player, captureTick, captureLoadout, captureOptions, plan,
+                        item => prefixStamps[item]); }
+                    catch (Exception) { tooltip.Clear(); }
+                }
+            }
             if (result == AccessoryExecutionResult.Failed || (result != AccessoryExecutionResult.Completed && entered > 0))
                 Suspend("dispatch-" + result, failure);
             else if (result == AccessoryExecutionResult.Completed && entered > 0)
@@ -247,6 +260,19 @@ internal static class FunctionalAccessoryRuntime
         }
         catch (Exception ex) { Suspend("qualification-or-dispatch-exception",ex); }
         finally { ClearCapture(); committing = false; }
+    }
+
+    internal static AccessoryTooltipState TooltipState(Player player, VanitySlotKey key, Item item)
+    {
+        var config = ModContent.GetInstance<EVSServerConfig>();
+        if (config == null) return AccessoryTooltipState.Error;
+        var options = config.Options;
+        var described = NativeAccessoryEligibility.Describe(item);
+        bool failed = suspended || !NativeAccessoryGrantHooks.Ready;
+        bool found = tooltip.TryRead(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options,
+            key, described, item.prefix, Excluded(config, item), out var row);
+        return AccessoryTooltipPolicy.Resolve(options, key.Kind, described.IsWing, described.Shoes, failed,
+            found ? row.Decision : null, found ? row.Grants : AccessoryGrant.None);
     }
 
     internal static void End(Player player)
@@ -282,6 +308,8 @@ internal static class FunctionalAccessoryRuntime
         committing = false;
         reported.Clear();
         lastDispatch.Clear();
+        tooltip.Clear();
+        FunctionalAccessoryTooltipGlobalItem.ClearHover();
     }
 
     internal static void Unload()

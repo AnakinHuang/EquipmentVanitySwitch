@@ -281,6 +281,14 @@ Statistics: {
 	DescriptionTip: "捕获的原生时装套装说明；此统计行会截短显示，完整内容见盔甲物品提示。"
 }
 
+AccessoryTooltip: {
+	Effective: 饰品栏已生效
+	Disabled: 饰品栏未启用
+	NotEffective: 饰品栏未生效
+	Error: 饰品栏异常
+	ExternalOwner: 饰品栏由其他模组接管
+}
+
 SetTooltip: {
 	VanitySetBonus: "时装套装奖励"
 	ModCallbacksAllowed: "模组套装回调：EVS 已允许。"

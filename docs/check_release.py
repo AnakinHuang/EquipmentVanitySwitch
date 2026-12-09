@@ -143,6 +143,17 @@ def check(root, allow_unbootstrapped=False, final=False):
             "VII-C4 effective slot limits, category policy and accepted config boundary")
     require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\]]+\)\]\s*public bool AllowMultipleWings;", server) is not None,
             "AllowMultipleWings defaults off")
+    status = (root / "Common/Functional/AccessoryTooltipPolicy.cs").read_text(encoding="utf-8")
+    hover = (root / "Common/Functional/FunctionalAccessoryTooltipGlobalItem.cs").read_text(encoding="utf-8")
+    require(all(token in status for token in ("7DDC9B", "AAAAAA", "F0A66E", "FF6E6E",
+            "VanitySlotKey", "ReferenceEquals", "currentTick - tick > 6")) and
+            "tooltip.Publish" in runtime and "tooltip.Clear()" in runtime and
+            "Math.Abs(slotContext)" in hover and "ReferenceEquals(inventory[index], original)" in hover and
+            "client?.ShowSourceMod == true" in hover and "source.DisplayName" in hover and
+            "GrantPrefixBenefits(" not in hover and "GrantArmorBenefits(" not in hover and
+            "ApplyEquipFunctional(" not in hover and
+            (root / "docs/tests/AccessoryTooltipPolicyTests.csproj").is_file(),
+            "VII-F accessory slot status from completed local dispatch and native hover")
     wing_tests = (root / "docs/tests/FunctionalAccessoryPolicyTests.cs").read_text(encoding="utf-8")
     require("existingWingActive: true" in wing_tests and "existingWingActive: false" in wing_tests and
             "AllowMultipleWings" in wing_tests, "Wing effect priority OFF/ON policy fixtures")
@@ -212,6 +223,8 @@ def check(root, allow_unbootstrapped=False, final=False):
             "VII-D2 Antisocial-style native second pass and independent armor rows")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        require(all(key in data for key in ("AccessoryTooltip:", "Effective:", "Disabled:",
+            "NotEffective:", "Error:", "ExternalOwner:")), "VII-F bilingual accessory tooltip states " + lang)
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)
         require(all(key in data for key in ("ShowSourceMod:", "SetTooltip:", "VanitySetBonus:",
             "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:")),

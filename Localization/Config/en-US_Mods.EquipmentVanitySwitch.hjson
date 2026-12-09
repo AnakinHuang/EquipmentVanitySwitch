@@ -281,6 +281,14 @@ Statistics: {
 	DescriptionTip: "Captured native vanity set description, shortened in this row; the full text appears in armor item tooltips."
 }
 
+AccessoryTooltip: {
+	Effective: Accessory slot effective
+	Disabled: Accessory slot disabled
+	NotEffective: Accessory slot not effective
+	Error: Accessory slot error
+	ExternalOwner: Accessory slot managed by another mod
+}
+
 SetTooltip: {
 	VanitySetBonus: "Vanity set bonus"
 	ModCallbacksAllowed: "Mod set callbacks: Allowed by EVS."
