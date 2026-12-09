@@ -36,6 +36,11 @@ Configs: {
 			Tooltip: 默认开启；控制受支持的原生绘制模组时装栏。不受支持的自定义路径保留原生外观；关闭后保留偏好。
 		}
 
+		ShowSourceMod: {
+			Label: 在套装提示中显示所属模组
+			Tooltip: 默认开启；在 EVS 时装套装奖励提示底部显示金色来源信息。关闭后仍保留套装说明和模组回调提示。
+		}
+
 		ShowStatusBuff: {
 			Label: 显示状态 Buff
 			Tooltip: 默认开启。占用一个真实 Buff 栏位；满栏时等待空位。右键打开或关闭装备统计；不提供属性。
@@ -248,7 +253,7 @@ Statistics: {
 	Qualified: 已执行额外原生套装计算
 	NativeSet: 额外原生套装计算
 	ModSet: 额外模组回调分发
-	Description: 额外原生套装说明
+	Description: 时装套装说明
 	RequestedTip: "已接受的配置或本地偏好，不代表效果实际生效。"
 	LoadoutTip: "当前原生装备方案，从 1 开始。"
 	VisibilityTip: "本地类别控制能力，不代表特定按钮或物品实际绘制。"
@@ -260,7 +265,16 @@ Statistics: {
 	DeniedTip: "仅已检查的非空候选；跳过或未观察到的栏位域不计入。"
 	QualifiedTip: "表示 EVS 已完成第二次原生盔甲套装计算；是否触发奖励仍由原生套装判断决定。"
 	SetTip: "表示第二次原生套装计算及 ItemLoader 分发是否完成；不测量属性增量或单个回调次数。"
-	DescriptionTip: "捕获的额外原生说明，为 V1 截短；原有套装说明不变。"
+	DescriptionTip: "捕获的原生时装套装说明；此统计行会截短显示，完整内容见盔甲物品提示。"
+}
+
+SetTooltip: {
+	VanitySetBonus: 时装套装奖励
+	ModCallbacksAllowed: 模组套装回调：EVS 已允许。
+	ModCallbacksDisabled: 模组套装回调：EVS 已关闭。
+	ModCallbacksHint: 在 EVS 服务端设置中启用“模组装备效果”，以允许 ModItem 与 GlobalItem 套装回调。
+	SourceMod: 所属模组
+	VanillaSource: Terraria（原版）
 }
 
 Buffs: {
