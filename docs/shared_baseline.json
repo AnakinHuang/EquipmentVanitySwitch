@@ -1,6 +1,6 @@
 {
   "source_repository": "AnakinHuang/SummonBuffManager",
-  "source_commit": "bec93f4a3c00257d42a06ed45f0540572d644d5",
+  "source_commit": "6019313771a50b5b7207558f19ae313faa1c0365",
   "collection_milestone": "4.1.0",
   "release_target": "4.1.1",
   "files": {
@@ -18,9 +18,9 @@
     "OpacityTransparencyController"
   ],
   "references": {
-    "SummonBuffManager": "bec93f4a3c00257d42a06ed45f0540572d644d5",
-    "MovementSpeedLimiter": "c1111cf73337907349671103eb1bffcb714cd553",
-    "LiveModConfig": "0636e3f4ca2fd2d40833d4a9325c243a690cd366",
-    "OpacityTransparencyController": "b2a2bf14a7ffb9172a83d658ff429ece5a217a89"
+    "SummonBuffManager": "6019313771a50b5b7207558f19ae313faa1c0365",
+    "MovementSpeedLimiter": "1ebf3d173f32f49f0f5de40a199626c00dd9b608",
+    "LiveModConfig": "d436b38b3ba68c49d1e2baa9b23423da2d4494e5",
+    "OpacityTransparencyController": "07d6b6c8b4e4447aeb4812586894826b965eb402"
   }
 }
