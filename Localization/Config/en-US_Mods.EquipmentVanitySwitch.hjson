@@ -269,12 +269,12 @@ Statistics: {
 }
 
 SetTooltip: {
-	VanitySetBonus: Vanity set bonus
-	ModCallbacksAllowed: Mod set callbacks: Allowed by EVS.
-	ModCallbacksDisabled: Mod set callbacks: Disabled by EVS.
-	ModCallbacksHint: Enable "Mod equipment effects" in EVS Server Settings to allow ModItem and GlobalItem set callbacks.
-	SourceMod: Source Mod
-	VanillaSource: Terraria (Vanilla)
+	VanitySetBonus: "Vanity set bonus"
+	ModCallbacksAllowed: "Mod set callbacks: Allowed by EVS."
+	ModCallbacksDisabled: "Mod set callbacks: Disabled by EVS."
+	ModCallbacksHint: "Enable \"Mod equipment effects\" in EVS Server Settings to allow ModItem and GlobalItem set callbacks."
+	SourceMod: "Source Mod"
+	VanillaSource: "Terraria (Vanilla)"
 }
 
 Buffs: {
