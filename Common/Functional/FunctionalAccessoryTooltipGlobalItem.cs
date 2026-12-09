@@ -7,6 +7,7 @@ using Terraria.ModLoader.Default;
 using Terraria.UI;
 using EquipmentVanitySwitch.Common.Diagnostics;
 using EquipmentVanitySwitch.Common.Vanity;
+using EquipmentVanitySwitch.Common.UI;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
@@ -109,18 +110,15 @@ internal sealed class FunctionalAccessoryTooltipGlobalItem : GlobalItem
             {
                 var state = FunctionalAccessoryRuntime.TooltipState(player, key, original);
                 string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.AccessoryTooltip." + state);
-                tooltips.Add(new TooltipLine(Mod, "AccessorySlotState",
+                tooltips.Insert(0, new TooltipLine(Mod, "AccessorySlotState",
                     "[c/" + AccessoryTooltipPolicy.Color(state) + ":［" + label + "］]"));
             }
 
             var client = ModContent.GetInstance<EVSClientConfig>();
             Mod source = original.ModItem?.Mod;
-            if (client?.ShowSourceMod == true && source != null && source != Mod)
-            {
-                string name = string.IsNullOrWhiteSpace(source.DisplayName) ? source.Name : source.DisplayName;
-                string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.SetTooltip.SourceMod");
-                tooltips.Add(new TooltipLine(Mod, "AccessorySourceMod", "[c/E3C989:" + label + "] " + name));
-            }
+            if (client?.ShowSourceMod == true)
+                SourceModTooltip.AppendLines(Mod, tooltips, "AccessorySourceMod",
+                    SourceModTooltip.Format(Mod, source));
         }
         catch (Exception) { ClearHover(); } // Presentation failure must preserve the native tooltip.
     }

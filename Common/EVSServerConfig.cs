@@ -63,10 +63,6 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableModEquipmentEffects;
 
-    [DefaultValue(false)]
-    [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableModSlotEffects;
-
     [Header("EffectiveSlots")]
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -77,6 +73,11 @@ public sealed class EVSServerConfig : ModConfig
     [SliderColor(242, 154, 174)]
     public int NativeAccessoryLimit = AccessoryOptions.NativeMaximum;
 
+    [Header("ModEffectiveSlots")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableModSlotEffects;
+
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool UnlimitedModAccessorySlots = true;
@@ -86,17 +87,18 @@ public sealed class EVSServerConfig : ModConfig
     [SliderColor(242, 154, 174)]
     public int ModAccessoryLimit = AccessoryOptions.ModMaximum;
 
-    [DefaultValue(true)]
+    [Header("AccessoryCategories")]
+    [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool AllowVanityWings = true;
+    public bool AllowVanityWings;
 
     [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowMultipleWings;
 
-    [DefaultValue(true)]
+    [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool AllowVanityShoes = true;
+    public bool AllowVanityShoes;
 
     [Header("Exclusions")]
     [BackgroundColor(102, 59, 75, 224)]

@@ -13,7 +13,7 @@ internal static class AccessoryTooltipPolicyTests
 
     public static int Main()
     {
-        var options = new AccessoryOptions(true,true,true,true,true);
+        var options = new AccessoryOptions(true,true,true,true,true, AllowWings: true, AllowShoes: true);
         var kind = VanitySlotKind.Native;
         AccessoryTooltipState State(AccessoryDecision? d, AccessoryGrant g = AccessoryGrant.None,
             bool failed = false, bool wing = false, bool shoes = false, AccessoryOptions? o = null,

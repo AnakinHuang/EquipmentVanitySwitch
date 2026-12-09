@@ -29,7 +29,7 @@ internal static class FunctionalAccessoryPolicyTests
         new(Native(row), row, Item(type, wing, sampleWing, shoes), true, true, true, true, false);
     private static AccessoryCandidate<object> Extra(int order, int type, bool shared = false) =>
         new(Mod(order, 0, shared), order, Item(type), true, true, true, true, false);
-    private static readonly AccessoryOptions all = new(true, true, true, true, true);
+    private static readonly AccessoryOptions all = new(true, true, true, true, true, AllowWings: true, AllowShoes: true);
     private static AccessoryPlanRow<object>[] Plan(AccessoryCandidate<object>[] rows,
         AccessoryOptions? options = null, AntisocialCoverage coverage = default, bool baselineComplete = true,
         bool existingWingActive = false)
@@ -44,6 +44,12 @@ internal static class FunctionalAccessoryPolicyTests
         var a = Row(3, 100);
         var b = Row(4, 101);
         Check(default(AccessoryOptions).Grants == AccessoryGrant.None, "All grant options default off");
+        var defaults = new AccessoryOptions(true, true, true, true, true);
+        Check(!defaults.AllowWings && !defaults.AllowShoes && !defaults.AllowMultipleWings,
+            "All three accessory category permissions default off");
+        Check(Plan(new[] { Row(3, 110, 1), Row(4, 111, 0, false, true) }, defaults)
+            .All(x => x.Decision == AccessoryDecision.CategoryDisabled),
+            "Default category permissions suppress vanity wings and shoes");
         Check((all with { Master = false }).Grants == AccessoryGrant.None, "Master dominates children");
         Check((all with { Effects = false }).Grants == AccessoryGrant.Prefix, "Prefix independent of effects and Mod callbacks");
         Check((all with { Prefixes = false, ModCallbacks = false }).Grants ==

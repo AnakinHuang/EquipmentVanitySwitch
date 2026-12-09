@@ -5,6 +5,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 using EquipmentVanitySwitch.Common.Diagnostics;
+using EquipmentVanitySwitch.Common.UI;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
@@ -78,19 +79,18 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
         {
             string sources = SourceMods(sample);
             if (ArmorSetTooltipPolicy.ShouldShowSourceMod(true, sources))
-                tooltips.Add(new TooltipLine(Mod, "VanitySetSourceMod",
-                    "[c/E3C989:" + L("SourceMod") + "] " + sources));
+                SourceModTooltip.AppendLines(Mod, tooltips, "VanitySetSourceMod", sources);
         }
     }
 
-    private static string SourceMods(FunctionalArmorSetRuntime.TooltipSnapshot sample)
+    private string SourceMods(FunctionalArmorSetRuntime.TooltipSnapshot sample)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var names = new List<string>(3);
         Add(sample.Head);
         Add(sample.Body);
         Add(sample.Legs);
-        return string.Join(", ", names);
+        return string.Join("\n", names);
 
         void Add(ArmorItem<Item> armor)
         {
@@ -98,10 +98,8 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
             Mod source = armor.Item.ModItem?.Mod;
             string identity = source?.Name ?? "Terraria";
             if (!seen.Add(identity)) return;
-            string displayName = source == null
-                ? L("VanillaSource")
-                : string.IsNullOrWhiteSpace(source.DisplayName) ? source.Name : source.DisplayName;
-            names.Add(displayName);
+            string footer = SourceModTooltip.Format(Mod, source);
+            if (!string.IsNullOrEmpty(footer)) names.Add(footer);
         }
     }
 }

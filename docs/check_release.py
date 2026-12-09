@@ -141,15 +141,27 @@ def check(root, allow_unbootstrapped=False, final=False):
             "options.HasAvailableDomain" in runtime and "config.Options != captureOptions" in runtime and
             "baseline.Any(i => i.IsWing)" in runtime and "captureOptions.AllowMultipleWings" in runtime,
             "VII-C4 effective slot limits, category policy and accepted config boundary")
-    require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\]]+\)\]\s*public bool AllowMultipleWings;", server) is not None,
-            "AllowMultipleWings defaults off")
+    for field in ("AllowVanityWings", "AllowMultipleWings", "AllowVanityShoes"):
+        require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\]]+\)\]\s*public bool " + field + ";", server) is not None,
+                field + " defaults off")
+    require("bool AllowWings = false, bool AllowShoes = false" in functional and "bool AllowMultipleWings = false" in functional,
+            "Accessory policy category defaults match config")
+    require(server.index('[Header("EffectiveSlots")]') < server.index("public bool UnlimitedNativeAccessorySlots") <
+            server.index('[Header("ModEffectiveSlots")]') < server.index("public bool EnableModSlotEffects") <
+            server.index("public bool UnlimitedModAccessorySlots") < server.index('[Header("AccessoryCategories")]') <
+            server.index("public bool AllowVanityWings"), "Native/Mod accessory domain and category section order")
+    source_footer = (root / "Common/UI/SourceModTooltip.cs").read_text(encoding="utf-8")
+    require(all(token in source_footer for token in ("SafeCaption", "source.DisplayName", "VanillaSource",
+            "ChatManager.Regexes.Format", "HudTooltipText.Wrap", "StringComparison.Ordinal", "E3C989")),
+            "Series owner footer and native item attribution")
     status = (root / "Common/Functional/AccessoryTooltipPolicy.cs").read_text(encoding="utf-8")
     hover = (root / "Common/Functional/FunctionalAccessoryTooltipGlobalItem.cs").read_text(encoding="utf-8")
     require(all(token in status for token in ("7DDC9B", "AAAAAA", "F0A66E", "FF6E6E",
             "VanitySlotKey", "ReferenceEquals", "currentTick - tick > 6")) and
             "tooltip.Publish" in runtime and "tooltip.Clear()" in runtime and
             "Math.Abs(slotContext)" in hover and "ReferenceEquals(inventory[index], original)" in hover and
-            "client?.ShowSourceMod == true" in hover and "source.DisplayName" in hover and
+            "client?.ShowSourceMod == true" in hover and "SourceModTooltip.Format(Mod, source)" in hover and
+            'tooltips.Insert(0, new TooltipLine(Mod, "AccessorySlotState"' in hover and
             "GrantPrefixBenefits(" not in hover and "GrantArmorBenefits(" not in hover and
             "ApplyEquipFunctional(" not in hover and
             (root / "docs/tests/AccessoryTooltipPolicyTests.csproj").is_file(),
@@ -166,7 +178,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "No extra native/Mod accessory mutual-exclusion or eligibility vetoes")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
-        require(all(key in data for key in ("EffectiveSlots:", "ServerSettings:", "UnlimitedNativeAccessorySlots:",
+        require(all(key in data for key in ("EffectiveSlots:", "ModEffectiveSlots:", "AccessoryCategories:", "ServerSettings:", "UnlimitedNativeAccessorySlots:",
                 "NativeAccessoryLimit:", "ModAccessoryLimit:", "UnlimitedModAccessorySlots:",
                 "AllowVanityWings:", "AllowMultipleWings:", "AllowVanityShoes:", "Authority.InvalidSlotLimits:")),
             "VII-C4 bilingual effective-slot settings " + lang)
@@ -208,7 +220,7 @@ def check(root, allow_unbootstrapped=False, final=False):
             "Main.GameUpdateCount - sample.Tick > 6" in set_runtime and
             "CurrentLoadoutIndex != sample.Loadout" in set_runtime and
             "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
-            "ModCallbacksHint" in set_tooltip and "source.DisplayName" in set_tooltip and
+            "ModCallbacksHint" in set_tooltip and "SourceModTooltip.Format(Mod, source)" in set_tooltip and
             "ModifyTooltips" in set_tooltip and "On_ItemSlot.MouseHover_ItemArray_int_int" in set_tooltip and
             "ReferenceEquals(item, hoveredVanityItem)" in set_tooltip and
             "Main.HoverItem.social = false" in set_tooltip and "item.wornArmor" not in set_tooltip and
@@ -225,6 +237,9 @@ def check(root, allow_unbootstrapped=False, final=False):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key in data for key in ("AccessoryTooltip:", "Effective:", "Disabled:",
             "NotEffective:", "Error:", "ExternalOwner:")), "VII-F bilingual accessory tooltip states " + lang)
+        require(('SourceMod: "Source Mod:"' if lang == "en-US" else "SourceMod: 所属模组：") in data and
+                ("VanillaSource: Terraria" if lang == "en-US" else "VanillaSource: 泰拉瑞亚") in data,
+                "Series source label and native owner " + lang)
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)
         require(all(key in data for key in ("ShowSourceMod:", "SetTooltip:", "VanitySetBonus:",
             "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:")),
