@@ -1,10 +1,10 @@
 {
   "source_repository": "AnakinHuang/SummonBuffManager",
-  "source_commit": "fad988f66a016ced167916b36124decd65b08cf7",
+  "source_commit": "2f30dc9e0a29ca15018a5d2d15048ea7c99a9b82",
   "collection_milestone": "4.1.0",
   "release_target": "4.1.1",
   "files": {
-    "docs/development_standard.md": "1390b9ad751f9dbcae217c4c0083b4a1434335db",
+    "docs/development_standard.md": "888860f948860e26efd535728479ee37fbd92fba",
     "docs/normalize_text.py": "bab6e36e4f632d4d8894b110092c28bab8547c48",
     "docs/test_normalize_text.py": "4ffcafc3e25617039cee41f47e3b0b62dbadd8ed",
     "docs/sync_development_standard.py": "642eb9832388b63ebcc5682a3c5d4e3560a484c6",
