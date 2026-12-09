@@ -269,12 +269,12 @@ Statistics: {
 }
 
 SetTooltip: {
-	VanitySetBonus: 时装套装奖励
-	ModCallbacksAllowed: 模组套装回调：EVS 已允许。
-	ModCallbacksDisabled: 模组套装回调：EVS 已关闭。
-	ModCallbacksHint: 在 EVS 服务端设置中启用“模组装备效果”，以允许 ModItem 与 GlobalItem 套装回调。
-	SourceMod: 所属模组
-	VanillaSource: Terraria（原版）
+	VanitySetBonus: "时装套装奖励"
+	ModCallbacksAllowed: "模组套装回调：EVS 已允许。"
+	ModCallbacksDisabled: "模组套装回调：EVS 已关闭。"
+	ModCallbacksHint: "在 EVS 服务端设置中启用“模组装备效果”，以允许 ModItem 与 GlobalItem 套装回调。"
+	SourceMod: "所属模组"
+	VanillaSource: "Terraria（原版）"
 }
 
 Buffs: {
