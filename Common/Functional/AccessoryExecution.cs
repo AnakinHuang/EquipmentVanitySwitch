@@ -63,7 +63,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
                 priorDomain = domain;
                 priorOrder = candidate.Order;
                 if (row.Grants == AccessoryGrant.None) continue;
-                if (!candidate.Item.Present || !candidate.Supported || !candidate.Accessory ||
+                if (!candidate.Item.Present || !candidate.Supported ||
                     !candidate.Unlocked || !candidate.DifficultyAllowed || candidate.Excluded)
                     return AccessoryExecutionResult.InvalidPlan;
                 // Repeated item types/references and multiple wings in separate

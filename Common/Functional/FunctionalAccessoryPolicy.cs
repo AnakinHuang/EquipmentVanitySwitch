@@ -29,7 +29,7 @@ internal readonly record struct AccessoryOptions(bool Master, bool Effects, bool
 
 internal enum AccessoryDecision : byte
 {
-    Accepted, Disabled, UnsupportedSlot, ExternalOwner, Empty, WrongKind,
+    Accepted, Disabled, UnsupportedSlot, ExternalOwner, Empty, NoApplicableGrant,
     Locked, Difficulty, Excluded, CategoryDisabled, LimitReached
 }
 
@@ -86,8 +86,13 @@ internal static class FunctionalAccessoryPolicy
         int acceptedNative = 0, acceptedMod = 0;
         foreach (var c in candidates.OrderBy(c => c.Key.Kind).ThenBy(c => c.Order))
         {
-            AccessoryDecision decision = Evaluate(c, options, antisocial, acceptedNative, acceptedMod);
-            var grants = decision == AccessoryDecision.Accepted ? options.Grants : AccessoryGrant.None;
+            AccessoryGrant requestedGrants = options.Grants;
+            // Antisocial grants prefix benefits only to accessory items, but it
+            // still runs GrantArmorBenefits and ApplyEquipFunctional for every
+            // non-air, unlocked, expert-eligible vanity item.
+            if (!c.Accessory) requestedGrants &= ~AccessoryGrant.Prefix;
+            AccessoryDecision decision = Evaluate(c, options, antisocial, acceptedNative, acceptedMod, requestedGrants);
+            var grants = decision == AccessoryDecision.Accepted ? requestedGrants : AccessoryGrant.None;
             result.Add(new(c, decision, grants));
             if (grants == AccessoryGrant.None) continue;
             if (c.Key.Kind == VanitySlotKind.Native) acceptedNative++;
@@ -98,13 +103,14 @@ internal static class FunctionalAccessoryPolicy
     }
 
     private static AccessoryDecision Evaluate<T>(AccessoryCandidate<T> c, AccessoryOptions options,
-        AntisocialCoverage antisocial, int acceptedNative, int acceptedMod) where T : class
+        AntisocialCoverage antisocial, int acceptedNative, int acceptedMod,
+        AccessoryGrant requestedGrants) where T : class
     {
         if (c.Key.Kind == VanitySlotKind.Mod && !options.ModSlots) return AccessoryDecision.Disabled;
         if (!c.Supported) return AccessoryDecision.UnsupportedSlot;
         if (antisocial.Claims(c.Key)) return AccessoryDecision.ExternalOwner;
         if (!c.Item.Present) return AccessoryDecision.Empty;
-        if (!c.Accessory) return AccessoryDecision.WrongKind;
+        if (requestedGrants == AccessoryGrant.None) return AccessoryDecision.NoApplicableGrant;
         if (!c.Unlocked) return AccessoryDecision.Locked;
         if (!c.DifficultyAllowed) return AccessoryDecision.Difficulty;
         if (c.Excluded) return AccessoryDecision.Excluded;

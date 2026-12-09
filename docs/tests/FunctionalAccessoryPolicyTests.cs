@@ -53,7 +53,11 @@ internal static class FunctionalAccessoryPolicyTests
         Check(Plan(new[] { a })[0].Grants == all.Grants, "Eligible item gets exactly requested phase bits");
         Check(Plan(new[] { a with { Excluded = true } })[0].Decision == AccessoryDecision.Excluded, "Explicit exclusion wins");
         Check(Plan(new[] { a with { Item = default } })[0].Decision == AccessoryDecision.Empty, "Air cannot grant");
-        Check(Plan(new[] { a with { Accessory = false } })[0].Decision == AccessoryDecision.WrongKind, "Wrong equipment kind");
+        var nonAccessory = a with { Accessory = false };
+        Check(Plan(new[] { nonAccessory })[0].Grants == (AccessoryGrant.Effects | AccessoryGrant.ModEquipmentCallbacks),
+            "Non-accessory item still receives native armor/equip effects but no prefix benefits");
+        Check(Plan(new[] { nonAccessory }, all with { Effects = false, Prefixes = true })[0].Decision ==
+            AccessoryDecision.NoApplicableGrant, "Prefix-only phase requires an accessory item");
         Check(Plan(new[] { a with { Unlocked = false } })[0].Decision == AccessoryDecision.Locked, "Locked vanity row");
         Check(Plan(new[] { a with { DifficultyAllowed = false } })[0].Decision == AccessoryDecision.Difficulty, "Difficulty restriction");
         Check(Plan(new[] { Extra(0, 100) with { Supported = false } })[0].Decision == AccessoryDecision.UnsupportedSlot,

@@ -103,6 +103,7 @@ def check(root, allow_unbootstrapped=False, final=False):
     require("baselineComplete" in functional and "AntisocialCoverage" in functional and
             "OrderBy(c => c.Key.Kind).ThenBy(c => c.Order)" in functional and
             "CanAccessoryBeEquippedWith" not in eligibility and "CanEquipAccessory" not in eligibility and
+            "if (!c.Accessory) requestedGrants &= ~AccessoryGrant.Prefix;" in functional and
             "Same(" not in functional,
             "VII-C1 native-style accessory stacking and provider ownership policy")
     execute = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
