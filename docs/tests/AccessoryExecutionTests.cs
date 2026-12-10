@@ -74,7 +74,8 @@ internal static class AccessoryExecutionTests
                 foreignUnaffected = !Exec.SkipModCallbacks(other,i,AccessoryPhase.Equip) &&
                     !Exec.SkipModCallbacks(p,new object(),AccessoryPhase.Equip);
                 phaseExact = !Exec.SkipModCallbacks(p,i,AccessoryPhase.Functional);
-            }) == AccessoryExecutionResult.Completed && entered == 2 && suppressed && foreignUnaffected && phaseExact,
+            }) == AccessoryExecutionResult.Completed && entered == 1 &&
+            calls.SequenceEqual(new[] { "equip" }) && suppressed && foreignUnaffected && phaseExact,
             "Exact wearer/item/phase Mod callback suppression");
         bool modAllowed = false, prefixUnchanged = false;
         calls.Clear();
