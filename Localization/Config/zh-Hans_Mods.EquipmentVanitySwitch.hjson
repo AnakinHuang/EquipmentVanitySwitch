@@ -8,7 +8,7 @@ Configs: {
 			General: "[i:509] 常规设置"
 			Appearance: "[i:289] 外观"
 			StatusDisplay: "[i:395] 状态显示"
-			Diagnostics: "[i:3099] 调试诊断"
+			Diagnostics: "[i:3123] 调试诊断"
 		}
 
 		ShowWelcomeMessage: {
@@ -101,15 +101,15 @@ Configs: {
 		DisplayName: 服务端设置
 
 		Headers: {
-			ServerSettings: "[i:509] 服务端设置"
+			ServerSettings: "[i:327] 服务端设置"
 			General: "[i:509] 常规设置"
-			ArmorEffects: 盔甲效果
-			AccessoryEffects: 饰品效果
-			ModCompatibility: 模组装备回调
-			EffectiveSlots: 原版时装饰品栏
-			ModEffectiveSlots: 模组时装饰品栏
-			AccessoryCategories: 翅膀与鞋靴
-			Exclusions: 排除名单
+			ArmorEffects: "[i:90] 盔甲效果"
+			AccessoryEffects: "[i:536] 饰品效果"
+			ModCompatibility: "[i:1344] 模组装备回调"
+			EffectiveSlots: "[i:3335] 原版时装饰品栏"
+			ModEffectiveSlots: "[i:407] 模组时装饰品栏"
+			AccessoryCategories: "[i:493] 翅膀与鞋靴"
+			Exclusions: "[i:156] 排除名单"
 		}
 
 		RestrictServerConfigChanges: {

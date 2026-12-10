@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Common/Diagnostics/EquipmentObservationPolicy.cs" />
+    <Compile Include="../../Common/UI/StatisticsRows.cs" />
     <Compile Include="../../Common/UI/EquipmentStatisticsPolicy.cs" />
     <Compile Include="../../Common/Status/StatusBuffPolicy.cs" />
     <Compile Include="EquipmentObservationTests.cs" />

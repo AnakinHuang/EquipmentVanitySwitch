@@ -8,7 +8,7 @@ Configs: {
 			General: "[i:509] General"
 			Appearance: "[i:289] Appearance"
 			StatusDisplay: "[i:395] Status display"
-			Diagnostics: "[i:3099] Diagnostics"
+			Diagnostics: "[i:3123] Diagnostics"
 		}
 
 		ShowWelcomeMessage: {
@@ -102,15 +102,15 @@ Configs: {
 		DisplayName: Server Settings
 
 		Headers: {
-			ServerSettings: "[i:509] Server settings"
+			ServerSettings: "[i:327] Server settings"
 			General: "[i:509] General"
-			ArmorEffects: Armor effects
-			AccessoryEffects: Accessory effects
-			ModCompatibility: Mod equipment callbacks
-			EffectiveSlots: Native vanity accessory slots
-			ModEffectiveSlots: Mod vanity accessory slots
-			AccessoryCategories: Wings and shoes
-			Exclusions: Exclusions
+			ArmorEffects: "[i:90] Armor effects"
+			AccessoryEffects: "[i:536] Accessory effects"
+			ModCompatibility: "[i:1344] Mod equipment callbacks"
+			EffectiveSlots: "[i:3335] Native vanity accessory slots"
+			ModEffectiveSlots: "[i:407] Mod vanity accessory slots"
+			AccessoryCategories: "[i:493] Wings and shoes"
+			Exclusions: "[i:156] Exclusions"
 		}
 
 		RestrictServerConfigChanges: {

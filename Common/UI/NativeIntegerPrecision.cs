@@ -94,10 +94,11 @@ internal static class NativeIntegerPrecision
         inputPanel.Height.Set(28f, 0f);
         owner.Append(inputPanel);
         var input = new PrecisionIntegerInput(read, write);
-        input.Left.Set(5f, 0f);
-        input.Top.Set(4f, 0f);
-        input.Width.Set(-10f, 1f);
-        input.Height.Set(21f, 0f);
+        // The complete visible 72x28 input panel is the hit target.
+        input.Left.Set(0f, 0f);
+        input.Top.Set(0f, 0f);
+        input.Width.Set(0f, 1f);
+        input.Height.Set(0f, 1f);
         input.IgnoresMouseInteraction = !editable;
         inputPanel.Append(input);
 
@@ -144,9 +145,9 @@ internal sealed class PrecisionIntegerInput : UIElement
     public override void LeftClick(UIMouseEvent evt)
     {
         base.LeftClick(evt);
-        if (IgnoresMouseInteraction || focused || (Main.CurrentInputTextTakerOverride != null &&
-            !ReferenceEquals(Main.CurrentInputTextTakerOverride, this))) return;
-        Main.CurrentInputTextTakerOverride = this;
+        // Native ModConfig text fields own their local focus lifecycle.
+        // The transient global override belongs to other UI contexts.
+        if (IgnoresMouseInteraction || focused || !Main.hasFocus) return;
         Main.clrInput();
         Main.inputTextEnter = false;
         Main.inputTextEscape = false;
@@ -157,7 +158,7 @@ internal sealed class PrecisionIntegerInput : UIElement
 
     public override void Update(GameTime gameTime)
     {
-        if (focused && (!Main.hasFocus || !ReferenceEquals(Main.CurrentInputTextTakerOverride, this))) Cancel();
+        if (focused && (!Main.hasFocus || IgnoresMouseInteraction)) Cancel();
         if (focused && Main.mouseLeft && !ContainsPoint(new Vector2(Main.mouseX, Main.mouseY))) Commit();
         if (!focused) Refresh();
         base.Update(gameTime);
@@ -165,7 +166,7 @@ internal sealed class PrecisionIntegerInput : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        if (focused && (!Main.hasFocus || !ReferenceEquals(Main.CurrentInputTextTakerOverride, this))) Cancel();
+        if (focused && (!Main.hasFocus || IgnoresMouseInteraction)) Cancel();
         if (focused)
         {
             PlayerInput.WritingText = true;
@@ -188,13 +189,12 @@ internal sealed class PrecisionIntegerInput : UIElement
         string display = text.Length > 6 ? text.Substring(text.Length - 6) : text;
         if (focused && (blinkCounter / 20) % 2 == 0) display += "|";
         var dimensions = GetDimensions();
-        Utils.DrawBorderString(spriteBatch, display, new Vector2(dimensions.X, dimensions.Y), Color.White, 0.85f);
+        Utils.DrawBorderString(spriteBatch, display, new Vector2(dimensions.X + 5f, dimensions.Y + 4f), Color.White, 0.85f);
     }
 
     private void ReleaseFocus()
     {
         focused = false;
-        if (ReferenceEquals(Main.CurrentInputTextTakerOverride, this)) Main.CurrentInputTextTakerOverride = null;
     }
 
     private void Cancel()

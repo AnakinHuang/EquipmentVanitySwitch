@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using AnakinsQoL.Internal;
 using EquipmentVanitySwitch.Common.Diagnostics;
 using EquipmentVanitySwitch.Common.Status;
 using EquipmentVanitySwitch.Common.UI;
@@ -22,6 +24,30 @@ internal static class EquipmentObservationTests
         Check(!EquipmentObservationPolicy.ValidRows(new[]{new[]{"x","y"}}),"malformed rows");
         Check(!EquipmentObservationPolicy.ValidRows(new[]{new[]{"bad id","s","l","v","t"}}),"invalid ID");
         Check(!EquipmentObservationPolicy.ValidRows(new[]{new[]{"x","s","l",new string('x',129),"t"}}),"value bound");
+        const string enGrant = "Rows whose requested native calls completed;\nopaque Mod stat changes are not measured.";
+        const string zhGrant = "请求的原生调用已完成的栏位；\n不测量模组内部属性变化。";
+        string[][] Tip(string tip) => new[]{new[]{"EVS.Grant","Section","Label","0",tip}};
+        Check(EquipmentObservationPolicy.ValidRows(Tip(enGrant)), "actual English multiline GrantTip");
+        Check(EquipmentObservationPolicy.ValidRows(Tip(zhGrant)), "actual Chinese multiline GrantTip");
+        Check(EquipmentObservationPolicy.ValidRows(Tip("first\r\n\tsecond")), "CR LF tab only in tooltip");
+        Check(new[]{"\0","\v","\u001b","\u007f"}.All(c=>!EquipmentObservationPolicy.ValidRows(Tip("bad"+c))), "other tooltip controls rejected");
+        Check(Enumerable.Range(0,4).All(i=>{
+            var invalid=Tip(enGrant);invalid[0][i]+="\n";
+            return !EquipmentObservationPolicy.ValidRows(invalid);
+        }), "control characters in ID/section/label/value rejected");
+        Check(EquipmentObservationPolicy.ValidRows(Tip(new string('x',384))) &&
+            !EquipmentObservationPolicy.ValidRows(Tip(new string('x',385))), "EVS tooltip bound retained");
+        var typed=Enumerable.Range(0,46).Select(i=>StatisticsRows.Row("EVS."+i,"Section","Label","0",
+            i%2==0?enGrant:zhGrant,StatisticsValueState.Observed)).ToArray();
+        var projected=StatisticsRows.V1(typed);
+        Check(EquipmentObservationPolicy.ValidRows(projected) &&
+            StatisticsRows.TryCopy(typed,128,out var validated) && validated.Length==46 &&
+            !ReferenceEquals(typed[0],validated[0]) &&
+            StatisticsRows.V1(validated).SelectMany(r=>r).SequenceEqual(projected.SelectMany(r=>r)),
+            "46-row bilingual payload survives V1 and shared V2 exact validation");
+        typed[0][5]="InvalidState";
+        Check(!StatisticsRows.TryCopy(typed,128,out var invalidTyped) && invalidTyped.Length==0,
+            "invalid V2 state still rejects atomically");
         Check(EquipmentObservationPolicy.Literal("[x]\n",128)=="［x］ ","literal text");
         Check(EquipmentObservationPolicy.Literal("a😀",2)=="a","no split surrogate");
         Check(EquipmentObservationPolicy.Literal(null,128)=="","null safe");

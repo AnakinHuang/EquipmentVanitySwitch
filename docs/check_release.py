@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "8eb7a5eec70315ac6f9ec4126f240651ed5c018e"
+DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 
 
 def authority_key(data, key):
@@ -203,7 +203,7 @@ def check(root, allow_unbootstrapped=False, final=False):
                 "AllowVanityWings:", "AllowMultipleWings:", "AllowVanityShoes:")) and authority_key(data, "InvalidSlotLimits"),
             "VII-C4 bilingual effective-slot settings " + lang)
         server_loc = data[data.index("EVSServerConfig: {"):]
-        expected_server_header = 'ServerSettings: "[i:509] Server settings"' if lang == "en-US" else 'ServerSettings: "[i:509] 服务端设置"'
+        expected_server_header = 'ServerSettings: "[i:327] Server settings"' if lang == "en-US" else 'ServerSettings: "[i:327] 服务端设置"'
         require(expected_server_header in server_loc and server_loc.index("ServerSettings:") < server_loc.index("General:"),
             lang + ": ServerSettings title, icon and first server header")
         require(server_loc.index("RestrictServerConfigChanges:") < server_loc.index("EnableFunctionalVanity:"),
@@ -411,6 +411,13 @@ def check(root, allow_unbootstrapped=False, final=False):
             (root / "icon_small.png").is_file() and
             (root / "Common/Status/EquipmentStatusBuff.png").read_bytes() == (root / "icon_small.png").read_bytes(),
             "Native status texture exact small icon copy")
+    from native_section_contract import audit_native_sections
+    for error in audit_native_sections(root, "EquipmentVanitySwitch"):
+        require(False, error)
+    require("r.Take(4).All(x=>x.All(c=>!char.IsControl(c)))" in evidence and
+            r"r[4].All(c=>!char.IsControl(c) || c is '\r' or '\n' or '\t')" in evidence and
+            "EquipmentObservationPolicy.ValidRows(StatisticsRows.V1(rows))" in diagnostics,
+            "EVS provider validation accepts only legal multiline tooltip controls")
     if final:
         require(False, "EVS final target runtime, ATS parity and approved assets remain unaccepted")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")

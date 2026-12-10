@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "AUTHORED_NOT_EXECUTED",
-  "ds_blob": "8eb7a5eec70315ac6f9ec4126f240651ed5c018e",
+  "ds_blob": "bf5a1e552604c883cf4e6bd21d1f5008b229817b",
   "upstream_behavior_ref": "JavidPack/Antisocial@c5966d985123e0beeb80da4a9c6c94adb15ad277",
   "prior_review_head": "389e95cb33f536d0826846214db013525a73eb24",
   "historical_runner": "docs/validate_vii_f_r4_ready.py (historical only; not current gate)",
@@ -32,7 +32,7 @@
     },
     {
       "project": "docs/tests/EquipmentObservationTests.csproj",
-      "expected": 41
+      "expected": 49
     },
     {
       "project": "docs/tests/AccessoryTooltipPolicyTests.csproj",
@@ -69,7 +69,7 @@
   ],
   "target_fixture_sha256": "a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141",
   "target_fixture_mvid": "8805824b-0d0b-4ae4-a8c3-1512ad3fe91c",
-  "expected_total": 410,
+  "expected_total": 418,
   "actual_passed": null,
   "notes": "Counts are static authored C# Check call sites and previously pinned Python/native fixture budgets; target runner must verify actual output and exact tested HEAD. Full Functionality runtime stubs are orchestration fixtures only. Joint runner and real target A/B evidence remain mandatory.",
   "prior_e4_ds_blob": "3c607d630646b8a0c0f1929ae69d2d3446e83ad3",

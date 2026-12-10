@@ -45,7 +45,10 @@ internal static class EquipmentObservationPolicy
             r[0].Length is >0 and <=80 && r[0].All(c=>char.IsAsciiLetterOrDigit(c)||c is '.' or '_' or '-') &&
             r[1].Length is >0 and <=80 && r[2].Length is >0 and <=96 &&
             r[3].Length<=128 && r[4].Length<=384 &&
-            r.All(x=>x.All(c=>!char.IsControl(c)))) &&
+            // Preserve the stricter EVS V1 bounds. Tooltip alone may carry
+            // native multiline localization, exactly as the shared V2 schema.
+            r.Take(4).All(x=>x.All(c=>!char.IsControl(c))) &&
+            r[4].All(c=>!char.IsControl(c) || c is '\r' or '\n' or '\t')) &&
             rows.Select(r=>r[0]).Distinct(StringComparer.Ordinal).Count()==rows.Length;
     }
 }
