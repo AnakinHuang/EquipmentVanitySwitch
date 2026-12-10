@@ -2,7 +2,7 @@
 [b]Your equipment. Your control.[/b]
 [i]More freedom, beyond appearance.[/i]
 
-Terraria · tModLoader 1.4.4 Stable · English / 简体中文
+Terraria / tModLoader 1.4.4 Stable / English / 简体中文
 
 [h2]💡 Why I Made This Mod[/h2]
 Inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url], I wanted more freedom over vanity appearance and functional equipment. EVS independently extends the native dual-equipment concept with configurable effects and per-slot visibility.
@@ -18,7 +18,7 @@ Inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=25648721
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Appearance controls default on, extra functional effects default off. Click the native-style vanity visibility buttons to hide/show appearance. In Server Settings enable functional vanity and the desired effect categories; Mod slots, callbacks, wings and shoes need their own permission. Finite native 0–7 and Mod 0–250 limits govern extra grants, not actual inventory slots. Right-click the Status Buff to open statistics.
+Appearance controls default on, extra functional effects default off. Click the native-style vanity visibility buttons to hide/show appearance. In Server Settings enable functional vanity and the desired effect categories; Mod slots, callbacks, wings and shoes need their own permission. Finite native 0-7 and Mod 0-250 limits govern extra grants, not actual inventory slots. Right-click the Status Buff to open statistics.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Both clients and server must install EVS; no additional mod dependencies. Server authority governs effects, with host protection on by default. Appearance is independent of effect switches; native/Mod callbacks retain their behavior. Standard finite native limits count eligible rows, Full uses first N physical rows. Native set predicates decide rewards; no extra duplicate-reward filtering. Exclusions and verified overlapping Antisocial ownership apply.
@@ -45,7 +45,7 @@ Both clients and server must install EVS; no additional mod dependencies. Server
 [/list]
 
 [h2]🎮 使用方式[/h2]
-外观控制默认开启，额外功能效果默认关闭。点击原生风格时装可见性按钮隐藏或显示外观。在服务端设置启用功能性时装及所需效果；模组栏位、回调、翅膀及鞋靴需独立权限。原版有限限额 0–7、模组 0–250 控制额外生效，不增加实际栏位。右键状态 Buff 打开统计。
+外观控制默认开启，额外功能效果默认关闭。点击原生风格时装可见性按钮隐藏或显示外观。在服务端设置启用功能性时装及所需效果；模组栏位、回调、翅膀及鞋靴需独立权限。原版有限限额 0-7、模组 0-250 控制额外生效，不增加实际栏位。右键状态 Buff 打开统计。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
 客户端与服务器均需安装，无额外前置依赖。游戏机制遵循服务端权限，房主保护默认开启。外观与效果开关独立，保留原生/模组回调语义。标准原版有限限额按合格栏位计数，完整模式按前 N 个物理栏位。原生条件决定套装奖励，不额外去重；排除规则及已验证 Antisocial 重叠归属优先。
@@ -57,7 +57,7 @@ Both clients and server must install EVS; no additional mod dependencies. Server
 📦 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/releases]Releases / 正式版本[/url]
 💬 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/issues]Issues / 问题反馈[/url]
 📋 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/CHANGELOG.md]Changelog / 更新日志[/url]
-📜 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/LICENSE]MIT License / 开源协议[/url] · [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/THIRD_PARTY_NOTICES.md]Third-party notices / 第三方声明[/url]
+📜 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/LICENSE]MIT License / 开源协议[/url] / [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/THIRD_PARTY_NOTICES.md]Third-party notices / 第三方声明[/url]
 
 [h2]🧩 Anakin's QoL Collection / 同系列模组[/h2]
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975]View the collection / 查看合集[/url]

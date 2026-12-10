@@ -1,6 +1,6 @@
 # Equipment & Vanity Switch v4.1.1 - Series Consolidation
 
-> First public release preparation / 首次公开发行准备 — accepted v4.1.0 core; final v4.1.1 package and publication gates remain pending. The 0.1.0 scaffold was development history, not a public stable release.
+> First public release preparation / 首次公开发行准备 - accepted v4.1.0 core; final v4.1.1 package and publication gates remain pending. The 0.1.0 scaffold was development history, not a public stable release.
 
 **Your equipment. Your control.**
 
@@ -32,13 +32,13 @@ Both-side installation, no additional dependencies. Appearance defaults on; all 
 
 ## 📦 Installation / 安装
 
-Steam Workshop — first public release pending / 工坊首次发行待完成 · [Published releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases)
+Steam Workshop - first public release pending / 工坊首次发行待完成 / [Published releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases)
 
 Subscribe and enable when available, or install a matching published `.tmod` on both sides. / 正式发布后订阅启用，或双端安装匹配的编译包。
 
 ## 🔗 Project links / 项目链接
 
-[GitHub](https://github.com/AnakinHuang/EquipmentVanitySwitch) · [Issues / 反馈](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) · [Changelog / 更新日志](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/CHANGELOG.md) · [MIT License](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/LICENSE) · [Third-party notices / 第三方声明](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/THIRD_PARTY_NOTICES.md)
+[GitHub](https://github.com/AnakinHuang/EquipmentVanitySwitch) / [Issues / 反馈](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) / [Changelog / 更新日志](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/CHANGELOG.md) / [MIT License](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/LICENSE) / [Third-party notices / 第三方声明](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/THIRD_PARTY_NOTICES.md)
 
 [Anakin's QoL Collection / 同系列模组合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 

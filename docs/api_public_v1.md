@@ -1,4 +1,4 @@
-# EVS public interfaces — V1 candidate
+# EVS public interfaces - V1 candidate
 
 Game/lifecycle thread only; no background polling, gameplay mutation, new packets or cross-mod UI ownership. Exact case and arity.
 

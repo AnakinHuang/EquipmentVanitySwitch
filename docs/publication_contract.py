@@ -10,6 +10,9 @@ SIBLINGS = {
     "EquipmentVanitySwitch": ("equipment_vanity_switch", None),
 }
 COLLECTION = "3850056975"
+# Decorative typography only; Chinese punctuation, emoji and native rich text remain valid.
+ASCII_TYPOGRAPHY = "—–−‑‐‒→←↔⇒⇔·×÷±≤≥≠≈…‘’“”§•   ​"
+
 
 
 def audit_publication(root, owner):
@@ -31,6 +34,16 @@ def audit_publication(root, owner):
             # Only the current entry, not historical material.
             check("Icon v3" in text[:3500] and "Icon v2" not in text[:text.find("Icon v3")],
                   "Current artwork terminology: " + rel)
+    for rel in ("README.md", "description_workshop.txt", "description.txt", "CHANGELOG.md", "changelog.txt", "RELEASE_NOTES.md", "docs/releases/README.md", "docs/screenshots/README.md"):
+        path = root / rel
+        if not path.is_file():
+            if rel.startswith("docs/"):
+                continue
+            check(False, "Missing typography document: " + rel)
+            continue
+        value = path.read_text(encoding="utf-8-sig")
+        found = sorted({f"U+{ord(c):04X}" for c in value if c in ASCII_TYPOGRAPHY})
+        check(not found, "Non-ASCII decorative typography " + rel + ": " + ", ".join(found))
     check("Icon v2" in readme and "Icon v3" in readme, "Capture/approved artwork distinction")
     for a, b in re.findall(r'src="([^"]+)"|\]\(([^)]+)\)', readme):
         link = a or b

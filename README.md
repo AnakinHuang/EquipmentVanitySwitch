@@ -9,13 +9,13 @@
 
 ![Target version](https://img.shields.io/badge/target-v4.1.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.1 publication preparation / 正式发行准备** — v4.1.0 Joint Validation Candidate core accepted; this branch is not a published v4.1.1 package. First public Workshop release pending. / 核心已验收，本分支不代表已正式发行，工坊首次发行待完成。
+> **v4.1.1 publication preparation / 正式发行准备** - v4.1.0 Joint Validation Candidate core accepted; this branch is not a published v4.1.1 package. First public Workshop release pending. / 核心已验收，本分支不代表已正式发行，工坊首次发行待完成。
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
-🎮 Steam Workshop — pending first publication / 工坊链接待首次发行 · [📦 Releases](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) · [💬 Issues](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) · [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+🎮 Steam Workshop - pending first publication / 工坊链接待首次发行 / [📦 Releases](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) / [💬 Issues](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
-[English](#english) · [简体中文](#simplified-chinese) · [Screenshots / 游戏截图](#screenshots)
+[English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots)
 
 </div>
 
@@ -51,8 +51,8 @@ To make vanity equipment functional, open Server Settings, enable **Enable funct
 | Head / body / leg piece permission | On | Piece effects only; set pass independent |
 | Accessory effects / prefixes | Both off | Independently enable native grant phases |
 | Extra Mod callbacks / Full Functionality Mode | Both off | Separate risk opt-ins |
-| Native unlimited / finite limit | On / 7 | 0–7, step 1 when unlimited is off |
-| Mod slot effects / unlimited / finite limit | Off / on / 250 | 0–250, step 1 when unlimited is off; requires Mod slot permission |
+| Native unlimited / finite limit | On / 7 | 0-7, step 1 when unlimited is off |
+| Mod slot effects / unlimited / finite limit | Off / on / 250 | 0-250, step 1 when unlimited is off; requires Mod slot permission |
 | Vanity wings / multiple wings / shoes | All off | Separate eligibility choices |
 | Server config protection | On | Host or offline server operator controls protection |
 
@@ -104,8 +104,8 @@ EVS 默认不授予额外装备效果。仅需外观控制时，保持功能性�
 | 头 / 身 / 腿单件权限 | 开启 | 仅影响单件效果，套装计算独立 |
 | 饰品效果 / 词缀收益 | 均关闭 | 独立启用原生生效阶段 |
 | 额外模组回调 / 完整功能模式 | 均关闭 | 独立风险选项 |
-| 原版无限 / 有限限额 | 开启 / 7 | 关闭无限后使用 0–7，步长 1 |
-| 模组栏效果 / 无限 / 有限限额 | 关闭 / 开启 / 250 | 关闭无限后使用 0–250，步长 1；需模组栏权限 |
+| 原版无限 / 有限限额 | 开启 / 7 | 关闭无限后使用 0-7，步长 1 |
+| 模组栏效果 / 无限 / 有限限额 | 关闭 / 开启 / 250 | 关闭无限后使用 0-250，步长 1；需模组栏权限 |
 | 时装翅膀 / 多翅膀 / 鞋靴 | 均关闭 | 独立资格设置 |
 | 服务端配置保护 | 开启 | 房主或离线服务器操作者控制保护 |
 
@@ -156,25 +156,25 @@ Real in-game captures from the accepted core with selected options enabled. Pair
 
 ## 📦 Installation / 安装
 
-- 🎮 Steam Workshop / 创意工坊 — first public release pending; the actual subscription link will be added after publication / 首次发行待完成，届时补充真实订阅链接。
-- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) — install a matching published `.tmod` when available / 正式编译包发布后下载对应版本。
-- 🛠️ Source / 源码：place `EquipmentVanitySwitch` under ModSources, keep native `tModLoader.targets`, then Workshop → Develop Mods → Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
+- 🎮 Steam Workshop / 创意工坊 - first public release pending; the actual subscription link will be added after publication / 首次发行待完成，届时补充真实订阅链接。
+- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) - install a matching published `.tmod` when available / 正式编译包发布后下载对应版本。
+- 🛠️ Source / 源码：place `EquipmentVanitySwitch` under ModSources, keep native `tModLoader.targets`, then Workshop -> Develop Mods -> Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
 - Multiplayer / 联机：client and server must both install the matching version / 双端均需安装匹配版本。
 
 ## 📋 Changelog & documentation / 更新日志与文档
 
-[CHANGELOG.md](CHANGELOG.md) · [Release notes / 发行说明](RELEASE_NOTES.md) · [Development Standard / 开发规范](docs/development_standard.md) · [Historical development / 历史开发版本](docs/releases/README.md)
+[CHANGELOG.md](CHANGELOG.md) / [Release notes / 发行说明](RELEASE_NOTES.md) / [Development Standard / 开发规范](docs/development_standard.md) / [Historical development / 历史开发版本](docs/releases/README.md)
 
-[Product contract / 产品契约](docs/product_contract.md) · [Native research / 原生研究](docs/native_research.md) · [Controlled acceptance / 验收契约](docs/acceptance_contract_vii.md) · [A/B validation / 对照验收](docs/ats_parity_acceptance.md) · [Development roadmap / 开发路线](docs/development_v4.md) · [Shared baseline / 共享基线](docs/shared_baseline.json) · [HUD & Statistics V1](docs/api_public_v1.md) · [Statistics V2 / 统计协议](docs/api_statistics_v2.md) · [Screenshot index / 截图索引](docs/screenshots/README.md)
+[Product contract / 产品契约](docs/product_contract.md) / [Native research / 原生研究](docs/native_research.md) / [Controlled acceptance / 验收契约](docs/acceptance_contract_vii.md) / [A/B validation / 对照验收](docs/ats_parity_acceptance.md) / [Development roadmap / 开发路线](docs/development_v4.md) / [Shared baseline / 共享基线](docs/shared_baseline.json) / [HUD & Statistics V1](docs/api_public_v1.md) / [Statistics V2 / 统计协议](docs/api_statistics_v2.md) / [Screenshot index / 截图索引](docs/screenshots/README.md)
 
 ## 🧩 Anakin's QoL Collection / 同系列模组
 
 [View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
-- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** — [GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter) · [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)
-- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** — [GitHub](https://github.com/AnakinHuang/LiveModConfig) · [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)
-- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** — [GitHub](https://github.com/AnakinHuang/OpacityTransparencyController) · [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669)
-- <img src="docs/assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SummonBuffManager icon"> **Summon & Buff Manager 召唤与Buff管理器** — [GitHub](https://github.com/AnakinHuang/SummonBuffManager) · Workshop link pending first publication / 工坊链接待首次发行
+- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)
+- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [GitHub](https://github.com/AnakinHuang/LiveModConfig) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)
+- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** - [GitHub](https://github.com/AnakinHuang/OpacityTransparencyController) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669)
+- <img src="docs/assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SummonBuffManager icon"> **Summon & Buff Manager 召唤与Buff管理器** - [GitHub](https://github.com/AnakinHuang/SummonBuffManager) / Workshop link pending first publication / 工坊链接待首次发行
 
 All five mods are independently usable; integrations are optional. / 五个模组均可独立使用，联动为可选功能。
 
@@ -184,7 +184,7 @@ All five mods are independently usable; integrations are optional. / 五个模�
 
 ## 📜 License / 开源协议
 
-[MIT License](LICENSE) · [Third-party notices / 第三方声明](THIRD_PARTY_NOTICES.md).
+[MIT License](LICENSE) / [Third-party notices / 第三方声明](THIRD_PARTY_NOTICES.md).
 
 ---
 
