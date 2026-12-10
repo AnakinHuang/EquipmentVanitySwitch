@@ -64,7 +64,7 @@ Both clients and server must install EVS; no additional mod dependencies. Server
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589]Movement Speed Limiter 移动速度限制器[/url] / 💻 [url=https://github.com/AnakinHuang/MovementSpeedLimiter]GitHub[/url]
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]Live Mod Config 模组实时配置器[/url] / 💻 [url=https://github.com/AnakinHuang/LiveModConfig]GitHub[/url]
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669]Opacity & Transparency Controller 透明度控制器[/url] / 💻 [url=https://github.com/AnakinHuang/OpacityTransparencyController]GitHub[/url]
-💻 [url=https://github.com/AnakinHuang/SummonBuffManager]Summon & Buff Manager 召唤与Buff管理器[/url]
+💻 [url=https://github.com/AnakinHuang/SummonBuffManager]Summon & Buff Manager 召唤与Buff管理器[/url] / [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]Workshop[/url]
 
 All five mods work independently; integrations are optional. / 五个模组均可独立使用，联动为可选功能。
 

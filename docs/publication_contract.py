@@ -6,7 +6,7 @@ SIBLINGS = {
     "MovementSpeedLimiter": ("movement_speed_limiter", "3849511589"),
     "LiveModConfig": ("live_mod_config", "3850561384"),
     "OpacityTransparencyController": ("opacity_transparency_controller", "3850014669"),
-    "SummonBuffManager": ("summon_buff_manager", None),
+    "SummonBuffManager": ("summon_buff_manager", "3854022157"),
     "EquipmentVanitySwitch": ("equipment_vanity_switch", "3854015368"),
 }
 COLLECTION = "3850056975"
