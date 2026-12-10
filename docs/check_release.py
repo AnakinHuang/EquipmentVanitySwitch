@@ -460,14 +460,14 @@ def check(root, allow_unbootstrapped=False, final=False):
     for rel in ("icon.png", "icon_workshop.png"):
         require(rel in readme, "README artwork reference " + rel)
     icon_blobs = {
-        "icon.png": "b269b8608d1e1c13edc44817cb8459b21692185a",
-        "icon_small.png": "44cc2832a6e0e90c8f51db8e6fa9ae4fcff16f55",
-        "icon_workshop.png": "dd6b5bfcf7e960b4637b22ba867dad61a3b9072c",
+        "icon.png": "1652bc577facbf2a39017af6490bd6a8979ad66d",
+        "icon_small.png": "a95762f29f3867a9940b36cbc308f3c64084a101",
+        "icon_workshop.png": "36a63fc9c56679ce92b8fcbabefb7c4e1722f8e9",
     }
     for rel, expected_blob in icon_blobs.items():
         p = root / rel
         require(p.is_file() and blob_sha(p.read_bytes()) == expected_blob,
-                "Official Icon v2 bytes " + rel)
+                "Official Icon v3 bytes " + rel)
     expected = {
         "screenshot_armor_effective_en.png": "44b77690fca731006d34c746f25dc6b91e363b48854b40939adf44071b066519",
         "screenshot_armor_effective_zh.png": "f0d4fff3571765048f278913050e31014630590d2a3fdc29a2890fb383e8faaf",
@@ -493,6 +493,35 @@ def check(root, allow_unbootstrapped=False, final=False):
             positions.append(readme.index(rel))
     require(len(positions) == len(expected) and positions == sorted(positions),
             "Selected screenshot order (EN then ZH)")
+    # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
+    for rel, expected_blob in {
+        "docs/assets/movement_speed_limiter/icon.png": "fc3133c99785fbc09cc1e164ff7826844c9aff05",
+        "docs/assets/movement_speed_limiter/icon_small.png": "87a215f8d0781dd99eef5dbc27250c72716d397b",
+        "docs/assets/movement_speed_limiter/icon_workshop.png": "74176d7a3d01ede25ad8dfd7ad5a13b4d3868dbc",
+        "docs/assets/live_mod_config/icon.png": "371a340efd5995f6f1715fc8d349f78df4699382",
+        "docs/assets/live_mod_config/icon_small.png": "cb0f0dc2215988b149c98e4f996fcb32f44d4fc0",
+        "docs/assets/live_mod_config/icon_workshop.png": "8573f86510be9bd3ca427550fc6fb708b7c23d8b",
+        "docs/assets/opacity_transparency_controller/icon.png": "3613e2ae7b4fe15b61da60f0538aa2076c7bab26",
+        "docs/assets/opacity_transparency_controller/icon_small.png": "da56d539b27cfe9b07a02875729d9b69dbe62650",
+        "docs/assets/opacity_transparency_controller/icon_workshop.png": "819311cb3375849589a8f591b3c2461fc76f880c",
+        "icon.png": "1652bc577facbf2a39017af6490bd6a8979ad66d",
+        "icon_small.png": "a95762f29f3867a9940b36cbc308f3c64084a101",
+        "icon_workshop.png": "36a63fc9c56679ce92b8fcbabefb7c4e1722f8e9",
+        "docs/assets/summon_buff_manager/icon.png": "cf14505d16ddf9ed66485766dbd17ef5ea04219b",
+        "docs/assets/summon_buff_manager/icon_small.png": "821d0e38ab76febcc034245a780608a2c163059f",
+        "docs/assets/summon_buff_manager/icon_workshop.png": "39a2592c209df7d5f9bdde1b9cbdc59c4c1e6169",
+        "Common/Status/EquipmentStatusBuff.png": "a95762f29f3867a9940b36cbc308f3c64084a101",
+    }.items():
+        asset = root / rel
+        raw = asset.read_bytes() if asset.is_file() else b""
+        size = 512 if rel.endswith("icon_workshop.png") else 80 if rel.endswith("/icon.png") or rel == "icon.png" else 30
+        require(raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24 and
+                int.from_bytes(raw[16:20], "big") == size and int.from_bytes(raw[20:24], "big") == size and
+                hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == expected_blob,
+                "Icon v3 exact asset " + rel)
+        if rel.startswith("docs/assets/") and rel.endswith("/icon_small.png"):
+            require(readme.count(rel) == 1, "Sibling icon reference " + rel)
+    require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     if final:
         require(False, "EVS final v4.1.1 package, remaining acceptance and publication gates are pending")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
