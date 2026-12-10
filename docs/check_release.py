@@ -49,7 +49,7 @@ def check(root, allow_unbootstrapped=False, final=False):
         require(blob_sha((root / rel).read_bytes()) == sha, "Shared root " + rel)
     build = dict(line.split(" = ", 1) for line in (root / "build.txt").read_text(encoding="utf-8").splitlines() if " = " in line)
     name = build["displayName"]
-    require(build.get("side") == "Both" and build.get("version") == "4.1.0", "Joint validation candidate metadata")
+    require(build.get("side") == "Both" and build.get("version") == "4.1.1", "IV.3 stable release candidate metadata")
     require(build.get("homepage") == "https://github.com/AnakinHuang/EquipmentVanitySwitch", "Repository identity")
     require(len(re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]*)\]", r"\1", name).encode("utf-8")) < 128, "Clean bilingual title length")
     for lang in ("en-US", "zh-Hans"):
@@ -528,7 +528,7 @@ def check(root, allow_unbootstrapped=False, final=False):
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     if final:
-        require(False, "EVS final v4.1.1 package, remaining acceptance and publication gates are pending")
+        require(False, "IV.3 candidate: package, runtime and publication acceptance remain pending")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
     return not errors
 
