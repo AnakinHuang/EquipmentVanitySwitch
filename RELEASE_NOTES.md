@@ -1,6 +1,6 @@
 # Equipment & Vanity Switch v4.1.1 - Series Consolidation
 
-> First public release / 首次公开发行 - v4.1.1 RC and final maintainer acceptance complete. Workshop publication pending. The 0.1.0 scaffold was development history, not a public stable release.
+> First public release / 首次公开发行 - v4.1.1 RC and final maintainer acceptance complete. Workshop publication complete. The 0.1.0 scaffold was development history, not a public stable release.
 
 **Your equipment. Your control.**
 
@@ -32,9 +32,9 @@ Both-side installation, no additional dependencies. Appearance defaults on; all 
 
 ## 📦 Installation / 安装
 
-Steam Workshop - first public release pending / 工坊首次发行待完成 / [Published releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases)
+[Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [Published releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases)
 
-Subscribe and enable when available, or install a matching published `.tmod` on both sides. / 正式发布后订阅启用，或双端安装匹配的编译包。
+Subscribe and enable, or install a matching published `.tmod` on both sides. / 订阅后启用，或双端安装匹配的编译包。
 
 ## 🔗 Project links / 项目链接
 

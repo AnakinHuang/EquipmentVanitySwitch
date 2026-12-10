@@ -9,11 +9,11 @@
 
 ![Release version](https://img.shields.io/badge/version-v4.1.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.1 first public release / 首次公开发行** - Stable RC and final maintainer acceptance complete. First public Workshop release pending. / 稳定版候选及最终维护者验收已完成，工坊首次发行待完成。
+> **v4.1.1 first public release / 首次公开发行** - Stable RC and final maintainer acceptance complete. First public Workshop release complete. / 稳定版候选及最终维护者验收已完成，工坊首次发行成功。
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
-🎮 Steam Workshop - pending first publication / 工坊链接待首次发行 / [📦 Releases](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) / [💬 Issues](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+[🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [📦 Releases](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) / [💬 Issues](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
 [English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots)
 
@@ -156,7 +156,7 @@ Real in-game captures from the accepted core with selected options enabled. Pair
 
 ## 📦 Installation / 安装
 
-- 🎮 Steam Workshop / 创意工坊 - first public release pending; the actual subscription link will be added after publication / 首次发行待完成，届时补充真实订阅链接。
+- 🎮 [Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) - subscribe and enable on both sides / 双端订阅并启用。
 - 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) - install a matching published `.tmod` when available / 正式编译包发布后下载对应版本。
 - 🛠️ Source / 源码：place `EquipmentVanitySwitch` under ModSources, keep native `tModLoader.targets`, then Workshop -> Develop Mods -> Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
 - Multiplayer / 联机：client and server must both install the matching version / 双端均需安装匹配版本。
