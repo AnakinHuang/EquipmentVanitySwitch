@@ -399,8 +399,10 @@ Welcome: {
 	Settings: Adjust options in Mod Configuration
 }
 
-Authority.HostOnly: Only the host can modify server-side settings.
-Authority.InvalidSlotLimits: Invalid effective accessory limits. Native: 0–7; Mod: 0–250.
+Authority: {
+	HostOnly: Only the host can modify server-side settings.
+	InvalidSlotLimits: Invalid effective accessory limits. Native: 0–7; Mod: 0–250.
+}
 
 VanityVisibility: {
 	Hide: Hide vanity appearance
@@ -419,7 +421,7 @@ Keybinds: {
 
 Statistics: {
 	Title: Equipment Statistics
-	Unavailable: "N/A"
+	Unavailable: N/A
 	Yes: Yes
 	No: No
 	On: On
@@ -443,7 +445,7 @@ Statistics: {
 	StandardMode: Standard
 	FullPartial: Full Functionality / path unavailable
 	StandardPartial: Standard / path unavailable
-	ExecutionModeTip: "Accepted execution route; unavailable selective paths do not silently enable disabled effects."
+	ExecutionModeTip: Accepted execution route; unavailable selective paths do not silently enable disabled effects.
 	Overview: Overview
 	Accessories: Accessory effects
 	Qualification: Accessory qualification
@@ -491,23 +493,23 @@ Statistics: {
 	NativeSet: Extra native set passes
 	ModSet: Extra Mod loader passes
 	Description: Vanity set description
-	RequestedTip: "Accepted configuration or local preference, not proof of a grant."
-	LoadoutTip: "Current native loadout, one-based."
-	VisibilityTip: "Local enabled category capability; not a claim that a particular button or item was drawn."
-	SampleTip: "Recent completed local dispatch only; disabled, unavailable and unobserved are distinct."
-	LimitTip: "Configured limit, not capacity or actual grants. Full Functionality uses the first N native rows; Standard and Mod limits count eligible rows."
+	RequestedTip: Accepted configuration or local preference, not proof of a grant.
+	LoadoutTip: Current native loadout, one-based.
+	VisibilityTip: Local enabled category capability; not a claim that a particular button or item was drawn.
+	SampleTip: Recent completed local dispatch only; disabled, unavailable and unobserved are distinct.
+	LimitTip: Configured limit, not capacity or actual grants. Full Functionality uses the first N native rows; Standard and Mod limits count eligible rows.
 	GrantTip:
 		'''
 		Rows whose requested native calls completed;
 		opaque Mod stat changes are not measured.
 		'''
-	PhaseTip: "Completed native grant phases, not number of items."
-	OccupiedTip: "Observed ordinary and foreign occupancy before EVS grants."
-	DeniedTip: "Nonempty evaluated candidates only; skipped/unobserved domains are not counted."
-	WingLimitTip: "Vanity wing candidates suppressed because a wing effect was already observed while AllowMultipleWings is off."
-	QualifiedTip: "Whether EVS completed the second native armor-set pass; native set predicates still decide whether a bonus applies."
-	SetTip: "Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts."
-	DescriptionTip: "Observed vanity set text; full text is available on exact armor hover. Unchanged text in Full Functionality Mode is not independent evidence."
+	PhaseTip: Completed native grant phases, not number of items.
+	OccupiedTip: Observed ordinary and foreign occupancy before EVS grants.
+	DeniedTip: Nonempty evaluated candidates only; skipped/unobserved domains are not counted.
+	WingLimitTip: Vanity wing candidates suppressed because a wing effect was already observed while AllowMultipleWings is off.
+	QualifiedTip: Whether EVS completed the second native armor-set pass; native set predicates still decide whether a bonus applies.
+	SetTip: Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts.
+	DescriptionTip: Observed vanity set text; full text is available on exact armor hover. Unchanged text in Full Functionality Mode is not independent evidence.
 }
 
 ArmorTooltip: {
@@ -536,7 +538,7 @@ StatusTooltip: {
 }
 
 AccessoryTooltip: {
-	SourceMod: "Source Mod:"
+	SourceMod: Source Mod:
 	VanillaSource: Terraria
 	Effective: Accessory slot effective
 	Disabled: Accessory slot disabled
@@ -547,10 +549,10 @@ AccessoryTooltip: {
 
 SetTooltip: {
 	VanitySetBonus: Vanity set bonus
-	ModCallbacksAllowed: "Mod set callbacks: Allowed by EVS."
-	ModCallbacksDisabled: "Mod set callbacks: Disabled by EVS."
+	ModCallbacksAllowed: Mod set callbacks: Allowed by EVS.
+	ModCallbacksDisabled: Mod set callbacks: Disabled by EVS.
 	ModCallbacksHint: Enable "Allow extra Mod equipment callbacks" in EVS Server Settings to permit ModItem and GlobalItem set callbacks.
-	SourceMod: "Source Mod:"
+	SourceMod: Source Mod:
 	VanillaSource: Terraria
 }
 

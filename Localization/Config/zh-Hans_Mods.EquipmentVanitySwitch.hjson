@@ -393,8 +393,10 @@ Welcome: {
 	Settings: 在模组设置中调整选项
 }
 
-Authority.HostOnly: 仅房主可以修改服务端设置。
-Authority.InvalidSlotLimits: 生效饰品数量无效。原版：0–7；模组：0–250。
+Authority: {
+	HostOnly: 仅房主可以修改服务端设置。
+	InvalidSlotLimits: 生效饰品数量无效。原版：0–7；模组：0–250。
+}
 
 VanityVisibility: {
 	Hide: 隐藏时装外观
@@ -437,7 +439,7 @@ Statistics: {
 	StandardMode: 标准模式
 	FullPartial: 完整功能模式 / 部分路径不可用
 	StandardPartial: 标准模式 / 部分路径不可用
-	ExecutionModeTip: "已接受的执行路径；不可用的细分路径不会静默开启已关闭的效果。"
+	ExecutionModeTip: 已接受的执行路径；不可用的细分路径不会静默开启已关闭的效果。
 	Overview: 概览
 	Accessories: 饰品效果
 	Qualification: 饰品资格
@@ -485,23 +487,23 @@ Statistics: {
 	NativeSet: 额外原生套装计算
 	ModSet: 额外模组回调分发
 	Description: 时装套装说明
-	RequestedTip: "已接受的配置或本地偏好，不代表效果实际生效。"
-	LoadoutTip: "当前原生装备方案，从 1 开始。"
-	VisibilityTip: "本地类别控制能力，不代表特定按钮或物品实际绘制。"
-	SampleTip: "仅最近完成的本地执行；已关闭、不可用和未观察到含义不同。"
-	LimitTip: "配置上限，并非装备容量或实际赋予数量。完整功能模式取前 N 个原版栏；标准模式及模组上限按合格栏计数。"
+	RequestedTip: 已接受的配置或本地偏好，不代表效果实际生效。
+	LoadoutTip: 当前原生装备方案，从 1 开始。
+	VisibilityTip: 本地类别控制能力，不代表特定按钮或物品实际绘制。
+	SampleTip: 仅最近完成的本地执行；已关闭、不可用和未观察到含义不同。
+	LimitTip: 配置上限，并非装备容量或实际赋予数量。完整功能模式取前 N 个原版栏；标准模式及模组上限按合格栏计数。
 	GrantTip:
 		'''
 		请求的原生调用已完成的栏位；
 		不测量模组内部属性变化。
 		'''
-	PhaseTip: "完成的原生赋予阶段数，不是物品数量。"
-	OccupiedTip: "EVS 赋予前观察到的普通装备及其他模组占用。"
-	DeniedTip: "仅已检查的非空候选；跳过或未观察到的栏位域不计入。"
-	WingLimitTip: "关闭允许多个翅膀时，若已观察到其他翅膀效果，则不再赋予额外时装翅膀效果。"
-	QualifiedTip: "表示 EVS 已完成第二次原生盔甲套装计算；是否触发奖励仍由原生套装判断决定。"
-	SetTip: "表示第二次原生套装计算及 ItemLoader 分发是否完成；不测量属性增量或单个回调次数。"
-	DescriptionTip: "观察到的时装套装说明；完整内容见对应盔甲提示。完整功能模式中未改变的说明不作为独立证据。"
+	PhaseTip: 完成的原生赋予阶段数，不是物品数量。
+	OccupiedTip: EVS 赋予前观察到的普通装备及其他模组占用。
+	DeniedTip: 仅已检查的非空候选；跳过或未观察到的栏位域不计入。
+	WingLimitTip: 关闭允许多个翅膀时，若已观察到其他翅膀效果，则不再赋予额外时装翅膀效果。
+	QualifiedTip: 表示 EVS 已完成第二次原生盔甲套装计算；是否触发奖励仍由原生套装判断决定。
+	SetTip: 表示第二次原生套装计算及 ItemLoader 分发是否完成；不测量属性增量或单个回调次数。
+	DescriptionTip: 观察到的时装套装说明；完整内容见对应盔甲提示。完整功能模式中未改变的说明不作为独立证据。
 }
 
 ArmorTooltip: {
@@ -541,8 +543,8 @@ AccessoryTooltip: {
 
 SetTooltip: {
 	VanitySetBonus: 时装套装奖励
-	ModCallbacksAllowed: "模组套装回调：EVS 已允许。"
-	ModCallbacksDisabled: "模组套装回调：EVS 已关闭。"
+	ModCallbacksAllowed: 模组套装回调：EVS 已允许。
+	ModCallbacksDisabled: 模组套装回调：EVS 已关闭。
 	ModCallbacksHint: 在 EVS 服务端设置中启用“允许额外模组装备回调”，以允许 ModItem 与 GlobalItem 套装回调。
 	SourceMod: 所属模组：
 	VanillaSource: 泰拉瑞亚
