@@ -13,7 +13,7 @@
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
-[🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [📦 Releases](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) / [💬 Issues](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+[🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [📦 Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) / [💬 Issues / 问题反馈](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) / [🧩 Collection / 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
 [English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots)
 
@@ -60,7 +60,7 @@ Standard counts eligible native rows with applicable grant phases; Full uses the
 
 Right-click the Status Buff to toggle equipment statistics, or bind the print/toggle keys in Controls. The Buff waits for a free native slot, gives no gameplay bonuses and is independent of the functional master. Use native Local Settings for appearance and optional source hints; LMC can edit eligible scalars and display registered read-only statistics. Complex exclusions stay native.
 
-### 🛠️ Compatibility
+### 🛠️ Stability & Compatibility
 
 - **Appearance vs effects:** hiding a vanity item does not itself disable its extra effects. Native and third-party visual callbacks retain their own semantics; some mix visual and functional behavior. EVS does not move equipment, replace native inventory, or reconstruct arbitrary custom slot drawing.
 - **Standard vs Full:** Standard uses scoped supported native hooks and fails closed for unavailable selective effects. Full uses direct native calls for complete requested phases where supported, without EVS-specific compatibility admission; selective requests still need verified hooks. It is not a promise of numerical parity with every Antisocial setup.
@@ -113,7 +113,7 @@ EVS 默认不授予额外装备效果。仅需外观控制时，保持功能性�
 
 右键状态 Buff 切换装备统计，或在控制设置绑定输出/切换快捷键。状态 Buff 等待原生空闲栏位，不提供属性，独立于功能性时装总开关。在本地设置调整外观及所属模组提示；LMC 可编辑符合条件的标量并显示已注册只读统计，复杂排除列表仍使用原生设置。
 
-### 🛠️ 兼容性
+### 🛠️ 稳定性与兼容性
 
 - **外观与效果：**隐藏时装本身不会关闭额外效果。原生与第三方视觉回调保留自身语义，有些回调混合外观及功能。EVS 不移动装备、不替换原生物品栏，也不重建任意自绘栏位。
 - **标准与完整模式：**标准模式依赖经审查的原生 Hook，无法安全分离的选择性效果不生效。完整模式在完整阶段请求受支持时直接调用原生方法，不受 EVS 特有兼容限制；选择性请求仍需验证的 Hook。不承诺与所有 Antisocial 配置数值等价。
@@ -171,10 +171,10 @@ Real in-game captures from the accepted core with selected options enabled. Pair
 
 [View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
-- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)
-- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [GitHub](https://github.com/AnakinHuang/LiveModConfig) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)
-- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** - [GitHub](https://github.com/AnakinHuang/OpacityTransparencyController) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669)
-- <img src="docs/assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SummonBuffManager icon"> **Summon & Buff Manager 召唤与Buff管理器** - [GitHub](https://github.com/AnakinHuang/SummonBuffManager) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157)
+- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) / [💻 GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter)
+- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) / [💻 GitHub](https://github.com/AnakinHuang/LiveModConfig)
+- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) / [💻 GitHub](https://github.com/AnakinHuang/OpacityTransparencyController)
+- <img src="docs/assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SummonBuffManager icon"> **Summon & Buff Manager 召唤与Buff管理器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [💻 GitHub](https://github.com/AnakinHuang/SummonBuffManager)
 
 All five mods are independently usable; integrations are optional. / 五个模组均可独立使用，联动为可选功能。
 
