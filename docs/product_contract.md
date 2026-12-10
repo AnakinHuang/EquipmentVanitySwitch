@@ -1,5 +1,9 @@
 # Current effective product contract — E.4 candidate
 
+> **IV.2.4 publication clarification (2026-12-10):** The accepted Joint III-F core is `f73869efdc86f2b4579e091df7d5f5e842e68330`. The E.4 design/acceptance wording below is historical. Actual current defaults and scope follow the accepted native configs: visibility on, functional grant switches off, wing/shoe/multiple-wing permissions off, head/body/leg piece permissions on; independent native set evaluation is not gated by the piece permissions. Icon v2 has been supplied and accepted. The authored E.4 manifest and original DS pin remain unchanged; see the separate core acceptance evidence. No claim of universal ATS parity or new runtime execution is made by this documentation update.
+
+> **发行说明：**以已验收原生配置为准，外观控制默认开启，额外功能效果及翅膀/鞋靴/多翅膀权限默认关闭，头身腿单件权限默认开启；独立套装计算不受单件权限控制。正式 Icon v2 已提供，历史 E.4 记录和验收计划保持不变。
+
 Supersedes earlier historical decisions below where they conflict. Maintainer-approved behavior, pending actual target acceptance. Behavioral reference: Antisocial 1.7, JavidPack, c5966d985123e0beeb80da4a9c6c94adb15ad277 (independent implementation; no copied upstream source or claim of license).
 
 - EVS extends content; native equipment qualification and calculations, third-party callbacks and exception handling belong to tML and their providers. No extra balance, duplicate item/type/reward restrictions, or new vanilla lifecycle manager.

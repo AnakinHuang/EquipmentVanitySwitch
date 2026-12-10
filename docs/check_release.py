@@ -8,7 +8,9 @@ import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
+DS_PIN = "422e760ac0ca6052f93c37d31e14cb9ca5609c77"
+# The authored core test manifest is historical evidence, not a publication manifest.
+CORE_EVIDENCE_DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 
 
 def authority_key(data, key):
@@ -382,7 +384,7 @@ def check(root, allow_unbootstrapped=False, final=False):
     require((root / "docs/tests/FullFunctionalityRuntimeTests.csproj").is_file() and
             (root / "docs/ats_parity_acceptance.md").is_file(), "Actual-source Full Functionality fixtures and target A/B gate")
     manifest = json.loads((root / "docs/e4_test_manifest.json").read_text(encoding="utf-8"))
-    require(manifest["status"] == "AUTHORED_NOT_EXECUTED" and manifest["ds_blob"] == DS_PIN and
+    require(manifest["status"] == "AUTHORED_NOT_EXECUTED" and manifest["ds_blob"] == CORE_EVIDENCE_DS_PIN and
             manifest["actual_passed"] is None and manifest["expected_total"] ==
             sum(case["expected"] for group in ("csharp", "python", "native") for case in manifest[group]),
             "Current evidence budget without fabricated runtime pass")
@@ -418,8 +420,81 @@ def check(root, allow_unbootstrapped=False, final=False):
             r"r[4].All(c=>!char.IsControl(c) || c is '\r' or '\n' or '\t')" in evidence and
             "EquipmentObservationPolicy.ValidRows(StatisticsRows.V1(rows))" in diagnostics,
             "EVS provider validation accepts only legal multiline tooltip controls")
+    # IV.2 first-public-release documentation; no package/publication claim.
+    def read(rel):
+        p = root / rel
+        return p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+
+    readme = read("README.md")
+    require("target-v4.1.1-" in readme and "v4.1.1 publication preparation" in readme and
+            "not a published v4.1.1 package" in readme and "First public Workshop release pending" in readme,
+            "Explicit first-public-release preparation")
+    require("docs/*" in build.get("buildIgnore", "").split(", ") and
+            "description_workshop.txt" in build.get("buildIgnore", "").split(", "),
+            "Documentation excluded from package")
+    for rel in ("description.txt", "description_workshop.txt", "CHANGELOG.md", "changelog.txt",
+                "RELEASE_NOTES.md", "docs/releases/README.md", "docs/screenshots/README.md",
+                "THIRD_PARTY_NOTICES.md"):
+        require(bool(read(rel).strip()), "Nonempty publication document " + rel)
+    require("THIRD_PARTY_NOTICES.md" in readme and "Antisocial" in read("THIRD_PARTY_NOTICES.md"),
+            "Independent implementation and third-party provenance linked")
+    require("Phase VII-A scaffold" in read("CHANGELOG.md") and
+            blob_sha((root / "docs/releases/v0.1.0.md").read_bytes()) == "ccd8ecc58e7baccaf6d512220d48aaa6c8183341",
+            "Historical scaffold notes retained exactly")
+    workshop = read("description_workshop.txt")
+    workshop_file = root / "description_workshop.txt"
+    workshop_bytes = max(workshop_file.stat().st_size if workshop_file.is_file() else 0,
+                         len(workshop.replace("\n", "\r\n").encode("utf-8")) + 3)
+    require(workshop_bytes <= 8000, f"Workshop UTF-8 budget: {workshop_bytes}/8000")
+    tags = []
+    balanced = True
+    for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", workshop):
+        closing, tag = match.groups()
+        if closing:
+            if not tags or tags.pop() != tag:
+                balanced = False
+                break
+        else:
+            tags.append(tag)
+    require(balanced and not tags, "Workshop BBCode tag balance")
+    for rel in ("icon.png", "icon_workshop.png"):
+        require(rel in readme, "README artwork reference " + rel)
+    icon_blobs = {
+        "icon.png": "b269b8608d1e1c13edc44817cb8459b21692185a",
+        "icon_small.png": "44cc2832a6e0e90c8f51db8e6fa9ae4fcff16f55",
+        "icon_workshop.png": "dd6b5bfcf7e960b4637b22ba867dad61a3b9072c",
+    }
+    for rel, expected_blob in icon_blobs.items():
+        p = root / rel
+        require(p.is_file() and blob_sha(p.read_bytes()) == expected_blob,
+                "Official Icon v2 bytes " + rel)
+    expected = {
+        "screenshot_armor_effective_en.png": "44b77690fca731006d34c746f25dc6b91e363b48854b40939adf44071b066519",
+        "screenshot_armor_effective_zh.png": "f0d4fff3571765048f278913050e31014630590d2a3fdc29a2890fb383e8faaf",
+        "screenshot_accessory_visibility_en.png": "2ef56bb600024566d45f1a53fc24d04004bbf52f62bb1e5238dc0f08007b26fb",
+        "screenshot_accessory_visibility_zh.png": "321a417932b7c1b2fd6b6af30523cf821018e7025a15532b3806fea81b0ebe58",
+        "screenshot_native_server_en.png": "bd5f3b0afb690070747e02364ddb1479221dd970756c067084bef996e959a502",
+        "screenshot_native_server_zh.png": "6be7ab4f070256dd3bfd57c09eeb91c4a06d467ebf2631b1e4151b30cd009345",
+        "screenshot_status_buff_en.png": "6a02850dcc0a86de529331db08f500b3a47fbe602b336c7adfc57182392dbd2f",
+        "screenshot_status_buff_zh.png": "0a14d4721c62bb62fa266c0b4edc6ae1e3565fb4111d74df22489d94211ef235",
+    }
+    positions = []
+    seen = set()
+    for name, expected_digest in expected.items():
+        rel = "docs/screenshots/" + name
+        p = root / rel
+        raw = p.read_bytes() if p.is_file() else b""
+        digest = hashlib.sha256(raw).hexdigest()
+        require(raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24 and
+                digest == expected_digest and digest not in seen and readme.count(rel) == 1,
+                "Selected screenshot bytes/reference " + rel)
+        seen.add(digest)
+        if rel in readme:
+            positions.append(readme.index(rel))
+    require(len(positions) == len(expected) and positions == sorted(positions),
+            "Selected screenshot order (EN then ZH)")
     if final:
-        require(False, "EVS final target runtime, ATS parity and approved assets remain unaccepted")
+        require(False, "EVS final v4.1.1 package, remaining acceptance and publication gates are pending")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
     return not errors
 
