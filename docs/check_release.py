@@ -1,4 +1,4 @@
-"""Shared foundation structural checks; final release is deliberately blocked."""
+"""EVS structural and first-upload checks; final publication requires the real Workshop identity."""
 import argparse
 import json
 from pathlib import Path
@@ -31,7 +31,7 @@ def source_labels(data, lang):
     return scalar("SourceMod", label) and scalar("VanillaSource", vanilla)
 
 
-def check(root, allow_unbootstrapped=False, final=False):
+def check(root, allow_unbootstrapped=False, final=False, prepublication_package=None):
     errors = []
     def require(ok, message):
         print(("PASS " if ok else "FAIL ") + message)
@@ -426,9 +426,9 @@ def check(root, allow_unbootstrapped=False, final=False):
         return p.read_text(encoding="utf-8-sig") if p.is_file() else ""
 
     readme = read("README.md")
-    require("target-v4.1.1-" in readme and "v4.1.1 publication preparation" in readme and
-            "not a published v4.1.1 package" in readme and "First public Workshop release pending" in readme,
-            "Explicit first-public-release preparation")
+    require("version-v4.1.1-" in readme and "v4.1.1 first public release" in readme and
+            "Stable RC and final maintainer acceptance complete" in readme and "First public Workshop release pending" in readme,
+            "Accepted first-upload metadata; real Workshop identity pending")
     require("docs/*" in build.get("buildIgnore", "").split(", ") and
             "description_workshop.txt" in build.get("buildIgnore", "").split(", "),
             "Documentation excluded from package")
@@ -527,8 +527,16 @@ def check(root, allow_unbootstrapped=False, final=False):
     require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "eda79c98bc1e1f7be09966e964a3cc112c5fe96b", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
+    acceptance = root / "docs/first_publication_acceptance.md"
+    require(acceptance.is_file() and blob_sha(acceptance.read_bytes()) == "497a5450f5dc25dcf1127f24cbf1c4dd93047469",
+            "Pinned first-publication acceptance receipt")
+    if prepublication_package is not None:
+        pkg = Path(prepublication_package)
+        require(pkg.is_file() and hashlib.sha256(pkg.read_bytes()).hexdigest() ==
+                "2925df84499bb1ee3baa1c51cbbead4d86db5904c77e5282754b15e252fa9fa1",
+                "Exact accepted EVS Round 2 package for first upload")
     if final:
-        require(False, "IV.3 candidate: package, runtime and publication acceptance remain pending")
+        require(False, "First Workshop identity and published installation verification remain pending")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
     return not errors
 
@@ -537,6 +545,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--allow-unbootstrapped", action="store_true", help="Inspect ZIP skeleton only; does not pass shared baseline import")
     p.add_argument("--final", action="store_true")
+    p.add_argument("--prepublication-package", type=Path, help="Verify the exact accepted package before the first Workshop upload")
     a = p.parse_args()
-    sys.exit(0 if check(ROOT, a.allow_unbootstrapped, a.final) else 1)
+    sys.exit(0 if check(ROOT, a.allow_unbootstrapped, a.final, a.prepublication_package) else 1)
 
