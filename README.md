@@ -126,6 +126,8 @@ EVS 默认不授予额外装备效果。仅需外观控制时，保持功能性�
 
 ## 📸 Screenshots / 游戏截图
 
+> These captures retain their original Icon v2 appearance; the approved v4.1.1 artwork is Icon v3. / 实机图保留拍摄时的 Icon v2 外观，v4.1.1 正式发行素材采用 Icon v3。
+
 Real in-game captures from the accepted core with selected options enabled. Paired images illustrate the same feature, not necessarily identical settings or scenes. They do not establish quantitative before/after attribute changes. / 已验收核心在特定选项开启时的真实实机画面；双语组展示同类功能，不一定采用相同设置或场景，不代表定量属性前后对照。
 
 ### Functional vanity armor and effective set tooltip / 功能性时装盔甲与生效提示
