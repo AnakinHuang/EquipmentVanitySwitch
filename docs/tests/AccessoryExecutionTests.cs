@@ -108,6 +108,9 @@ internal static class AccessoryExecutionTests
         var wingB = b with { Candidate = b.Candidate with { Item = new(new object(), 101, 101, 2) } };
         Check(Run(new[] { wingA, wingB }, calls, out entered, out _) == AccessoryExecutionResult.Completed &&
             entered == 6, "Multiple wing items dispatch independently");
+        // Start the negative/preflight scenarios with an empty callback trace.
+        // Keep their shared trace intact so any unexpected dispatch is detected.
+        calls.Clear();
         Check(Run(new[] { a with { Grants = AccessoryGrant.ModEquipmentCallbacks } }, calls, out entered, out _) ==
             AccessoryExecutionResult.InvalidPlan && entered == 0, "Callback bit requires effect bit");
         Check(Run(new[] { a }, calls, out entered, out _, AccessoryGrant.Prefix) == AccessoryExecutionResult.InvalidPlan &&
