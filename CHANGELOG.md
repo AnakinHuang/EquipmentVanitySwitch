@@ -1,5 +1,21 @@
 # 📋 Changelog
 
+## 4.2.0 - Independent Armor Visibility
+
+- Add independent head, body and leg armor visibility buttons, separate from vanity; all are available by default.
+- Keep vanity priority, save each loadout's hidden preferences separately, and synchronize wearer appearance in multiplayer. Existing vanity preferences migrate automatically.
+- Add linked appearance controls with all-on, partial and all-off states, including optional Live Mod Config integration.
+- Protect finite accessory limits while unlimited settings are active; preserve all gameplay permissions and default-off functional vanity effects.
+- Add the armor visibility statistic (47 total) and improve bilingual settings and usage guidance.
+
+### 🇨🇳 中文更新日志
+
+- 原盔甲栏新增头部、胸部和腿部独立可见性按钮，与时装栏分开控制，默认提供。
+- 保留时装优先级，三套装备配置分别记忆隐藏偏好，联机同步角色外观；旧时装偏好自动迁移。
+- 新增四类外观联动总控，显示全部开启、部分开启或全部关闭，可选 Live Mod Config 联动。
+- 无限制开启时保护有限饰品数量，保留游戏机制权限及默认关闭的时装功能化效果。
+- 新增原盔甲可见性统计（共 47 项），优化双语设置与使用说明。
+
 ## 4.1.3 - Documentation & Publication Alignment
 
 > Package and in-game checks accepted on 2026-12-11. / 编译包及实机专项验收于 2026-12-11 完成。

@@ -1,5 +1,11 @@
 # EVS product contract and development history
 
+## v4.2.0 appearance contract / 外观契约
+
+Original armor slots 0-2 and vanity armor slots 10-12 have independent cosmetic controls; vanity has priority. The four category switches determine the derived batch state. Disabling a category restores normal appearance without clearing character preferences. Save schema 2 reads schema 1, retaining the original ten bits and adding three functional armor bits per loadout. Cosmetic packet schema 2 uses the existing 16-bit mask; matching versions are required. Functional armor availability is separately guarded; visual gates do not grant stats or set bonuses. The earlier implementation details below describe the original vanity domain, not a restriction on this extension.
+
+原盔甲栏 0-2 与盔甲时装栏 10-12 独立控制，时装优先。四类开关决定总控状态；关闭类别恢复原版显示但保留角色偏好。存档 Schema 2 兼容读取 Schema 1，每套装备配置保留原十位并新增三位。外观协议 Schema 2 沿用 16 位掩码，联机版本需一致。原盔甲能力独立判断，仅外观，不增加属性或套装奖励。下方原有时装域技术细节不限制新增功能。
+
 > Current scope: the accepted Joint III-F core and v4.1.1 package retain independent vanity visibility (default on) and opt-in functional equipment (extra grants default off). The native configuration is authoritative. Icon v3 is the approved current artwork; Icon v2 denotes earlier development/capture artwork. The our team's scoped E.4 A/B and dedicated-server sign-off are recorded in the [final acceptance record](https://github.com/AnakinHuang/SummonBuffManager/blob/10cf36cd87b9bdaa17563d5ce9c35e32fbb51032/docs/final_our team_acceptance_v4.1.1_20261211.md); no universal numerical parity is claimed. See [current release notes](../RELEASE_NOTES.md), [README](../README.md) and [shared DS](development_standard.md). The earlier E.4 contract, publication clarification and design record below are preserved as historical evidence, including their original pending wording and asset references.
 
 # Current effective product contract - E.4 candidate

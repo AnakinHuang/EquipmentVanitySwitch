@@ -9,7 +9,7 @@ from bootstrap_shared import blob_sha
 from publication_contract import audit_release_version
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "88a1a757af14f7e4738cb5c374072f46d83809a5"
+DS_PIN = "9ad89f9c9ec5e274966160af8036250adb65ef42"
 # The authored core test manifest is historical evidence, not a publication manifest.
 CORE_EVIDENCE_DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 
@@ -542,7 +542,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "071f2b4fa73afafc1ee0094f020353c074369330", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "3dd7e5a28b83142733a600158f273866cdf87688", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

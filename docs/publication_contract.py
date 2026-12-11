@@ -10,8 +10,8 @@ SIBLINGS = {
     "EquipmentVanitySwitch": ("equipment_vanity_switch", "3854015368"),
 }
 COLLECTION = "3850056975"
-TARGET_VERSION = "4.1.3"
-PREVIOUS_VERSION = {owner: ("4.1.2" if owner == "SummonBuffManager" else "4.1.1") for owner in SIBLINGS}
+TARGET_VERSION = "4.2.0"
+PREVIOUS_VERSION = {owner: "4.1.3" for owner in SIBLINGS}
 # Decorative typography only; Chinese punctuation, emoji and native rich text remain valid.
 ASCII_TYPOGRAPHY = "—–−‑‐‒→←↔⇒⇔·×÷±≤≥≠≈…‘’“”§•   ​"
 
@@ -67,7 +67,7 @@ def audit_publication(root, owner):
     note_match = re.search(r"(?ms)^## ✨ What's new\n(.*?)^## 🛠️ Stability", notes)
     check(bool(md and plain and note_match), "Current bilingual changelog and release notes sections")
     if md and plain and note_match:
-        check("### 🇨🇳 中文更新日志" in md and "v" + TARGET_VERSION + " - 文档与发行规范统一" in plain and "## 🇨🇳 中文更新日志" in note_match.group(1), "Bilingual release sections")
+        check("### 🇨🇳 中文更新日志" in md and "v" + TARGET_VERSION + " - " in plain and "## 🇨🇳 中文更新日志" in note_match.group(1), "Bilingual release sections")
         en, _, zh = md.partition("### 🇨🇳 中文更新日志")
         check(bool(bullets(en)) and len(bullets(en)) == len(bullets(zh)), "Bilingual changelog bullet counts")
         check(bullets(md) == bullets(plain) == bullets(note_match.group(1)), "Current changelog and release-note bullet parity")
@@ -84,10 +84,8 @@ def audit_publication(root, owner):
     for rel in ("description.txt", "CHANGELOG.md", "changelog.txt", "RELEASE_NOTES.md"):
         text = read(rel)
         check(bool(text.strip()), "Empty publication file: " + rel)
-        if rel != "description.txt":
-            # Only the current entry, not historical material.
-            check("Icon v3" in text[:3500] and "Icon v2" not in text[:text.find("Icon v3")],
-                  "Current artwork terminology: " + rel)
+        # Artwork is unchanged in v4.2; the README and exact asset checks cover it.
+        # Do not force an unrelated artwork bullet into each release.
     for rel in ("README.md", "description_workshop.txt", "description.txt", "CHANGELOG.md", "changelog.txt", "RELEASE_NOTES.md", "docs/releases/README.md", "docs/screenshots/README.md"):
         path = root / rel
         if not path.is_file():

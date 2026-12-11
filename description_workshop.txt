@@ -11,14 +11,14 @@ Found a great-looking armor set but don't want to give up the one you're wearing
 [list]
 [*][b]Two functional armor sets:[/b] independent base stats, per-piece special effects and a second native set-bonus evaluation.
 [*][b]Functional vanity accessories:[/b] effects and prefixes independently configurable; eligible duplicate items may stack.
-[*][b]Individual armor, native accessory and supported Mod vanity visibility buttons[/b]; saved character/loadout preferences.
+[*][b]Independent armor and vanity visibility buttons, including vanilla accessories and supported modded vanity slots[/b]; saved character/loadout preferences.
 [*][b]Separate native/Mod slot limits[/b] or unlimited mode, wing/multiple-wing/shoe permissions and item exclusions.
 [*][b]Standard selective execution[/b] or optional Antisocial-style Full Functionality Mode; separate extra Mod callback option.
-[*][b]Default-on Status Buff[/b], effective equipment/set tooltips, 46 read-only statistics, standalone window and optional LMC/SBM integration.
+[*][b]Default-on Status Buff[/b], effective equipment/set tooltips, 47 read-only statistics, standalone window and optional LMC/SBM integration.
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Appearance controls start on, extra effects start off. Click the native-style vanity visibility buttons to hide/show appearance. Want functional vanity? Enable it and the desired effect categories in Server Settings; Mod slots, callbacks, wings and shoes need their own permission. Finite native 0-7 and Mod 0-250 limits govern extra grants, not actual inventory slots. Right-click the Status Buff to open statistics.
+Appearance controls start on, extra effects start off. Click the native-style armor and vanity buttons to hide or show each piece. Vanity takes priority; hidden vanity reveals visible armor, or your base appearance if both are hidden. Want functional vanity? Enable it and the desired effect categories in Server Settings; Mod slots, callbacks, wings and shoes need their own permission. Finite native 0-7 and Mod 0-250 limits govern extra grants, not actual inventory slots. Right-click the Status Buff to open statistics.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Both clients and server must install matching versions; no additional mod dependencies. Server authority governs effects, with host protection on by default. Appearance is independent of effect switches; native/Mod callbacks retain their behavior. Standard finite native limits count eligible rows, Full uses first N physical rows. Native set predicates decide rewards; no extra duplicate-reward filtering. Exclusions and verified overlapping Antisocial ownership apply.
@@ -38,14 +38,14 @@ Both clients and server must install matching versions; no additional mod depend
 [list]
 [*][b]两套功能盔甲：[/b]独立基础属性、单件特殊效果及第二次原生套装计算。
 [*][b]让时装饰品派上用场：[/b]独立配置效果及词缀收益，合格重复饰品可叠加。
-[*][b]独立盔甲、原版饰品及受支持模组时装栏可见性按钮[/b]，保存角色及装备配置偏好。
+[*][b]原盔甲与时装独立可见性按钮，以及原版饰品时装及受支持模组时装栏控制[/b]，保存角色及装备配置偏好。
 [*][b]原版/模组栏独立限额[/b]或无限模式，翅膀、多翅膀、鞋靴权限及物品排除。
 [*][b]标准选择性执行[/b]或可选 Antisocial 风格完整功能模式，额外模组回调独立设置。
-[*][b]默认开启状态 Buff[/b]、装备/套装实际生效提示、46 项只读统计、独立窗口及可选 LMC/SBM 联动。
+[*][b]默认开启状态 Buff[/b]、装备/套装实际生效提示、47 项只读统计、独立窗口及可选 LMC/SBM 联动。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-外观控制默认开启，额外功能效果默认关闭。点击原生风格时装可见性按钮隐藏或显示外观。想用功能性时装？在服务端设置开启它和所需效果；模组栏位、回调、翅膀及鞋靴需独立权限。原版有限限额 0-7、模组 0-250 控制额外生效，不增加实际栏位。右键状态 Buff 打开统计。
+外观控制默认开启，额外功能效果默认关闭。点击原盔甲及原生风格时装按钮独立显示或隐藏外观。时装优先，两者均隐藏时显示角色基础外观。想用功能性时装？在服务端设置开启它和所需效果；模组栏位、回调、翅膀及鞋靴需独立权限。原版有限限额 0-7、模组 0-250 控制额外生效，不增加实际栏位。右键状态 Buff 打开统计。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
 客户端与服务器均需安装匹配版本，无额外前置依赖。游戏机制遵循服务端权限，房主保护默认开启。外观与效果开关独立，保留原生/模组回调语义。标准原版有限限额按合格栏位计数，完整模式按前 N 个物理栏位。原生条件决定套装奖励，不额外去重；排除规则及已验证 Antisocial 重叠归属优先。

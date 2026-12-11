@@ -2,7 +2,7 @@ Equipment & Vanity Switch
 Your equipment. Your control.
 More freedom, beyond appearance.
 
-Wear what you like without giving up your favorite look. Control vanity visibility separately, or opt into functional vanity armor and accessories, native set evaluation, separate effects/prefixes, limits and exclusions. See 46 read-only stats via the Status Buff. Optional LMC/SBM integration.
+Wear what you like without giving up your favorite look. Control armor and vanity visibility separately, or opt into functional vanity armor and accessories, native set evaluation, separate effects/prefixes, limits and exclusions. See 47 read-only stats via the Status Buff. Optional LMC/SBM integration.
 
 Extra effects start off. Full Functionality Mode and extra Mod callbacks are separate risk opt-ins. Server authority applies. Both sides need the mod in multiplayer. No extra mod dependencies. English and Simplified Chinese.
 
@@ -10,7 +10,7 @@ Extra effects start off. Full Functionality Mode and extra Mod callbacks are sep
 你的装备，由你掌控。
 超越外观，更多自由。
 
-想穿得帅，又舍不得换装备？时装外观可以单独控制；想让时装栏也派上用场，还能开启功能性盔甲和饰品、原生套装计算、独立效果与词缀、限额及排除。通过状态 Buff 查看 46 项只读统计，可选 LMC/SBM 联动。
+想穿得帅，又舍不得换装备？原盔甲与时装外观可以独立控制；想让时装栏也派上用场，还能开启功能性盔甲和饰品、原生套装计算、独立效果与词缀、限额及排除。通过状态 Buff 查看 47 项只读统计，可选 LMC/SBM 联动。
 
 额外装备效果默认关闭。完整功能模式和额外模组回调是独立风险选项。遵循服务端授权，联机双方均需安装。无额外模组前置依赖，中英双语。
 
