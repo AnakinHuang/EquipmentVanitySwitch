@@ -2,7 +2,7 @@
 
 <img src="icon.png" width="80" alt="Equipment & Vanity Switch icon">
 
-# $`\bf\color{#F29AAE}{\text{Equipment \& Vanity}}\ \color{#E3C989}{\text{Switch}}\ \color{#F29AAE}{\text{装备与时装}}\color{#E3C989}{\text{切换器}}`$
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/title_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/title_light.svg"><img src="docs/assets/equipment_vanity_switch/title_light.svg" width="698" alt="Equipment &amp; Vanity Switch 装备与时装切换器"></picture></h1>
 
 **Your equipment. Your control.**  
 *More freedom, beyond appearance.*
