@@ -9,7 +9,7 @@
 
 ![Source version](https://img.shields.io/badge/version-v4.1.3-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.3 - Documentation & Publication Alignment** - Package and in-game checks accepted on 2026-12-11. See GitHub Releases and Workshop for current availability. / 文档与发行规范统一，编译包及实机专项验收于 2026-12-11 完成；实际发行状态见 GitHub Releases 与创意工坊。
+> **v4.1.3 - Documentation & Publication Alignment** - Package and in-game checks accepted; v4.1.3 publicly downloadable on Workshop as confirmed by the maintainer on 2026-12-11. See GitHub Releases for GitHub package availability. / 文档与发行规范统一，编译包及实机专项验收完成；维护者于 2026-12-11 确认工坊 v4.1.3 公开可下载，GitHub 编译包状态见 Releases。
 >
 > The preceding v4.1.1 release retains its acceptance; its Workshop update was confirmed public by the maintainer. / 保留上一 v4.1.1 发行的验收，维护者已确认该版本工坊更新公开可用。
 >
