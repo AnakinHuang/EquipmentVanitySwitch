@@ -2,17 +2,17 @@ Equipment & Vanity Switch
 Your equipment. Your control.
 More freedom, beyond appearance.
 
-Control vanity visibility independently of gameplay. Optional functional vanity armor and accessories, native set evaluation, separate effects/prefixes, slot limits and exclusions; 46 read-only statistics and a Status Buff shortcut. Optional LMC/SBM integration.
+Wear what you like without giving up your favorite look. Control vanity visibility separately, or opt into functional vanity armor and accessories, native set evaluation, separate effects/prefixes, limits and exclusions. See 46 read-only stats via the Status Buff. Optional LMC/SBM integration.
 
-Extra equipment effects default off; Full Functionality Mode and extra Mod callbacks are separate risk opt-ins. Server authority applies. Both sides required in multiplayer. No additional mod dependencies. English and Simplified Chinese.
+Extra effects start off. Full Functionality Mode and extra Mod callbacks are separate risk opt-ins. Server authority applies. Both sides need the mod in multiplayer. No extra mod dependencies. English and Simplified Chinese.
 
 装备与时装切换器
 你的装备，由你掌控。
 超越外观，更多自由。
 
-独立控制时装可见性与游戏机制。可选功能性时装盔甲及饰品、原生套装计算、独立效果与词缀、栏位限额及排除；46 项只读统计及状态 Buff 快捷入口。可选 LMC/SBM 联动。
+想穿得帅，又舍不得换装备？时装外观可以单独控制；想让时装栏也派上用场，还能开启功能性盔甲和饰品、原生套装计算、独立效果与词缀、限额及排除。通过状态 Buff 查看 46 项只读统计，可选 LMC/SBM 联动。
 
-额外装备效果默认关闭；完整功能模式与额外模组回调为独立风险选项。遵循服务端授权。联机双方均需安装。无额外模组前置依赖，中英双语。
+额外装备效果默认关闭。完整功能模式和额外模组回调是独立风险选项。遵循服务端授权，联机双方均需安装。无额外模组前置依赖，中英双语。
 
 Anakin's QoL Collection / 同系列模组合集:
 https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975
