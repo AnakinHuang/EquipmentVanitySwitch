@@ -346,7 +346,7 @@ internal static class VanityCosmeticSync
             !ReferenceEquals(Main.player[id], player) || remote[id] is not VanityCosmeticSnapshot snapshot)
             return false;
         int loadout = player.CurrentLoadoutIndex;
-        if (key.Kind == VanitySlotKind.Native)
+        if (key.Kind is VanitySlotKind.Native or VanitySlotKind.FunctionalArmor)
             return snapshot.HidesRow(loadout, key.NativeRow);
         return key.Kind == VanitySlotKind.Mod && byName.TryGetValue(key.ModSlotFullName, out int wireId) &&
             snapshot.HidesId(loadout, wireId);

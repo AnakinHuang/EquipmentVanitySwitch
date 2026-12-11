@@ -7,8 +7,12 @@ namespace EquipmentVanitySwitch.Common.Vanity;
 // Pure hidden-only state. No native inventory mutation, packets or hooks.
 internal sealed class VanityPreferences
 {
-    internal const int SaveSchema = 1;
-    internal const int NativeMask = (1 << VanitySlotKey.NativeRowCount) - 1;
+    internal const int SaveSchema = 2;
+    internal const int LegacySaveSchema = 1;
+    internal const int LegacyNativeMask = (1 << VanitySlotKey.NativeRowCount) - 1;
+    internal const int NativeMask = (1 << VanitySlotKey.NativePreferenceRowCount) - 1;
+    internal static bool SupportsSchema(int schema) => schema is LegacySaveSchema or SaveSchema;
+    private static int MaskForSchema(int schema) => schema == LegacySaveSchema ? LegacyNativeMask : NativeMask;
     // Defensive persisted-data bound, not a runtime accessory-slot cap.
     internal const int MaxSavedModKeys = 4096;
 
@@ -61,12 +65,12 @@ internal sealed class VanityPreferences
     // narrowing them; a malformed high bit must never become a valid mask.
     internal bool TryRestoreSaved(int schema, IReadOnlyList<int> masks, IEnumerable<VanitySlotKey> modKeys)
     {
-        if (masks == null || masks.Count != VanitySlotKey.LoadoutCount)
+        if (!SupportsSchema(schema) || masks == null || masks.Count != VanitySlotKey.LoadoutCount)
             return false;
         var validated = new ushort[VanitySlotKey.LoadoutCount];
         for (int i = 0; i < masks.Count; i++)
         {
-            if (masks[i] < 0 || masks[i] > NativeMask)
+            if (masks[i] < 0 || masks[i] > MaskForSchema(schema))
                 return false;
             validated[i] = (ushort)masks[i];
         }
@@ -77,7 +81,7 @@ internal sealed class VanityPreferences
     {
         var masks = new ushort[VanitySlotKey.LoadoutCount];
         foreach (VanitySlotKey key in hidden)
-            if (key.Kind == VanitySlotKind.Native)
+            if (key.Kind is VanitySlotKind.Native or VanitySlotKind.FunctionalArmor)
                 masks[key.Loadout] |= (ushort)(1 << key.NativeRow);
         return masks;
     }
@@ -93,17 +97,17 @@ internal sealed class VanityPreferences
     // at the actual native slot boundary, not in this persistence model.
     internal bool TryRestore(int schema, IReadOnlyList<ushort> masks, IEnumerable<VanitySlotKey> modKeys)
     {
-        if (schema != SaveSchema || masks == null || masks.Count != VanitySlotKey.LoadoutCount || modKeys == null)
+        if (!SupportsSchema(schema) || masks == null || masks.Count != VanitySlotKey.LoadoutCount || modKeys == null)
             return false;
 
         var next = new HashSet<VanitySlotKey>();
         for (int loadout = 0; loadout < masks.Count; loadout++)
         {
             int mask = masks[loadout];
-            if ((mask & ~NativeMask) != 0)
+            if ((mask & ~MaskForSchema(schema)) != 0)
                 return false;
-            for (int row = 0; row < VanitySlotKey.NativeRowCount; row++)
-                if ((mask & (1 << row)) != 0 && VanitySlotKey.TryNativeRow(loadout, row, out VanitySlotKey key))
+            for (int row = 0; row < VanitySlotKey.NativePreferenceRowCount; row++)
+                if ((mask & (1 << row)) != 0 && VanitySlotKey.TryPreferenceRow(loadout, row, out VanitySlotKey key))
                     next.Add(key);
         }
 

@@ -81,7 +81,7 @@ internal static class VanitySlotPolicyTests
         Check(restored.TryRestore(VanityPreferences.SaveSchema, state.CaptureNativeMasks(), state.CaptureModKeys()) &&
             restored.CaptureNativeMasks().SequenceEqual(state.CaptureNativeMasks()) &&
             restored.CaptureModKeys().SequenceEqual(state.CaptureModKeys()), "Round trip including absent Mod identity");
-        Check(!restored.TryRestore(2, state.CaptureNativeMasks(), state.CaptureModKeys()), "Unsupported schema rejected");
+        Check(!restored.TryRestore(3, state.CaptureNativeMasks(), state.CaptureModKeys()), "Unsupported schema rejected");
         Check(!restored.TryRestore(1, new ushort[] { 0, 0 }, Array.Empty<VanitySlotKey>()), "Wrong native mask count");
         Check(!restored.TryRestore(1, new ushort[] { 1024, 0, 0 }, Array.Empty<VanitySlotKey>()), "Unknown native mask bits");
         Check(!restored.TryRestore(1, new ushort[3], new[] { Native(0, 0) }), "Wrong kind in Mod save list");
@@ -210,10 +210,10 @@ internal static class VanitySlotPolicyTests
         Check(!VanityCosmeticSnapshot.TryDecode(ownerPacket.Take(ownerPacket.Length - 1).ToArray(), true, map, 3, out _, out _) &&
             !VanityCosmeticSnapshot.TryDecode(ownerPacket.Concat(new byte[] { 0 }).ToArray(), true, map, 3, out _, out _),
             "Truncation and trailing bytes rejected");
-        var wrongSchema = (byte[])ownerPacket.Clone(); wrongSchema[1] = 2;
+        var wrongSchema = (byte[])ownerPacket.Clone(); wrongSchema[1] = 1;
         Check(!VanityCosmeticSnapshot.TryDecode(wrongSchema, true, map, 3, out _, out _), "Unknown protocol rejected");
         Check(!VanityCosmeticSnapshot.TryCreate(3, 0, Array.Empty<int>(), 3, out _) &&
-            !VanityCosmeticSnapshot.TryCreate(0, 1024, Array.Empty<int>(), 3, out _) &&
+            !VanityCosmeticSnapshot.TryCreate(0, 8192, Array.Empty<int>(), 3, out _) &&
             !VanityCosmeticSnapshot.TryCreate(0, -1, Array.Empty<int>(), 3, out _), "Invalid loadout and mask rejected");
         Check(!VanityCosmeticSnapshot.TryCreate(0, 0, new[] { 1, 1 }, 3, out _) &&
             !VanityCosmeticSnapshot.TryCreate(0, 0, new[] { 2, 0 }, 3, out _) &&
@@ -239,6 +239,35 @@ internal static class VanitySlotPolicyTests
             !VanityCosmeticSnapshot.TryFrameLength(100, 1, 10, out _) &&
             !VanityCosmeticSnapshot.TryFrameLength(65536, 1, 65536, out _) &&
             !VanityCosmeticSnapshot.TryFrameLength(100, 3, 100, out _), "Invalid native frame extent rejected");
+        // v4.2: preserve all old bits; new functional armor uses a distinct key domain.
+        Check(Enumerable.Range(0, 3).All(loadout => Enumerable.Range(0, 3).All(part =>
+            VanitySlotKey.TryFunctionalArmor(loadout, part, out var key) &&
+            key.Kind == VanitySlotKind.FunctionalArmor && key.NativeRow == 10 + part &&
+            key.MatchesInventoryContext(8) && !key.MatchesInventoryContext(9) &&
+            key != Native(loadout, part))), "Functional armor identity independent of vanity");
+        Check(!VanitySlotKey.TryFunctionalArmor(0, 3, out _) && !VanitySlotKey.TryFunctionalArmor(-1, 0, out _),
+            "Functional identity range validation");
+        var migrated = new VanityPreferences();
+        Check(migrated.TryRestoreSaved(1, new[] { 1023, 2, 0 }, Array.Empty<VanitySlotKey>()) &&
+            migrated.CaptureNativeMasks().SequenceEqual(new ushort[] { 1023, 2, 0 }),
+            "Legacy schema preserves all old bits and defaults new armor visible");
+        VanitySlotKey.TryFunctionalArmor(1, 2, out var functionalLegs);
+        Check(migrated.SetHidden(functionalLegs, true) && migrated.CaptureNativeMasks()[1] == 4098 &&
+            migrated.IsHidden(Native(1, 1)), "Functional legs use independent bit");
+        var v2 = new VanityPreferences();
+        Check(v2.TryRestoreSaved(2, new[] { 8191, 4098, 0 }, Array.Empty<VanitySlotKey>()) &&
+            v2.IsHidden(functionalLegs) && !v2.IsHidden(Native(1, 2)), "Schema 2 restores distinct masks");
+        Check(!v2.TryRestoreSaved(1, new[] { 0, 4096, 0 }, Array.Empty<VanitySlotKey>()) &&
+            !v2.TryRestoreSaved(2, new[] { 8192, 0, 0 }, Array.Empty<VanitySlotKey>()) &&
+            v2.IsHidden(functionalLegs), "Invalid old/new masks preserve prior state");
+        Check(VanityCosmeticSnapshot.EffectiveNativeMask(8191, 8) == 7168 &&
+            VanityCosmeticSnapshot.EffectiveNativeMask(8191, 15) == 8191,
+            "Functional category independent of vanity and accessory bits");
+        Check(VanityCosmeticSnapshot.TryCreate(1, 4098, Array.Empty<int>(), 3, out var armorSnapshot) &&
+            VanityCosmeticSnapshot.TryDecode(armorSnapshot.Encode(VanityCosmeticSnapshot.OwnerMessage, -1, map),
+                true, map, 3, out _, out var armorRoundtrip) &&
+            armorRoundtrip.HidesRow(1, 12) && !armorRoundtrip.HidesRow(0, 12),
+            "Functional armor packet roundtrip and loadout separation");
         Console.WriteLine($"{total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

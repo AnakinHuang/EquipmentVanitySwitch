@@ -142,7 +142,7 @@ internal sealed class VanityPreferencePlayer : ModPlayer
         if (tag.Count != 1 || !tag.ContainsKey(StorageKey) ||
             tag[StorageKey] is not TagCompound payload || payload.Count != 3 ||
             !payload.ContainsKey("schema") || payload["schema"] is not int schema ||
-            schema != VanityPreferences.SaveSchema ||
+            !VanityPreferences.SupportsSchema(schema) ||
             !payload.ContainsKey("nativeMasks") || payload["nativeMasks"] is not int[] masks ||
             masks.Length != VanitySlotKey.LoadoutCount ||
             !payload.ContainsKey("modKeys") || payload["modKeys"] is not IList<TagCompound> entries ||

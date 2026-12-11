@@ -11,7 +11,7 @@ namespace EquipmentVanitySwitch.Common.Vanity;
 // map fingerprint, NOT tML's dynamic indices or persisted slot identities.
 internal sealed class VanityCosmeticSnapshot
 {
-    internal const byte Schema = 1, OwnerMessage = 1, RelayMessage = 2;
+    internal const byte Schema = 2, OwnerMessage = 1, RelayMessage = 2;
     internal const int MaxKeys = VanityPreferences.MaxSavedModKeys;
     internal const int DigestLength = 32;
     internal const int MaxPayload = 2 + 1 + DigestLength + 1 + 2 + 2 + 4 * MaxKeys;
@@ -23,7 +23,7 @@ internal sealed class VanityCosmeticSnapshot
     { Loadout = loadout; NativeMask = mask; this.ids = ids; }
 
     internal bool HidesRow(int loadout, int row) => loadout == Loadout && row >= 0 &&
-        row < VanitySlotKey.NativeRowCount && (NativeMask & (1 << row)) != 0;
+        row < VanitySlotKey.NativePreferenceRowCount && (NativeMask & (1 << row)) != 0;
     internal bool HidesId(int loadout, int id) => loadout == Loadout && Array.BinarySearch(ids, id) >= 0;
     internal IEnumerable<int> Ids => ids;
     internal bool Same(VanityCosmeticSnapshot other) => other != null && Loadout == other.Loadout &&
@@ -119,5 +119,5 @@ internal sealed class VanityCosmeticSnapshot
     }
 
     internal static int EffectiveNativeMask(int saved, byte categories) =>
-        saved & (((categories & 1) != 0 ? 7 : 0) | ((categories & 2) != 0 ? 1016 : 0));
+        saved & (((categories & 1) != 0 ? 7 : 0) | ((categories & 2) != 0 ? 1016 : 0) | ((categories & 8) != 0 ? 7168 : 0));
 }

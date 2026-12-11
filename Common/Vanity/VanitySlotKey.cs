@@ -6,14 +6,16 @@ internal enum VanitySlotKind : byte
 {
     Invalid,
     Native,
-    Mod
+    Mod,
+    FunctionalArmor
 }
 
 // Stable logical identity, never a persisted dynamic loader index.
 internal readonly record struct VanitySlotKey
 {
     internal const int LoadoutCount = 3;
-    internal const int NativeRowCount = 10;
+    internal const int NativeRowCount = 10; // Existing vanity-only domain.
+    internal const int NativePreferenceRowCount = 13;
     internal const int FirstVanityIndex = 10;
     internal const int SharedLoadout = -1;
     internal const int MaxModNameLength = 512;
@@ -35,6 +37,8 @@ internal readonly record struct VanitySlotKey
     {
         VanitySlotKind.Native => ValidLoadout(Loadout) && NativeRow >= 0 && NativeRow < NativeRowCount &&
             ModSlotFullName == null,
+        VanitySlotKind.FunctionalArmor => ValidLoadout(Loadout) && NativeRow >= NativeRowCount &&
+            NativeRow < NativePreferenceRowCount && ModSlotFullName == null,
         VanitySlotKind.Mod => (Loadout == SharedLoadout || ValidLoadout(Loadout)) &&
             NativeRow == -1 && ValidModName(ModSlotFullName),
         _ => false
@@ -47,6 +51,7 @@ internal readonly record struct VanitySlotKey
     internal bool MatchesInventoryContext(int context) => IsValid && (Kind switch
     {
         VanitySlotKind.Native => context == (NativeRow < 3 ? 9 : 11),
+        VanitySlotKind.FunctionalArmor => context == 8,
         VanitySlotKind.Mod => context == -11,
         _ => false
     });
@@ -61,6 +66,19 @@ internal readonly record struct VanitySlotKey
         key = new(VanitySlotKind.Native, loadout, row, null);
         return true;
     }
+
+    internal static bool TryFunctionalArmor(int loadout, int part, out VanitySlotKey key)
+    {
+        key = default;
+        if (!ValidLoadout(loadout) || part < 0 || part >= 3)
+            return false;
+        key = new(VanitySlotKind.FunctionalArmor, loadout, NativeRowCount + part, null);
+        return true;
+    }
+
+    internal static bool TryPreferenceRow(int loadout, int row, out VanitySlotKey key) =>
+        row >= NativeRowCount ? TryFunctionalArmor(loadout, row - NativeRowCount, out key) :
+            TryNativeRow(loadout, row, out key);
 
     internal static bool TryNativeVanityIndex(int loadout, int index, out VanitySlotKey key)
     {
