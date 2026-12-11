@@ -2,15 +2,16 @@
   "source_repository": "AnakinHuang/SummonBuffManager",
   "source_commit": "763d24ff0ba03838c06a2ba18626cae3b6bb6cbb",
   "collection_milestone": "4.1.0",
-  "release_target": "4.1.1",
+  "release_target": "4.1.3",
   "publication_standard": {
     "accepted_core_commit": "f73869efdc86f2b4579e091df7d5f5e842e68330",
     "accepted_core_ds_blob": "bf5a1e552604c883cf4e6bd21d1f5008b229817b",
     "derived_from": "AnakinHuang/OpacityTransparencyController@197ccaea8470a9e3253da4fb576918b61b033c67",
+    "previous_publication_ds_blob": "0387aa096713381a323ee55d5252beaac29e140a",
     "note": "The original source_commit remains historical shared-import provenance; the current DS is tracked in this publication branch. Restore it from reviewed HEAD or a reference containing the exact current blob, not the historical source_commit."
   },
   "files": {
-    "docs/development_standard.md": "0387aa096713381a323ee55d5252beaac29e140a",
+    "docs/development_standard.md": "1bfeeca6dd8caf4a580e3822b3d330928885865a",
     "docs/normalize_text.py": "bab6e36e4f632d4d8894b110092c28bab8547c48",
     "docs/test_normalize_text.py": "4ffcafc3e25617039cee41f47e3b0b62dbadd8ed",
     "docs/sync_development_standard.py": "642eb9832388b63ebcc5682a3c5d4e3560a484c6",

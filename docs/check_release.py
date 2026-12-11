@@ -6,9 +6,10 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from bootstrap_shared import blob_sha
+from publication_contract import audit_release_version
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "0387aa096713381a323ee55d5252beaac29e140a"
+DS_PIN = "1bfeeca6dd8caf4a580e3822b3d330928885865a"
 # The authored core test manifest is historical evidence, not a publication manifest.
 CORE_EVIDENCE_DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 
@@ -49,7 +50,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         require(blob_sha((root / rel).read_bytes()) == sha, "Shared root " + rel)
     build = dict(line.split(" = ", 1) for line in (root / "build.txt").read_text(encoding="utf-8").splitlines() if " = " in line)
     name = build["displayName"]
-    require(build.get("side") == "Both" and build.get("version") == "4.1.1", "Stable release metadata")
+    require(build.get("side") == "Both" and audit_release_version(build, "EquipmentVanitySwitch", final), "Tracked build version / final release target and side")
     require(build.get("homepage") == "https://github.com/AnakinHuang/EquipmentVanitySwitch", "Repository identity")
     require(len(re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]*)\]", r"\1", name).encode("utf-8")) < 128, "Clean bilingual title length")
     for lang in ("en-US", "zh-Hans"):
@@ -426,9 +427,8 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         return p.read_text(encoding="utf-8-sig") if p.is_file() else ""
 
     readme = read("README.md")
-    require("version-v4.1.1-" in readme and "v4.1.1 first public release" in readme and
-            "Stable RC and final maintainer acceptance complete" in readme and "id=3854015368" in readme,
-            "Accepted first-publication metadata and real Workshop identity")
+    require("version-v" + build.get("version", "") + "-" in readme and "id=3854015368" in readme,
+            "README tracked version badge and real Workshop identity")
     require("docs/*" in build.get("buildIgnore", "").split(", ") and
             "description_workshop.txt" in build.get("buildIgnore", "").split(", "),
             "Documentation excluded from package")
@@ -524,7 +524,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "8b2bcff9e5f8a0ade076ba68b135657b0335b9b9", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "071f2b4fa73afafc1ee0094f020353c074369330", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"
@@ -534,7 +534,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         pkg = Path(prepublication_package)
         require(pkg.is_file() and hashlib.sha256(pkg.read_bytes()).hexdigest() ==
                 "2925df84499bb1ee3baa1c51cbbead4d86db5904c77e5282754b15e252fa9fa1",
-                "Exact accepted EVS Round 2 package for first upload")
+                "Historical accepted EVS v4.1.1 Round 2 package (not a v4.1.3 package check)")
     if final:
         print("NOTE: Workshop identity and actual installation are verified separately after upload.")
     print("Scoped structural checks:", "FAIL" if errors else "PASS (not build/runtime evidence)")
@@ -545,7 +545,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--allow-unbootstrapped", action="store_true", help="Inspect ZIP skeleton only; does not pass shared baseline import")
     p.add_argument("--final", action="store_true")
-    p.add_argument("--prepublication-package", type=Path, help="Verify the exact accepted package before the first Workshop upload")
+    p.add_argument("--prepublication-package", type=Path, help="Historical v4.1.1 only: verify the exact accepted first-upload package")
     a = p.parse_args()
     sys.exit(0 if check(ROOT, a.allow_unbootstrapped, a.final, a.prepublication_package) else 1)
 
