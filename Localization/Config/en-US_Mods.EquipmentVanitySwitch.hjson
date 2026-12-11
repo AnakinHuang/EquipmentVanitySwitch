@@ -36,7 +36,7 @@ Configs: {
 				'''
 				Add visibility buttons to your head, body and leg armor slots.
 				Click a button to show or hide that piece of armor.
-				
+
 				Vanity still takes priority.
 				Defense, equipment stats and set bonuses are unchanged.
 				Default on. Saved separately for each loadout.
@@ -115,26 +115,17 @@ Configs: {
 
 		AllOn: {
 			Label: All on
-			Tooltip:
-				'''
-				Reflects the four appearance settings.
-				'''
+			Tooltip: Reflects the four appearance settings.
 		}
 
 		Partial: {
 			Label: Partially on
-			Tooltip:
-				'''
-				Reflects the four appearance settings.
-				'''
+			Tooltip: Reflects the four appearance settings.
 		}
 
 		AllOff: {
 			Label: All off
-			Tooltip:
-				'''
-				Reflects the four appearance settings.
-				'''
+			Tooltip: Reflects the four appearance settings.
 		}
 	}
 
