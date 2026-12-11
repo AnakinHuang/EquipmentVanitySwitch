@@ -1,6 +1,6 @@
 # VII-A1 — Installed target evidence review (2026-12-08)
 
-Scope: observed method bodies and source design candidates, not compiled EVS implementation. Original archive retained by maintainer; only audit summary/hash committed.
+Scope: observed method bodies and source design candidates, not compiled EVS implementation. Original archive retained by our team; only audit summary/hash committed.
 
 - Archive run_20261208_152313_938551.zip SHA256 72a9c389e958e9ef076f3dca092ce1da64b7fb1eac8fb25b76094b49718b8902; CRC verified. probe_report.json time 2026-12-08T15:23:13.939020+08:00; exit 0, stderr 0 bytes, 14/14 coverage. IL 2,786,185 bytes, 253 METHOD records, SHA256 31d58b55cbd5f47997760f60b8aee65e6fc2cb5d20d033d4edb828eece975396 verified against report.
 - Installed tModLoader.dll 21,906,944 bytes, SHA256 a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141, MVID 8805824b-0d0b-4ae4-a8c3-1512ad3fe91c; matches previous OTC target. Assembly version 1.4.4.9. Cecil 0.11.6 SHA256 831dca77470d85cb6ffbea3072daa7a3df5b7c9fcfd9c3f43674a9be99d4bfcf; SDKs 8.0.428 and 10.0.404. IL offsets below valid only for this binary.

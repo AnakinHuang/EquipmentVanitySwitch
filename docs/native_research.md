@@ -1,6 +1,6 @@
 # Native research — VII-A initial findings and required probes
 
-## Current maintainer decision — Antisocial-style native dual equipment (2026-12-09)
+## Current our team decision — Antisocial-style native dual equipment (2026-12-09)
 
 The Antisocial 1.7 implementation is the accepted behavioral reference for the dual-equipment feature. EVS independently implements the same native behavior: vanity armor piece grants use native grant APIs, and the vanity armor set is evaluated by a second Player.UpdateArmorSets call from ModPlayer.PostUpdateEquips after swapping armor[0..2] with armor[10..12] so vanity armor occupies the functional rows. Exact equipment references, head/body/legs and setBonus are restored in finally. The native method and its ModItem/GlobalItem loader decide which effects run.
 
@@ -63,7 +63,7 @@ Supplemental 16/16 evidence accepted; total 30 evidence checks, not runtime test
 
 - [Extra Accessory Slot](https://steamcommunity.com/sharedfiles/filedetails/?id=2984386500): Workshop description documents additional accessory slots (up to 160 in the cited description). Actual installed version and source implementation not yet inspected.
 - [More Accessory Slots (More Accessories)](https://steamcommunity.com/sharedfiles/filedetails/?id=2825583251), internal name MoreAccessories: published description documents configurable extra slots (up to 50), vanity-only slots and optional loadout support. Changelog 1.4.1 fixed duplicated effects in modded slots; 1.5.0 added HasEquipmentLoadoutSupport and removed the previous ExtraAccSlots incompatibility check. Author documents some Calamity accessories behaving differently in loadout-shared slots. Public description is not source evidence or an EVS compatibility pass.
-- Maintainer reports Antisocial, Extra Accessory Slot and More Accessories coexist in their current setup. Treat as a representative target matrix, not proof of universal compatibility. Prefer native ModAccessorySlot ownership/eligibility and stable FullName; do not impose a new small slot-count limit or interpret pure vanity-only slots as nonexistent functional counterparts. Verify actual semantics before granting effects. No new dependencies, no assumption of source license, and no redundant full probe.
+- Our Team reports Antisocial, Extra Accessory Slot and More Accessories coexist in their current setup. Treat as a representative target matrix, not proof of universal compatibility. Prefer native ModAccessorySlot ownership/eligibility and stable FullName; do not impose a new small slot-count limit or interpret pure vanity-only slots as nonexistent functional counterparts. Verify actual semantics before granting effects. No new dependencies, no assumption of source license, and no redundant full probe.
 
 ## VII-B2b — actual native UI and shared-state boundary
 

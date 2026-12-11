@@ -4,9 +4,9 @@
 
 *More freedom, beyond appearance.*
 
-> v4.1.3 - Documentation & Publication Alignment; package and in-game checks accepted; Workshop v4.1.3 publicly downloadable as confirmed by the maintainer on 2026-12-11. See GitHub Releases for GitHub package availability. / 文档与发行规范统一，编译包及实机专项验收完成；维护者于 2026-12-11 确认工坊 v4.1.3 公开可下载，GitHub 编译包状态见 Releases。
+> v4.1.3 - Documentation & Publication Alignment; package and in-game checks accepted; Workshop v4.1.3 publicly downloadable as confirmed by the our team on 2026-12-11. See GitHub Releases for GitHub package availability. / 文档与发行规范统一，编译包及实机专项验收完成；开发团队于 2026-12-11 确认工坊 v4.1.3 公开可下载，GitHub 编译包状态见 Releases。
 >
-> Preceding release: v4.1.1; its Workshop public availability was confirmed by the maintainer. / 上一发行版本为 v4.1.1；维护者已确认该版本工坊公开可用。
+> Preceding release: v4.1.1; its Workshop public availability was confirmed by the our team. / 上一发行版本为 v4.1.1；开发团队已确认该版本工坊公开可用。
 
 ## ✨ What's new
 
@@ -42,9 +42,9 @@ The frozen v4.1.0 Joint III-F core recorded 418/418 accepted EVS automated cases
 
 v4.1.0 Joint III-F 冻结核心在上述提交通过本模组 418/418 项自动化用例，系列合计 1,839/1,839，十项原生本地化文件 EXACT。具体证据与边界见不可变核心冻结记录。这些是历史核心验收结果，不是 v4.1.3 新执行的测试。
 
-The v4.1.3 documentation changes retain the previously accepted runtime scope; no new gameplay features are claimed. Shared DS/checker alignment and static document/artwork review are complete. Git tree comparison against the previous release tag confirms unchanged runtime source, native localization and root artwork. All five final release checkers and package inspections passed; the maintainer confirmed Build + Reload, version, descriptions and in-game smoke tests. The independent final binary review matched source resources and the package report. The maintainer confirmed all five v4.1.3 Workshop updates and the collection description update, with v4.1.3 publicly downloadable on 2026-12-11.
+The v4.1.3 documentation changes retain the previously accepted runtime scope; no new gameplay features are claimed. Shared DS/checker alignment and static document/artwork review are complete. Git tree comparison against the previous release tag confirms unchanged runtime source, native localization and root artwork. All five final release checkers and package inspections passed; the our team confirmed Build + Reload, version, descriptions and in-game smoke tests. The independent final binary review matched source resources and the package report. The our team confirmed all five v4.1.3 Workshop updates and the collection description update, with v4.1.3 publicly downloadable on 2026-12-11.
 
-v4.1.3 文档变更继承此前已验收的运行时范围，不宣称新增游戏功能。共享 DS/检查器统一及文档、美术静态审查已完成。与上一发行 Tag 的 Git 文件树比较确认运行时源码、原生本地化及根目录美术不变。五模组最终检查器及编译包核验通过；维护者确认 Build + Reload、版本、简介及实机专项测试通过。独立二进制核验与源码资源及采集报告一致。维护者于 2026-12-11 确认五模组 v4.1.3 工坊更新与合集描述更新全部完成，v4.1.3 已公开可下载。
+v4.1.3 文档变更继承此前已验收的运行时范围，不宣称新增游戏功能。共享 DS/检查器统一及文档、美术静态审查已完成。与上一发行 Tag 的 Git 文件树比较确认运行时源码、原生本地化及根目录美术不变。五模组最终检查器及编译包核验通过；开发团队确认 Build + Reload、版本、简介及实机专项测试通过。独立二进制核验与源码资源及采集报告一致。开发团队于 2026-12-11 确认五模组 v4.1.3 工坊更新与合集描述更新全部完成，v4.1.3 已公开可下载。
 
 Final package / 最终编译包: `EquipmentVanitySwitch.tmod`, 182738 bytes, tML 2026.10.3.1.
 
