@@ -8,7 +8,7 @@ Configs: {
 			General: "[i:509] General"
 			Appearance: "[i:289] Appearance"
 			StatusDisplay: "[i:395] Status display"
-			Diagnostics: "[i:3123] Diagnostics"
+			Diagnostics: "[i:3123] Debug Mode"
 		}
 
 		ShowWelcomeMessage: {
@@ -20,45 +20,57 @@ Configs: {
 				'''
 		}
 
-		EnableVanityVisibility: {
-			Label: Enable vanity visibility controls (master switch)
+		VisibilityControls: {
+			Label: All equipment visibility controls
 			Tooltip:
 				'''
-				Default on. Master switch for vanity visibility controls.
-				Off restores native appearance and retains saved preferences.
-				Requires supported native hooks.
+				Turn the four appearance controls below on or off together.
+				You can still change each category; the status updates automatically.
+				Disabling controls keeps your character's saved hidden preferences.
+				'''
+		}
+
+		ControlFunctionalArmor: {
+			Label: Enable armor slot visibility controls
+			Tooltip:
+				'''
+				Add visibility buttons to your head, body and leg armor slots.
+				Click a button to show or hide that piece of armor.
+				
+				Vanity still takes priority.
+				Defense, equipment stats and set bonuses are unchanged.
+				Default on. Saved separately for each loadout.
 				'''
 		}
 
 		ControlArmorVanity: {
-			Label: Enable armor vanity visibility controls
+			Label: Enable armor vanity slot visibility controls
 			Tooltip:
 				'''
-				Default on. Requires vanity visibility controls.
-				Show separate head, body and leg visibility buttons
-				on supported vanity slots.
-				Off restores native appearance and retains preferences.
+				Add visibility buttons to your head, body and leg vanity slots.
+				Hidden vanity reveals the armor underneath if it is visible.
+				Turning off the controls keeps your previous appearance choices.
+				Default on.
 				'''
 		}
 
 		ControlAccessoryVanity: {
-			Label: Enable accessory vanity visibility controls
+			Label: Enable accessory vanity slot visibility controls
 			Tooltip:
 				'''
-				Default on. Requires vanity visibility controls.
-				Control the seven native accessory vanity rows.
-				Locked or disabled rows retain native behavior.
+				Add visibility buttons to vanilla accessory vanity slots.
+				Locked or disabled slots retain normal game behavior.
+				Default on.
 				'''
 		}
 
 		ControlModSlotVanity: {
-			Label: Enable mod accessory vanity visibility controls
+			Label: Enable modded vanity slot visibility controls
 			Tooltip:
 				'''
-				Default on. Requires vanity visibility controls.
-				Control supported native-drawn Mod vanity slots.
-				Unsupported custom paths retain native appearance.
-				Off retains saved preferences.
+				Add visibility buttons to supported modded vanity slots.
+				Custom interfaces may not support these controls.
+				Default on. Turning it off keeps your saved appearance choices.
 				'''
 		}
 
@@ -94,6 +106,34 @@ Configs: {
 				Report bounded, deduplicated changes to client.log.
 				No automatic diagnostic chat.
 				Statistics and explicit print work independently.
+				'''
+		}
+	}
+
+	VisibilityControlState: {
+		Tooltip: ""
+
+		AllOn: {
+			Label: All on
+			Tooltip:
+				'''
+				Reflects the four appearance settings.
+				'''
+		}
+
+		Partial: {
+			Label: Partially on
+			Tooltip:
+				'''
+				Reflects the four appearance settings.
+				'''
+		}
+
+		AllOff: {
+			Label: All off
+			Tooltip:
+				'''
+				Reflects the four appearance settings.
 				'''
 		}
 	}

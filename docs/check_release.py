@@ -82,16 +82,16 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(all((root / ("Common/Vanity/" + name + ".cs")).is_file() for name in
             ("ArmorVanityHooks", "NativeVanityIL", "NativeVanityButton", "VanityVisibilityRuntime", "VanityVisibilityPolicy")),
             "VII-B3a armor visibility source candidate")
-    require("EnableVanityVisibility = true" in client and "ControlArmorVanity = true" in client,
+    require("ControlFunctionalArmor { get; set; } = true" in client and "ControlArmorVanity { get; set; } = true" in client and "VisibilityControlState VisibilityControls" in client and 'JsonProperty("EnableVanityVisibility",' in client,
             "Armor visibility defaults")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
-        require(all(key in data for key in ("EnableVanityVisibility:", "ControlArmorVanity:",
+        require(all(key in data for key in ("VisibilityControls:", "ControlFunctionalArmor:", "ControlArmorVanity:",
                 "ArmorVisibility:", "VanityVisibility:")) and
             ("Headers.Appearance:" in data or re.search(r"(?m)^\s*Appearance:\s*\"\[i:289\]", data)), "Armor visibility localization " + lang)
     require((root / "Common/Vanity/AccessoryVanityHooks.cs").is_file() and
             (root / "Common/Vanity/NativeVanityDye.cs").is_file() and
-            "ControlAccessoryVanity = true" in client and "ControlModSlotVanity = true" in client,
+            "ControlAccessoryVanity { get; set; } = true" in client and "ControlModSlotVanity { get; set; } = true" in client,
             "VII-B3b accessory visibility source candidate and defaults")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
