@@ -2,7 +2,7 @@
 
 <img src="icon.png" width="80" alt="Equipment & Vanity Switch icon">
 
-# Equipment & Vanity Switch 装备与时装切换器
+# $`\bf\color{#F29AAE}{\text{Equipment \& Vanity}}\ \color{#E3C989}{\text{Switch}}\ \color{#F29AAE}{\text{装备与时装}}\color{#E3C989}{\text{切换器}}`$
 
 **Your equipment. Your control.**  
 *More freedom, beyond appearance.*
@@ -184,10 +184,10 @@ Real in-game captures from the accepted core with selected options enabled. Pair
 
 </div>
 
-- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) / [💻 GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter)
-- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) / [💻 GitHub](https://github.com/AnakinHuang/LiveModConfig)
-- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) / [💻 GitHub](https://github.com/AnakinHuang/OpacityTransparencyController)
-- <img src="docs/assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SummonBuffManager icon"> **Summon & Buff Manager 召唤与Buff管理器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [💻 GitHub](https://github.com/AnakinHuang/SummonBuffManager)
+- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> $`\color{#6ED7B4}{\text{Movement Speed}}\ \color{#E3C989}{\text{Limiter}}\ \color{#6ED7B4}{\text{移动速度}}\color{#E3C989}{\text{限制器}}`$ - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) / [💻 GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter)
+- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> $`\color{#83B9F5}{\text{Live Mod}}\ \color{#E3C989}{\text{Config}}\ \color{#83B9F5}{\text{模组实时}}\color{#E3C989}{\text{配置器}}`$ - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) / [💻 GitHub](https://github.com/AnakinHuang/LiveModConfig)
+- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> $`\color{#BDA3F5}{\text{Opacity \& Transparency}}\ \color{#E3C989}{\text{Controller}}\ \color{#BDA3F5}{\text{透明度}}\color{#E3C989}{\text{控制器}}`$ - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) / [💻 GitHub](https://github.com/AnakinHuang/OpacityTransparencyController)
+- <img src="docs/assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SummonBuffManager icon"> $`\color{#F0A66E}{\text{Summon \& Buff}}\ \color{#E3C989}{\text{Manager}}\ \color{#F0A66E}{\text{召唤与Buff}}\color{#E3C989}{\text{管理器}}`$ - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [💻 GitHub](https://github.com/AnakinHuang/SummonBuffManager)
 
 All five mods are independently usable; integrations are optional. / 五个模组均可独立使用，联动为可选功能。
 
