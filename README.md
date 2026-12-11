@@ -4,7 +4,9 @@
 
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/title_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/title_light.svg"><img src="docs/assets/equipment_vanity_switch/title_light.svg" width="698" alt="Equipment &amp; Vanity Switch 装备与时装切换器"></picture></h1>
 
-**Your equipment. Your control.**  
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/slogan_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/slogan_light.svg"><img src="docs/assets/equipment_vanity_switch/slogan_light.svg" alt="Your equipment. Your control."></picture>
+
+**你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
 ![Source version](https://img.shields.io/badge/version-v4.2.0-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -23,7 +25,7 @@
 
 ### 💡 Why we made this mod
 
-Terraria's vanity slots are a wonderful way to express your character, but sometimes I want more control over appearance and the equipment that contributes to gameplay. Inspired by the dual-equipment concept of [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), EVS independently extends the native system with configurable functional vanity and per-slot appearance controls, without replacing ordinary equipment.
+Terraria's vanity slots are a wonderful way to express your character, but sometimes we want more control over appearance and the equipment that contributes to gameplay. Inspired by the dual-equipment concept of [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), EVS independently extends the native system with configurable functional vanity and per-slot appearance controls, without replacing ordinary equipment.
 
 Appearance and gameplay are deliberately separate: use vanity visibility alone, or explicitly opt into selected functional effects under server policy.
 
@@ -80,7 +82,7 @@ Right-click the Status Buff to toggle equipment statistics, or bind the print/to
 
 ### 💡 开发初衷
 
-泰拉瑞亚的时装栏让角色充满个性，但有时我希望更自由地控制外观及实际参与游戏机制的装备。受到 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 双装备理念的启发，EVS 独立扩展原生系统，提供可配置的功能性时装及独立栏位外观控制，不替代普通装备。
+泰拉瑞亚的时装栏让角色充满个性，但有时我们希望更自由地控制外观及实际参与游戏机制的装备。受到 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 双装备理念的启发，EVS 独立扩展原生系统，提供可配置的功能性时装及独立栏位外观控制，不替代普通装备。
 
 外观与游戏机制有意解耦：可以仅使用时装可见性控制，也可在服务端策略下主动启用所需功能效果。
 
