@@ -33,3 +33,7 @@ The 78 shared PNG files are organized as five sets of 13 mod artwork files, six 
 Preserve original pixel data and provenance. The root icons are the runtime/publication authorities; their documentation copies must match. Shared artwork paths and bytes must match across all five repositories. Do not resize, recolor or recompress merely to update a page. This archive is excluded from runtime packaging.
 
 保留原始像素及来源。根目录正式图标为发行基准，文档副本必须一致；五仓库共享素材路径与字节一致。不得仅因页面更新而缩放、改色或重新压缩。本目录不进入运行包。
+
+## README typography / 首页标题与标语
+
+Each mod owns its dark/light title SVG pair; the other repositories mirror those exact title assets. The owning README also uses a static, font-independent pixel slogan in the same accent and collection gold, with accessible English alt text and a readable Chinese slogan below. Animation is reserved for the main title and respects reduced-motion settings. / 各模组维护自己的明暗主题标题 SVG，其他仓库同步相同文件。首页另用模组主题色与合集金色的静态像素标语，不依赖外部字体；保留英文替代文本和下方可选中的中文标语。主标题动效遵循减少动画设置。
