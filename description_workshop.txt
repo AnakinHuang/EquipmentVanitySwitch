@@ -5,7 +5,7 @@
 Terraria / tModLoader 1.4.4 Stable / English / 简体中文
 
 [h2]💡 Why We Made This Mod[/h2]
-Found a great-looking armor set but don't want to give up the one you're wearing? Or wish your vanity slots could do a little more? Inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url], I made EVS as an independent take on dual equipment. Keep it cosmetic, or opt into extra effects.
+Found a great-looking armor set but don't want to give up the one you're wearing? Or wish your vanity slots could do a little more? Inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url], we made EVS as an independent take on dual equipment. Keep it cosmetic, or opt into extra effects.
 
 [h2]✨ Features[/h2]
 [list]
@@ -32,7 +32,7 @@ Both clients and server must install matching versions; no additional mod depend
 适用于泰拉瑞亚及 tModLoader 1.4.4 Stable，中英双语。
 
 [h2]💡 开发初衷[/h2]
-遇到一套特别帅的盔甲，又舍不得换下现在这套？或者希望时装栏除了好看还能派上用场？受到[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url]启发，我独立实现了 EVS 的双装备玩法。只换外观也行，开启额外效果也行。
+遇到一套特别帅的盔甲，又舍不得换下现在这套？或者希望时装栏除了好看还能派上用场？受到[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url]启发，我们独立实现了 EVS 的双装备玩法。只换外观也行，开启额外效果也行。
 
 [h2]✨ 主要功能[/h2]
 [list]

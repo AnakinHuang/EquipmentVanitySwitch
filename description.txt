@@ -12,7 +12,7 @@ Extra effects start off. Full Functionality Mode and extra Mod callbacks are sep
 
 想穿得帅，又舍不得换装备？原盔甲和时装都有独立显示按钮，三套装备配置分别记忆。想让时装栏也提供装备效果？在服务端设置里按需开启盔甲、套装、饰品或词缀效果。右键状态 Buff 查看 47 项统计，可搭配 LMC 和 SBM。
 
-额外装备效果默认关闭。完整功能模式和额外模组回调是独立风险选项。遵循服务端授权，联机双方均需安装。无额外模组前置依赖，中英双语。
+额外装备效果默认关闭。完整功能模式与模组装备特殊效果均默认关闭，开启前请阅读风险提示。遵循服务端授权，联机双方均需安装。无额外模组前置依赖，中英双语。
 
 Anakin's QoL Collection / 同系列模组合集:
 https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975
