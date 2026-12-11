@@ -4,7 +4,7 @@
 
 *More freedom, beyond appearance.*
 
-> v4.1.3 - Documentation & Publication Alignment, in preparation; not yet released. / 文档与发行规范统一，发行准备中，尚未发行。
+> v4.1.3 - Documentation & Publication Alignment; source prepared, package validation and publication pending. / 文档与发行规范统一，源码已准备，编译包验收及发行待完成。
 >
 > Previous GitHub release: v4.1.1; the earlier Workshop update was submitted, but its public availability is not yet verified. / 上一 GitHub 正式版本为 v4.1.1；此前工坊更新已提交，尚未确认公开可用。
 
@@ -13,6 +13,7 @@
 - Refine bilingual README, in-game and Workshop descriptions; align feature summaries, usage guidance, compatibility warnings and series links.
 - Clarify independent vanity appearance, opt-in functional equipment, native set evaluation, server authority and separate risky execution options.
 - Add the original collection background to the README and organize shared artwork layers and fixed frame masters without changing image bytes. Preserve curated in-game screenshots.
+- Align maintained API and release documentation, preserve historical evidence, and synchronize the shared Development Standard and publication checks.
 - Preserve the accepted gameplay behavior, configuration defaults, public APIs, multiplayer scope and Icon v3 artwork.
 
 ## 🇨🇳 中文更新日志
@@ -20,6 +21,7 @@
 - 完善双语 README、游戏内简介及创意工坊描述，统一功能摘要、使用说明、兼容性警告与系列链接。
 - 明确独立时装外观、可选功能性装备、原生套装计算、服务端权限及独立风险执行选项。
 - 在 README 中引用原始合集背景，规范共享美术图层及固定边框母版的命名与归档，不改变图片字节；保留精选实机截图。
+- 统一现行 API 与发行文档，保留历史验收证据，同步共享开发规范及发行检查。
 - 保留已验收的游戏行为、配置默认值、公共 API、联机安装范围及 Icon v3 正式美术。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
@@ -40,9 +42,9 @@ The frozen v4.1.0 Joint III-F core recorded 418/418 accepted EVS automated cases
 
 v4.1.0 Joint III-F 冻结核心在上述提交通过本模组 418/418 项自动化用例，系列合计 1,839/1,839，十项原生本地化文件 EXACT。具体证据与边界见不可变核心冻结记录。这些是历史核心验收结果，不是 v4.1.3 新执行的测试。
 
-The v4.1.3 documentation changes retain the previously accepted runtime scope; no new gameplay features are claimed. Static document and artwork checks have been performed for the completed phases. Final DS/checker alignment, package build and validation, maintainer sign-off and publication remain pending. Workshop submission and public availability are separate states.
+The v4.1.3 documentation changes retain the previously accepted runtime scope; no new gameplay features are claimed. Shared DS/checker alignment and static document/artwork review are complete. Git tree comparison against the previous release tag confirms unchanged runtime source, native localization and root artwork. Packaged metadata and version changed; a fresh build, complete checker execution, package validation, maintainer sign-off and publication remain pending. Workshop submission and public availability are separate states.
 
-v4.1.3 文档变更继承此前已验收的运行时范围，不宣称新增游戏功能。已完成阶段已执行文档及美术静态核查；最终 DS/检查器统一、编译包构建及验证、维护者签收与发行仍待完成。工坊提交与公开可用为不同状态。
+v4.1.3 文档变更继承此前已验收的运行时范围，不宣称新增游戏功能。共享 DS/检查器统一及文档、美术静态审查已完成。与上一发行 Tag 的 Git 文件树比较确认运行时源码、原生本地化及根目录美术不变。打包元数据及版本已变更；重新构建、完整检查器执行、编译包验证、维护者签收与发行仍待完成。工坊提交与公开可用为不同状态。
 
 ## 🗂️ Previous release / 上一发行版本
 
