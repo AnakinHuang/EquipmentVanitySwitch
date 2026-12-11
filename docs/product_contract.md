@@ -6,7 +6,7 @@ Original armor slots 0-2 and vanity armor slots 10-12 have independent cosmetic 
 
 原盔甲栏 0-2 与盔甲时装栏 10-12 独立控制，时装优先。四类开关决定总控状态；关闭类别恢复原版显示但保留角色偏好。存档 Schema 2 兼容读取 Schema 1，每套装备配置保留原十位并新增三位。外观协议 Schema 2 沿用 16 位掩码，联机版本需一致。原盔甲能力独立判断，仅外观，不增加属性或套装奖励。下方原有时装域技术细节不限制新增功能。
 
-> Current scope: the accepted Joint III-F core and v4.1.1 package retain independent vanity visibility (default on) and opt-in functional equipment (extra grants default off). The native configuration is authoritative. Icon v3 is the approved current artwork; Icon v2 denotes earlier development/capture artwork. The our team's scoped E.4 A/B and dedicated-server sign-off are recorded in the [final acceptance record](https://github.com/AnakinHuang/SummonBuffManager/blob/10cf36cd87b9bdaa17563d5ce9c35e32fbb51032/docs/final_our team_acceptance_v4.1.1_20261211.md); no universal numerical parity is claimed. See [current release notes](../RELEASE_NOTES.md), [README](../README.md) and [shared DS](development_standard.md). The earlier E.4 contract, publication clarification and design record below are preserved as historical evidence, including their original pending wording and asset references.
+> Current scope: v4.2.0 provides independent armor and vanity appearance controls (default on) and optional functional equipment (extra effects default off). See [release notes](../RELEASE_NOTES.md) and [shared DS](development_standard.md). / 当前版本默认提供独立原盔甲与时装外观控制，额外时装效果默认关闭。
 
 # Current effective product contract - E.4 candidate
 
@@ -22,7 +22,7 @@ Supersedes earlier historical decisions below where they conflict. Our Team-appr
 - Independent native PostUpdateEquips second set pass retains ordinary references and setBonus in finally; Full uses ATS native admission (including empty/partial sets, unless an explicit exclusion or verified external owner applies), original initial setBonus and normal native index restoration; Standard preserves prior isolated set text. Unchanged Full set text reference is not independent evidence. No reward deduplication or set multiplier.
 - Current defaults: master, grant categories, Mod slots, wing/shoe/multiple-wing permissions and Full Functionality Mode off; native/Mod unlimited on, native finite 7 and Mod finite 250; head/body/legs allowed. Client ShowSourceMod default on in StatusDisplay; gold welcome and native hover/Panel Mode as E.2.
 - Native cosmetic preference schema and packet unchanged, only actual array/owner boundary checks; no new network manager or retries. Functional hide arguments use ATS native values, not EVS visibility preferences. Visibility/dyes/functional wing and shoe appearance require target regression.
-- V1: 45 actual E.2 stable IDs preserved; State.ExecutionMode appended (46 total). Same evidence policy for standalone, Buff and explicit Print; no fabricated measured zero, unobserved occupancy/loader count is unavailable. Debug default off, bounded stable English log only; explicit Print independent.
+- V1: 45 actual E.2 stable IDs preserved; State.ExecutionMode appended in the previous release; v4.2.0 adds Visibility.FunctionalArmor (47 total). Same evidence policy for standalone, Buff and explicit Print; no fabricated measured zero, unobserved occupancy/loader count is unavailable. Debug default off, bounded stable English log only; explicit Print independent.
 - Release gate: docs/ats_parity_acceptance.md. No claim of ATS numerical parity, compile or runtime pass until actual A/B target evidence. Official 30px asset still pending.
 
 ## Historical development record (superseded where inconsistent)
