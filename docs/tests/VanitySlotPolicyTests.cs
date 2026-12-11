@@ -247,6 +247,12 @@ internal static class VanitySlotPolicyTests
             key != Native(loadout, part))), "Functional armor identity independent of vanity");
         Check(!VanitySlotKey.TryFunctionalArmor(0, 3, out _) && !VanitySlotKey.TryFunctionalArmor(-1, 0, out _),
             "Functional identity range validation");
+        VanitySlotKey.TryFunctionalArmor(0, 0, out var functionalHead);
+        Check(VanityVisibilityPolicy.Allows(functionalHead, true, false, false, false, true) &&
+            !VanityVisibilityPolicy.Allows(functionalHead, true, true, true, true, false) &&
+            !VanityVisibilityPolicy.Allows(functionalHead, false, true, true, true, true) &&
+            !VanityVisibilityPolicy.Allows(Native(0, 0), true, false, false, false, true),
+            "Functional armor capability is independent of vanity and master state");
         var migrated = new VanityPreferences();
         Check(migrated.TryRestoreSaved(1, new[] { 1023, 2, 0 }, Array.Empty<VanitySlotKey>()) &&
             migrated.CaptureNativeMasks().SequenceEqual(new ushort[] { 1023, 2, 0 }),

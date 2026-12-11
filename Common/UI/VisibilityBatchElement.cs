@@ -47,9 +47,9 @@ public sealed class VisibilityBatchElement : ConfigElement<VisibilityControlStat
         string status = Language.GetTextValue(Key + Value + ".Label");
         string line = label + "  [c/" + (Value == VisibilityControlState.AllOff ? "AAAAAA" : "7DDC9B") + ":" + status + "]";
         var font = FontAssets.ItemStack.Value;
-        float width = ChatManager.GetStringSize(font, line, Vector2.One).X;
+        float width = ChatManager.GetStringSize(font, line, Vector2.One, -1f).X;
         float scale = System.Math.Min(0.8f, System.Math.Max(0.1f, (bounds.Width - 16f) / System.Math.Max(1f, width)));
         ChatManager.DrawColorCodedStringWithShadow(spriteBatch, font, line,
-            new Vector2(bounds.X + 8f, bounds.Y + 8f), Color.White, 0f, Vector2.Zero, new Vector2(scale));
+            new Vector2(bounds.X + 8f, bounds.Y + 8f), Color.White, 0f, Vector2.Zero, new Vector2(scale), -1f, 2f);
     }
 }

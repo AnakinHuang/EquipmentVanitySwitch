@@ -67,7 +67,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     client = (root / "Common/EVSClientConfig.cs").read_text(encoding="utf-8")
     server = (root / "Common/EVSServerConfig.cs").read_text(encoding="utf-8")
     welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")
-    require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage = true" in client, "Local welcome default")
+    require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage { get; set; } = true" in client, "Local welcome default")
     require("ConfigScope.ServerSide" in server and "RestrictServerConfigChanges = true" in server and "AcceptClientChanges" in server, "Native server protection default")
     require(server.index('[Header("ServerSettings")]') < server.index("RestrictServerConfigChanges") < server.index('[Header("General")]'),
             "ServerSettings is the first dedicated server config section")
@@ -87,7 +87,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key in data for key in ("VisibilityControls:", "ControlFunctionalArmor:", "ControlArmorVanity:",
-                "ArmorVisibility:", "VanityVisibility:")) and
+                "ArmorVisibility:", "FunctionalArmorVisibility:", "VanityVisibility:")) and
             ("Headers.Appearance:" in data or re.search(r"(?m)^\s*Appearance:\s*\"\[i:289\]", data)), "Armor visibility localization " + lang)
     require((root / "Common/Vanity/AccessoryVanityHooks.cs").is_file() and
             (root / "Common/Vanity/NativeVanityDye.cs").is_file() and
@@ -105,6 +105,21 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require("HatLocalRead" in armor and "Native functional/vanity hat index lifetime" in armor and
             "branch.OpCode = OpCodes.Brtrue" in armor and "Target(next) == join" in accessory,
             "VII-B3-r1 local-index hat and shared conflict join repair")
+    require("FunctionalActive => Active && functionalInstalled && functionalDyesReady" in armor and
+            all(token in armor for token in ("EditFunctionalInventory", "EditFunctionalEquip", "EditFunctionalHat",
+                "UninstallFunctional", "functionalArmor: functional && slot >= 0 && slot < 3")),
+            "Independent functional armor visibility extension")
+    slot_key = (root / "Common/Vanity/VanitySlotKey.cs").read_text(encoding="utf-8")
+    preferences = (root / "Common/Vanity/VanityPreferences.cs").read_text(encoding="utf-8")
+    protocol = (root / "Common/Vanity/VanityCosmeticSnapshot.cs").read_text(encoding="utf-8")
+    require("NativePreferenceRowCount = 13" in slot_key and "FunctionalArmor" in slot_key and
+            "SaveSchema = 2" in preferences and "LegacySaveSchema = 1" in preferences and
+            "MaskForSchema(schema)" in preferences and "Schema = 2" in protocol,
+            "Versioned functional armor cosmetic preferences and network mask")
+    limit_editor = (root / "Common/UI/IntegerPrecisionElement.cs").read_text(encoding="utf-8")
+    require(all(token in limit_editor for token in ("!config.UnlimitedNativeAccessorySlots",
+            "!config.UnlimitedModAccessorySlots", "if (!Editable) return;", "if (editable()",
+            "IgnoresMouseInteraction = !editable")), "Native accessory limits resist editing while inactive")
     arg_layout = (root / "Common/Vanity/NativeArgumentLayout.cs").read_text(encoding="utf-8")
     require("method.HasThis ? 1 : 0" in arg_layout and "NativeArgumentLayout.Read(il.Method, i)" in
             (root / "Common/Vanity/NativeVanityIL.cs").read_text(encoding="utf-8") and
@@ -239,7 +254,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             not (root / "Common/Functional/NativeArmorSetRegions.cs").exists() and
             (root / "docs/tests/ArmorSetPolicyTests.csproj").is_file() and
             (root / "docs/native_armor_set_anchors_tests.cs.txt").is_file() and
-            "public bool ShowSourceMod = true;" in client and "TryGetTooltip" in set_runtime and
+            "public bool ShowSourceMod { get; set; } = true;" in client and "TryGetTooltip" in set_runtime and
             "Main.GameUpdateCount - sample.Tick > 6" in set_runtime and
             "CurrentLoadoutIndex != sample.Loadout" in set_runtime and
             "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
