@@ -22,11 +22,14 @@ internal static class ArmorVanityHooks
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
     private static readonly List<ILHook> hooks = new();
     internal static bool Active { get; private set; }
+    private static readonly List<ILHook> functionalHooks = new();
+    private static bool functionalInstalled, functionalDyesReady;
+    internal static bool FunctionalActive => Active && functionalInstalled && functionalDyesReady;
 
     internal static void Install(Mod mod)
     {
         Uninstall(mod);
-        if (hooks.Count != 0 || Main.dedServ || !NativeVanityTarget.Ready ||
+        if (hooks.Count != 0 || functionalHooks.Count != 0 || Main.dedServ || !NativeVanityTarget.Ready ||
             ModLoader.HasMod("HiddenVanity") || ModLoader.HasMod("HideVanityAccessories"))
         {
             mod.Logger.Info("[EVS] VII-B3a armor visibility: UNAVAILABLE | client/target/rollback/overlapping visibility mod gate");
@@ -42,7 +45,8 @@ internal static class ArmorVanityHooks
             Add(typeof(PlayerDrawLayers), "GetHatStacks", 0x4bb3, typeof(int), EditHatStacks,
                 typeof(PlayerDrawSet).MakeByRefType(), typeof(int));
             Active = true;
-            mod.Logger.Info("[EVS] VII-B3a armor visibility: INSTALLED | 5/5 incoming IL methods");
+            mod.Logger.Info("[EVS] armor vanity visibility: INSTALLED | 5/5 incoming IL methods");
+            InstallFunctional(mod);
         }
         catch (Exception ex)
         {
@@ -51,18 +55,54 @@ internal static class ArmorVanityHooks
         }
     }
 
+    private static void InstallFunctional(Mod mod)
+    {
+        try
+        {
+            Require(functionalDyesReady, "Functional armor dye presence shape unavailable");
+            AddTo(functionalHooks, typeof(Main), "DrawInventory", 0x04f3, typeof(void), EditFunctionalInventory);
+            AddTo(functionalHooks, typeof(Player), "PlayerFrame", 0x0ae8, typeof(void), il => EditFunctionalEquip(il, false));
+            AddTo(functionalHooks, typeof(Player), "ApplyArmorSoundAndDustChanges", 0x0b03, typeof(void), il => EditFunctionalEquip(il, true));
+            AddTo(functionalHooks, typeof(PlayerDrawLayers), "GetHatStacks", 0x4bb3, typeof(int), EditFunctionalHat,
+                typeof(PlayerDrawSet).MakeByRefType(), typeof(int));
+            functionalInstalled = true;
+            mod.Logger.Info("[EVS] functional armor visibility: INSTALLED");
+        }
+        catch (Exception ex)
+        {
+            UninstallFunctional(mod);
+            mod.Logger.Warn("[EVS] functional armor visibility: UNAVAILABLE | " + ex.Message);
+        }
+    }
+
+    private static void UninstallFunctional(Mod mod)
+    {
+        functionalInstalled = false;
+        for (int i = functionalHooks.Count - 1; i >= 0; i--)
+        {
+            try { functionalHooks[i].Dispose(); functionalHooks.RemoveAt(i); }
+            catch (Exception ex) { mod.Logger.Warn("[EVS] functional armor hook disposal: " + ex.Message); }
+        }
+    }
+
     private static void Add(Type owner, string name, int row, Type returns,
+        ILContext.Manipulator edit, params Type[] parameters) =>
+        AddTo(hooks, owner, name, row, returns, edit, parameters);
+
+    private static void AddTo(List<ILHook> destination, Type owner, string name, int row, Type returns,
         ILContext.Manipulator edit, params Type[] parameters)
     {
         MethodInfo method = owner.GetMethod(name, Methods, null, parameters, null);
         Require(method != null && method.ReturnType == returns &&
             method.MetadataToken == (0x06000000 | row), "Armor target signature: " + owner.Name + "." + name);
-        hooks.Add(new ILHook(method, edit));
+        destination.Add(new ILHook(method, edit));
     }
 
     internal static void Uninstall(Mod mod)
     {
         Active = false;
+        UninstallFunctional(mod);
+        functionalDyesReady = false;
         for (int i = hooks.Count - 1; i >= 0; i--)
         {
             try
@@ -143,6 +183,32 @@ internal static class ArmorVanityHooks
             EmitEquipGate(il, entry.read, entry.slot);
     }
 
+    // Only modify the first, actual functional appearance assignment, not
+    // gameplay armor IDs initialized elsewhere in Player.Update.
+    private static void EditFunctionalEquip(ILContext il, bool dust)
+    {
+        Instruction[] body = il.Body.Instructions.ToArray();
+        int limit = dust ? body.Length : Array.IndexOf(body, One(body.Where(i =>
+            VoidCall(i, "Terraria.Player", "UpdateVisibleAccessories", true)).ToArray(),
+            "Functional armor frame boundary"));
+        var reads = new List<(Instruction read, int part)>();
+        for (int part = 0; part < 3; part++)
+        {
+            var native = body.Take(limit).Where(i => OwnEquipRead(i, part, equipFields[part])).ToArray();
+            var vanity = body.Take(limit).Where(i => OwnEquipRead(i, part + 10, equipFields[part])).ToArray();
+            Require(native.Length >= 1 && vanity.Length == 2 &&
+                Array.IndexOf(body, native[0]) < Array.IndexOf(body, vanity[0]),
+                "Functional armor appearance source " + part);
+            Instruction store = native[0].Next;
+            bool valid = dust ? StoreLocal(store) >= 0 && StoreLocal(store) == StoreLocal(vanity[1].Next)
+                : store?.OpCode == OpCodes.Stfld && Field(store, "Terraria.Player", playerFields[part]) &&
+                    Field(vanity[1].Next, "Terraria.Player", playerFields[part]);
+            Require(valid, "Functional armor appearance store " + part);
+            reads.Add((native[0], part));
+        }
+        foreach (var entry in reads) EmitEquipGate(il, entry.read, entry.part);
+    }
+
     private static bool ComparesEquipPresence(Instruction read)
     {
         if (SkipOnAbsent(read))
@@ -193,14 +259,36 @@ internal static class ArmorVanityHooks
                 early.Add((read, row + 10));
             }
         }
+        // The existing vanity capability remains usable if new functional
+        // armor presence checks do not match. Gate the extension atomically.
+        functionalDyesReady = false;
+        var functionalEarly = new List<(Instruction read, int slot)>();
+        bool supported = true;
+        for (int part = 0; part < 3; part++)
+        {
+            foreach (Instruction direct in body.Take(callIndex).Where(i => ArmorElement(i, part)))
+            {
+                Instruction read = direct.Next;
+                if (!OwnEquipRead(read, part, equipFields[part]) || !ComparesEquipPresence(read))
+                    supported = false;
+                else functionalEarly.Add((read, part));
+            }
+        }
         foreach (var entry in early)
             EmitEquipGate(il, entry.read, entry.slot);
+        if (supported)
+        {
+            foreach (var entry in functionalEarly) EmitEquipGate(il, entry.read, entry.slot);
+            functionalDyesReady = true;
+        }
         var cursor = new ILCursor(il);
         cursor.Goto(call, MoveType.AfterLabel);
         cursor.Emit(OpCodes.Ldloc, il.Body.Variables[index]);
         cursor.EmitDelegate<Action<Player, bool, bool, Item, Item, int>>((player, functional, hidden, item, dye, slot) =>
             NativeVanityDye.Apply(player, functional, hidden, item, dye,
-                !functional && VanityVisibilityRuntime.ShouldHideNativeDye(player, slot)));
+                functional ? VanityVisibilityRuntime.ShouldHideFunctionalArmor(player, slot) :
+                    VanityVisibilityRuntime.ShouldHideNativeDye(player, slot),
+                functionalArmor: functional && slot >= 0 && slot < 3));
         cursor.Remove();
     }
 
@@ -251,6 +339,28 @@ internal static class ArmorVanityHooks
         c.Emit(OpCodes.Ldarg_0);
         c.EmitDelegate<HatMismatch>((int original, int requested, ref PlayerDrawSet info) =>
             original != requested || VanityVisibilityRuntime.ShouldHideArmor(info.drawPlayer, 10));
+        branch.OpCode = OpCodes.Brtrue;
+    }
+
+    private static void EditFunctionalHat(ILContext il)
+    {
+        Instruction[] body = il.Body.Instructions.ToArray();
+        Instruction vanityStore = One(body.Where(i => StoreLocal(i) >= 0 && Int(i.Previous, 10)).ToArray(),
+            "Functional hat boundary");
+        int index = StoreLocal(vanityStore), split = Array.IndexOf(body, vanityStore);
+        Instruction read = One(body.Take(split).Where(i => HatLocalRead(i, index, "type")).ToArray(),
+            "Functional hat source");
+        Instruction branch = read.Next?.Next;
+        Require(read.Next?.OpCode == OpCodes.Ldarg_1 && branch != null &&
+            (branch.OpCode == OpCodes.Bne_Un || branch.OpCode == OpCodes.Bne_Un_S) &&
+            Target(branch) == vanityStore.Previous &&
+            body.Take(split).Count(i => StoreLocal(i) == index && Int(i.Previous, 0)) == 1,
+            "Functional hat comparison and local lifetime");
+        var c = new ILCursor(il);
+        c.Goto(branch, MoveType.AfterLabel);
+        c.Emit(OpCodes.Ldarg_0);
+        c.EmitDelegate<HatMismatch>((int original, int requested, ref PlayerDrawSet info) =>
+            original != requested || VanityVisibilityRuntime.ShouldHideFunctionalArmor(info.drawPlayer, 0));
         branch.OpCode = OpCodes.Brtrue;
     }
 
@@ -341,6 +451,105 @@ internal static class ArmorVanityHooks
         var cursor = new ILCursor(il);
         cursor.Goto(draw, MoveType.After);
         EmitInventoryArgs(cursor, il);
+        cursor.EmitDelegate<Action<int, int, float, float>>(NativeVanityButton.DrawArmor);
+    }
+
+    // Discover the actual functional armor slot loop by operand identity.
+    // No assumed local indices or screen offsets for the new loop.
+    private readonly record struct ArmorLoop(int Slot, int Context, int X, int Y);
+    private static bool ContextMatches(Instruction i, int context) => context < 0 ? Int(i, 8) : Local(i) == context;
+
+    private static bool TryFunctionalDraw(ILContext il, Instruction call, out ArmorLoop loop)
+    {
+        loop = default;
+        if (!VoidCall(call, "Terraria.UI.ItemSlot", "Draw", false,
+            "Microsoft.Xna.Framework.Graphics.SpriteBatch", "Terraria.Item[]", "System.Int32",
+            "System.Int32", "Microsoft.Xna.Framework.Vector2", "Microsoft.Xna.Framework.Color"))
+            return false;
+        var variables = il.Body.Variables;
+        Instruction i = call.Previous;
+        for (int n = 0; i != null && n < 16; n++, i = i.Previous)
+        {
+            if (i.OpCode != OpCodes.Newobj || i.Operand is not MethodReference ctor ||
+                ctor.DeclaringType.FullName != "Microsoft.Xna.Framework.Vector2" || ctor.Name != ".ctor" ||
+                !ctor.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(new[] { "System.Single", "System.Single" }))
+                continue;
+            Instruction y = i.Previous;
+            if (y?.OpCode == OpCodes.Conv_R4) y = y.Previous;
+            Instruction x = y?.Previous;
+            if (x?.OpCode == OpCodes.Conv_R4) x = x.Previous;
+            int yId = Local(y), xId = Local(x), slot = Local(x?.Previous);
+            Instruction contextRead = x?.Previous?.Previous;
+            int context = Local(contextRead);
+            if (slot < 0 || xId < 0 || yId < 0 ||
+                slot >= variables.Count || xId >= variables.Count || yId >= variables.Count ||
+                variables[slot].VariableType.FullName != "System.Int32" ||
+                !Coordinate(variables[xId]) || !Coordinate(variables[yId]) ||
+                !LocalArmorArray(contextRead?.Previous) ||
+                (context < 0 ? !Int(contextRead, 8) :
+                    context >= variables.Count || variables[context].VariableType.FullName != "System.Int32"))
+                continue;
+            loop = new(slot, context, xId, yId);
+            return true;
+        }
+        return false;
+    }
+
+    private static void EditFunctionalInventory(ILContext il)
+    {
+        Instruction[] body = il.Body.Instructions.ToArray();
+        var candidates = new List<(Instruction draw, ArmorLoop loop, Instruction[] input)>();
+        string[] names = { "OverrideHover", "LeftClick", "RightClick", "MouseHover" };
+        foreach (Instruction draw in body)
+        {
+            if (!TryFunctionalDraw(il, draw, out var loop)) continue;
+            int at = Array.IndexOf(body, draw);
+            // The actual loop initializes at armor slot 0 and iterates
+            // at least the three armor rows. Reject ambiguous candidates.
+            var starts = body.Take(at).Where(i => StoreLocal(i) == loop.Slot && Int(i.Previous, 0)).ToArray();
+            var ends = body.Skip(at + 1).Where(i => Local(i.Previous?.Previous) == loop.Slot &&
+                (Int(i.Previous, 3) || Int(i.Previous, 10)) &&
+                (i.OpCode == OpCodes.Blt || i.OpCode == OpCodes.Blt_S) &&
+                Target(i) != null && Array.IndexOf(body, Target(i)) < at).ToArray();
+            if (starts.Length == 0 || ends.Length != 1) continue;
+            int start = Array.IndexOf(body, starts.Last()), end = Array.IndexOf(body, ends[0]);
+            int target = Array.IndexOf(body, Target(ends[0]));
+            if (target <= start || target >= at) continue;
+            var region = body.Skip(start + 1).Take(end - start - 1).ToArray();
+            if (loop.Context >= 0 && !region.Any(i => StoreLocal(i) == loop.Context && Int(i.Previous, 8)))
+                continue;
+            var input = new List<Instruction>();
+            foreach (string name in names)
+            {
+                var found = region.Where(i => VoidCall(i, "Terraria.UI.ItemSlot", name, false,
+                    "Terraria.Item[]", "System.Int32", "System.Int32") &&
+                    Local(i.Previous) == loop.Slot && ContextMatches(i.Previous.Previous, loop.Context) &&
+                    LocalArmorArray(i.Previous.Previous.Previous) && Array.IndexOf(body, i) < at).ToArray();
+                if (found.Length != 1) break;
+                input.Add(found[0]);
+            }
+            if (input.Count == names.Length) candidates.Add((draw, loop, input.ToArray()));
+        }
+        Require(candidates.Count == 1, "Functional armor inventory draw/input loop (found " + candidates.Count + ")");
+        var candidate = candidates[0];
+        void Args(ILCursor cursor)
+        {
+            var v = il.Body.Variables;
+            cursor.Emit(OpCodes.Ldloc, v[candidate.loop.Slot]);
+            if (candidate.loop.Context < 0) cursor.Emit(OpCodes.Ldc_I4_8);
+            else cursor.Emit(OpCodes.Ldloc, v[candidate.loop.Context]);
+            cursor.Emit(OpCodes.Ldloc, v[candidate.loop.X]); cursor.Emit(OpCodes.Conv_R4);
+            cursor.Emit(OpCodes.Ldloc, v[candidate.loop.Y]); cursor.Emit(OpCodes.Conv_R4);
+        }
+        foreach (var call in candidate.input)
+            GuardVoidCall(il, call, 3, c =>
+            {
+                Args(c);
+                c.EmitDelegate<Func<int, int, float, float, bool>>(NativeVanityButton.BlocksArmorInput);
+            });
+        var cursor = new ILCursor(il);
+        cursor.Goto(candidate.draw, MoveType.After);
+        Args(cursor);
         cursor.EmitDelegate<Action<int, int, float, float>>(NativeVanityButton.DrawArmor);
     }
 

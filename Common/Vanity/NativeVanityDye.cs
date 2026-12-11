@@ -25,9 +25,9 @@ internal static class NativeVanityDye
 
     internal static void Clear() => original = null;
 
-    internal static void Apply(Player player, bool functional, bool hidden, Item item, Item dye, bool evsHidden)
+    internal static void Apply(Player player, bool functional, bool hidden, Item item, Item dye, bool evsHidden, bool functionalArmor = false)
     {
-        if (!functional && evsHidden)
+        if (evsHidden && (!functional || functionalArmor))
         {
             if (item != null && !item.IsAir && dye != null)
                 ItemLoader.UpdateItemDye(item, player, dye.dye, true);

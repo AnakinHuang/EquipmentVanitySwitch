@@ -62,6 +62,8 @@ internal sealed class WelcomePlayer : ModPlayer
         if (--pendingTicks != 0) return;
         ClearPending();
         var hints = new List<string>();
+        if (VanityVisibilityRuntime.FunctionalArmorControlsAvailable(Player))
+            hints.Add(L("FunctionalArmorVisibility"));
         if (VanityVisibilityRuntime.ArmorControlsAvailable(Player))
             hints.Add(L("ArmorVisibility"));
         if (VanityVisibilityRuntime.AccessoryControlsAvailable(Player))

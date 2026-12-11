@@ -431,7 +431,8 @@ Configs: {
 Welcome: {
 	Title: "[c/F29AAE:［EVS］ Equipment & Vanity] [c/E3C989:Switch]"
 	Greeting: Welcome!
-	ArmorVisibility: Left-click armor vanity buttons to hide or show appearance
+	ArmorVisibility: Left-click armor vanity buttons to show or hide vanity
+	FunctionalArmorVisibility: Left-click armor slot buttons to show or hide armor
 	AccessoryVisibility: Left-click accessory vanity buttons to hide or show appearance
 	Status: Right-click the status Buff to toggle equipment statistics
 	Toggle: Press {0} to toggle equipment statistics
@@ -494,7 +495,8 @@ Statistics: {
 	Functional: Functional vanity
 	Loadout: Loadout
 	Visibility: Vanity visibility
-	ArmorControls: Armor control capability
+	ArmorControls: Armor vanity visibility controls
+	FunctionalArmorControls: Armor slot visibility controls
 	AccessoryControls: Native accessory control capability
 	ModControls: Mod slot control capability
 	Sample: Dispatch sample
@@ -535,7 +537,7 @@ Statistics: {
 	Description: Vanity set description
 	RequestedTip: Accepted configuration or local preference, not proof of a grant.
 	LoadoutTip: Current native loadout, one-based.
-	VisibilityTip: Local enabled category capability; not a claim that a particular button or item was drawn.
+	VisibilityTip: Whether visibility controls are available for this slot category.
 	SampleTip: Recent completed local dispatch only; disabled, unavailable and unobserved are distinct.
 	LimitTip: Configured limit, not capacity or actual grants. Full Functionality uses the first N native rows; Standard and Mod limits count eligible rows.
 	GrantTip:

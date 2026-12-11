@@ -425,7 +425,8 @@ Configs: {
 Welcome: {
 	Title: "[c/F29AAE:［EVS］装备与时装][c/E3C989:切换器]"
 	Greeting: 欢迎使用！
-	ArmorVisibility: 左键点击盔甲时装按钮隐藏或显示外观
+	ArmorVisibility: 左键点击盔甲时装按钮显示或隐藏时装
+	FunctionalArmorVisibility: 左键点击原盔甲栏按钮显示或隐藏盔甲外观
 	AccessoryVisibility: 左键点击饰品时装按钮隐藏或显示外观
 	Status: 右键状态 Buff 打开或关闭装备统计窗口
 	Toggle: 按 {0} 打开或关闭装备统计窗口
@@ -488,7 +489,8 @@ Statistics: {
 	Functional: 功能性时装
 	Loadout: 装备方案
 	Visibility: 时装可见性
-	ArmorControls: 盔甲可见性控制能力
+	ArmorControls: 盔甲时装栏可见性控制
+	FunctionalArmorControls: 原盔甲栏可见性控制
 	AccessoryControls: 原版饰品可见性控制能力
 	ModControls: 模组栏位可见性控制能力
 	Sample: 执行观测
@@ -529,7 +531,7 @@ Statistics: {
 	Description: 时装套装说明
 	RequestedTip: 已接受的配置或本地偏好，不代表效果实际生效。
 	LoadoutTip: 当前原生装备方案，从 1 开始。
-	VisibilityTip: 本地类别控制能力，不代表特定按钮或物品实际绘制。
+	VisibilityTip: 当前栏位类别的可见性控制是否可用。
 	SampleTip: 仅最近完成的本地执行；已关闭、不可用和未观察到含义不同。
 	LimitTip: 配置上限，并非装备容量或实际赋予数量。完整功能模式取前 N 个原版栏；标准模式及模组上限按合格栏计数。
 	GrantTip:

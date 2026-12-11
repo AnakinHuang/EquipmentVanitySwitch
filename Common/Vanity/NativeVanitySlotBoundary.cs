@@ -32,12 +32,18 @@ internal static class NativeVanitySlotBoundary
         bool modded = context == -11;
         if (!modded)
         {
-            if ((context != 9 && context != 11) || !ReferenceEquals(items, player.armor))
+            if ((context != 8 && context != 9 && context != 11) || !ReferenceEquals(items, player.armor))
                 return false;
         }
         else if (!player.TryGetModPlayer(out ModAccessorySlotPlayer slots) ||
             items.Length % 2 != 0 || items.Length / 2 != slots.SlotCount)
             return false;
+
+        // The new functional domain is never passed to the existing vanity
+        // contribution or gameplay eligibility resolvers.
+        if (context == 8)
+            return NativeVanityTarget.Ready && items[index] != null &&
+                VanitySlotKey.TryFunctionalArmor(player.CurrentLoadoutIndex, index, out key);
 
         if (!TryResolve(player, index, items[index], modded, nativeAccepted, out var resolved) ||
             !resolved.MatchesInventoryContext(context))

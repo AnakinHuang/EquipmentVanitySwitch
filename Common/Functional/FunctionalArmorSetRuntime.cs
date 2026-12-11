@@ -26,6 +26,9 @@ internal static class FunctionalArmorSetRuntime
     private static bool suspended, fullFailed;
     private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
 
+    // Cosmetic slot identity must not be evaluated during the temporary extra set pass.
+    internal static bool IsExtraPass(Player player) => running && ReferenceEquals(extraPassPlayer, player);
+
     internal static bool IsSuspended => ModContent.GetInstance<EVSServerConfig>()?.EnableFullFunctionalityMode == true ? fullFailed : suspended;
     internal static bool Ready(ArmorOptions options) => NativeArmorSetHooks.Ready || (options.FullFunctionality && options.ModCallbacks);
 

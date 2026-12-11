@@ -1,3 +1,4 @@
+using EquipmentVanitySwitch.Common.Functional;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -23,11 +24,16 @@ internal static class VanityVisibilityRuntime
             return 0;
         return (byte)((ArmorVanityHooks.Active && config.ControlArmorVanity ? 1 : 0) |
             (AccessoryVanityHooks.Active && config.ControlAccessoryVanity ? 2 : 0) |
-            (AccessoryVanityHooks.Active && config.ControlModSlotVanity ? 4 : 0));
+            (AccessoryVanityHooks.Active && config.ControlModSlotVanity ? 4 : 0) |
+            (ArmorVanityHooks.FunctionalActive && config.ControlFunctionalArmor ? 8 : 0));
     }
 
-    private static bool DomainReady(VanitySlotKey key) => key.IsValid &&
-        (key.Kind == VanitySlotKind.Native && key.NativeRow < 3 ? ArmorVanityHooks.Active : AccessoryVanityHooks.Active);
+    private static bool DomainReady(VanitySlotKey key) => key.IsValid && (key.Kind switch
+    {
+        VanitySlotKind.FunctionalArmor => ArmorVanityHooks.FunctionalActive,
+        VanitySlotKind.Native when key.NativeRow < 3 => ArmorVanityHooks.Active,
+        _ => AccessoryVanityHooks.Active
+    });
 
     private static bool Allowed(VanitySlotKey key)
     {
@@ -35,7 +41,8 @@ internal static class VanityVisibilityRuntime
         return VanityVisibilityPolicy.Allows(key, config.EnableVanityVisibility,
             ArmorVanityHooks.Active && config.ControlArmorVanity,
             AccessoryVanityHooks.Active && config.ControlAccessoryVanity,
-            AccessoryVanityHooks.Active && config.ControlModSlotVanity);
+            AccessoryVanityHooks.Active && config.ControlModSlotVanity,
+            ArmorVanityHooks.FunctionalActive && config.ControlFunctionalArmor);
     }
 
     private static bool CanControl(Player player, out VanityPreferencePlayer state)
@@ -47,6 +54,10 @@ internal static class VanityVisibilityRuntime
 
     internal static bool ArmorControlsAvailable(Player player) =>
         CanControl(player, out _) && VanitySlotKey.TryNativeRow(player.CurrentLoadoutIndex, 0, out var key) &&
+        Allowed(key);
+
+    internal static bool FunctionalArmorControlsAvailable(Player player) =>
+        CanControl(player, out _) && VanitySlotKey.TryFunctionalArmor(player.CurrentLoadoutIndex, 0, out var key) &&
         Allowed(key);
 
     internal static bool AccessoryControlsAvailable(Player player)
@@ -64,7 +75,7 @@ internal static class VanityVisibilityRuntime
         player = null;
         preferences = null;
         key = default;
-        if (context != 9 || Main.dedServ || Main.gameMenu || Main.netMode == NetmodeID.Server)
+        if ((context != 8 && context != 9) || Main.dedServ || Main.gameMenu || Main.netMode == NetmodeID.Server)
             return false;
         Player local = Main.LocalPlayer;
         if (!CanControl(local, out preferences) ||
@@ -105,8 +116,15 @@ internal static class VanityVisibilityRuntime
         return Main.netMode == NetmodeID.MultiplayerClient && VanityCosmeticSync.IsRemoteHidden(player, key);
     }
 
-    internal static bool ShouldHideArmor(Player player, int slot) =>
-        ArmorVanityHooks.Active && slot >= 10 && slot <= 12 &&
+    internal static bool ShouldHideFunctionalArmor(Player player, int part) =>
+        ArmorVanityHooks.FunctionalActive && Wearer(player) && player.armor != null &&
+        part >= 0 && part < 3 && part < player.armor.Length &&
+        !FunctionalArmorSetRuntime.IsExtraPass(player) &&
+        VanitySlotKey.TryFunctionalArmor(player.CurrentLoadoutIndex, part, out var key) && Hidden(player, key);
+
+    internal static bool ShouldHideArmor(Player player, int slot) => slot >= 0 && slot < 3
+        ? ShouldHideFunctionalArmor(player, slot)
+        : ArmorVanityHooks.Active && slot >= 10 && slot <= 12 &&
         Wearer(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
         Hidden(player, key);
 

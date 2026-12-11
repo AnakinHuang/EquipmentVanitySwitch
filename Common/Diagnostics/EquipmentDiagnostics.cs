@@ -213,6 +213,7 @@ internal sealed class EquipmentDiagnostics : ModSystem
         Add("State.Loadout","Overview","Loadout",Num(v.Loadout+1),"LoadoutTip");
         Add("Visibility.Requested","Overview","Visibility",OnOff(v.Visible),"RequestedTip",StatisticsRows.Enabled(v.Visible));
         Add("Visibility.Armor","Overview","ArmorControls",YesNo((v.Visibility&1)!=0),"VisibilityTip");
+        Add("Visibility.FunctionalArmor","Overview","FunctionalArmorControls",YesNo((v.Visibility&8)!=0),"VisibilityTip");
         Add("Visibility.Accessory","Overview","AccessoryControls",YesNo((v.Visibility&2)!=0),"VisibilityTip");
         Add("Visibility.Mod","Overview","ModControls",YesNo((v.Visibility&4)!=0),"VisibilityTip");
         Add("Accessory.State","Accessories","Sample",L(e.AllAccessories.ToString()),"SampleTip",State(e.AllAccessories,status:true));
