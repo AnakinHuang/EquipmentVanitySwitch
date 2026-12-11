@@ -1,8 +1,8 @@
 # Release metadata / 发行文档规范
 
-Use `Equipment & Vanity Switch vX.Y.Z - Update theme` and the shared bilingual publication format. The current v4.1.3 notes are in [RELEASE_NOTES.md](../../RELEASE_NOTES.md); the source version is prepared, but package validation and publication are pending. The latest GitHub package is [v4.1.1](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases/tag/v4.1.1). Earlier Workshop updates were submitted; public availability has not yet been verified. Historical archives retain their original wording and do not establish current availability.
+Use `Equipment & Vanity Switch vX.Y.Z - Update theme` and the shared bilingual publication format. The current v4.1.3 notes are in [RELEASE_NOTES.md](../../RELEASE_NOTES.md); the package and in-game checks were accepted on 2026-12-11. See GitHub Releases for current availability. The preceding GitHub package is [v4.1.1](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases/tag/v4.1.1). The preceding Workshop update was confirmed public by the maintainer. Historical archives retain their original wording and do not establish current availability.
 
-现行 v4.1.3 源码已准备，编译包验收及发行待完成；上一 GitHub 编译包为 v4.1.1。此前工坊更新已提交，公开可用性尚待确认。历史归档保留原始口径，不代表当前发行状态。
+现行 v4.1.3 编译包及实机专项验收于 2026-12-11 完成；上一 GitHub 编译包为 v4.1.1。维护者已确认上一版本工坊公开可用，当前发行状态见 GitHub Releases。历史归档保留原始口径，不代表当前发行状态。
 
 v4.1.1 was the first GitHub public release; the 0.1.0 scaffold and v4.1.0 candidate remain development history.
 
@@ -11,7 +11,7 @@ v4.1.1 was the first GitHub public release; the 0.1.0 scaffold and v4.1.0 candid
 | 0.1.0 | Historical development scaffold / 历史开发原型 | [Original notes](v0.1.0.md) |
 | v4.1.0 | Accepted Joint III-F core / 核心验收基线 | [Core commit](https://github.com/AnakinHuang/EquipmentVanitySwitch/tree/f73869efdc86f2b4579e091df7d5f5e842e68330) |
 | v4.1.1 | First GitHub release / GitHub 首发 | [Archived notes](v4.1.1.md) |
-| v4.1.3 | Package validation pending / 编译包验收待完成 | [Current notes](../../RELEASE_NOTES.md) |
+| v4.1.3 | Package accepted / 编译包验收完成 | [Current notes](../../RELEASE_NOTES.md) |
 
 Use `Equipment & Vanity Switch vX.Y.Z - Update theme` and the shared bilingual publication format. Workshop ID: [3854015368](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). Sibling and collection links are complete. Repository metadata is separate from Git commits.
 
