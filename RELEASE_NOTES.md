@@ -1,26 +1,26 @@
-# Equipment & Vanity Switch v4.1.1 - Series Consolidation
+# Equipment & Vanity Switch v4.1.3 - Documentation & Publication Alignment
 
 **Your equipment. Your control.**
 
 *More freedom, beyond appearance.*
 
-> v4.1.1 Stable / 稳定版 - First public Workshop release complete. The 0.1.0 scaffold was development history, not a public stable release. / 首次工坊发行完成；0.1.0 为历史开发原型，非公开稳定版。
+> v4.1.3 - Documentation & Publication Alignment, in preparation; not yet released. / 文档与发行规范统一，发行准备中，尚未发行。
+>
+> Previous GitHub release: v4.1.1; the earlier Workshop update was submitted, but its public availability is not yet verified. / 上一 GitHub 正式版本为 v4.1.1；此前工坊更新已提交，尚未确认公开可用。
 
 ## ✨ What's new
-- First public release: independent per-slot armor, native accessory and supported Mod vanity visibility; saved character/loadout preferences and bounded owner cosmetic synchronization.
-- Optional dual functional armor: base stats, special effects and independent native set evaluation, with native predicates and explicit exclusions.
-- Optional vanity accessory effects and prefixes, separate native/Mod slot budgets, wing/multiple-wing/shoe permissions and item exclusions.
-- Standard selective dispatch and optional Full Functionality Mode; extra Mod callbacks and verified overlapping provider ownership policies.
-- Native local/server settings, host protection, 46 read-only statistics, native Status Buff, effective equipment tooltips and optional LMC/SBM integration.
-- Bilingual native configuration, Icon v3, curated screenshots and shared series publication documentation.
+
+- Refine bilingual README, in-game and Workshop descriptions; align feature summaries, usage guidance, compatibility warnings and series links.
+- Clarify independent vanity appearance, opt-in functional equipment, native set evaluation, server authority and separate risky execution options.
+- Add the original collection background to the README and organize shared artwork layers and fixed frame masters without changing image bytes. Preserve curated in-game screenshots.
+- Preserve the accepted gameplay behavior, configuration defaults, public APIs, multiplayer scope and Icon v3 artwork.
 
 ## 🇨🇳 中文更新日志
-- 首次公开发行：独立盔甲、原版饰品及受支持模组时装栏可见性，保存角色/装备配置偏好及有界所有者外观同步。
-- 可选双功能盔甲：基础属性、特殊效果及独立原生套装计算，保留原生条件及明确排除。
-- 可选功能性时装饰品效果与词缀收益，原版/模组独立栏位限额、翅膀/多翅膀/鞋靴权限及物品排除。
-- 标准选择性执行及可选完整功能模式，独立额外模组回调及已验证重叠提供者归属策略。
-- 原生本地/服务端设置、房主保护、46 项只读统计、原生状态 Buff、实际生效装备提示及可选 LMC/SBM 联动。
-- 双语原生配置、Icon v3、精选截图及系列统一发行文档。
+
+- 完善双语 README、游戏内简介及创意工坊描述，统一功能摘要、使用说明、兼容性警告与系列链接。
+- 明确独立时装外观、可选功能性装备、原生套装计算、服务端权限及独立风险执行选项。
+- 在 README 中引用原始合集背景，规范共享美术图层及固定边框母版的命名与归档，不改变图片字节；保留精选实机截图。
+- 保留已验收的游戏行为、配置默认值、公共 API、联机安装范围及 Icon v3 正式美术。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 
@@ -32,7 +32,23 @@ Both-side installation, no additional dependencies. Appearance defaults on; all 
 
 [🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [📦 Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases)
 
-Subscribe and enable, or install a matching published `.tmod` on both sides. / 双端订阅并启用，或安装对应已发行编译包。
+After release, update both client and server to matching versions via the existing Workshop subscription or the published `.tmod`. / 正式发行后，通过原有工坊订阅或已发行编译包同步更新客户端与服务端。
+
+## 📋 Validation & release scope / 验收与发行范围
+
+The frozen v4.1.0 Joint III-F core recorded 418/418 accepted EVS automated cases at [`f73869e`](https://github.com/AnakinHuang/EquipmentVanitySwitch/tree/f73869efdc86f2b4579e091df7d5f5e842e68330), within the 1,839/1,839 series run; ten native localization paths were EXACT. See the [immutable Core Freeze receipt](https://github.com/AnakinHuang/SummonBuffManager/blob/5c032bc99497c95d462da96e9368b3db2d48c607/docs/core_freeze_v4.1.0_20261210.md) for the evidence and its limits. These are historical core results, not new v4.1.3 tests.
+
+v4.1.0 Joint III-F 冻结核心在上述提交通过本模组 418/418 项自动化用例，系列合计 1,839/1,839，十项原生本地化文件 EXACT。具体证据与边界见不可变核心冻结记录。这些是历史核心验收结果，不是 v4.1.3 新执行的测试。
+
+The v4.1.3 documentation changes retain the previously accepted runtime scope; no new gameplay features are claimed. Static document and artwork checks have been performed for the completed phases. Final DS/checker alignment, package build and validation, maintainer sign-off and publication remain pending. Workshop submission and public availability are separate states.
+
+v4.1.3 文档变更继承此前已验收的运行时范围，不宣称新增游戏功能。已完成阶段已执行文档及美术静态核查；最终 DS/检查器统一、编译包构建及验证、维护者签收与发行仍待完成。工坊提交与公开可用为不同状态。
+
+## 🗂️ Previous release / 上一发行版本
+
+[v4.1.1 GitHub release / GitHub 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases/tag/v4.1.1) / [Archived original release notes / 原始发行说明归档](docs/releases/v4.1.1.md)
+
+The archived notes are preserved byte-for-byte as historical records; their old publication-status wording is not a current availability check. / 归档说明按原始字节保留，历史发行状态措辞不代表当前公开可用性验证。
 
 ## 💬 Feedback & Project Links / 反馈与项目链接
 
