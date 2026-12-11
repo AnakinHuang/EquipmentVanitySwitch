@@ -180,9 +180,9 @@ Configs: {
 			Label: Enable vanity armor base stats
 			Tooltip:
 				'''
-				Default off. Requires the functional vanity master switch and an eligible part.
-				Adds only native direct defense and life regeneration.
-				Independent of the special-effects switch.
+				Default off. Requires functional vanity slots and permission for that armor part.
+				Adds only direct defense and life regeneration.
+				Special effects are controlled separately.
 				'''
 		}
 
@@ -190,10 +190,10 @@ Configs: {
 			Label: Enable vanity armor special effects
 			Tooltip:
 				'''
-				Default off. Requires the functional vanity master switch.
-				Enables the remaining native per-piece effects.
-				Mod callbacks also require extra Mod equipment callbacks.
-				Does not grant a set bonus.
+				Default off. Requires functional vanity slots.
+				Adds the other effects of individual armor pieces.
+				Modded equipment callbacks also require extra modded equipment effects.
+				Set bonuses are controlled separately.
 				'''
 		}
 
@@ -201,17 +201,14 @@ Configs: {
 			Label: Enable vanity armor set bonuses
 			Tooltip:
 				'''
-				Default off. Requires the functional vanity master switch.
-				After the ordinary set pass, run the native set calculation
-				again with the vanity armor in the functional rows.
-				Independent of base/special effects and part permissions.
-				Native predicates decide whether partial
-				or complete sets qualify.
-				EVS does not deduplicate identical sets or shared rewards.
-				Armor exclusions and Antisocial SocialArmor ownership apply.
-				Mod set callbacks require extra Mod equipment callbacks.
-				Full Functionality Mode leaves native set admission
-				to Antisocial-style execution.
+				Default off. Requires functional vanity slots.
+				Lets the vanity armor form a second set after your normal armor.
+				Independent of individual armor effects and part permissions.
+				The game decides which partial or complete sets qualify.
+				Identical sets or shared bonuses may stack.
+				Armor exclusions apply; EVS respects Antisocial SocialArmor ownership.
+				Mod set callbacks require extra modded equipment effects.
+				Full Functionality Mode follows Antisocial-style set checks.
 				'''
 		}
 
@@ -253,8 +250,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default off; requires the functional vanity master switch.
-				Shared by native and enabled Mod vanity accessory slots.
-				Each eligible accessory executes native effects separately;
+				Applies to vanilla and enabled modded vanity accessory slots.
+				Each eligible accessory grants its own effects;
 				duplicate accessories may stack.
 				Wings and shoes also require their category permissions.
 				'''
