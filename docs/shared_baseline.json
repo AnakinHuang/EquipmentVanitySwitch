@@ -11,7 +11,7 @@
     "note": "The original source_commit remains historical shared-import provenance; the current DS is tracked in this publication branch. Restore it from reviewed HEAD or a reference containing the exact current blob, not the historical source_commit."
   },
   "files": {
-    "docs/development_standard.md": "e0f81628cefd11b6a6f5e0647b563c5bb743ed3d",
+    "docs/development_standard.md": "6c28806e787cb4d68651bd548e663fecc2f84cad",
     "docs/normalize_text.py": "bab6e36e4f632d4d8894b110092c28bab8547c48",
     "docs/test_normalize_text.py": "4ffcafc3e25617039cee41f47e3b0b62dbadd8ed",
     "docs/sync_development_standard.py": "642eb9832388b63ebcc5682a3c5d4e3560a484c6",
