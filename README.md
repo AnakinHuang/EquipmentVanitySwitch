@@ -134,33 +134,31 @@ EVS 默认不授予额外装备效果。仅需外观控制时，保持功能性�
 
 ## 📸 Screenshots / 游戏截图
 
-> These real in-game captures retain the original Icon v2 appearance. Current approved artwork uses Icon v3; historical screenshots are preserved without retouching. / 真实实机截图保留拍摄时的 Icon v2 外观，现行正式美术采用 Icon v3；历史截图保留原样，不进行修饰。
+> Real gameplay screenshots from different versions of AQoL. Some older captures show Icon v2 and earlier setting names; current mod icons remain Icon v3. New captures are cropped only. / 真实实机截图，部分旧图仍为 Icon v2 及旧版设置名称；当前模组图标沿用 Icon v3。新图仅裁切。
 
-Real in-game captures from the accepted core with selected options enabled. Paired images illustrate the same feature, not necessarily identical settings or scenes. They do not establish quantitative before/after attribute changes. / 已验收核心在特定选项开启时的真实实机画面；双语组展示同类功能，不一定采用相同设置或场景，不代表定量属性前后对照。
-
-### Functional vanity armor and effective set tooltip / 功能性时装盔甲与生效提示
+### Functional vanity armor and effective set tooltip / 时装盔甲与套装生效提示
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_armor_effective_en.png" width="420" alt="Functional vanity armor and effective set tooltip"> | <img src="docs/screenshots/screenshot_armor_effective_zh.png" width="420" alt="功能性时装盔甲与生效提示"> |
+| <img src="docs/screenshots/screenshot_armor_effective_en.png" width="420" alt="Functional vanity armor and effective set tooltip"> | <img src="docs/screenshots/screenshot_armor_effective_zh.png" width="420" alt="时装盔甲与套装生效提示"> |
 
-### Native and supported Mod accessory visibility / 原版及受支持模组饰品栏可见性
-
-| English | 简体中文 |
-| --- | --- |
-| <img src="docs/screenshots/screenshot_accessory_visibility_en.png" width="420" alt="Native and supported Mod accessory visibility"> | <img src="docs/screenshots/screenshot_accessory_visibility_zh.png" width="420" alt="原版及受支持模组饰品栏可见性"> |
-
-### Native server-side functional vanity settings / 原生服务端功能性时装设置
+### Vanilla and modded accessory vanity visibility / 饰品时装栏可见性
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_native_server_en.png" width="420" alt="Native server-side functional vanity settings"> | <img src="docs/screenshots/screenshot_native_server_zh.png" width="420" alt="原生服务端功能性时装设置"> |
+| <img src="docs/screenshots/screenshot_accessory_visibility_en.png" width="420" alt="Vanilla and modded accessory vanity visibility"> | <img src="docs/screenshots/screenshot_accessory_visibility_zh.png" width="420" alt="饰品时装栏可见性"> |
 
-### Equipment Status Buff and observed state / 装备状态 Buff 与观察状态
+### Accessory effect tooltip / 饰品实际生效提示
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_status_buff_en.png" width="420" alt="Equipment Status Buff and observed state"> | <img src="docs/screenshots/screenshot_status_buff_zh.png" width="420" alt="装备状态 Buff 与观察状态"> |
+| <img src="docs/screenshots/screenshot_accessory_effective_en.png" width="420" alt="Accessory effect tooltip"> | <img src="docs/screenshots/screenshot_accessory_effective_zh.png" width="420" alt="饰品实际生效提示"> |
+
+### Server-side equipment settings / 服务端装备效果设置
+
+| English | 简体中文 |
+| --- | --- |
+| <img src="docs/screenshots/screenshot_native_server_en.png" width="420" alt="Server-side equipment settings"> | <img src="docs/screenshots/screenshot_native_server_zh.png" width="420" alt="服务端装备效果设置"> |
 
 ## 📦 Installation / 安装
 

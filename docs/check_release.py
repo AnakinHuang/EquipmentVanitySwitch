@@ -486,15 +486,28 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         p = root / rel
         require(p.is_file() and blob_sha(p.read_bytes()) == expected_blob,
                 "Official Icon v3 bytes " + rel)
+    # Final collection artwork: preserve the exact uploaded bytes.
+    for collection_rel, collection_blob in {
+        "docs/assets/collection/background/background.png": "8e716408a7b7e8de6cb38bdc3f41bcb173935186",
+        "docs/assets/collection/cover/cover.png": "9664dc5914e198ede7b10f831c2b55ede7ab4829",
+        "docs/assets/collection/title_divider.png": "85881916656f6e208a80ec0cefaaf9405f365e3d",
+        "docs/assets/collection/title_en.png": "96ccfb63cfe1419f55942970327a79bf1f0eec54",
+        "docs/assets/collection/title_slogan.png": "01dbab02583cb94d5efb922e879eb37d4af6b74d",
+        "docs/assets/collection/title_zh.png": "6c55c4ae0a6b4c24b79f84c0673df5f03264d46c",
+    }.items():
+        collection_path = root / collection_rel
+        collection_raw = collection_path.read_bytes() if collection_path.is_file() else b""
+        require(hashlib.sha1(b"blob " + str(len(collection_raw)).encode() + b"\0" + collection_raw).hexdigest() == collection_blob, "Collection artwork bytes: " + collection_rel)
+    require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
     expected = {
         "screenshot_armor_effective_en.png": "44b77690fca731006d34c746f25dc6b91e363b48854b40939adf44071b066519",
         "screenshot_armor_effective_zh.png": "f0d4fff3571765048f278913050e31014630590d2a3fdc29a2890fb383e8faaf",
         "screenshot_accessory_visibility_en.png": "2ef56bb600024566d45f1a53fc24d04004bbf52f62bb1e5238dc0f08007b26fb",
         "screenshot_accessory_visibility_zh.png": "321a417932b7c1b2fd6b6af30523cf821018e7025a15532b3806fea81b0ebe58",
+        "screenshot_accessory_effective_en.png": "d090b3c70165bfe0b408004bfc1991f1f6decfb37782c20e4e7f8c3caa56dbea",
+        "screenshot_accessory_effective_zh.png": "ddc930c15a689f27513e061c1e83701403b4e3fc41c2f8c64c11eb976ab0b31f",
         "screenshot_native_server_en.png": "bd5f3b0afb690070747e02364ddb1479221dd970756c067084bef996e959a502",
         "screenshot_native_server_zh.png": "6be7ab4f070256dd3bfd57c09eeb91c4a06d467ebf2631b1e4151b30cd009345",
-        "screenshot_status_buff_en.png": "6a02850dcc0a86de529331db08f500b3a47fbe602b336c7adfc57182392dbd2f",
-        "screenshot_status_buff_zh.png": "0a14d4721c62bb62fa266c0b4edc6ae1e3565fb4111d74df22489d94211ef235",
     }
     positions = []
     seen = set()

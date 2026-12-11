@@ -1,18 +1,20 @@
 # Real in-game screenshots / 真实实机截图
 
-Current curated gallery from the accepted core, in README and Workshop order (English then Simplified Chinese).
+## Current selected gallery / 当前精选截图
+
+README and Workshop order, English then Simplified Chinese. / README 与工坊顺序一致，每组英文在前。
 
 | Feature / 功能 | English | 简体中文 |
 | --- | --- | --- |
-| Functional vanity armor and effective set tooltip / 功能性时装盔甲及生效提示 | [EN](screenshot_armor_effective_en.png) | [ZH](screenshot_armor_effective_zh.png) |
-| Native and supported Mod accessory visibility / 原版及受支持模组饰品栏可见性 | [EN](screenshot_accessory_visibility_en.png) | [ZH](screenshot_accessory_visibility_zh.png) |
-| Native server-side settings / 原生服务端设置 | [EN](screenshot_native_server_en.png) | [ZH](screenshot_native_server_zh.png) |
-| Equipment Status Buff / 装备状态 Buff | [EN](screenshot_status_buff_en.png) | [ZH](screenshot_status_buff_zh.png) |
+| Functional vanity armor and effective set tooltip / 时装盔甲与套装生效提示 | [EN](screenshot_armor_effective_en.png) | [ZH](screenshot_armor_effective_zh.png) |
+| Vanilla and modded accessory vanity visibility / 饰品时装栏可见性 | [EN](screenshot_accessory_visibility_en.png) | [ZH](screenshot_accessory_visibility_zh.png) |
+| Accessory effect tooltip / 饰品实际生效提示 | [EN](screenshot_accessory_effective_en.png) | [ZH](screenshot_accessory_effective_zh.png) |
+| Server-side equipment settings / 服务端装备效果设置 | [EN](screenshot_native_server_en.png) | [ZH](screenshot_native_server_zh.png) |
 
-Pairs illustrate the same feature, not necessarily identical settings or scenes; they are not controlled before/after measurements. Selected originals remain unchanged. These assets are documentation only and excluded from the runtime package. See [README gallery](../../README.md).
+Real gameplay screenshots from different versions of AQoL. Some older captures show Icon v2 and earlier setting names; current mod icons remain Icon v3. New captures are cropped only. / 真实实机截图，部分旧图仍为 Icon v2 及旧版设置名称；当前模组图标沿用 Icon v3。新图仅裁切。
 
-双语组展示同类功能，并非严格前后数值对照；保持原始图片字节，文档素材不进入运行包。
+### Archived gallery / 历史与备选图册
 
-Current selected captures retain their original Icon v2 appearance; current approved artwork uses Icon v3. No retouching or new capture is required for this documentation-only update. Bilingual pairs illustrate the same feature, not necessarily identical values or scenes. See the [current README gallery](../../README.md). Documentation images are excluded from the runtime package.
+- [EN](./screenshot_status_buff_en.png) / [ZH](./screenshot_status_buff_zh.png)
 
-精选实机截图保留拍摄时的 Icon v2 外观，现行正式美术为 Icon v3。此次文档更新不修改图片或新增截图；双语组展示同类功能，不保证相同数值或场景。文档图片不进入运行包。
+[README gallery / 首页图册](../../README.md)
