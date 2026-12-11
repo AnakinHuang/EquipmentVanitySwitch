@@ -300,8 +300,8 @@ COMMON_TITLES = {
     "状态显示"
   ],
   "Diagnostics": [
-    "Diagnostics",
-    "调试诊断"
+    "Debug Mode",
+    "调试模式"
   ]
 }
 

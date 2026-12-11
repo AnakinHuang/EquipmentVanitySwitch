@@ -20,7 +20,7 @@
     "Common/UI/NativeIntegerPrecision.cs": "4d823604dc55adc60d6ba30d98954f41e90ebfd1",
     "Common/UI/IntegerPrecisionPolicy.cs": "d1b97fc832b3c71988073bd78a862f760766ff43",
     "Common/UI/NativePrecisionLabel.cs": "dbf18e2f02b432643682bf3c832f4f0651710c9b",
-    "docs/native_section_contract.py": "598b9faed7bd6be014dffcdd158ab555526f224a"
+    "docs/native_section_contract.py": "47d67acd677d7478562d829e75b70b7d373bc0b3"
   },
   "siblings": [
     "SummonBuffManager",

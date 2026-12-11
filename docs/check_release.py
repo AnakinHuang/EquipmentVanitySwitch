@@ -385,8 +385,8 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "options.FullFunctionality && completed ? armor[0].headSlot" in set_runtime,
             "Native full set path and temporary state restoration")
     ids = re.findall(r'Add\("([^"]+)"', diagnostics)
-    require(len(ids) == 46 and len(set(ids)) == 46 and ids[-1] == "State.ExecutionMode",
-            "45 prior statistics IDs plus one appended mode ID")
+    require(len(ids) == 47 and len(set(ids)) == 47 and ids[-1] == "State.ExecutionMode" and
+            "Visibility.FunctionalArmor" in ids, "Existing statistics IDs plus functional armor control")
     require("new Evidence(v)" in diagnostics and "CountKey" in evidence and
             "BeginSets" in diagnostics and "!v.ArmorSuspended?v.SetObserved" not in diagnostics and
             "Fingerprint(Current(player))" in diagnostics and "lastChatSummary" not in diagnostics and
@@ -407,9 +407,12 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     for case in manifest["csharp"]:
         project_path = root / case["project"]
         fixture = project_path.with_suffix(".cs")
+        # The E.4 manifest records historical evidence, not the v4.2 fixture count.
+        # The new cosmetic tests extend the original fixture; do not rewrite history.
+        current_expected = 86 if project_path.stem == "VanitySlotPolicyTests" else case["expected"]
         require(project_path.is_file() and fixture.is_file() and
-                len(re.findall(r"\bCheck\s*\(", fixture.read_text(encoding="utf-8"))) - 1 == case["expected"],
-                "Authored C# fixture count " + project_path.stem)
+                len(re.findall(r"\bCheck\s*\(", fixture.read_text(encoding="utf-8"))) - 1 == current_expected,
+                "Current C# fixture count " + project_path.stem)
     require("ReadOnlyStatisticsLayout.GroupRows" in ui and "ReadOnlyStatisticsLayout.Section" in ui, "F.2 grouped full read-only layout")
     import hashlib
     layout_raw = (root / "Common/UI/ReadOnlyStatisticsLayout.cs").read_bytes()

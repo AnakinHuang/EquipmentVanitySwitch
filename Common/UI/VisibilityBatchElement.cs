@@ -28,6 +28,8 @@ public sealed class VisibilityBatchElement : ConfigElement<VisibilityControlStat
     {
         var button = new UITextPanel<string>(Language.GetTextValue(Key + state + ".Label"), 0.8f);
         button.SetPadding(0f);
+        button.BackgroundColor = new Color(102, 59, 75, 224);
+        button.BorderColor = new Color(242, 154, 174, 180);
         button.Left.Set(4f, fraction);
         button.Top.Set(34f, 0f);
         button.Width.Set(-8f, 0.5f);
@@ -45,7 +47,7 @@ public sealed class VisibilityBatchElement : ConfigElement<VisibilityControlStat
         CalculatedStyle bounds = GetDimensions();
         string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.Configs.EVSClientConfig.VisibilityControls.Label");
         string status = Language.GetTextValue(Key + Value + ".Label");
-        string line = label + "  [c/" + (Value == VisibilityControlState.AllOff ? "AAAAAA" : "7DDC9B") + ":" + status + "]";
+        string line = label + "  [c/" + (Value == VisibilityControlState.AllOff ? "AAAAAA" : Value == VisibilityControlState.Partial ? "E3C989" : "7DDC9B") + ":" + status + "]";
         var font = FontAssets.ItemStack.Value;
         float width = ChatManager.GetStringSize(font, line, Vector2.One, -1f).X;
         float scale = System.Math.Min(0.8f, System.Math.Max(0.1f, (bounds.Width - 16f) / System.Math.Max(1f, width)));

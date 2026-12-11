@@ -167,13 +167,12 @@ Configs: {
 		}
 
 		EnableFunctionalVanity: {
-			Label: Enable functional vanity (master switch)
+			Label: Enable functional vanity slots
 			Tooltip:
 				'''
-				Default off.
-				Master switch for extra EVS vanity effects and prefixes.
-				Off retains other settings and leaves ordinary
-				equipment and other mods unchanged.
+				Default off. Let vanity slots provide the equipment effects and prefixes enabled below.
+				Turn off to pause extra effects without losing your settings.
+				Ordinary equipment and other mods are unchanged.
 				'''
 		}
 
@@ -273,18 +272,14 @@ Configs: {
 		}
 
 		EnableModEquipmentEffects: {
-			Label: "[c/FF9696:Allow extra Mod equipment callbacks]"
+			Label: "[c/FF9696:Allow extra modded equipment effects]"
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default off.
-				Requires the corresponding accessory, armor special
-				or set effect option.
-				Allows extra ModItem and GlobalItem equipment callbacks,
-				including callbacks on native items.
-				May conflict with some Mod equipment mechanics.
-				Does not gate ordinary equipment, vanity callbacks
-				or prefixes.
+				Default off. Requires the corresponding accessory, armor special or set effect option.
+				Allows extra ModItem and GlobalItem equipment callbacks, including those on vanilla items.
+				May conflict with some modded equipment mechanics.
+				Does not change ordinary equipment, vanity callbacks or prefixes.
 				'''
 		}
 
@@ -303,65 +298,58 @@ Configs: {
 		}
 
 		UnlimitedNativeAccessorySlots: {
-			Label: Unlimited native vanity accessory slots
+			Label: Unlimited effective vanilla vanity accessory slots
 			Tooltip:
 				'''
-				Default on.
-				No cap on eligible native vanity rows receiving
-				enabled effects or prefixes.
-				Off uses the limit below and retains its saved value.
-				Does not change actual slots or control Mod slots.
+				Default on. All eligible vanilla vanity accessory slots can receive enabled effects.
+				Turn off to use the limit below without losing its saved value.
+				Does not add actual slots or affect modded slots.
 				'''
 		}
 
 		NativeAccessoryLimit: {
-			Label: Native vanity accessory slot limit
+			Label: Maximum effective vanilla vanity accessory slots
 			Tooltip:
 				'''
-				Default 7; range 0–7, step 1.
-				Used only when native unlimited is off.
-				Zero disables extra grants in this domain.
-				Standard counts eligible rows with applicable phases.
-				Full Functionality Mode uses the first N physical rows.
-				Exclusions and the native unlock condition still apply.
-				Expert-only items outside Expert can receive the functional
-				pass, but not prefix/armor-benefit phases.
+				Default 7, range 0–7. Editable when the unlimited option is off.
+				Zero disables extra effects from vanilla vanity accessory slots.
+				Standard counts eligible slots; Full Functionality uses the first N physical slots.
+				Exclusions and vanilla unlock rules still apply.
+				Expert-only items outside Expert may receive functional effects,
+				but not extra prefix or armor-benefit effects.
 				'''
 		}
 
 		EnableModSlotEffects: {
-			Label: Allow Mod vanity accessory slot effects
+			Label: Allow modded vanity accessory slot effects
 			Tooltip:
 				'''
-				Default off; requires the functional vanity master switch.
-				Allows supported Mod vanity slots to receive enabled
-				accessory effects or prefixes, regardless of item origin.
-				Does not bypass the effect switches above.
-				Slots already owned by another accessory mod are not re-granted.
+				Default off. Requires functional vanity slots.
+				Supported modded vanity slots can receive the enabled accessory effects or prefixes.
+				Vanilla and modded items both qualify; effect switches still apply.
+				EVS does not repeat effects already owned by another accessory-slot mod.
 				'''
 		}
 
 		UnlimitedModAccessorySlots: {
-			Label: Unlimited Mod vanity accessory slots
+			Label: Unlimited effective modded vanity accessory slots
 			Tooltip:
 				'''
-				Default on; requires Mod vanity accessory slot permission.
-				No cap on eligible Mod vanity rows receiving
-				enabled effects or prefixes.
-				Off uses the limit below and retains its saved value.
-				Does not change actual slots or control native slots.
+				Default on. Requires modded vanity accessory slot effects.
+				All eligible modded vanity accessory slots can receive enabled effects.
+				Turn off to use the limit below without losing its saved value.
+				Does not add actual slots or affect vanilla slots.
 				'''
 		}
 
 		ModAccessoryLimit: {
-			Label: Mod vanity accessory slot limit
+			Label: Maximum effective modded vanity accessory slots
 			Tooltip:
 				'''
-				Default 250; range 0–250, step 1.
-				Used only when Mod unlimited is off and
-				Mod vanity accessory slots are allowed.
-				Counts eligible rows receiving extra EVS effects or prefixes.
-				Does not change actual slots; zero disables extra grants.
+				Default 250, range 0–250.
+				Editable when modded vanity slot effects are allowed and unlimited is off.
+				Counts eligible slots receiving extra effects or prefixes.
+				Zero disables extra effects without changing the actual slots.
 				'''
 		}
 
@@ -593,7 +581,7 @@ SetTooltip: {
 	VanitySetBonus: Vanity set bonus
 	ModCallbacksAllowed: Mod set callbacks: Allowed by EVS.
 	ModCallbacksDisabled: Mod set callbacks: Disabled by EVS.
-	ModCallbacksHint: Enable "Allow extra Mod equipment callbacks" in EVS Server Settings to permit ModItem and GlobalItem set callbacks.
+	ModCallbacksHint: Enable "Allow extra modded equipment effects" in EVS Server Settings to permit ModItem and GlobalItem set callbacks.
 	SourceMod: Source Mod:
 	VanillaSource: Terraria
 }
