@@ -7,9 +7,13 @@
 **Your equipment. Your control.**  
 *More freedom, beyond appearance.*
 
-![Release version](https://img.shields.io/badge/version-v4.1.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-v4.1.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.1 first public release / 首次公开发行** - Stable RC and final maintainer acceptance complete. First public Workshop release complete. / 稳定版候选及最终维护者验收已完成，工坊首次发行成功。
+> **v4.1.1 Stable / 稳定版** - Final maintainer acceptance complete; GitHub package available. Workshop update submitted; public availability not yet verified. / 最终维护者验收已完成，GitHub 编译包已发布；工坊更新已提交，尚未确认公开可用。
+>
+> **v4.1.3** - Documentation & Publication Alignment in progress; not yet released. / 文档与发行规范统一进行中，尚未发行。
+>
+> v4.1.1 is the first GitHub public release; the earlier scaffold was development history. / v4.1.1 为 GitHub 首次公开发行，早期原型属于开发历史。
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -26,6 +30,8 @@
 ### 💡 Why I made this mod
 
 Terraria's vanity slots are a wonderful way to express your character, but sometimes I want more control over appearance and the equipment that contributes to gameplay. Inspired by the dual-equipment concept of [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), EVS independently extends the native system with configurable functional vanity and per-slot appearance controls, without replacing ordinary equipment.
+
+Appearance and gameplay are deliberately separate: use vanity visibility alone, or explicitly opt into selected functional effects under server policy.
 
 ### ✨ Features
 
@@ -80,6 +86,8 @@ Right-click the Status Buff to toggle equipment statistics, or bind the print/to
 
 泰拉瑞亚的时装栏让角色充满个性，但有时我希望更自由地控制外观及实际参与游戏机制的装备。受到 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 双装备理念的启发，EVS 独立扩展原生系统，提供可配置的功能性时装及独立栏位外观控制，不替代普通装备。
 
+外观与游戏机制有意解耦：可以仅使用时装可见性控制，也可在服务端策略下主动启用所需功能效果。
+
 ### ✨ 主要功能
 
 - **双功能盔甲：**独立启用额外直接防御/生命再生、单件特殊效果及第二次原生套装计算。普通装备保持原位，套装奖励由原生条件决定。
@@ -126,7 +134,7 @@ EVS 默认不授予额外装备效果。仅需外观控制时，保持功能性�
 
 ## 📸 Screenshots / 游戏截图
 
-> These captures retain their original Icon v2 appearance; the approved v4.1.1 artwork is Icon v3. / 实机图保留拍摄时的 Icon v2 外观，v4.1.1 正式发行素材采用 Icon v3。
+> These real in-game captures retain the original Icon v2 appearance. Current approved artwork uses Icon v3; historical screenshots are preserved without retouching. / 真实实机截图保留拍摄时的 Icon v2 外观，现行正式美术采用 Icon v3；历史截图保留原样，不进行修饰。
 
 Real in-game captures from the accepted core with selected options enabled. Paired images illustrate the same feature, not necessarily identical settings or scenes. They do not establish quantitative before/after attribute changes. / 已验收核心在特定选项开启时的真实实机画面；双语组展示同类功能，不一定采用相同设置或场景，不代表定量属性前后对照。
 
@@ -157,19 +165,30 @@ Real in-game captures from the accepted core with selected options enabled. Pair
 ## 📦 Installation / 安装
 
 - 🎮 [Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) - subscribe and enable on both sides / 双端订阅并启用。
-- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) - install a matching published `.tmod` when available / 正式编译包发布后下载对应版本。
+- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) - install a matching published `.tmod` in the Mods folder / 下载已发行的对应版本并放入 Mods 目录。
 - 🛠️ Source / 源码：place `EquipmentVanitySwitch` under ModSources, keep native `tModLoader.targets`, then Workshop -> Develop Mods -> Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
 - Multiplayer / 联机：client and server must both install the matching version / 双端均需安装匹配版本。
 
 ## 📋 Changelog & documentation / 更新日志与文档
 
-[CHANGELOG.md](CHANGELOG.md) / [Release notes / 发行说明](RELEASE_NOTES.md) / [Development Standard / 开发规范](docs/development_standard.md) / [Historical development / 历史开发版本](docs/releases/README.md)
+[CHANGELOG.md](CHANGELOG.md) / [Release notes / 发行说明](RELEASE_NOTES.md) / [Development Standard / 开发规范](docs/development_standard.md) / [Historical releases / 历史版本](docs/releases/README.md)
 
 [Product contract / 产品契约](docs/product_contract.md) / [Native research / 原生研究](docs/native_research.md) / [Controlled acceptance / 验收契约](docs/acceptance_contract_vii.md) / [A/B validation / 对照验收](docs/ats_parity_acceptance.md) / [Development roadmap / 开发路线](docs/development_v4.md) / [Shared baseline / 共享基线](docs/shared_baseline.json) / [HUD & Statistics V1](docs/api_public_v1.md) / [Statistics V2 / 统计协议](docs/api_statistics_v2.md) / [Screenshot index / 截图索引](docs/screenshots/README.md)
 
 ## 🧩 Anakin's QoL Collection / 同系列模组
 
-[View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+<div align="center">
+
+<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="docs/assets/collection/background/background.png" width="720" alt="Anakin's QoL Collection artwork / 模组合集美术"></a>
+
+**Your game. Your control. / 你的游戏，由你掌控。**
+
+*Five independent quality-of-life mods. One consistent experience.*  
+*五个独立的体验优化模组，一套统一的游玩体验。*
+
+[🎮 View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+
+</div>
 
 - <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) / [💻 GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter)
 - <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) / [💻 GitHub](https://github.com/AnakinHuang/LiveModConfig)
