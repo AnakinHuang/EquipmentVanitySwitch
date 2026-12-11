@@ -1,5 +1,9 @@
 # Equipment & Vanity Switch v4.2.0 - Independent Armor Visibility
 
+**Your equipment. Your control.**
+
+*More freedom, beyond appearance.*
+
 ## ✨ What's new
 
 - Add independent head, body and leg armor visibility buttons, separate from vanity; all are available by default.
