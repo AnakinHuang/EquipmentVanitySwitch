@@ -171,4 +171,167 @@ def audit_publication(root, owner):
     feature_lists = re.findall(r"(?s)\[list\](.*?)\[/list\]", workshop)
     counts = [len(re.findall(r"(?m)^\[\*\]", section)) for section in feature_lists]
     check(len(counts) == 2 and counts[0] > 0 and counts[0] == counts[1], "Workshop bilingual feature counts")
+    errors.extend(audit_compatibility_artwork(root, owner))
+    return errors
+
+
+# Shared player guide and visible pixel slogan checks.
+GUIDE_REL = "docs/compatibility_and_artwork.md"
+GUIDE_BLOB = "c2097d49f477388c32b8308255976d1d57cbd3d0"
+SLOGANS = {
+    "MovementSpeedLimiter": ("Your speed. Your control.", "你的速度，由你掌控。"),
+    "LiveModConfig": ("Your mods. Your control.", "你的模组，由你掌控。"),
+    "OpacityTransparencyController": ("Your effects. Your control.", "你的特效，由你掌控。"),
+    "EquipmentVanitySwitch": ("Your gear. Your control.", "你的装备，由你掌控。"),
+    "SummonBuffManager": ("Your summons. Your buffs. Your control.", "你的召唤物，你的 Buff，由你掌控。"),
+}
+# The original 5x7 glyph cells, not a substitute font. A follows the same grid.
+PIXEL_GLYPHS = {
+    "A": ".###./#...#/#...#/#####/#...#/#...#/#...#",
+    "B": "####./#...#/#...#/####./#...#/#...#/####.",
+    "C": ".###./#...#/#..../#..../#..../#...#/.###.",
+    "D": "####./#...#/#...#/#...#/#...#/#...#/####.",
+    "E": "#####/#..../#..../####./#..../#..../#####",
+    "F": "#####/#..../#..../####./#..../#..../#....",
+    "G": ".###./#...#/#..../#.###/#...#/#...#/.###.",
+    "L": "#..../#..../#..../#..../#..../#..../#####",
+    "M": "#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#",
+    "N": "#...#/##..#/#.#.#/#..##/#...#/#...#/#...#",
+    "O": ".###./#...#/#...#/#...#/#...#/#...#/.###.",
+    "P": "####./#...#/#...#/####./#..../#..../#....",
+    "R": "####./#...#/#...#/####./#.#../#..#./#...#",
+    "S": ".####/#..../#..../.###./....#/....#/####.",
+    "T": "#####/..#../..#../..#../..#../..#../..#..",
+    "U": "#...#/#...#/#...#/#...#/#...#/#...#/.###.",
+    "Y": "#...#/#...#/.#.#./..#../..#../..#../..#..",
+    ".": "...../...../...../...../...../..##./..##.",
+    " ": "...../...../...../...../...../...../.....",
+}
+
+def slogan_pixels(value):
+    return {(3 + i * 6 + x, 3 + y)
+            for i, ch in enumerate(value.upper())
+            for y, row in enumerate(PIXEL_GLYPHS[ch].split("/"))
+            for x, pixel in enumerate(row) if pixel == "#"}
+
+
+def audit_pixel_slogan(path, slogan):
+    import xml.etree.ElementTree as ET
+    ns = "{http://www.w3.org/2000/svg}"
+    try:
+        root = ET.fromstring(path.read_bytes())
+        width = 6 * len(slogan) + 5
+        if (root.tag != ns + "svg" or root.get("aria-label") != slogan or
+                root.findtext(ns + "title") != slogan or root.get("width") != str(width * 2) or
+                root.get("height") != "28" or root.get("viewBox") != f"0 0 {width} 14"):
+            return False
+        paths = [p.get("d", "") for p in root.iter(ns + "path")]
+        if len(paths) != 4:
+            return False
+        pixels = []
+        for d in paths:
+            parts = re.findall(r"M(\d+) (\d+)h1v1h-1z", d)
+            if not parts or re.sub(r"M\d+ \d+h1v1h-1z", "", d):
+                return False
+            cells = {(int(x), int(y)) for x, y in parts}
+            if len(cells) != len(parts):
+                return False
+            pixels.append(cells)
+        first = slogan.rsplit(" Your control.", 1)[0]
+        expected = slogan_pixels(slogan)
+        accent = slogan_pixels(first)
+        return pixels[0] == pixels[2] == accent and pixels[1] == pixels[3] == expected - accent
+    except (OSError, ET.ParseError, KeyError, ValueError):
+        return False
+
+
+def audit_compatibility_artwork(root, owner):
+    import hashlib
+    errors = []
+    def check(ok, msg):
+        if not ok:
+            errors.append(msg)
+    def read(rel):
+        path = root / rel
+        check(path.is_file(), "Missing guide/slogan file: " + rel)
+        return path.read_text(encoding="utf-8-sig") if path.is_file() else ""
+    guide = read(GUIDE_REL)
+    guide_path = root / GUIDE_REL
+    if guide_path.is_file():
+        raw = guide_path.read_bytes()
+        check(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == GUIDE_BLOB,
+              "Shared compatibility and artwork guide")
+    # Validate the new shared page and corrected artwork archive links.
+    for rel, value in ((GUIDE_REL, guide), ("docs/assets/README.md", read("docs/assets/README.md"))):
+        for a, b, c in re.findall(r'src="([^"]+)"|href="([^"]+)"|\]\(([^)]+)\)', value):
+            link = a or b or c
+            if link.startswith(("http://", "https://")):
+                continue
+            if link.startswith("#"):
+                check('id="' + link[1:] + '"' in value, "Missing guide anchor: " + link)
+                continue
+            target = (root / rel).parent / link.split("#", 1)[0]
+            check(target.exists(), "Broken guide/artwork local link: " + rel + " -> " + link)
+    ids = re.findall(r"(?m)^\| \d+ \| \[[^\n]+?\]\(https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\) \| (\d+) \|$", guide)
+    check(len(ids) == 85 and len({a for a, b in ids}) == 85 and all(a == b for a, b in ids),
+          "Complete linked HUD whitelist (85 unique IDs)")
+    if owner == "SummonBuffManager":
+        source = read("Common/Hud/NativeCompactPolicy.cs")
+        catalog = source.partition("internal const string TrustedCatalog =")[2].partition("internal const string TrustedCatalogCommand")[0]
+        runtime = re.findall(r'"• [^\n"]+? \((\d+)(?:\|[^)]*)?\)(?:\\n)?"', catalog)
+        check([a for a, b in ids] == runtime, "Public whitelist matches runtime catalog order and IDs")
+    slug = SIBLINGS[owner][0]
+    slogan, zh = SLOGANS[owner]
+    readme = read("README.md")
+    workshop = read("description_workshop.txt")
+    notes = read("RELEASE_NOTES.md")
+    description = read("description.txt")
+    url = "https://github.com/AnakinHuang/" + owner + "/blob/main/" + GUIDE_REL
+    check("](" + GUIDE_REL + ")" in readme, "README compatibility and artwork link")
+    check("[url=" + url + "]" in workshop, "Workshop compatibility and artwork link")
+    check("](" + url + ")" in notes and
+          "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), TARGET_VERSION) and
+          url in current_text_entry(read("changelog.txt"), TARGET_VERSION),
+          "Current release notes and both changelogs link to guide")
+    check('alt="' + slogan + '"' in readme and "**" + zh + "**" in readme,
+          "README slogan and Chinese text")
+    check("[b]" + slogan + "[/b]" in workshop and "[b]" + zh + "[/b]" in workshop and
+          "**" + slogan + "**" in notes and slogan in description.splitlines() and zh in description.splitlines(),
+          "Current slogan matches Workshop, in-game description and release notes")
+    for theme in ("dark", "light"):
+        rel = "docs/assets/" + slug + "/slogan_" + theme + ".svg"
+        check(rel in readme and audit_pixel_slogan(root / rel, slogan),
+              "Visible pixel slogan matches text: " + theme)
+    if owner == "MovementSpeedLimiter":
+        rel = "docs/releases/collection_description.txt"
+        collection = read(rel)
+        check("[url=" + url + "]" in collection, "Collection links to guide")
+        check(len(collection.replace("\n", "\r\n").encode("utf-8")) + 3 < 8000,
+              "Collection UTF-8 budget")
+        tags = []
+        balanced = True
+        for token in re.findall(r"\[([^\]]+)\]", collection):
+            if token == "*":
+                if "list" not in tags:
+                    balanced = False
+                    break
+                continue
+            match = re.fullmatch(r"(/?)(h1|h2|b|i|list|hr|url)(?:=([^\]]+))?", token)
+            if not match:
+                balanced = False
+                break
+            close, tag, arg = match.groups()
+            if close:
+                if arg is not None or not tags or tags.pop() != tag:
+                    balanced = False
+                    break
+            else:
+                if (tag == "url" and not (arg or "").startswith("https://")) or (tag != "url" and arg is not None):
+                    balanced = False
+                    break
+                tags.append(tag)
+        check(balanced and not tags, "Collection BBCode balance")
+        counts = [len(re.findall(r"(?m)^\[\*\]", s)) for s in re.findall(r"(?s)\[list\](.*?)\[/list\]", collection)]
+        check(counts == [5, 5] and all("id=" + item[1] + "]" in collection for item in SIBLINGS.values()),
+              "Collection bilingual five-mod list")
     return errors
