@@ -9,7 +9,7 @@ from bootstrap_shared import blob_sha
 from publication_contract import audit_release_version
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "ea1ac8bd327bfbee0ea869f3f7260ec13bfc279d"
+DS_PIN = "0aa6fa5a704fdcb9840795c4a5de8414f63c8694"
 # The authored core test manifest is historical evidence, not a publication manifest.
 CORE_EVIDENCE_DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 
@@ -109,6 +109,12 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             all(token in armor for token in ("EditFunctionalInventory", "EditFunctionalEquip", "EditFunctionalHat",
                 "UninstallFunctional", "functionalArmor: functional && slot >= 0 && slot < 3")),
             "Independent functional armor visibility extension")
+    functional_inventory = armor.split("private static void EditFunctionalInventory", 1)[1]
+    require('string[] names = { "OverrideHover", "LeftClick", "MouseHover" };' in functional_inventory and
+            'VoidCall(i, "Terraria.UI.ItemSlot", "RightClick", false,' in functional_inventory and
+            "if (rightClick.Length > 1) continue;" in functional_inventory and
+            "input.AddRange(rightClick);" in functional_inventory,
+            "Native functional armor input: three required sites, optional right click")
     slot_key = (root / "Common/Vanity/VanitySlotKey.cs").read_text(encoding="utf-8")
     preferences = (root / "Common/Vanity/VanityPreferences.cs").read_text(encoding="utf-8")
     protocol = (root / "Common/Vanity/VanityCosmeticSnapshot.cs").read_text(encoding="utf-8")
