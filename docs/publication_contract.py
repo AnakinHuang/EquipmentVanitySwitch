@@ -113,8 +113,8 @@ def audit_publication(root, owner):
           titles[0] + " " + titles[1][len("🇨🇳 "):] == display, "Workshop body titles match build.txt")
     check("[url=https://github.com/AnakinHuang/" + owner + "]" in workshop,
           "Workshop link to the owning repository")
-    for a, b in re.findall(r'src="([^"]+)"|\]\(([^)]+)\)', readme):
-        link = a or b
+    for a, b, c in re.findall(r'(?:src|srcset)="([^"]+)"|href="([^"]+)"|\]\(([^)]+)\)', readme):
+        link = a or b or c
         if link.startswith(("https://", "http://", "#")):
             continue
         target = link.split("#", 1)[0]
@@ -125,14 +125,24 @@ def audit_publication(root, owner):
         if sibling == owner:
             continue
         icon = "docs/assets/" + slug + "/icon_small.png"
-        rows = [line for line in readme.splitlines() if 'src="' + icon + '"' in line]
-        check(len(rows) == 1, "Unique sibling icon: " + sibling)
+        # The series list now uses multi-line HTML; keep support for the
+        # older one-line Markdown list without weakening identity checks.
+        items = re.findall(r"(?s)<li\b[^>]*>.*?</li>", readme)
+        rows = [item for item in items if 'src="' + icon + '"' in item]
+        if not rows:
+            rows = [line for line in readme.splitlines() if 'src="' + icon + '"' in line]
+        check(len(rows) == 1 and readme.count('src="' + icon + '"') == 1, "Unique sibling icon: " + sibling)
         if len(rows) == 1:
             line = rows[0]
-            check('width="30"' in line and 'height="30"' in line, "Native sibling icon size: " + sibling)
-            check("https://github.com/AnakinHuang/" + sibling + ")" in line, "Sibling GitHub link: " + sibling)
+            image = re.search(r'<img\b[^>]*src="' + re.escape(icon) + r'"[^>]*>', line)
+            check(image is not None and 'width="30"' in image.group(0) and 'height="30"' in image.group(0),
+                  "Native sibling icon size: " + sibling)
+            urls = re.findall(r'href="([^"]+)"|\]\(([^)]+)\)', line)
+            links = {a or b for a, b in urls}
+            check("https://github.com/AnakinHuang/" + sibling in links, "Sibling GitHub link: " + sibling)
             if workshop_id is not None:
-                check("id=" + workshop_id + ")" in line, "Sibling Workshop link: " + sibling)
+                check("https://steamcommunity.com/sharedfiles/filedetails/?id=" + workshop_id in links,
+                      "Sibling Workshop link: " + sibling)
             else:
                 check("pending first publication" in line, "Pending sibling identity: " + sibling)
             positions.append(readme.index(line))
