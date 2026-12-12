@@ -1,6 +1,6 @@
 # Equipment & Vanity Switch v4.2.0 - Independent Armor Visibility
 
-**Your equipment. Your control.**
+**Your gear. Your control.**
 
 *More freedom, beyond appearance.*
 
