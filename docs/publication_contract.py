@@ -102,7 +102,17 @@ def audit_publication(root, owner):
             value = plain
         found = sorted({f"U+{ord(c):04X}" for c in value if c in ASCII_TYPOGRAPHY})
         check(not found, "Non-ASCII decorative typography " + rel + ": " + ", ".join(found))
-    check("Icon v2" in readme and "Icon v3" in readme, "Capture/approved artwork distinction")
+    # Keep artwork revision details in the gallery that records screenshot provenance.
+    gallery_index = read("docs/screenshots/README.md")
+    check("Icon v2" in gallery_index and "Icon v3" in gallery_index and
+          "docs/screenshots/README.md" in readme, "Linked capture/approved artwork distinction")
+    # Check the body separately from the listing title. Both languages must match this mod.
+    titles = re.findall(r"(?m)^\[h1\](.*?)\[/h1\]$", workshop)
+    display = re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]+)\]", r"\1", build.get("displayName", ""))
+    check(len(titles) == 2 and titles[1].startswith("🇨🇳 ") and
+          titles[0] + " " + titles[1][len("🇨🇳 "):] == display, "Workshop body titles match build.txt")
+    check("[url=https://github.com/AnakinHuang/" + owner + "]" in workshop,
+          "Workshop link to the owning repository")
     for a, b in re.findall(r'src="([^"]+)"|\]\(([^)]+)\)', readme):
         link = a or b
         if link.startswith(("https://", "http://", "#")):
