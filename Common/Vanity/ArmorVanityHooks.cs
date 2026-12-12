@@ -499,7 +499,9 @@ internal static class ArmorVanityHooks
     {
         Instruction[] body = il.Body.Instructions.ToArray();
         var candidates = new List<(Instruction draw, ArmorLoop loop, Instruction[] input)>();
-        string[] names = { "OverrideHover", "LeftClick", "RightClick", "MouseHover" };
+        // Native functional armor has no RightClick call; vanity armor does.
+        // If a supported outer edit adds one, guard it too, never require it.
+        string[] names = { "OverrideHover", "LeftClick", "MouseHover" };
         foreach (Instruction draw in body)
         {
             if (!TryFunctionalDraw(il, draw, out var loop)) continue;
@@ -528,7 +530,14 @@ internal static class ArmorVanityHooks
                 if (found.Length != 1) break;
                 input.Add(found[0]);
             }
-            if (input.Count == names.Length) candidates.Add((draw, loop, input.ToArray()));
+            if (input.Count != names.Length) continue;
+            var rightClick = region.Where(i => VoidCall(i, "Terraria.UI.ItemSlot", "RightClick", false,
+                "Terraria.Item[]", "System.Int32", "System.Int32") &&
+                Local(i.Previous) == loop.Slot && ContextMatches(i.Previous.Previous, loop.Context) &&
+                LocalArmorArray(i.Previous.Previous.Previous) && Array.IndexOf(body, i) < at).ToArray();
+            if (rightClick.Length > 1) continue;
+            input.AddRange(rightClick);
+            candidates.Add((draw, loop, input.ToArray()));
         }
         Require(candidates.Count == 1, "Functional armor inventory draw/input loop (found " + candidates.Count + ")");
         var candidate = candidates[0];
