@@ -10,6 +10,8 @@
 - 修复原盔甲栏头盔、胸甲和护腿的显示按钮消失的问题。
 - 装备配置、外观选择、装备加成和联机设置保持不变。
 
+[🎨 Compatibility & artwork / 兼容与美术](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility_and_artwork.md)
+
 ## 4.2.0 - Independent Armor Visibility
 
 - Show or hide your helmet, chest armor and leg armor separately from vanity gear. The new buttons are on by default.
