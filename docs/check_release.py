@@ -9,7 +9,7 @@ from bootstrap_shared import blob_sha
 from publication_contract import audit_release_version
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "b4d68ac56db8e23bdc1f3df3697a73913795228b"
+DS_PIN = "5a73e4ad77dab6b84186161831a8b0cfcfa94e1f"
 # The authored core test manifest is historical evidence, not a publication manifest.
 CORE_EVIDENCE_DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 
@@ -46,7 +46,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             print("PENDING " + rel + " (run bootstrap_shared.py)")
         else:
             require(p.is_file() and blob_sha(p.read_bytes()) == sha, "Shared blob " + rel)
-    for rel, sha in {".editorconfig":"3f3a60fd42240fe0e4db815f7dedb777423e2b18", ".gitattributes":"0328a51ac8bc2b9dc344ca67de3a5d532163b538", ".gitignore":"c73b64f16fc7fb5c28a2bf4d2072d949acd454e5", "LICENSE":"fa99a5bf4935def33b8c667890f2d3c550fc56e8"}.items():
+    for rel, sha in {".editorconfig":"3f3a60fd42240fe0e4db815f7dedb777423e2b18", ".gitattributes":"0328a51ac8bc2b9dc344ca67de3a5d532163b538", ".gitignore":"c73b64f16fc7fb5c28a2bf4d2072d949acd454e5", "LICENSE":"30e6d78a4bcc5ad43347bbde95934498b9d13085"}.items():
         require(blob_sha((root / rel).read_bytes()) == sha, "Shared root " + rel)
     build = dict(line.split(" = ", 1) for line in (root / "build.txt").read_text(encoding="utf-8").splitlines() if " = " in line)
     name = build["displayName"]
@@ -561,7 +561,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "d344b9ff65c04c44c10b35b104037b1c20a83872", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "dd1ff9d64d4533eeab360be1c429bb1019b57678", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

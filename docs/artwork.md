@@ -38,3 +38,11 @@ Each mod has its own color and a little pixel dashboard. I kept the gold frames 
 Thanks to the Terraria and tModLoader communities and everyone who shares feedback and helps test these mods.
 
 感谢泰拉瑞亚与 tModLoader 社区，以及每一位提出建议和参与测试的玩家。
+
+## License / 授权说明
+
+**MIT Code + Reserved Artwork + Reserved Branding.**
+
+Original artwork and branding are reserved only to the extent of the author's rights. Gameplay screenshots, videos, guides and ordinary development forks are welcome. Earlier valid grants and third-party rights are unchanged. See [Artwork & Branding Rights / 美术与品牌授权](../ARTWORK_LICENSE.md).
+
+作者保留自己拥有权利的原创美术及品牌权益，欢迎分享截图、视频、攻略及正常开发 Fork。已有有效授权和第三方权利保持不变。

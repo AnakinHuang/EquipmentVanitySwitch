@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v4.2.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.2.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -233,9 +233,15 @@ Integrations are optional. / 联动功能按需使用。
 
 [GitHub Issues](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues). Thanks to the tModLoader community and JavidPack's [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) for the dual-equipment concept. EVS is independently implemented and does not copy or redistribute Antisocial source. Same-author series shared code retains MIT attribution. / 感谢 tModLoader 社区及 JavidPack 的 Antisocial 双装备理念；EVS 独立实现，未复制或再分发 Antisocial 源码。同作者系列共享代码保留 MIT 署名。See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / 详见第三方声明。
 
-## 📜 License / 开源协议
+## 📜 License / 授权说明
 
-[MIT License](LICENSE) / [Third-party notices / 第三方声明](THIRD_PARTY_NOTICES.md).
+**MIT Code + Reserved Artwork + Reserved Branding.**
+
+[MIT License / 源码许可](LICENSE) / [Artwork & Branding Rights / 美术与品牌授权](ARTWORK_LICENSE.md) / [Third-party notices / 第三方声明](THIRD_PARTY_NOTICES.md)
+
+Code and technical docs remain open under MIT. Original artwork and official visual identity have separate permissions. Gameplay screenshots, videos, guides and ordinary development forks are welcome; valid prior grants remain intact.
+
+源码和技术文档继续采用 MIT，原创美术和官方视觉标识单独授权。欢迎分享截图、视频、攻略及正常开发 Fork，已有有效授权不变。
 
 ---
 

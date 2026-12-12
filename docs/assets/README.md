@@ -53,3 +53,11 @@ Each mod supplies its light and dark title SVGs to all five repositories. The ti
 ## Collection title assets / 合集标题素材
 
 [English title](collection/cover/title/en.png) / [中文标题](collection/cover/title/zh.png) / [Slogan / 标语](collection/cover/title/slogan.png) / [Divider / 分隔线](divider/cover.png)
+
+## License / 授权说明
+
+**MIT Code + Reserved Artwork + Reserved Branding.**
+
+Original artwork and branding are reserved only to the extent of the author's rights. Gameplay screenshots, videos, guides and ordinary development forks are welcome. Earlier valid grants and third-party rights are unchanged. See [Artwork & Branding Rights / 美术与品牌授权](../../ARTWORK_LICENSE.md).
+
+作者保留自己拥有权利的原创美术及品牌权益，欢迎分享截图、视频、攻略及正常开发 Fork。已有有效授权和第三方权利保持不变。

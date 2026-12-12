@@ -187,6 +187,7 @@ def audit_publication(root, owner):
     check_player_links(owner, read, readme, workshop, check)
     errors.extend(audit_compatibility_artwork(root, owner))
     errors.extend(audit_artwork_inventory(root))
+    errors.extend(audit_license_scope(root))
     return errors
 
 
@@ -450,3 +451,28 @@ def audit_artwork_inventory(root):
         return errors
     except (OSError, ValueError, KeyError) as exc:
         return ["Artwork manifest unavailable: " + str(exc)]
+
+
+def audit_license_scope(root):
+    """Check publication links and the separate licensing scope, not legal ownership."""
+    errors = []
+    files = {
+        "README.md": "ARTWORK_LICENSE.md",
+        "docs/artwork.md": "../ARTWORK_LICENSE.md",
+        "docs/assets/README.md": "../../ARTWORK_LICENSE.md",
+        "LICENSE": "ARTWORK_LICENSE.md",
+        "ARTWORK_LICENSE.md": "THIRD_PARTY_NOTICES.md",
+        "THIRD_PARTY_NOTICES.md": "ARTWORK_LICENSE.md",
+        "docs/development_standard.md": "ARTWORK_LICENSE.md",
+    }
+    for rel, token in files.items():
+        p = root / rel
+        if not p.is_file() or token not in p.read_text(encoding="utf-8-sig"):
+            errors.append("Missing license scope or policy reference: " + rel)
+    p = root / "ARTWORK_LICENSE.md"
+    if p.is_file():
+        text = p.read_text(encoding="utf-8-sig")
+        for token in ("MIT Code + Reserved Artwork + Reserved Branding", "does not revoke or narrow rights", "third-party material", "monetized streams"):
+            if token not in text:
+                errors.append("Missing licensing policy provision: " + token)
+    return errors
