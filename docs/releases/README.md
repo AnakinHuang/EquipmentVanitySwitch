@@ -7,9 +7,11 @@ Current release / 当前版本: [v4.2.0](../../RELEASE_NOTES.md)
 | 0.1.0 | Historical development scaffold / 历史开发原型 | [Original notes](v0.1.0.md) |
 | v4.1.0 | Accepted Joint III-F core / 核心验收基线 | [Core commit](https://github.com/AnakinHuang/EquipmentVanitySwitch/tree/f73869efdc86f2b4579e091df7d5f5e842e68330) |
 | v4.1.1 | First GitHub release / GitHub 首发 | [Archived notes](v4.1.1.md) |
-| v4.1.3 | Equipment & Vanity Switch v4.1.3 - Documentation & Publication Alignment | [Archived notes](v4.1.3.md) |
+| v4.1.3 | Equipment & Vanity Switch v4.1.3 - Documentation & Publication Alignment | [Archived notes](v4.1.3.md) / [Original / 原文](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/c4524cbc96b6bb5e3b4ee021f1599e81e14c3c9e/docs/releases/v4.1.3.md) |
 | v4.2.0 | Equipment & Vanity Switch v4.2.0 - Independent Armor Visibility | [Current notes](../../RELEASE_NOTES.md) |
+
+[Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/c4524cbc96b6bb5e3b4ee021f1599e81e14c3c9e/RELEASE_NOTES.md)
 
 ## Repository About / 仓库简介
 
-Independent armor and vanity visibility, loadout preferences, optional functional vanity and equipment statistics. English / 简体中文.
+Hide individual pieces of armor without losing defense, or let vanity equipment grant bonuses if the server allows it. / 隐藏头盔也能保留防御。服务端允许时，还能让时装栏里的装备提供加成。

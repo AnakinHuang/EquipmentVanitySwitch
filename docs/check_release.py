@@ -9,7 +9,7 @@ from bootstrap_shared import blob_sha
 from publication_contract import audit_release_version
 
 ROOT = Path(__file__).resolve().parents[1]
-DS_PIN = "e8a6734ff018fab9fa3a018bfb7cdffa1168dfed"
+DS_PIN = "ea1ac8bd327bfbee0ea869f3f7260ec13bfc279d"
 # The authored core test manifest is historical evidence, not a publication manifest.
 CORE_EVIDENCE_DS_PIN = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 

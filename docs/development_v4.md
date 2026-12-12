@@ -1,5 +1,9 @@
 # EVS development — v4.1.0 to v4.1.1
 
+> Historical record. The versions, defaults and test status below apply to that stage. For current behavior, see the [player guide](../README.md), [release notes](../RELEASE_NOTES.md) and [development standard](development_standard.md).
+>
+> 以下记录保留了当时的版本、默认值和测试进度。当前行为和开发要求请以上面的使用说明、发行说明和开发规范为准。
+
 Current: VII-A native evidence review and product design complete (14/14 + 16/16 evidence checks); VII-A-r1 shared foundation source candidate committed, VII-B ready for implementation. See native_target_evidence_vii_a1.md, native_target_evidence_vii_a2.md, product_contract.md and acceptance_contract_vii.md. Exact hook and effect feasibility are phase gates; no equipment runtime or target build yet. Existing four core feature baselines remain frozen; shared foundation changes are scoped candidates.
 
 | Phase | Gate |

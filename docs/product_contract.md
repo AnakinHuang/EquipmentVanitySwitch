@@ -1,20 +1,24 @@
-# EVS product contract and development history
+# EVS behavior and development history / 功能与开发记录
 
-## v4.2.0 appearance contract / 外观契约
+## v4.2.0 appearance controls / 外观控制
 
-Original armor slots 0-2 and vanity armor slots 10-12 have independent cosmetic controls; vanity has priority. The four category switches determine the derived batch state. Disabling a category restores normal appearance without clearing character preferences. Save schema 2 reads schema 1, retaining the original ten bits and adding three functional armor bits per loadout. Cosmetic packet schema 2 uses the existing 16-bit mask; matching versions are required. Functional armor availability is separately guarded; visual gates do not grant stats or set bonuses. The earlier implementation details below describe the original vanity domain, not a restriction on this extension.
+Visibility controls are on by default. Each loadout remembers separate choices for armor slots 0-2 and vanity slots 10-12. A visible vanity piece takes priority. Hide it to show the armor underneath, or hide both to show the character. Changing visibility leaves stats and set bonuses alone. Extra effects from vanity equipment require server permission and start off.
 
-原盔甲栏 0-2 与盔甲时装栏 10-12 独立控制，时装优先。四类开关决定总控状态；关闭类别恢复原版显示但保留角色偏好。存档 Schema 2 兼容读取 Schema 1，每套装备配置保留原十位并新增三位。外观协议 Schema 2 沿用 16 位掩码，联机版本需一致。原盔甲能力独立判断，仅外观，不增加属性或套装奖励。下方原有时装域技术细节不限制新增功能。
+外观控制默认开启。每套装备配置分别记住盔甲栏和时装栏的显示选择。时装优先，隐藏时装就能看到下面的盔甲，两件都隐藏就显示角色原貌。隐藏装备不会让它失去属性或套装奖励。时装提供的额外效果默认关闭，需要服务端允许。
 
-> Current scope: v4.2.0 provides independent armor and vanity appearance controls (default on) and optional functional equipment (extra effects default off). See [release notes](../RELEASE_NOTES.md) and [shared DS](development_standard.md). / 当前版本默认提供独立原盔甲与时装外观控制，额外时装效果默认关闭。
+The batch control reflects all four categories. Disabling a category restores normal drawing and keeps the saved choices. Save schema 2 reads schema 1, keeping the original ten bits and adding three armor bits per loadout. Cosmetic packet schema 2 still uses a 16-bit mask. Use matching versions in multiplayer.
 
-# Current effective product contract - E.4 candidate
+总开关反映四类外观的开关状态。关闭某一类会恢复游戏原本的显示方式，角色偏好仍然保留。存档格式 2 兼容格式 1，每套装备配置保留原来的十位，另加三位记录盔甲。外观同步协议 2 沿用 16 位掩码，联机双方需要使用相同版本。
+
+[Player guide / 使用说明](../README.md) | [Release notes / 发行说明](../RELEASE_NOTES.md) | [Development standard / 开发规范](development_standard.md)
+
+## E.4 implementation history / E.4 开发记录
 
 > **IV.2.4 publication clarification (2026-12-10):** The accepted Joint III-F core is `f73869efdc86f2b4579e091df7d5f5e842e68330`. The E.4 design/acceptance wording below is historical. Actual current defaults and scope follow the accepted native configs: visibility on, functional grant switches off, wing/shoe/multiple-wing permissions off, head/body/leg piece permissions on; independent native set evaluation is not gated by the piece permissions. Icon v2 has been supplied and accepted. The authored E.4 manifest and original DS pin remain unchanged; see the separate core acceptance evidence. No claim of universal ATS parity or new runtime execution is made by this documentation update.
 
 > **发行说明：**以已验收原生配置为准，外观控制默认开启，额外功能效果及翅膀/鞋靴/多翅膀权限默认关闭，头身腿单件权限默认开启；独立套装计算不受单件权限控制。正式 Icon v2 已提供，历史 E.4 记录和验收计划保持不变。
 
-Supersedes earlier historical decisions below where they conflict. Our Team-approved behavior, pending actual target acceptance. Behavioral reference: Antisocial 1.7, JavidPack, c5966d985123e0beeb80da4a9c6c94adb15ad277 (independent implementation; no copied upstream source or claim of license).
+The E.4 design used the following behavioral reference: Antisocial 1.7, JavidPack, c5966d985123e0beeb80da4a9c6c94adb15ad277 (independent implementation; no copied upstream source or claim of license).
 
 - EVS extends content; native equipment qualification and calculations, third-party callbacks and exception handling belong to tML and their providers. No extra balance, duplicate item/type/reward restrictions, or new vanilla lifecycle manager.
 - ServerSide Full Functionality Mode (EnableFullFunctionalityMode), default off, red risk under ModCompatibility after EnableModEquipmentEffects. It selects ATS-style direct native equipment dispatch. Existing feature, category, exclusion and limit switches remain independent. Verified overlapping Antisocial ownership remains respected.
@@ -23,7 +27,7 @@ Supersedes earlier historical decisions below where they conflict. Our Team-appr
 - Current defaults: master, grant categories, Mod slots, wing/shoe/multiple-wing permissions and Full Functionality Mode off; native/Mod unlimited on, native finite 7 and Mod finite 250; head/body/legs allowed. Client ShowSourceMod default on in StatusDisplay; gold welcome and native hover/Panel Mode as E.2.
 - Native cosmetic preference schema and packet unchanged, only actual array/owner boundary checks; no new network manager or retries. Functional hide arguments use ATS native values, not EVS visibility preferences. Visibility/dyes/functional wing and shoe appearance require target regression.
 - V1: 45 actual E.2 stable IDs preserved; State.ExecutionMode appended in the previous release; v4.2.0 adds Visibility.FunctionalArmor (47 total). Same evidence policy for standalone, Buff and explicit Print; no fabricated measured zero, unobserved occupancy/loader count is unavailable. Debug default off, bounded stable English log only; explicit Print independent.
-- Release gate: docs/ats_parity_acceptance.md. No claim of ATS numerical parity, compile or runtime pass until actual A/B target evidence. Official 30px asset still pending.
+- The [E.4 test plan](ats_parity_acceptance.md) lists the comparisons required at that stage. It does not establish numerical parity with Antisocial. The [30px icon](../icon_small.png) is now available.
 
 ## Historical development record (superseded where inconsistent)
 

@@ -1,8 +1,8 @@
-# Real in-game screenshots / 真实实机截图
+# In-game screenshots / 实机截图
 
-## Current selected gallery / 当前精选截图
+## Current gallery / 当前精选截图
 
-README and Workshop order, English then Simplified Chinese. / README 与工坊顺序一致，每组英文在前。
+Each pair follows the README order, English first, then Simplified Chinese. Use the same order on the Workshop. / 每组先放英文，再放简体中文。创意工坊沿用首页的顺序。
 
 | Feature / 功能 | English | 简体中文 |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ README and Workshop order, English then Simplified Chinese. / README 与工坊�
 | Accessory effect tooltip / 饰品实际生效提示 | [EN](screenshot_accessory_effective_en.png) | [ZH](screenshot_accessory_effective_zh.png) |
 | Server-side equipment settings / 服务端装备效果设置 | [EN](screenshot_native_server_en.png) | [ZH](screenshot_native_server_zh.png) |
 
-Real gameplay screenshots from different versions of AQoL. Some older captures show Icon v2 and earlier setting names; current mod icons remain Icon v3. New captures are cropped only. / 真实实机截图，部分旧图仍为 Icon v2 及旧版设置名称；当前模组图标沿用 Icon v3。新图仅裁切。
+Older screenshots may show Icon v2 or earlier setting names. The current artwork is Icon v3. Only the crop has changed in the latest captures. / 部分旧图仍使用 Icon v2 和旧版设置名，当前图标为 Icon v3。新增截图只做了裁切。
 
 ### Archived gallery / 历史与备选图册
 

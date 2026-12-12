@@ -2,19 +2,19 @@
 
 ## 4.2.0 - Independent Armor Visibility
 
-- Add independent head, body and leg armor visibility buttons, separate from vanity; all are available by default.
-- Keep vanity priority, save each loadout's hidden preferences separately, and synchronize wearer appearance in multiplayer. Existing vanity preferences migrate automatically.
-- Add linked appearance controls with all-on, partial and all-off states, including optional Live Mod Config integration.
-- Protect finite accessory limits while unlimited settings are active; preserve all gameplay permissions and default-off functional vanity effects.
-- Add the armor visibility statistic (47 total) and improve bilingual settings and usage guidance.
+- Show or hide your helmet, chest armor and leg armor separately from vanity gear. The new buttons are on by default.
+- Visible vanity items still take priority. EVS saves each loadout separately, syncs your look in multiplayer and keeps your old vanity preferences.
+- Toggle four appearance categories together and see whether all, some or none are enabled. This also works in Live Mod Config.
+- Turn off unlimited mode before changing the accessory limit. Server permissions are unchanged and extra effects remain off by default.
+- The new armor visibility entry brings the total to 47 stats. English and Chinese settings now explain how to use the controls.
 
 ### 🇨🇳 中文更新日志
 
-- 原盔甲栏新增头部、胸部和腿部独立可见性按钮，与时装栏分开控制，默认提供。
-- 保留时装优先级，三套装备配置分别记忆隐藏偏好，联机同步角色外观；旧时装偏好自动迁移。
-- 新增四类外观联动总控，显示全部开启、部分开启或全部关闭，可选 Live Mod Config 联动。
-- 无限制开启时保护有限饰品数量，保留游戏机制权限及默认关闭的时装功能化效果。
-- 新增原盔甲可见性统计（共 47 项），优化双语设置与使用说明。
+- 头盔、胸甲和护腿都有单独的显示按钮，和时装分开控制。新按钮默认开启。
+- 时装仍然优先显示。三套装备配置分别保存，联机时其他玩家也能看到你的选择。升级后会沿用之前的时装设置。
+- 四类外观可以一起开关，按钮会显示全开、部分开启或全关。也可以在 Live Mod Config 里操作。
+- 先关闭不限数量，才能修改饰品栏上限。服务端权限不变，额外效果仍默认关闭。
+- 新增盔甲显示状态，共 47 项统计。中英文设置里都补充了按钮的用法。
 
 ## 4.1.3 - Documentation & Publication Alignment
 

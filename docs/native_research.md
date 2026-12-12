@@ -1,6 +1,10 @@
 # Native research — VII-A initial findings and required probes
 
-## Current our team decision — Antisocial-style native dual equipment (2026-12-09)
+> Historical record. The versions, defaults and test status below apply to that stage. For current behavior, see the [player guide](../README.md), [release notes](../RELEASE_NOTES.md) and [development standard](development_standard.md).
+>
+> 以下记录保留了当时的版本、默认值和测试进度。当前行为和开发要求请以上面的使用说明、发行说明和开发规范为准。
+
+## Design decision — Antisocial-style native dual equipment (2026-12-09)
 
 The Antisocial 1.7 implementation is the accepted behavioral reference for the dual-equipment feature. EVS independently implements the same native behavior: vanity armor piece grants use native grant APIs, and the vanity armor set is evaluated by a second Player.UpdateArmorSets call from ModPlayer.PostUpdateEquips after swapping armor[0..2] with armor[10..12] so vanity armor occupies the functional rows. Exact equipment references, head/body/legs and setBonus are restored in finally. The native method and its ModItem/GlobalItem loader decide which effects run.
 

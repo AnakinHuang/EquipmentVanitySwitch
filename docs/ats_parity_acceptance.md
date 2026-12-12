@@ -1,5 +1,9 @@
 # EVS E.4 Full Functionality Mode — release-blocking target acceptance
 
+> Historical record. The versions, defaults and test status below apply to that stage. For current behavior, see the [player guide](../README.md), [release notes](../RELEASE_NOTES.md) and [development standard](development_standard.md).
+>
+> 以下记录保留了当时的版本、默认值和测试进度。当前行为和开发要求请以上面的使用说明、发行说明和开发规范为准。
+
 Status: source candidate only. No target test, actual numerical parity, build, package or publication is asserted. Canonical DS 3c607d630646b8a0c0f1929ae69d2d3446e83ad3 unchanged.
 
 ## Behavioral reference
