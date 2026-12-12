@@ -10,8 +10,8 @@ SIBLINGS = {
     "EquipmentVanitySwitch": ("equipment_vanity_switch", "3854015368"),
 }
 COLLECTION = "3850056975"
-TARGET_VERSION = "4.2.0"
-PREVIOUS_VERSION = {owner: "4.1.3" for owner in SIBLINGS}
+TARGET_VERSION = "4.2.1"
+PREVIOUS_VERSION = {owner: "4.2.0" for owner in SIBLINGS}
 # Decorative typography only; Chinese punctuation, emoji and native rich text remain valid.
 ASCII_TYPOGRAPHY = "—–−‑‐‒→←↔⇒⇔·×÷±≤≥≠≈…‘’“”§•   ​"
 

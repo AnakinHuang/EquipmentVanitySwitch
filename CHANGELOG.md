@@ -1,5 +1,15 @@
 # 📋 Changelog
 
+## 4.2.1 - Stable Maintenance Release
+
+- Fixed missing visibility buttons on the original helmet, chest armor and leg armor slots.
+- Your loadouts, appearance choices, equipment bonuses and multiplayer settings stay as before.
+
+### 🇨🇳 中文更新日志
+
+- 修复原盔甲栏头盔、胸甲和护腿的显示按钮消失的问题。
+- 装备配置、外观选择、装备加成和联机设置保持不变。
+
 ## 4.2.0 - Independent Armor Visibility
 
 - Show or hide your helmet, chest armor and leg armor separately from vanity gear. The new buttons are on by default.

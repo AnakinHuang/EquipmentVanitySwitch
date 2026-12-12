@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v4.2.0-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.2.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
