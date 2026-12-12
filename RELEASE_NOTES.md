@@ -1,6 +1,6 @@
 # Equipment & Vanity Switch v4.2.1 - Stable Maintenance Release
 
-**Your equipment. Your control.**
+**Your gear. Your control.**
 
 *More freedom, beyond appearance.*
 
@@ -25,3 +25,5 @@ Update clients and server together. EVS carries over old character preferences. 
 [🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [📦 Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases)
 
 Install the same version on every client and the server through the Workshop or the released `.tmod`. No other mods are required. / 通过创意工坊或发行版 `.tmod` 安装，所有玩家和服务端都要用相同版本。无需其他前置模组。
+
+[🎨 Compatibility & artwork / 兼容与美术](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility_and_artwork.md)
