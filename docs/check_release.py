@@ -494,12 +494,12 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
                 "Official Icon v3 bytes " + rel)
     # Final collection artwork: preserve the exact uploaded bytes.
     for collection_rel, collection_blob in {
-        "docs/assets/collection/background/background.png": "8e716408a7b7e8de6cb38bdc3f41bcb173935186",
-        "docs/assets/collection/cover/cover.png": "9664dc5914e198ede7b10f831c2b55ede7ab4829",
-        "docs/assets/collection/title_divider.png": "85881916656f6e208a80ec0cefaaf9405f365e3d",
-        "docs/assets/collection/title_en.png": "96ccfb63cfe1419f55942970327a79bf1f0eec54",
-        "docs/assets/collection/title_slogan.png": "01dbab02583cb94d5efb922e879eb37d4af6b74d",
-        "docs/assets/collection/title_zh.png": "6c55c4ae0a6b4c24b79f84c0673df5f03264d46c",
+        "docs/assets/collection/background/background.png": "984b71913edd36f2567ed11124e8cf6656c88a98",
+        "docs/assets/collection/cover/cover.png": "a7f6c9463ff68c0a121d745eb8e744fb499f734d",
+        "docs/assets/collection/collection_title_divider.png": "85881916656f6e208a80ec0cefaaf9405f365e3d",
+        "docs/assets/collection/collection_title_en.png": "96ccfb63cfe1419f55942970327a79bf1f0eec54",
+        "docs/assets/collection/collection_title_slogan.png": "01dbab02583cb94d5efb922e879eb37d4af6b74d",
+        "docs/assets/collection/collection_title_zh.png": "6c55c4ae0a6b4c24b79f84c0673df5f03264d46c",
     }.items():
         collection_path = root / collection_rel
         collection_raw = collection_path.read_bytes() if collection_path.is_file() else b""
