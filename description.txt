@@ -1,5 +1,5 @@
 Equipment & Vanity Switch
-Your equipment. Your control.
+Your gear. Your control.
 More freedom, beyond appearance.
 
 Hide your helmet and keep its defense. Change armor and vanity visibility separately for each loadout. If the server allows it, vanity armor and accessories can also grant bonuses. Right-click the Status Buff for 47 stats. LMC and SBM are optional.
