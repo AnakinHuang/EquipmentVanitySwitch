@@ -10,7 +10,7 @@
 - 修复原盔甲栏头盔、胸甲和护腿的显示按钮消失的问题。
 - 装备配置、外观选择、装备加成和联机设置保持不变。
 
-[🎨 Compatibility & artwork / 兼容与美术](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility_and_artwork.md)
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md)
 
 ## 4.2.0 - Independent Armor Visibility
 

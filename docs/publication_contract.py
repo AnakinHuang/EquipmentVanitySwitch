@@ -186,8 +186,9 @@ def audit_publication(root, owner):
 
 
 # Shared player guide and visible pixel slogan checks.
-GUIDE_REL = "docs/compatibility_and_artwork.md"
-GUIDE_BLOB = "c2097d49f477388c32b8308255976d1d57cbd3d0"
+COMPATIBILITY_REL = "docs/compatibility.md"
+ARTWORK_REL = "docs/artwork.md"
+GUIDE_RELS = (COMPATIBILITY_REL, ARTWORK_REL)
 SLOGANS = {
     "MovementSpeedLimiter": ("Your speed. Your control.", "你的速度，由你掌控。"),
     "LiveModConfig": ("Your mods. Your control.", "你的模组，由你掌控。"),
@@ -256,7 +257,6 @@ def audit_pixel_slogan(path, slogan):
 
 
 def audit_compatibility_artwork(root, owner):
-    import hashlib
     errors = []
     def check(ok, msg):
         if not ok:
@@ -265,14 +265,18 @@ def audit_compatibility_artwork(root, owner):
         path = root / rel
         check(path.is_file(), "Missing guide/slogan file: " + rel)
         return path.read_text(encoding="utf-8-sig") if path.is_file() else ""
-    guide = read(GUIDE_REL)
-    guide_path = root / GUIDE_REL
-    if guide_path.is_file():
-        raw = guide_path.read_bytes()
-        check(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == GUIDE_BLOB,
-              "Shared compatibility and artwork guide")
-    # Validate the new shared page and corrected artwork archive links.
-    for rel, value in ((GUIDE_REL, guide), ("docs/assets/README.md", read("docs/assets/README.md"))):
+    guide = read(COMPATIBILITY_REL)
+    artwork = read(ARTWORK_REL)
+    check("](artwork.md)" in guide and "](compatibility.md)" in artwork,
+          "Independent guides cross-link")
+    check("## 🛡️ SBM HUD whitelist" in guide and "## 🛡️ SBM HUD whitelist" not in artwork,
+          "HUD whitelist belongs to compatibility guide")
+    check("assets/collection/cover/cover.png" in artwork and "assets/collection/cover/cover.png" not in guide,
+          "Collection cover belongs to artwork guide")
+    # Content is pinned by the release commit; packaging compares both pages across repositories.
+    for rel, value in ((COMPATIBILITY_REL, guide), (ARTWORK_REL, artwork),
+                       ("docs/compatibility_and_artwork.md", read("docs/compatibility_and_artwork.md")),
+                       ("docs/assets/README.md", read("docs/assets/README.md"))):
         for a, b, c in re.findall(r'src="([^"]+)"|href="([^"]+)"|\]\(([^)]+)\)', value):
             link = a or b or c
             if link.startswith(("http://", "https://")):
@@ -296,13 +300,14 @@ def audit_compatibility_artwork(root, owner):
     workshop = read("description_workshop.txt")
     notes = read("RELEASE_NOTES.md")
     description = read("description.txt")
-    url = "https://github.com/AnakinHuang/" + owner + "/blob/main/" + GUIDE_REL
-    check("](" + GUIDE_REL + ")" in readme, "README compatibility and artwork link")
-    check("[url=" + url + "]" in workshop, "Workshop compatibility and artwork link")
-    check("](" + url + ")" in notes and
-          "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), TARGET_VERSION) and
-          url in current_text_entry(read("changelog.txt"), TARGET_VERSION),
-          "Current release notes and both changelogs link to guide")
+    urls = ["https://github.com/AnakinHuang/" + owner + "/blob/main/" + rel for rel in GUIDE_RELS]
+    for rel, url in zip(GUIDE_RELS, urls):
+        check("](" + rel + ")" in readme, "README guide link: " + rel)
+        check("[url=" + url + "]" in workshop, "Workshop guide link: " + rel)
+        check("](" + url + ")" in notes and
+              "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), TARGET_VERSION) and
+              url in current_text_entry(read("changelog.txt"), TARGET_VERSION),
+              "Current release notes and both changelogs link to: " + rel)
     check('alt="' + slogan + '"' in readme and "**" + zh + "**" in readme,
           "README slogan and Chinese text")
     check("[b]" + slogan + "[/b]" in workshop and "[b]" + zh + "[/b]" in workshop and
@@ -315,7 +320,7 @@ def audit_compatibility_artwork(root, owner):
     if owner == "MovementSpeedLimiter":
         rel = "docs/releases/collection_description.txt"
         collection = read(rel)
-        check("[url=" + url + "]" in collection, "Collection links to guide")
+        check(all("[url=" + url + "]" in collection for url in urls), "Collection links to both guides")
         check(len(collection.replace("\n", "\r\n").encode("utf-8")) + 3 < 8000,
               "Collection UTF-8 budget")
         tags = []
