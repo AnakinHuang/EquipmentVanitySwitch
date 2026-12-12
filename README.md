@@ -4,7 +4,7 @@
 
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/title_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/title_light.svg"><img src="docs/assets/equipment_vanity_switch/title_light.svg" width="698" alt="Equipment &amp; Vanity Switch 装备与时装切换器"></picture></h1>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/slogan_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/slogan_light.svg"><img src="docs/assets/equipment_vanity_switch/slogan_light.svg" alt="Your equipment. Your control."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/slogan_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/slogan_light.svg"><img src="docs/assets/equipment_vanity_switch/slogan_light.svg" alt="Your gear. Your control."></picture>
 
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
