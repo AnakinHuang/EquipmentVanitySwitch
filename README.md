@@ -2,9 +2,9 @@
 
 <img src="icon.png" width="80" alt="Equipment & Vanity Switch icon">
 
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/title_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/title_light.svg"><img src="docs/assets/equipment_vanity_switch/title_light.svg" width="698" alt="Equipment &amp; Vanity Switch 装备与时装切换器"></picture></h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/title/dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/title/light.svg"><img src="docs/assets/equipment_vanity_switch/title/light.svg" width="698" alt="Equipment &amp; Vanity Switch 装备与时装切换器"></picture></h1>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/slogan_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/slogan_light.svg"><img src="docs/assets/equipment_vanity_switch/slogan_light.svg" alt="Your gear. Your control."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/slogan/dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/slogan/light.svg"><img src="docs/assets/equipment_vanity_switch/slogan/light.svg" alt="Your gear. Your control."></picture>
 
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
@@ -177,7 +177,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 <div align="center">
 
-<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="docs/assets/collection/background/background.png" width="720" alt="Anakin's QoL Collection artwork / 模组合集美术"></a>
+<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="docs/assets/collection/background.png" width="720" alt="Anakin's QoL Collection artwork / 模组合集美术"></a>
 
 **Your game. Your control. / 你的游戏，由你掌控。**
 
@@ -190,38 +190,38 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 <ul>
   <li>
-    <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon">
+    <img src="docs/assets/movement_speed_limiter/icon/small.png" width="30" height="30" alt="MovementSpeedLimiter icon">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/movement_speed_limiter/title_dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/movement_speed_limiter/title_light.svg">
-      <img src="docs/assets/movement_speed_limiter/title_light.svg" width="316" height="30" alt="Movement Speed Limiter 移动速度限制器">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/movement_speed_limiter/title/dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/movement_speed_limiter/title/light.svg">
+      <img src="docs/assets/movement_speed_limiter/title/light.svg" width="316" height="30" alt="Movement Speed Limiter 移动速度限制器">
     </picture>
     - <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589">🎮 Workshop</a> / <a href="https://github.com/AnakinHuang/MovementSpeedLimiter">💻 GitHub</a>
   </li>
   <li>
-    <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon">
+    <img src="docs/assets/live_mod_config/icon/small.png" width="30" height="30" alt="LiveModConfig icon">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/live_mod_config/title_dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/live_mod_config/title_light.svg">
-      <img src="docs/assets/live_mod_config/title_light.svg" width="243" height="30" alt="Live Mod Config 模组实时配置器">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/live_mod_config/title/dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/live_mod_config/title/light.svg">
+      <img src="docs/assets/live_mod_config/title/light.svg" width="243" height="30" alt="Live Mod Config 模组实时配置器">
     </picture>
     - <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384">🎮 Workshop</a> / <a href="https://github.com/AnakinHuang/LiveModConfig">💻 GitHub</a>
   </li>
   <li>
-    <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon">
+    <img src="docs/assets/opacity_transparency_controller/icon/small.png" width="30" height="30" alt="OpacityTransparencyController icon">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/opacity_transparency_controller/title_dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/opacity_transparency_controller/title_light.svg">
-      <img src="docs/assets/opacity_transparency_controller/title_light.svg" width="376" height="30" alt="Opacity &amp; Transparency Controller 透明度控制器">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/opacity_transparency_controller/title/dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/opacity_transparency_controller/title/light.svg">
+      <img src="docs/assets/opacity_transparency_controller/title/light.svg" width="376" height="30" alt="Opacity &amp; Transparency Controller 透明度控制器">
     </picture>
     - <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669">🎮 Workshop</a> / <a href="https://github.com/AnakinHuang/OpacityTransparencyController">💻 GitHub</a>
   </li>
   <li>
-    <img src="docs/assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SummonBuffManager icon">
+    <img src="docs/assets/summon_buff_manager/icon/small.png" width="30" height="30" alt="SummonBuffManager icon">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/summon_buff_manager/title_dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/summon_buff_manager/title_light.svg">
-      <img src="docs/assets/summon_buff_manager/title_light.svg" width="331" height="30" alt="Summon &amp; Buff Manager 召唤与Buff管理器">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/summon_buff_manager/title/dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/summon_buff_manager/title/light.svg">
+      <img src="docs/assets/summon_buff_manager/title/light.svg" width="331" height="30" alt="Summon &amp; Buff Manager 召唤与Buff管理器">
     </picture>
     - <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157">🎮 Workshop</a> / <a href="https://github.com/AnakinHuang/SummonBuffManager">💻 GitHub</a>
   </li>

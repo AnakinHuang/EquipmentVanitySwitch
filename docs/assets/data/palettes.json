@@ -1,0 +1,63 @@
+{
+  "gold_frame_divider": [
+    "#79431F",
+    "#B26A24",
+    "#E3C989"
+  ],
+  "themes": {
+    "AQoL": {
+      "accent": "#B9B9B9",
+      "text_gold": "#E3C989",
+      "divider_shades": [
+        "#4B4B4B",
+        "#B9B9B9",
+        "#EBEBEB"
+      ]
+    },
+    "MSL": {
+      "accent": "#6ED7B4",
+      "text_gold": "#E3C989",
+      "divider_shades": [
+        "#31594F",
+        "#6ED7B4",
+        "#B8F5DB"
+      ]
+    },
+    "LMC": {
+      "accent": "#83B9F5",
+      "text_gold": "#E3C989",
+      "divider_shades": [
+        "#365477",
+        "#83B9F5",
+        "#C5E3FF"
+      ]
+    },
+    "OTC": {
+      "accent": "#BDA3F5",
+      "text_gold": "#E3C989",
+      "divider_shades": [
+        "#51416F",
+        "#BDA3F5",
+        "#E1CFFF"
+      ]
+    },
+    "SBM": {
+      "accent": "#F0A66E",
+      "text_gold": "#E3C989",
+      "divider_shades": [
+        "#654632",
+        "#F0A66E",
+        "#FFD5AD"
+      ]
+    },
+    "EVS": {
+      "accent": "#F29AAE",
+      "text_gold": "#E3C989",
+      "divider_shades": [
+        "#663B4B",
+        "#F29AAE",
+        "#FFD0DA"
+      ]
+    }
+  }
+}

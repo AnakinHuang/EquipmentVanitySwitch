@@ -1,0 +1,182 @@
+{
+  "localized_title": "Anakin的自制模组合集",
+  "well_sample_xy": [
+    22,
+    32
+  ],
+  "themes": {
+    "MSL": {
+      "accent": "#6ED7B4",
+      "well": "#101F1D"
+    },
+    "OTC": {
+      "accent": "#BDA3F5",
+      "well": "#21192F"
+    },
+    "SBM": {
+      "accent": "#F0A66E",
+      "well": "#2D2018"
+    },
+    "EVS": {
+      "accent": "#F29AAE",
+      "well": "#281923"
+    },
+    "LMC": {
+      "accent": "#83B9F5",
+      "well": "#14243A"
+    }
+  },
+  "shadow": "#0D090A",
+  "background": {
+    "origin": [
+      384,
+      24
+    ],
+    "title_top": 321,
+    "title_zoom": 1.5,
+    "gaps": [
+      6,
+      6,
+      6
+    ]
+  },
+  "cover": {
+    "scale": 0.445,
+    "offset_top": 16.7,
+    "title_top": 160,
+    "title_zoom": 1,
+    "gaps": [
+      5,
+      6,
+      6
+    ]
+  },
+  "ports": {
+    "MSL": {
+      "center": [
+        64.5,
+        153.0
+      ],
+      "width": 28.0,
+      "height": 37.5,
+      "top_cut": 9,
+      "bottom_cut": 9,
+      "lean": -0.04,
+      "angle": -6,
+      "shear": -0.03,
+      "height_scale": 1.1,
+      "perspective": -0.08,
+      "cover_shift": [
+        0,
+        0.3
+      ],
+      "background_shift": [
+        0.3,
+        0.3
+      ]
+    },
+    "OTC": {
+      "center": [
+        98.4,
+        147.0
+      ],
+      "width": 30.6,
+      "height": 38.5,
+      "top_cut": 9,
+      "bottom_cut": 10,
+      "lean": -0.01,
+      "angle": -2,
+      "shear": 0,
+      "height_scale": 1.045,
+      "perspective": -0.03,
+      "cover_shift": [
+        0,
+        0.3
+      ],
+      "background_shift": [
+        0.3,
+        0.3
+      ]
+    },
+    "SBM": {
+      "center": [
+        134.1,
+        146.6
+      ],
+      "width": 30.3,
+      "height": 39.0,
+      "top_cut": 9,
+      "bottom_cut": 10,
+      "lean": 0.0,
+      "angle": 1,
+      "shear": 0,
+      "height_scale": 1.045,
+      "perspective": 0.035,
+      "cover_shift": [
+        -0.3,
+        -0.3
+      ],
+      "background_shift": [
+        0.3,
+        -0.3
+      ]
+    },
+    "EVS": {
+      "center": [
+        169.5,
+        149.7
+      ],
+      "width": 29.0,
+      "height": 36.8,
+      "top_cut": 9,
+      "bottom_cut": 9,
+      "lean": -0.05,
+      "angle": 5,
+      "shear": -0.02,
+      "height_scale": 1.08,
+      "perspective": 0.08,
+      "cover_shift": [
+        0.3,
+        0
+      ],
+      "background_shift": [
+        -0.3,
+        -0.3
+      ]
+    },
+    "LMC": {
+      "center": [
+        124.5,
+        201.3
+      ],
+      "width": 40.5,
+      "height": 52.8,
+      "top_cut": 11,
+      "bottom_cut": 11,
+      "lean": -0.022,
+      "angle": 0,
+      "shear": -0.005,
+      "height_scale": 1.01,
+      "perspective": 0,
+      "cover_shift": [
+        0.3,
+        0
+      ],
+      "background_shift": [
+        0,
+        0
+      ]
+    },
+    "AQoL": {
+      "center": [
+        204.1,
+        196.7
+      ],
+      "width": 26.0,
+      "height": 36.0,
+      "top_cut": 9,
+      "bottom_cut": 9,
+      "lean": -0.215
+    }
+  }
+}

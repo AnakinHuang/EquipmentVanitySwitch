@@ -1,0 +1,3 @@
+# Preserve the exact artwork source bytes.
+data/** -text
+*.svg -text

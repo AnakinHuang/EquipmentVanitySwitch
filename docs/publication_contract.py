@@ -82,7 +82,7 @@ def audit_publication(root, owner):
     gallery = re.findall(r'src="docs/screenshots/(screenshot_[^"]+\.png)"', readme)
     selected = re.findall(r'\]\((screenshot_[^)]+\.png)\)', read("docs/screenshots/README.md"))
     check(bool(gallery) and gallery == selected, "Selected screenshot index matches README order")
-    check(readme.count('src="docs/assets/collection/background/background.png"') == 1, "Collection background reference")
+    check(readme.count('src="docs/assets/collection/background.png"') == 1, "Collection background reference")
     check((root / "docs/assets/README.md").is_file(), "Shared artwork index")
     for rel in ("description.txt", "CHANGELOG.md", "changelog.txt", "RELEASE_NOTES.md"):
         text = read(rel)
@@ -127,7 +127,7 @@ def audit_publication(root, owner):
     for sibling, (slug, workshop_id) in SIBLINGS.items():
         if sibling == owner:
             continue
-        icon = "docs/assets/" + slug + "/icon_small.png"
+        icon = "docs/assets/" + slug + "/icon/small.png"
         # The series list now uses multi-line HTML; keep support for the
         # older one-line Markdown list without weakening identity checks.
         items = re.findall(r"(?s)<li\b[^>]*>.*?</li>", readme)
@@ -186,6 +186,7 @@ def audit_publication(root, owner):
     check(len(counts) == 2 and counts[0] > 0 and counts[0] == counts[1], "Workshop bilingual feature counts")
     check_player_links(owner, read, readme, workshop, check)
     errors.extend(audit_compatibility_artwork(root, owner))
+    errors.extend(audit_artwork_inventory(root))
     return errors
 
 
@@ -275,7 +276,7 @@ def audit_compatibility_artwork(root, owner):
           "Independent guides cross-link")
     check("## 🛡️ SBM HUD whitelist" in guide and "## 🛡️ SBM HUD whitelist" not in artwork,
           "HUD whitelist belongs to compatibility guide")
-    check("assets/collection/cover/cover.png" in artwork and "assets/collection/cover/cover.png" not in guide,
+    check("assets/collection/cover.png" in artwork and "assets/collection/cover.png" not in guide,
           "Collection cover belongs to artwork guide")
     # Content is pinned by the release commit; packaging compares both pages across repositories.
     for rel, value in ((COMPATIBILITY_REL, guide), (ARTWORK_REL, artwork),
@@ -318,7 +319,7 @@ def audit_compatibility_artwork(root, owner):
           "**" + slogan + "**" in notes and slogan in description.splitlines() and zh in description.splitlines(),
           "Current slogan matches Workshop, in-game description and release notes")
     for theme in ("dark", "light"):
-        rel = "docs/assets/" + slug + "/slogan_" + theme + ".svg"
+        rel = "docs/assets/" + slug + "/slogan/" + theme + ".svg"
         check(rel in readme and audit_pixel_slogan(root / rel, slogan),
               "Visible pixel slogan matches text: " + theme)
     if owner == "MovementSpeedLimiter":
@@ -415,3 +416,37 @@ def check_collection_links(collection, check):
             check(entry.startswith(f"[b]{title} ({key})[/b]") and workshop_ids(entry) == [item] and
                   f"[url=https://github.com/AnakinHuang/{mod}]" in entry,
                   "Collection title, Workshop ID and source: " + mod)
+
+
+# The approved artwork inventory is independent of game/package assets.
+ARTWORK_MANIFEST_SHA256 = "be60e5e84207d300b1036cd30ad725afd67d586049f7735f1e237f99ec31cc2f"
+
+def audit_artwork_inventory(root):
+    import hashlib
+    import json
+    import xml.etree.ElementTree as ET
+    directory = Path(root) / "docs/assets"
+    manifest = directory / "manifest.json"
+    try:
+        raw = manifest.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != ARTWORK_MANIFEST_SHA256:
+            return ["Artwork manifest SHA256 differs from the approved inventory"]
+        expected = json.loads(raw)["files"]
+        actual = {p.relative_to(directory).as_posix() for p in directory.rglob("*")
+                  if p.is_file() and p.relative_to(directory).parts[0] != "hud"
+                  and p.relative_to(directory).as_posix() not in ("README.md", "manifest.json", ".gitattributes")}
+        errors = []
+        if actual != set(expected):
+            errors.append("Artwork inventory difference: " + repr(sorted(actual ^ set(expected))))
+        for rel, digest in expected.items():
+            p = directory / rel
+            if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
+                errors.append("Artwork bytes differ: " + rel)
+            elif p.suffix == ".svg":
+                try:
+                    ET.fromstring(p.read_bytes())
+                except ET.ParseError:
+                    errors.append("Invalid SVG: " + rel)
+        return errors
+    except (OSError, ValueError, KeyError) as exc:
+        return ["Artwork manifest unavailable: " + str(exc)]

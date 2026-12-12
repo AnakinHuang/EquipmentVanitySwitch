@@ -2,7 +2,7 @@
 
 # 🎨 Artwork / 美术设计
 
-<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="assets/collection/background/background.png" width="720" alt="Anakin's QoL Collection / Anakin的自制模组合集"></a>
+<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="assets/collection/background.png" width="720" alt="Anakin's QoL Collection / Anakin的自制模组合集"></a>
 
 **Your game. Your control. / 你的游戏，由你掌控。**
 
@@ -12,7 +12,7 @@
 
 <div align="center">
 
-<img src="assets/collection/cover/cover.png" width="320" alt="Collection cover / 合集封面">
+<img src="assets/collection/cover.png" width="320" alt="Collection cover / 合集封面">
 
 **Anakin's QoL Collection / Anakin的自制模组合集**
 
@@ -24,14 +24,14 @@ Each mod has its own color and a little pixel dashboard. I kept the gold frames 
 
 | Mod / 模组 | 30x30 | 80x80 | 512x512 |
 | --- | --- | --- | --- |
-| MSL | <img src="assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MSL"> | <img src="assets/movement_speed_limiter/icon.png" width="80" height="80" alt="MSL"> | [Workshop artwork](assets/movement_speed_limiter/icon_workshop.png) |
-| LMC | <img src="assets/live_mod_config/icon_small.png" width="30" height="30" alt="LMC"> | <img src="assets/live_mod_config/icon.png" width="80" height="80" alt="LMC"> | [Workshop artwork](assets/live_mod_config/icon_workshop.png) |
-| OTC | <img src="assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OTC"> | <img src="assets/opacity_transparency_controller/icon.png" width="80" height="80" alt="OTC"> | [Workshop artwork](assets/opacity_transparency_controller/icon_workshop.png) |
-| EVS | <img src="assets/equipment_vanity_switch/icon_small.png" width="30" height="30" alt="EVS"> | <img src="assets/equipment_vanity_switch/icon.png" width="80" height="80" alt="EVS"> | [Workshop artwork](assets/equipment_vanity_switch/icon_workshop.png) |
-| SBM | <img src="assets/summon_buff_manager/icon_small.png" width="30" height="30" alt="SBM"> | <img src="assets/summon_buff_manager/icon.png" width="80" height="80" alt="SBM"> | [Workshop artwork](assets/summon_buff_manager/icon_workshop.png) |
+| MSL | <img src="assets/movement_speed_limiter/icon/small.png" width="30" height="30" alt="MSL"> | <img src="assets/movement_speed_limiter/icon.png" width="80" height="80" alt="MSL"> | [Workshop artwork](assets/movement_speed_limiter/icon/workshop.png) |
+| LMC | <img src="assets/live_mod_config/icon/small.png" width="30" height="30" alt="LMC"> | <img src="assets/live_mod_config/icon.png" width="80" height="80" alt="LMC"> | [Workshop artwork](assets/live_mod_config/icon/workshop.png) |
+| OTC | <img src="assets/opacity_transparency_controller/icon/small.png" width="30" height="30" alt="OTC"> | <img src="assets/opacity_transparency_controller/icon.png" width="80" height="80" alt="OTC"> | [Workshop artwork](assets/opacity_transparency_controller/icon/workshop.png) |
+| EVS | <img src="assets/equipment_vanity_switch/icon/small.png" width="30" height="30" alt="EVS"> | <img src="assets/equipment_vanity_switch/icon.png" width="80" height="80" alt="EVS"> | [Workshop artwork](assets/equipment_vanity_switch/icon/workshop.png) |
+| SBM | <img src="assets/summon_buff_manager/icon/small.png" width="30" height="30" alt="SBM"> | <img src="assets/summon_buff_manager/icon.png" width="80" height="80" alt="SBM"> | [Workshop artwork](assets/summon_buff_manager/icon/workshop.png) |
 
 - [Artwork archive / 美术素材索引](assets/README.md): original icons, frame masters, collection cover, background and layers.
-- [Collection cover / 合集封面](assets/collection/cover/cover.png) / [Collection background / 合集背景](assets/collection/background/background.png)
+- [Collection cover / 合集封面](assets/collection/cover.png) / [Collection background / 合集背景](assets/collection/background.png)
 - [In-game screenshots / 实机截图](screenshots/README.md)
 - [LMC HUD launcher artwork / 快捷按钮美术](https://github.com/AnakinHuang/LiveModConfig/tree/main/docs/assets/hud)
 

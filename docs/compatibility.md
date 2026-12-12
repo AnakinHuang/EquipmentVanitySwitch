@@ -2,7 +2,7 @@
 
 # 🧩 Compatibility / 模组兼容
 
-<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="assets/collection/background/background.png" width="720" alt="Anakin's QoL Collection / Anakin的自制模组合集"></a>
+<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="assets/collection/background.png" width="720" alt="Anakin's QoL Collection / Anakin的自制模组合集"></a>
 
 **Your game. Your control. / 你的游戏，由你掌控。**
 
