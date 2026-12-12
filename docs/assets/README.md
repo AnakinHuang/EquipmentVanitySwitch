@@ -18,9 +18,9 @@
 | SBM | <img src="summon_buff_manager/icon_small.png" width="30" height="30" alt="SBM small icon"> | <img src="summon_buff_manager/icon.png" width="80" height="80" alt="SBM icon"> | [Workshop](summon_buff_manager/icon_workshop.png) | [Source directory](summon_buff_manager/) |
 | EVS | <img src="equipment_vanity_switch/icon_small.png" width="30" height="30" alt="EVS small icon"> | <img src="equipment_vanity_switch/icon.png" width="80" height="80" alt="EVS icon"> | [Workshop](equipment_vanity_switch/icon_workshop.png) | [Source directory](equipment_vanity_switch/) |
 
-The v4.2.0 collection cover is 512x512. The original background is 1920x1008. Steam may crop it differently. The 82 shared PNG files include 13 files for each of five mods, six cover files, four backgrounds or layers, four title components and three frame masters. The icons use Icon v3. Earlier component layers remain available for reference.
+The collection cover is 512x512. The original background is 1920x1008. Steam may crop it differently. The 82 shared PNG files include the five mods' artwork, the collection cover and background with their layers, four title components and three frame masters. The icons use Icon v3. Earlier component layers remain available for reference.
 
-Anakin的自制模组合集封面为 512x512，背景原图为 1920x1008。Steam 实际显示的裁剪范围可能不同。五个模组各有 13 张素材，另有 6 张合集封面素材、4 张背景素材、4 张标题素材和 3 张边框母版，共 82 张共享 PNG。模组图标沿用 Icon v3，旧分层文件仍可查阅。
+Anakin的自制模组合集封面为 512x512，背景原图为 1920x1008。Steam 实际显示的裁剪范围可能不同。五个模组的图标、合集封面和背景及其分层素材、4 张标题素材和 3 张边框母版，共 82 张共享 PNG。模组图标沿用 Icon v3，旧分层文件仍可查阅。
 
 ## Source structure / 素材结构
 
@@ -36,10 +36,10 @@ Use the icons in each mod's repository root as the originals. The copies here mu
 
 ## README typography / 首页标题与标语
 
-Each mod supplies its light and dark title SVGs to all five repositories. The title respects reduced motion. The static pixel slogan uses the mod's accent and the collection gold. Its English alt text and the Chinese text below it remain readable without a custom font.
+Each mod supplies its light and dark title SVGs to all five repositories. The title respects reduced motion. Each mod's own static pixel slogan uses its accent and the collection gold. Its visible letters are pixel paths; changing the SVG title alone does not redraw them. Its English alt text and the Chinese text below it remain readable without a custom font.
 
-每个模组各有一对明暗主题标题 SVG，五个仓库使用同一份文件。主标题动效遵循系统的减少动画设置。静态像素标语使用模组主题色和合集金色，保留英文替代文本和下方可选中的中文标语，无需额外字体。
+每个模组各有一对明暗主题标题 SVG，五个仓库使用同一份文件。主标题动效遵循系统的减少动画设置。各模组自己的静态像素标语使用主题色和合集金色。文字由像素路径绘制，只改 SVG 的标题不会改变画面。保留英文替代文本和下方可选中的中文标语，无需额外字体。
 
 ## Collection title assets / 合集标题素材
 
-[English title](collection/title_en.png) / [中文标题](collection/title_zh.png) / [Slogan / 标语](collection/title_slogan.png) / [Divider / 分隔线](collection/title_divider.png)
+[English title](collection/collection_title_en.png) / [中文标题](collection/collection_title_zh.png) / [Slogan / 标语](collection/collection_title_slogan.png) / [Divider / 分隔线](collection/collection_title_divider.png)
