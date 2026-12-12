@@ -45,12 +45,12 @@ Visibility buttons are on by default. Extra effects are off. If you want vanity 
 
 For appearance alone, leave functional vanity off. Click the buttons on your armor and vanity slots. EVS saves your choices for each character and loadout. Unsupported slots keep their normal behavior.
 
-For extra effects, open Server Settings and select **Enable functional vanity (master switch)**. Choose which bonuses to allow. Modded slots, mod callbacks, wings and shoes have separate switches. Exclusions affect only extra bonuses from EVS. Your regular equipment works as usual.
+For extra effects, open Server Settings and select **Enable functional vanity slots**. Choose which bonuses to allow. Modded slots, mod callbacks, wings and shoes have separate switches. Exclusions affect only extra bonuses from EVS. Your regular equipment works as usual.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Armor and vanity visibility controls | All on | Cosmetic only; four linked categories, independent of functional vanity |
-| Functional vanity master | Off | Enables extra EVS effects only with relevant child switches |
+| Functional vanity master | Off | Enables extra EVS effects only with the corresponding options enabled |
 | Armor base / special / set effects | All off | Defense and life regeneration, individual effects and a separate check for set bonuses |
 | Head / body / leg piece permission | On | Piece effects only; set pass independent |
 | Accessory effects / prefixes | Both off | Turn on either or both |
@@ -82,7 +82,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 ### 💡 开发初衷
 
-有时我只想把头盔藏起来，防御照留。有时又想试试 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 那样的双装备玩法，让时装栏里的另一套盔甲也能生效。EVS 把这两件事分开了，不用来回挪装备。
+有时我想隐藏头盔，又舍不得它加的防御。有时又想试试 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 那样的双装备玩法，让时装栏里的另一套盔甲也能生效。EVS 把这两件事分开了，不用来回挪装备。
 
 外观按钮默认开启，额外效果默认关闭。只想换外观，装好就能用。想让时装提供属性，需要服务端允许。
 
@@ -100,14 +100,14 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 ### 🎮 使用方式
 
-只想改外观，保持功能性时装关闭，点盔甲和时装栏旁的按钮就行。每个角色的外观选择会按装备配置分别保存。暂不支持的栏位保持原样。
+只想改外观，不用开启时装栏功能化，点盔甲和时装栏旁的按钮就行。每个角色的外观选择会按装备配置分别保存。暂不支持的栏位保持原样。
 
-想让时装提供属性，到服务端设置勾选「启用功能性时装（总开关）」，再选择要开启的效果。模组栏位、额外模组回调、翅膀和鞋靴要分别开。排除名单只影响 EVS 额外提供的效果，普通装备照常生效。
+想让时装提供属性，到服务端设置勾选「启用时装栏功能化」，再选择要开启的效果。模组栏位、额外模组回调、翅膀和鞋靴要分别开。排除名单只影响 EVS 额外提供的效果，普通装备照常生效。
 
 | 设置 | 默认值 | 含义 |
 | --- | --- | --- |
-| 原盔甲与时装可见性控制 | 全部开启 | 四类按钮只改外观，功能性时装关闭时也能用 |
-| 功能性时装总开关 | 关闭 | 还要选择允许生效的项目 |
+| 盔甲和时装的显示按钮 | 全部开启 | 四类按钮只改外观，关闭时装栏功能化后也能用 |
+| 时装栏功能化总开关 | 关闭 | 还要选择允许生效的项目 |
 | 盔甲基础 / 特殊 / 套装效果 | 均关闭 | 防御和生命再生、单件效果、单独判定第二套套装奖励 |
 | 头 / 身 / 腿单件权限 | 开启 | 仅影响单件效果，套装计算独立 |
 | 饰品效果 / 词缀收益 | 均关闭 | 可以只开一项，也可以都开 |

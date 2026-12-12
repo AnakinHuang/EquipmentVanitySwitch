@@ -469,7 +469,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     workshop_file = root / "description_workshop.txt"
     workshop_bytes = max(workshop_file.stat().st_size if workshop_file.is_file() else 0,
                          len(workshop.replace("\n", "\r\n").encode("utf-8")) + 3)
-    require(workshop_bytes <= 8000, f"Workshop UTF-8 budget: {workshop_bytes}/8000")
+    require(workshop_bytes < 8000, f"Workshop UTF-8 budget: {workshop_bytes}/8000")
     tags = []
     balanced = True
     for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", workshop):
@@ -561,7 +561,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "3e202dd34bb2b0fd5184e606e77b4303086a4199", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "9c88277f64a21df1ca162aba37542db254d14116", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

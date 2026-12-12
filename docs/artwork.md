@@ -18,9 +18,9 @@
 
 </div>
 
-Each mod has its own theme color and instrument-style pixel icon. The shared borders, gold accents and collection artwork tie them together. The three icon sizes are individually composed for the Workshop, mod browser and small in-game controls. The README titles have light and dark themes; the animated titles follow reduced-motion settings.
+Each mod has its own color and a little pixel dashboard. I kept the gold frames across the set and adjusted each icon for where it appears, from small in-game buttons to the Workshop. The README titles switch between light and dark themes and respect your reduced-motion setting.
 
-每个模组都有自己的主题色和像素风仪表图标，通过统一的边框、金色点缀及合集美术组成一个系列。30、80 和 512 像素图标分别按对应使用场景制作。README 标题提供明暗两套主题，动效遵循系统的减少动画设置。
+五个模组各有一块像素表盘，颜色不同，金色边框一样。从游戏里的小按钮到创意工坊封面，三种尺寸都单独调过。README 标题会跟随明暗主题。开启系统的减少动态效果选项后，标题会静止显示。
 
 | Mod / 模组 | 30x30 | 80x80 | 512x512 |
 | --- | --- | --- | --- |

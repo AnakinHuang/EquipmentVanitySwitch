@@ -459,7 +459,7 @@ Statistics: {
 	StandardMode: 标准模式
 	FullPartial: 完整功能模式 / 部分路径不可用
 	StandardPartial: 标准模式 / 部分路径不可用
-	ExecutionModeTip: 已接受的执行路径；不可用的细分路径不会静默开启已关闭的效果。
+	ExecutionModeTip: EVS 当前使用的模式。某个效果无法单独生效时，EVS 也不会把你关闭的效果一起打开。
 	Overview: 概览
 	Accessories: 饰品效果
 	Qualification: 饰品资格
@@ -472,7 +472,7 @@ Statistics: {
 	FunctionalArmorControls: 原盔甲栏可见性控制
 	AccessoryControls: 原版饰品可见性控制能力
 	ModControls: 模组栏位可见性控制能力
-	Sample: 执行观测
+	Sample: 上次装备检查
 	AccessoryEffects: 饰品效果请求
 	Prefixes: 词缀效果请求
 	ModSlots: 模组栏位许可
@@ -486,7 +486,7 @@ Statistics: {
 	Phases: 已完成饰品效果阶段
 	WingsGranted: 翅膀效果完成数
 	ShoesGranted: 鞋靴效果完成数
-	Occupied: 已观察原有占用
+	Occupied: 已有饰品
 	Denied: 非空拒绝候选
 	External: 其他模组接管
 	Budget: 超出额度
@@ -504,14 +504,14 @@ Statistics: {
 	BodyGranted: 身体效果已完成
 	LegsGranted: 腿部效果已完成
 	SetRequested: 套装奖励请求
-	Qualified: 额外原生套装计算已完成
+	Qualified: 已检查时装套装
 	NativeSet: 额外原生套装计算
 	ModSet: 额外模组回调分发
 	Description: 时装套装说明
-	RequestedTip: 已接受的配置或本地偏好，不代表效果实际生效。
-	LoadoutTip: 当前原生装备方案，从 1 开始。
+	RequestedTip: 这里显示你或服务端的设置。实际获得了哪些加成，请看下方结果。
+	LoadoutTip: 当前使用的装备配置，编号从 1 开始。
 	VisibilityTip: 当前栏位类别的可见性控制是否可用。
-	SampleTip: 仅最近完成的本地执行；已关闭、不可用和未观察到含义不同。
+	SampleTip: 只显示本地最近一次完成的检查。没有记录不代表效果已关闭。
 	LimitTip: 配置上限，并非装备容量或实际赋予数量。完整功能模式取前 N 个原版栏；标准模式及模组上限按合格栏计数。
 	GrantTip:
 		'''
@@ -519,10 +519,10 @@ Statistics: {
 		不测量模组内部属性变化。
 		'''
 	PhaseTip: 完成的原生赋予阶段数，不是物品数量。
-	OccupiedTip: EVS 赋予前观察到的普通装备及其他模组占用。
-	DeniedTip: 仅已检查的非空候选；跳过或未观察到的栏位域不计入。
+	OccupiedTip: EVS 加上时装效果前检测到的饰品。同一件饰品只算一次。
+	DeniedTip: 只统计 EVS 检查过且放有物品的栏位，跳过的栏位不计入。
 	WingLimitTip: 关闭允许多个翅膀时，若已观察到其他翅膀效果，则不再赋予额外时装翅膀效果。
-	QualifiedTip: 表示 EVS 已完成第二次原生盔甲套装计算；是否触发奖励仍由原生套装判断决定。
+	QualifiedTip: 这里只表示 EVS 是否检查完时装栏里的盔甲。能否获得套装奖励由游戏判定。
 	SetTip: 表示第二次原生套装计算及 ItemLoader 分发是否完成；不测量属性增量或单个回调次数。
 	DescriptionTip: 观察到的时装套装说明；完整内容见对应盔甲提示。完整功能模式中未改变的说明不作为独立证据。
 }

@@ -4,7 +4,7 @@ More freedom, beyond appearance.
 
 Hide your helmet and keep its defense. Change armor and vanity visibility separately for each loadout. If the server allows it, vanity armor and accessories can also grant bonuses. Right-click the Status Buff for 47 stats. LMC and SBM are optional.
 
-Appearance buttons are on by default. Extra effects, Full Functionality Mode and extra mod callbacks are off. Check the warnings before enabling them. Install matching versions on clients and server. No other mods required. English and Simplified Chinese.
+Visibility buttons are on by default. Extra effects, Full Functionality Mode and extra mod callbacks are off. Check the warnings before enabling them. Install matching versions on clients and server. No other mods required. English and Simplified Chinese.
 
 装备与时装切换器
 你的装备，由你掌控。
@@ -12,7 +12,7 @@ Appearance buttons are on by default. Extra effects, Full Functionality Mode and
 
 隐藏头盔也能保留防御。盔甲和时装可以分开显示，三套装备配置分别保存。服务端允许时，时装栏里的盔甲和饰品还能提供加成。右键状态 Buff 查看 47 项统计。可搭配 LMC 和 SBM。
 
-外观按钮默认开启。额外效果、完整功能模式和额外模组回调默认关闭，开启前请看风险提示。联机时客户端和服务端要安装相同版本。无需其他前置模组，支持中英双语。
+显示按钮默认开启。额外效果、完整功能模式和额外模组回调默认关闭，开启前请看风险提示。联机时客户端和服务端要安装相同版本。无需其他前置模组，支持中英双语。
 
 Anakin's QoL Collection / Anakin的自制模组合集
 https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975

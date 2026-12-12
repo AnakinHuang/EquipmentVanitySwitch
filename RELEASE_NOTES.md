@@ -6,12 +6,12 @@
 
 ## ✨ What's new
 
-- Fixed missing visibility buttons on the original helmet, chest armor and leg armor slots.
+- Fixed a bug that hid the visibility buttons next to your helmet, chest armor and leg armor.
 - Your loadouts, appearance choices, equipment bonuses and multiplayer settings stay as before.
 
 ## 🇨🇳 中文更新日志
 
-- 修复原盔甲栏头盔、胸甲和护腿的显示按钮消失的问题。
+- 修复了盔甲栏里头盔、胸甲和护腿旁的显示按钮消失的问题。
 - 装备配置、外观选择、装备加成和联机设置保持不变。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性

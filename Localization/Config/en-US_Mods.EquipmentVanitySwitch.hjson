@@ -462,7 +462,7 @@ Statistics: {
 	StandardMode: Standard
 	FullPartial: Full Functionality / path unavailable
 	StandardPartial: Standard / path unavailable
-	ExecutionModeTip: Accepted execution route; unavailable selective paths do not silently enable disabled effects.
+	ExecutionModeTip: Which mode EVS is using. If an effect can't be applied separately, EVS leaves disabled effects off.
 	Overview: Overview
 	Accessories: Accessory effects
 	Qualification: Accessory qualification
@@ -475,7 +475,7 @@ Statistics: {
 	FunctionalArmorControls: Armor slot visibility controls
 	AccessoryControls: Native accessory control capability
 	ModControls: Mod slot control capability
-	Sample: Dispatch sample
+	Sample: Last equipment check
 	AccessoryEffects: Accessory effects requested
 	Prefixes: Prefixes requested
 	ModSlots: Mod slot permission
@@ -489,7 +489,7 @@ Statistics: {
 	Phases: Completed accessory phases
 	WingsGranted: Wing grants completed
 	ShoesGranted: Footwear grants completed
-	Occupied: Observed existing occupancy
+	Occupied: Existing accessories
 	Denied: Nonempty rejected candidates
 	External: Externally owned
 	Budget: Over budget
@@ -507,14 +507,14 @@ Statistics: {
 	BodyGranted: Body piece completed
 	LegsGranted: Leg piece completed
 	SetRequested: Set bonuses requested
-	Qualified: Extra native set calculation completed
+	Qualified: Vanity set checked
 	NativeSet: Extra native set passes
 	ModSet: Extra Mod loader passes
 	Description: Vanity set description
-	RequestedTip: Accepted configuration or local preference, not proof of a grant.
-	LoadoutTip: Current native loadout, one-based.
+	RequestedTip: Your setting or the server's choice. Check the results to see which bonuses applied.
+	LoadoutTip: Your current equipment loadout, numbered from 1.
 	VisibilityTip: Whether visibility controls are available for this slot category.
-	SampleTip: Recent completed local dispatch only; disabled, unavailable and unobserved are distinct.
+	SampleTip: Shows the last completed local check. A missing result doesn't mean the effect is off.
 	LimitTip: Configured limit, not capacity or actual grants. Full Functionality uses the first N native rows; Standard and Mod limits count eligible rows.
 	GrantTip:
 		'''
@@ -522,10 +522,10 @@ Statistics: {
 		opaque Mod stat changes are not measured.
 		'''
 	PhaseTip: Completed native grant phases, not number of items.
-	OccupiedTip: Observed ordinary and foreign occupancy before EVS grants.
-	DeniedTip: Nonempty evaluated candidates only; skipped/unobserved domains are not counted.
+	OccupiedTip: Accessories detected before EVS adds bonuses. Each item counts once.
+	DeniedTip: Counts only nonempty slots EVS checked. Skipped slots are left out.
 	WingLimitTip: Vanity wing candidates suppressed because a wing effect was already observed while AllowMultipleWings is off.
-	QualifiedTip: Whether EVS completed the second native armor-set pass; native set predicates still decide whether a bonus applies.
+	QualifiedTip: Shows whether EVS finished checking your vanity armor. Terraria decides whether it forms a set.
 	SetTip: Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts.
 	DescriptionTip: Observed vanity set text; full text is available on exact armor hover. Unchanged text in Full Functionality Mode is not independent evidence.
 }

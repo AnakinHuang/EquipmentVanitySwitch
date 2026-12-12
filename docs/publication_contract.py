@@ -73,6 +73,9 @@ def audit_publication(root, owner):
         check(bullets(md) == bullets(plain) == bullets(note_match.group(1)), "Current changelog and release-note bullet parity")
         check("not yet released" not in plain and "发行准备" not in plain, "No temporary status in packaged current changelog")
     index = read("docs/releases/README.md")
+    for local in re.findall(r"\]\(([^)#]+)\)", index):
+        if "://" not in local:
+            check((root / "docs/releases" / local).is_file(), "Broken release index link: " + local)
     previous = PREVIOUS_VERSION[owner]
     check("[Archived notes](v" + previous + ".md)" in index and (root / ("docs/releases/v" + previous + ".md")).is_file(), "Previous release archive")
     check(any(line.startswith("| v" + TARGET_VERSION + " |") and "../../RELEASE_NOTES.md" in line for line in index.splitlines()), "Current release index")
@@ -153,7 +156,7 @@ def audit_publication(root, owner):
     check("id=" + COLLECTION in readme and "id=" + COLLECTION in workshop, "Collection link")
     path = root / "description_workshop.txt"
     count = max(path.stat().st_size if path.is_file() else 0, len(workshop.replace("\n", "\r\n").encode("utf-8")) + 3)
-    check(count < 8000, "Workshop UTF-8 budget: " + str(count))
+    check(count < 8000, f"Workshop UTF-8 budget with CRLF and BOM: {count}/8000")
     tags = []
     balanced = True
     for match in re.finditer(r"\[([^\]]+)\]", workshop):
@@ -181,6 +184,7 @@ def audit_publication(root, owner):
     feature_lists = re.findall(r"(?s)\[list\](.*?)\[/list\]", workshop)
     counts = [len(re.findall(r"(?m)^\[\*\]", section)) for section in feature_lists]
     check(len(counts) == 2 and counts[0] > 0 and counts[0] == counts[1], "Workshop bilingual feature counts")
+    check_player_links(owner, read, readme, workshop, check)
     errors.extend(audit_compatibility_artwork(root, owner))
     return errors
 
@@ -320,9 +324,10 @@ def audit_compatibility_artwork(root, owner):
     if owner == "MovementSpeedLimiter":
         rel = "docs/releases/collection_description.txt"
         collection = read(rel)
+        check_collection_links(collection, check)
         check(all("[url=" + url + "]" in collection for url in urls), "Collection links to both guides")
-        check(len(collection.replace("\n", "\r\n").encode("utf-8")) + 3 < 8000,
-              "Collection UTF-8 budget")
+        budget = len(collection.replace("\n", "\r\n").encode("utf-8-sig"))
+        check(budget < 8000, f"Collection UTF-8 budget with CRLF and BOM: {budget}/8000")
         tags = []
         balanced = True
         for token in re.findall(r"\[([^\]]+)\]", collection):
@@ -350,3 +355,63 @@ def audit_compatibility_artwork(root, owner):
         check(counts == [5, 5] and all("id=" + item[1] + "]" in collection for item in SIBLINGS.values()),
               "Collection bilingual five-mod list")
     return errors
+
+
+# Compare the controls named in the instructions with their visible in-game text.
+# These are the specific short labels used in the getting-started steps.
+CONTROL_LABELS = {
+    "MovementSpeedLimiter": ("Server.Label", "Local.Label"),
+    "LiveModConfig": ("RestoreDefaults", "ConfirmDefaultsButton", "ShowOwnSettings.Label"),
+    "OpacityTransparencyController": ("OpacityConfig.DisplayName",),
+    "SummonBuffManager": ("BuffCapacityConfig.DisplayName",),
+    "EquipmentVanitySwitch": ("EnableFunctionalVanity.Label",),
+}
+
+
+MOD_TITLES = {
+    "MovementSpeedLimiter": ("Movement Speed Limiter", "移动速度限制器", "MSL"),
+    "LiveModConfig": ("Live Mod Config", "模组实时配置器", "LMC"),
+    "OpacityTransparencyController": ("Opacity & Transparency Controller", "透明度控制器", "OTC"),
+    "SummonBuffManager": ("Summon & Buff Manager", "召唤与Buff管理器", "SBM"),
+    "EquipmentVanitySwitch": ("Equipment & Vanity Switch", "装备与时装切换器", "EVS"),
+}
+
+
+def check_player_links(owner, read, readme, workshop, check):
+    internal = "ProjectileEffectOpacity" if owner == "OpacityTransparencyController" else owner
+    for culture in ("en-US", "zh-Hans"):
+        text = read(f"Localization/Config/{culture}_Mods.{internal}.hjson")
+        for key in CONTROL_LABELS[owner]:
+            path = key.split(".")
+            pattern = r"^[ \t]*" + r":[ \t]*\{\n[ \t]*".join(path) + r":[ \t]*(.+)$"
+            matches = re.findall(pattern, text, re.M)
+            label = re.sub(r"\[c/[0-9a-fA-F]{6}:([^\]]+)\]", r"\1", matches[0].strip().strip('"')) if len(matches) == 1 else ""
+            check(bool(label) and label in readme, f"README control: {culture} {key} {label}")
+            if key != "ShowOwnSettings.Label":
+                check(bool(label) and label in workshop, f"Workshop control: {culture} {key} {label}")
+
+    # Matching the set of IDs alone cannot catch two swapped links.
+    for sibling, (_, item) in SIBLINGS.items():
+        if sibling == owner:
+            continue
+        rows = [line for line in workshop.splitlines() if f"[url=https://github.com/AnakinHuang/{sibling}]" in line]
+        en, zh, _ = MOD_TITLES[sibling]
+        check(len(rows) == 1 and workshop_ids(rows[0]) == [item] and
+              f"?id={item}]{en} {zh}[/url]" in rows[0], "Workshop link pair: " + sibling)
+
+
+def workshop_ids(text):
+    return re.findall(r"\[url=https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\]", text)
+
+
+def check_collection_links(collection, check):
+    lists = re.findall(r"(?s)\[list\](.*?)\[/list\]", collection)
+    check(len(lists) == 2, "Expected two collection lists")
+    for language, section in enumerate(lists[:2]):
+        entries = re.split(r"(?m)^\[\*\]", section)[1:]
+        check(len(entries) == len(SIBLINGS), "Expected one entry per mod")
+        for entry, (mod, (_, item)) in zip(entries, SIBLINGS.items()):
+            title, key = MOD_TITLES[mod][language], MOD_TITLES[mod][2]
+            check(entry.startswith(f"[b]{title} ({key})[/b]") and workshop_ids(entry) == [item] and
+                  f"[url=https://github.com/AnakinHuang/{mod}]" in entry,
+                  "Collection title, Workshop ID and source: " + mod)
