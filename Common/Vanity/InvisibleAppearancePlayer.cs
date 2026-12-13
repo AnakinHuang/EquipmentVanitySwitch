@@ -8,8 +8,8 @@ using Terraria.ModLoader;
 
 namespace EquipmentVanitySwitch.Common.Vanity;
 
-// This only changes the local player's draw data. The real invisibility state is
-// restored before the cached sprites are rendered and is never networked.
+// Only the local player's draw data is changed. The real invisibility state is
+// held off for the full renderer call and restored by its try/finally scope.
 public sealed class InvisibleAppearancePlayer : ModPlayer
 {
     private static readonly Vector2[] OutlineOffsets =
@@ -24,6 +24,10 @@ public sealed class InvisibleAppearancePlayer : ModPlayer
     private bool observedInvisible;
 
     internal bool ObservedInvisible => observedInvisible;
+    internal bool HasInvisibleDrawScope => existingOpacityScopes.Count > 0;
+    internal float CurrentExistingOpacity => existingOpacityScopes.Count > 0
+        ? existingOpacityScopes.Peek()
+        : 1f;
 
     public override void PostUpdate()
     {

@@ -39,9 +39,13 @@ public sealed class InvisibleAppearanceSystem : ModSystem
 
         // If QoT wrapped this call first, it has already cleared invis and will
         // apply its slider in DrawEffects. EVS removes that multiplier later.
-        if (!wasInvisible && player.ObservedInvisible &&
-            InvisibleAppearanceCompatibility.TryGetOpacity(out float qotOpacity))
-            existingOpacity = qotOpacity;
+        if (!wasInvisible && player.ObservedInvisible)
+        {
+            if (player.HasInvisibleDrawScope)
+                existingOpacity = player.CurrentExistingOpacity;
+            else if (InvisibleAppearanceCompatibility.TryGetOpacity(out float qotOpacity))
+                existingOpacity = qotOpacity;
+        }
 
         player.BeginInvisibleDraw(existingOpacity);
         try
