@@ -12,11 +12,11 @@ SIBLINGS = {
 COLLECTION = "3850056975"
 # Releases are independent. Updating one mod never advances its siblings.
 VERSIONS = {
-    "MovementSpeedLimiter": ("4.2.0", "4.2.1"),
-    "LiveModConfig": ("4.2.0", "4.2.1"),
+    "MovementSpeedLimiter": ("4.2.1", "4.3.1"),
+    "LiveModConfig": ("4.2.1", "4.3.1"),
     "OpacityTransparencyController": ("4.3.0", "4.3.1"),
-    "SummonBuffManager": ("4.2.1", "4.3.0"),
-    "EquipmentVanitySwitch": ("4.2.1", "4.3.0"),
+    "SummonBuffManager": ("4.3.0", "4.3.1"),
+    "EquipmentVanitySwitch": ("4.2.1", "4.3.1"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
 
@@ -197,19 +197,19 @@ def audit_publication(root, owner):
     feature_lists = re.findall(r"(?s)\[list\](.*?)\[/list\]", workshop)
     counts = [len(re.findall(r"(?m)^\[\*\]", section)) for section in feature_lists]
     check(len(counts) == 2 and counts[0] > 0 and counts[0] == counts[1], "Workshop bilingual feature counts")
+    check(md and read("CHANGELOG.md").split("## ", 1)[-1].startswith(target_version(owner) + " - "),
+          "Release must lead the Markdown changelog")
+    title = notes.splitlines()[0].partition(" v")[2] if notes else ""
+    check(bool(title) and md.startswith("## " + title + "\n") and plain.startswith("v" + title + "\n"),
+          "Current release titles match in both changelogs")
     if owner in ("EquipmentVanitySwitch", "OpacityTransparencyController"):
-        check(md and read("CHANGELOG.md").split("## ", 1)[-1].startswith(target_version(owner) + " - "),
-              "Release must lead the Markdown changelog")
-        title = notes.splitlines()[0].partition(" v")[2] if notes else ""
-        check(bool(title) and md.startswith("## " + title + "\n") and plain.startswith("v" + title + "\n"),
-              "Current release titles match in both changelogs")
         check("0-200%" in readme and readme.count("65%") >= 2 and
               all(word in text for text in (readme, workshop, md, plain, notes)
                   for word in ("65%", "0%", "Vortex", "Shroomite", "星璇", "蘑菇", "outline", "描边")),
               "Character visibility, armor stealth and outline in both languages")
         check(all(word in text for text in (readme, md, plain, notes) for word in ("EVS", "OTC")),
               "Document the optional EVS/OTC combination")
-        check(all(x in readme for x in ("Use OTC character settings with EVS", "双装时使用 OTC 的人物设置")),
+        check(all(x in readme for x in ("Use OTC character settings", "优先使用 OTC 的人物设置")),
               "Character source choice in both languages")
         if owner == "OpacityTransparencyController":
             check(all(x in readme for x in ("55%", "20-100%", "19 values", "19 项", "18 drawing categories", "18 项绘制分类")),
@@ -369,11 +369,13 @@ def audit_compatibility_artwork(root, owner):
         else:
             rel = "docs/releases/collection_description.txt"
         collection = read(rel)
-        if owner == "OpacityTransparencyController":
-            check(all(word in collection for word in ("93 entries", "93 项", "EVS", "OTC", "outline", "描边")),
-                  "Collection covers HUD scope and character settings")
+        check(all(word in collection for word in ("93 entries", "93 项", "EVS", "OTC", "outline", "描边")),
+              "Collection covers HUD scope and character settings")
         check_collection_links(collection, check)
-        check(all("[url=" + url + "]" in collection for url in urls), "Collection links to both guides")
+        # Both mirrors point readers to the same two collection guides.
+        collection_urls = ["https://github.com/AnakinHuang/OpacityTransparencyController/blob/main/" + rel
+                           for rel in GUIDE_RELS]
+        check(all("[url=" + url + "]" in collection for url in collection_urls), "Collection links to both guides")
         budget = len(collection.replace("\n", "\r\n").encode("utf-8-sig"))
         check(budget < 8000, f"Collection UTF-8 budget with CRLF and BOM: {budget}/8000")
         tags = []

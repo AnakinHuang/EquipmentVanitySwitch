@@ -1,6 +1,6 @@
 # 📋 Changelog
 
-## 4.3.0 - See Yourself While Invisible
+## 4.3.1 - See Yourself While Invisible
 
 - Keep track of your character while invisible, even in Vortex or Shroomite stealth. Only you see the change.
 - Adjust your opacity from 0 to 200% in 5% steps. The default is 65%. At 0%, you can leave just a colored outline.

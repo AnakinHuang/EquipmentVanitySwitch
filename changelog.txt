@@ -1,4 +1,4 @@
-v4.3.0 - See Yourself While Invisible
+v4.3.1 - See Yourself While Invisible
 
 - Keep track of your character while invisible, even in Vortex or Shroomite stealth. Only you see the change.
 - Adjust your opacity from 0 to 200% in 5% steps. The default is 65%. At 0%, you can leave just a colored outline.
@@ -7,7 +7,7 @@ v4.3.0 - See Yourself While Invisible
 - The outline follows your character, armor and boots. Wings are on by default, held weapons are off. You can toggle each separately. Armor set effects stay out.
 - If you use both EVS and OTC, EVS handles your character by default. You can switch to OTC in its Local Settings.
 
-v4.3.0 - 隐身时也能看见自己
+v4.3.1 - 隐身时也能看见自己
 
 - 喝了隐身药水，或穿着星璇套、蘑菇套进入潜行后，自己也能看清角色。只有你看到的画面会变。
 - 人物不透明度默认 65%，范围 0-200%，每次调 5%。想只看轮廓，调到 0% 再选个喜欢的描边颜色就行。

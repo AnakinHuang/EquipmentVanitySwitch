@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v4.3.0-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.3.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -70,7 +70,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 ### 🛠️ Stability & Compatibility
 
-- **Using EVS and [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) together** - EVS handles your character by default. To use OTC instead, leave its master switch on and select **Use OTC character settings with EVS** in OTC. Turn off the character controls in the mod you chose to restore your usual view. OTC handles the map either way.
+- **Using EVS and [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) together** - EVS handles your character by default. To use OTC instead, leave its master switch on and select **Use OTC character settings** in OTC. Turn off the character controls in the mod you chose to restore your usual view. OTC handles the map either way.
 - **Above 100%** - Partly transparent layers can become easier to see. A layer the game skips entirely can't be brought back.
 - **Character outline** - The outline follows your character, armor and boots. Wings are on by default, held weapons are off. You can toggle each separately. Armor set effects stay out.
 - **Appearance and effects** - Hiding vanity gear leaves its bonuses active. Some items combine visual and gameplay effects in the same code. EVS leaves gear in place and keeps the original inventory. Some custom slots draw their own UI and may lack visibility controls.
@@ -134,7 +134,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 ### 🛠️ 稳定性与兼容性
 
-- **同时使用 EVS 和 [OTC](https://github.com/AnakinHuang/OpacityTransparencyController)** - 人物默认用 EVS 的设置。想改用 OTC，就打开 OTC 总开关，勾选「双装时使用 OTC 的人物设置」。想恢复原来的显示，关掉所选模组的「启用隐身人物控制」即可。地图头像始终由 OTC 管。
+- **同时使用 EVS 和 [OTC](https://github.com/AnakinHuang/OpacityTransparencyController)** - 人物默认用 EVS 的设置。想改用 OTC，就打开 OTC 总开关，勾选「优先使用 OTC 的人物设置」。想恢复原来的显示，关掉所选模组的「启用隐身人物控制」即可。地图头像始终由 OTC 管。
 - **超过 100%** - 可以让半透明的部分更清楚。游戏完全没画出来的部分无法补回。
 - **人物描边** - 隐身时会勾勒人物、盔甲和鞋子的轮廓，套装特效不描边。翅膀和手持武器可以分别开关，默认只勾选翅膀。
 - **外观和效果** - 隐藏时装不会关掉它的额外效果。有些物品把外观和属性写在同一段逻辑里。EVS 不移动装备，也不替换物品栏。部分模组自己绘制的栏位可能没有外观按钮。

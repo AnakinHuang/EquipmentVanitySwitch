@@ -15,8 +15,8 @@ Configs: {
 			Label: Show welcome message
 			Tooltip:
 				'''
-				Default on. Show a short entry guide on entering a world.
-				Independent of debug mode.
+				Default on. Show a quick guide when you enter a world.
+				Works even with debug mode off.
 				'''
 		}
 

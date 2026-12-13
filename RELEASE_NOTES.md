@@ -1,4 +1,4 @@
-# Equipment & Vanity Switch v4.3.0 - See Yourself While Invisible
+# Equipment & Vanity Switch v4.3.1 - See Yourself While Invisible
 
 **Your gear. Your control.**
 
