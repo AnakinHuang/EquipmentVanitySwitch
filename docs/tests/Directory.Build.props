@@ -1,0 +1,6 @@
+<Project>
+  <!-- Adjacent test projects must never reuse another suite's generated apphost. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

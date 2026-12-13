@@ -59,12 +59,12 @@ public sealed class EVSClientConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool ControlModSlotVanity { get; set; } = true;
 
-    [DefaultValue(30)]
-    [Range(0, 100)]
+    [DefaultValue(65)]
+    [Range(0, 200)]
     [Increment(5)]
     [Slider]
     [BackgroundColor(102, 59, 75, 224)]
-    public int InvisiblePlayerOpacity { get; set; } = 30;
+    public int InvisiblePlayerOpacity { get; set; } = 65;
 
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]

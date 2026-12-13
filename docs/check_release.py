@@ -68,32 +68,56 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     invisible_player = (root / "Common/Vanity/InvisibleAppearancePlayer.cs").read_text(encoding="utf-8")
     invisible_policy = (root / "Common/Vanity/InvisibleAppearancePolicy.cs").read_text(encoding="utf-8")
     invisible_system = (root / "Common/Vanity/InvisibleAppearanceSystem.cs").read_text(encoding="utf-8")
+    outline = (root / "Common/Vanity/InvisibleOutline.cs").read_text(encoding="utf-8")
+    mask = (root / "Common/Vanity/InvisibleOutlineMask.cs").read_text(encoding="utf-8")
+    qot = (root / "Common/Vanity/InvisibleAppearanceCompatibility.cs").read_text(encoding="utf-8")
     require(all(token in invisible_player for token in (
-        "override void TransformDrawData", "DrawDataCache", "InsertRange(0, outlineData)",
-        "existingOpacityScopes.Peek()", "GetCorrectionFactor")),
-        "Invisible appearance transforms the completed local player draw cache")
+        "override void TransformDrawData", "DrawDataCache", "i < count", "LayerFactor", "cache[i] = item",
+        "info.headOnlyRender", "info.shadow != 0f", "InvisibleOutline.TryAppend")) and
+        invisible_player.index("int count = cache.Count") < invisible_player.index("InvisibleOutline.TryAppend") and
+        "cache.Add(new DrawData(edge" in outline and ".Insert" not in invisible_player + outline,
+        "Preserve original layer indices and append a separate edge")
     require(all(token in invisible_system for token in (
         "if (!Main.dedServ)", "On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull",
         "On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull",
-        "drawPlayer.invis = false", "drawPlayer.invis = wasInvisible || player.ObservedInvisible",
-        "try", "finally", "InvisibleAppearanceCompatibility.TryGetOpacity")),
-        "Invisible state is scoped around the full player render and restored on exceptions")
+        "ReferenceEquals(drawPlayer, Main.LocalPlayer)", "using var scope = new InvisibleDrawScope",
+        "ref drawPlayer.invis", "ref player.Correction", "InvisibleAppearanceCompatibility.Reset()")) and
+        all(token in invisible_policy for token in ("public void Dispose()", "invis = savedInvis",
+            "correction = savedCorrection", "invis = false")),
+        "Client-only draw scope restores exact incoming state")
+    require("TryGetActiveOpacity" in invisible_system and "_actuallyInvis" in qot and
+            "InvisibleTransparency" in qot and "player.TryGetModPlayer" in qot and
+            "override void DrawEffects" in invisible_player and "a *= Correction" in invisible_player,
+            "Only compensate active QoT in the floating-point effects pass")
+    require("inside[i] == 0" in mask and "BuildEdge()" in mask and "mask.BuildEdge()" in outline and
+            "texture is RenderTarget2D" in outline and "MaxCachedPixels" in outline and
+            "owned.Dispose" in outline and "OnWorldUnload()" in invisible_system and
+            "InvisibleOutline.Release()" in invisible_system,
+            "Hollow mask, bounded static sources and world cleanup")
+    require("config.DebugMode" in invisible_player and "nextReport" in invisible_player and
+            "[EVS][INVIS]" in invisible_player, "Opt-in throttled invisible appearance diagnostics")
     require(all(token in invisible_policy for token in (
-        "NormalizeOpacityPercent", "GetOpacityFactor", "GetCorrectionFactor",
-        "GetOutlineCorrectionFactor", "ScaleChannel", "ShouldReveal")),
-        "Invisible appearance policy keeps opacity, compensation and local-draw boundaries testable")
-    require((root / "docs/tests/InvisibleAppearancePolicyTests.csproj").is_file() and
-            (root / "docs/tests/InvisibleAppearancePolicyTests.cs").is_file(),
-            "Invisible appearance policy test project and fixtures")
-    require(all(token in client for token in (
-        "InvisiblePlayerOpacity", "ShowInvisibleOutline", "InvisibleOutlineColor",
-        "[DefaultValue(30)]", "[Range(0, 100)]", "[Increment(5)]", "[ColorNoAlpha]")),
+        "DefaultOpacityPercent = 65", "OpacityStepPercent = 5", "Math.Clamp(percent, 0, 200)",
+        "QotCorrection", "LayerFactor", "ScaleChannel", "ShouldReveal")),
+        "Invisible appearance opacity and boost policy")
+    project = (root / "docs/tests/InvisibleAppearancePolicyTests.csproj").read_text(encoding="utf-8")
+    fixture = (root / "docs/tests/InvisibleAppearancePolicyTests.cs").read_text(encoding="utf-8")
+    require("InvisibleAppearancePolicy.cs" in project and "InvisibleOutlineMask.cs" in project and
+            "TestScopes();" in fixture and "TestMask();" in fixture,
+            "Actual-source opacity, scope and outline fixtures")
+    opacity_block = client[client.index("public bool ControlModSlotVanity"):client.index("public bool ShowInvisibleOutline")]
+    require(all(token in opacity_block for token in (
+        "InvisiblePlayerOpacity { get; set; } = 65;", "[DefaultValue(65)]", "[Range(0, 200)]", "[Increment(5)]")) and
+        "ShowInvisibleOutline { get; set; } = true;" in client and "[ColorNoAlpha]" in client and
+        "InvisibleOutlineColor { get; set; } = new(242, 154, 174, 255);" in client,
         "Invisible self appearance defaults and native color control")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key + ":" in data for key in (
             "InvisiblePlayerOpacity", "ShowInvisibleOutline", "InvisibleOutlineColor")) and
-            data.index("InvisiblePlayerOpacity:") < data.index("ShowStatusBuff:"),
+            data.index("InvisiblePlayerOpacity:") < data.index("ShowStatusBuff:") and
+            all(token in data.split("InvisiblePlayerOpacity:", 1)[1].split("ShowInvisibleOutline:", 1)[0]
+                for token in ("65%", "0-200%", "5%", "100%")),
             "Invisible self appearance localization and Appearance section placement " + lang)
     server = (root / "Common/EVSServerConfig.cs").read_text(encoding="utf-8")
     welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")

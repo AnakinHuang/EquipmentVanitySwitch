@@ -4,50 +4,59 @@ namespace EquipmentVanitySwitch.Common.Vanity;
 
 internal static class InvisibleAppearancePolicy
 {
-    internal const int DefaultOpacityPercent = 30;
+    internal const int DefaultOpacityPercent = 65;
     internal const int OpacityStepPercent = 5;
 
-    internal static int NormalizeOpacityPercent(int percent)
-    {
-        int clamped = Math.Clamp(percent, 0, 100);
-        int steps = (int)Math.Round(clamped / (double)OpacityStepPercent, MidpointRounding.AwayFromZero);
-        return Math.Clamp(steps * OpacityStepPercent, 0, 100);
-    }
+    internal static int NormalizeOpacityPercent(int percent) =>
+        (Math.Clamp(percent, 0, 200) + OpacityStepPercent / 2) / OpacityStepPercent * OpacityStepPercent;
 
     internal static float GetOpacityFactor(int percent) =>
         NormalizeOpacityPercent(percent) / 100f;
 
-    // QoT applies its own configured opacity in DrawEffects before EVS transforms
-    // the completed draw cache. Divide it back out so the EVS value wins rather
-    // than multiplying two independent transparency settings together.
-    internal static float GetCorrectionFactor(int targetPercent, float existingOpacity)
-    {
-        float target = GetOpacityFactor(targetPercent);
-        return float.IsFinite(existingOpacity) && existingOpacity > 0f
-            ? target / existingOpacity
-            : target;
-    }
+    // Only undo an active QoT DrawEffects multiplier, before byte conversion.
+    internal static float QotCorrection(float applied) =>
+        float.IsFinite(applied) && applied >= 0.01f && applied <= 1f ? 1f / applied : 1f;
 
-    // The outline stays visible even when the character opacity is set to zero.
-    internal static float GetOutlineCorrectionFactor(float existingOpacity) =>
-        float.IsFinite(existingOpacity) && existingOpacity > 0f
-            ? 1f / existingOpacity
-            : 1f;
+    // Preserve premultiplied color ratios at the alpha ceiling. Leave fully
+    // opaque and additive (zero alpha) layers alone when boosting.
+    internal static float LayerFactor(float requested, byte alpha) =>
+        requested <= 1f ? requested : alpha == 0 ? 1f : Math.Min(requested, 255f / alpha);
 
     internal static byte ScaleChannel(byte channel, float factor)
     {
         if (!float.IsFinite(factor) || factor <= 0f)
             return 0;
 
-        double scaled = channel * (double)factor;
-        if (scaled >= byte.MaxValue)
-            return byte.MaxValue;
-        if (scaled <= 0d)
-            return 0;
-
-        return (byte)Math.Round(scaled, MidpointRounding.AwayFromZero);
+        return (byte)Math.Min(255f, channel * factor + 0.5f);
     }
 
     internal static bool ShouldReveal(bool isLocalPlayer, bool isInvisible, bool isShadow, bool isHeadOnly) =>
         isLocalPlayer && isInvisible && !isShadow && !isHeadOnly;
+}
+
+// The two references belong to this precise renderer invocation. Nested calls
+// restore their caller's temporary values even during exception unwinding.
+internal readonly ref struct InvisibleDrawScope
+{
+    private readonly ref bool invis;
+    private readonly ref float correction;
+    private readonly bool savedInvis;
+    private readonly float savedCorrection;
+
+    internal InvisibleDrawScope(ref bool invis, ref float correction, float appliedOpacity)
+    {
+        this.invis = ref invis;
+        this.correction = ref correction;
+        savedInvis = invis;
+        savedCorrection = correction;
+        invis = false;
+        if (correction == 0f)
+            correction = InvisibleAppearancePolicy.QotCorrection(appliedOpacity);
+    }
+
+    public void Dispose()
+    {
+        invis = savedInvis;
+        correction = savedCorrection;
+    }
 }

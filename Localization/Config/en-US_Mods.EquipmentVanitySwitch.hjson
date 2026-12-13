@@ -78,10 +78,10 @@ Configs: {
 			Label: Your character opacity while invisible
 			Tooltip:
 				'''
-				Default 30%. Range 0-100%, in 5% steps.
-				Only changes how your character looks on your screen.
-				It does not change the invisibility effect or what other players see.
-				At 0%, the character itself is hidden; the outline can still show.
+				Default 65%. Range 0-200%, in 5% steps.
+				Only changes how you see your own character while invisible.
+				At 0%, only the outline can show. At 100%, EVS keeps the original opacity.
+				Above 100%, EVS boosts partially visible layers. It cannot restore hidden layers.
 				'''
 		}
 
@@ -90,7 +90,7 @@ Configs: {
 			Tooltip:
 				'''
 				Default on. Draw a 1-pixel outline around your character while invisible.
-				The outline remains visible when opacity is 0%.
+				Works at 0% opacity. Some custom effects may lack an outline.
 				'''
 		}
 
