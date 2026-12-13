@@ -19,6 +19,12 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         }
     }
 
+    // null means EVS owns the settings. An explicit false from OTC bypasses
+    // the entire draw scope, including potion correction and both armor hooks.
+    private static Func<bool?> otcControl;
+    private static bool ControlEnabled() =>
+        otcControl?.Invoke() ?? ModContent.GetInstance<EVSClientConfig>().EnableInvisibleSelf;
+
     internal static bool DeferredToOtc { get; private set; }
 
     public override void PostSetupContent()
@@ -30,7 +36,10 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         try
         {
             Action<PlayerDrawSet, bool, int, bool, Color, bool> render = InvisibleAppearancePlayer.RenderAfterEquipment;
+            var control = otc.Call("GetInvisibleSelfControlV1") as Func<bool?>;
             DeferredToOtc = otc.Call("RegisterInvisibleSelfV1", Mod, render) is true;
+            if (DeferredToOtc)
+                otcControl = control;
         }
         catch (Exception error)
         {
@@ -44,6 +53,7 @@ public sealed class InvisibleAppearanceSystem : ModSystem
     {
         try
         {
+            otcControl = null;
             DeferredToOtc = false;
             if (!Main.dedServ)
                 On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull;
@@ -66,7 +76,8 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         LegacyPlayerRenderer self, Camera camera, Player drawPlayer)
     {
         if (Main.gameMenu || drawPlayer == null || !ReferenceEquals(drawPlayer, Main.LocalPlayer) ||
-            !drawPlayer.active || drawPlayer.dead || drawPlayer.ghost || !drawPlayer.TryGetModPlayer(out InvisibleAppearancePlayer player))
+            !drawPlayer.active || drawPlayer.dead || drawPlayer.ghost || !ControlEnabled() ||
+            !drawPlayer.TryGetModPlayer(out InvisibleAppearancePlayer player))
         {
             orig(self, camera, drawPlayer);
             return;

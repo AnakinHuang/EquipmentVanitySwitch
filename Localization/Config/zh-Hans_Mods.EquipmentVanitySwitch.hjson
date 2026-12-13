@@ -74,6 +74,16 @@ Configs: {
 				'''
 		}
 
+		EnableInvisibleSelf: {
+			Label: 启用隐身人物控制
+			Tooltip:
+				'''
+				默认开启。关闭后保留不透明度和描边设置，恢复游戏或其他模组的显示效果。
+				仅控制自己的角色，不影响地图头像或实际潜行效果。
+				双装时默认使用此开关。在 OTC 中选择使用其人物设置后，此开关不再生效。
+				'''
+		}
+
 		InvisiblePlayerOpacity: {
 			Label: 隐身时的自身不透明度
 			Tooltip:

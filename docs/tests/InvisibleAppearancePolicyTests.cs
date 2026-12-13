@@ -63,6 +63,7 @@ internal static class InvisibleAppearancePolicyTests
         TestVortex();
         TestShroomite();
         TestMask();
+        TestOutlineCache();
         Console.WriteLine($"Invisible appearance policy: {total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }
@@ -145,6 +146,29 @@ internal static class InvisibleAppearancePolicyTests
             Check(pass.Resolve(native, true, false) == native && !pass.Applied, "skip Shroomite shadow");
             Check(pass.Resolve(native, false, true) == native && !pass.Applied, "skip Shroomite head");
         }
+    }
+
+    private static void TestOutlineCache()
+    {
+        var pixels = new InvisibleOutlineCache<int>(4, 8);
+        var active = new byte[4];
+        pixels.Add(1, active, 0);
+        pixels.Add(2, new byte[4], 0);
+        Check(!pixels.MakeRoom(4, 40), "keep recent masks at pixel limit");
+        Check(pixels.TryGet(1, 59, out var hit) && ReferenceEquals(hit, active), "hot mask is reused");
+        Check(!pixels.MakeRoom(4, 60), "throttle repeated pressure scans");
+        Check(pixels.MakeRoom(4, 70), "reclaim stale pixels for a new outfit");
+        Check(!pixels.TryGet(2, 70, out _) && pixels.TryGet(1, 70, out _), "keep active textures");
+        pixels.Add(3, new byte[4], 70);
+        Check(!pixels.MakeRoom(1, 70), "pixel limit after replacement");
+        Check(!pixels.MakeRoom(9, 150), "oversized requests cannot evict masks");
+        var count = new InvisibleOutlineCache<int>(1, 8);
+        count.Add(1, null, 0);
+        Check(count.TryGet(1, 10, out var failed) && failed == null, "remember failed readbacks");
+        Check(!count.MakeRoom(1, 30), "negative entry counts against source limit");
+        Check(count.MakeRoom(1, 70), "reclaim stale negative entry at source limit");
+        count.Add(2, new byte[1], 70);
+        Check(count.TryGet(2, 70, out _) && !count.TryGet(1, 70, out _), "new source replaces old one");
     }
 
     private static void TestMask()

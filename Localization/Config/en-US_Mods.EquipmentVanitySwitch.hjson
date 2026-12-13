@@ -74,6 +74,16 @@ Configs: {
 				'''
 		}
 
+		EnableInvisibleSelf: {
+			Label: Enable invisible character controls
+			Tooltip:
+				'''
+				On by default. Turn off to keep your settings and let the game or other mods draw your character.
+				Only affects your character on your screen. Map portraits and gameplay are unchanged.
+				With both mods installed, this switch applies unless you select OTC as the source.
+				'''
+		}
+
 		InvisiblePlayerOpacity: {
 			Label: Your character opacity while invisible
 			Tooltip:

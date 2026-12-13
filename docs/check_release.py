@@ -122,6 +122,11 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "TestShroomite();" in fixture and "RegisterInvisibleSelfV1" in invisible_system and
             "if (!InvisibleAppearanceSystem.DeferredToOtc)" in invisible_player,
             "Shroomite visual branch, scoped restoration and one final body renderer")
+    require("EnableInvisibleSelf { get; set; } = true;" in client and
+            client.index("public bool EnableInvisibleSelf") < client.index("public int InvisiblePlayerOpacity") and
+            "otcControl?.Invoke() ??" in invisible_system and "otcControl = null;" in invisible_system and
+            invisible_system.index("!ControlEnabled()") < invisible_system.index("var previous = player.Vortex"),
+            "Master bypasses armor and potion paths before any temporary draw state")
     opacity_block = client[client.index("public bool ControlModSlotVanity"):client.index("public bool ShowInvisibleOutline")]
     require(all(token in opacity_block for token in (
         "InvisiblePlayerOpacity { get; set; } = 65;", "[DefaultValue(65)]", "[Range(0, 200)]", "[Increment(5)]")) and
@@ -137,7 +142,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key + ":" in data for key in (
-            "InvisiblePlayerOpacity", "ShowInvisibleOutline", "InvisibleOutlineColor")) and
+            "EnableInvisibleSelf", "InvisiblePlayerOpacity", "ShowInvisibleOutline", "InvisibleOutlineColor")) and
             data.index("InvisiblePlayerOpacity:") < data.index("ShowStatusBuff:") and
             all(token in data.split("InvisiblePlayerOpacity:", 1)[1].split("ShowInvisibleOutline:", 1)[0]
                 for token in ("65%", "0-200%", "5%", "100%")),

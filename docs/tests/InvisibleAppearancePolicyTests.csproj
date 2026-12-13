@@ -7,6 +7,7 @@
   <ItemGroup>
     <Compile Include="../../Common/Vanity/InvisibleAppearancePolicy.cs" />
     <Compile Include="../../Common/Vanity/InvisibleOutlineMask.cs" />
+    <Compile Include="../../Common/Vanity/InvisibleOutlineCache.cs" />
     <Compile Include="InvisibleAppearancePolicyTests.cs" />
   </ItemGroup>
 </Project>

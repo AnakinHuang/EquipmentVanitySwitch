@@ -20,11 +20,10 @@ internal sealed class InvisibleOutline
     private static InvisibleOutline current;
 
     private readonly InvisibleOutlineMask mask = new();
-    private readonly Dictionary<Texture2D, byte[]> sources = new();
+    private readonly InvisibleOutlineCache<Texture2D> sources = new(MaxSources, MaxCachedPixels);
     private Color[] scratch = Array.Empty<Color>();
     private Texture2D edge;
     private readonly uint[] uploaded = new uint[Size * Size];
-    private int cachedPixels;
     private ulong lastUpdate = ulong.MaxValue;
     private int reads;
     private bool disabled;
@@ -63,13 +62,13 @@ internal sealed class InvisibleOutline
             texture.Format != SurfaceFormat.Color)
             return null;
 
-        if (sources.TryGetValue(texture, out byte[] alpha))
+        if (sources.TryGet(texture, lastUpdate, out byte[] alpha))
             return alpha;
 
         // Bound cold-cache readbacks, including under frame interpolation.
         long pixels = (long)texture.Width * texture.Height;
-        if (pixels <= 0 || pixels > MaxSourcePixels || cachedPixels + pixels > MaxCachedPixels ||
-            sources.Count >= MaxSources || reads >= 4)
+        if (pixels <= 0 || pixels > MaxSourcePixels || reads >= 4 ||
+            !sources.MakeRoom((int)pixels, lastUpdate))
             return null;
 
         reads++;
@@ -83,7 +82,7 @@ internal sealed class InvisibleOutline
         }
         catch (Exception)
         {
-            sources.Add(texture, null);
+            sources.Add(texture, null, lastUpdate);
             return null;
         }
 
@@ -91,8 +90,7 @@ internal sealed class InvisibleOutline
         for (int i = 0; i < count; i++)
             alpha[i] = scratch[i].A;
 
-        sources.Add(texture, alpha);
-        cachedPixels += count;
+        sources.Add(texture, alpha, lastUpdate);
         return alpha;
     }
 
