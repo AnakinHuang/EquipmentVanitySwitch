@@ -12,9 +12,6 @@ public sealed class EquipmentVanitySwitchMod : Mod
     public override void HandlePacket(BinaryReader reader, int whoAmI) =>
         VanityCosmeticSync.Receive(reader, whoAmI);
 
-    public override void Unload() =>
-        InvisibleAppearanceCompatibility.Reset();
-
     public override object Call(params object[] args)
     {
         if (args is { Length: 2 } && args[0] is "GetServerConfigGuestEditV1" &&

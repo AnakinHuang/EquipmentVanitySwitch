@@ -67,12 +67,17 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     client = (root / "Common/EVSClientConfig.cs").read_text(encoding="utf-8")
     invisible_player = (root / "Common/Vanity/InvisibleAppearancePlayer.cs").read_text(encoding="utf-8")
     invisible_policy = (root / "Common/Vanity/InvisibleAppearancePolicy.cs").read_text(encoding="utf-8")
+    invisible_system = (root / "Common/Vanity/InvisibleAppearanceSystem.cs").read_text(encoding="utf-8")
     require(all(token in invisible_player for token in (
-        "override void ModifyDrawInfo", "override void TransformDrawData",
-        "drawInfo.drawPlayer.invis = false", "drawInfo.drawPlayer.invis = true",
-        "DrawDataCache", "InsertRange(0, outlineData)", "finally",
-        "ImproveGame.Common.Configs.UIConfigs", "GetCorrectionFactor")),
-        "Local invisible appearance uses scoped native draw hooks, safe restoration and QoT opacity compensation")
+        "override void TransformDrawData", "DrawDataCache", "InsertRange(0, outlineData)",
+        "existingOpacityScopes.Peek()", "GetCorrectionFactor")),
+        "Invisible appearance transforms the completed local player draw cache")
+    require(all(token in invisible_system for token in (
+        "On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull",
+        "On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull",
+        "drawPlayer.invis = false", "drawPlayer.invis = wasInvisible || player.ObservedInvisible",
+        "try", "finally", "InvisibleAppearanceCompatibility.TryGetOpacity")),
+        "Invisible state is scoped around the full player render and restored on exceptions")
     require(all(token in invisible_policy for token in (
         "NormalizeOpacityPercent", "GetOpacityFactor", "GetCorrectionFactor",
         "GetOutlineCorrectionFactor", "ScaleChannel", "ShouldReveal")),

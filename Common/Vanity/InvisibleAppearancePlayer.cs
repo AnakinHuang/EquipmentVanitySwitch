@@ -20,59 +20,46 @@ public sealed class InvisibleAppearancePlayer : ModPlayer
     };
 
     private readonly List<DrawData> outlineData = new(256);
-    private readonly Stack<DrawScope> drawScopes = new();
+    private readonly Stack<float> existingOpacityScopes = new();
     private bool observedInvisible;
 
-    private readonly record struct DrawScope(bool RestoreInvisibility, float ExistingOpacity);
+    internal bool ObservedInvisible => observedInvisible;
 
     public override void PostUpdate()
     {
-        // If another draw hook aborts before TransformDrawData, the next player
-        // update rebuilds invisibility from buffs/equipment and clears stale scope.
-        if (drawScopes.Count > 0)
-            drawScopes.Clear();
+        // The renderer hook normally closes every scope in finally. Clear a
+        // stale scope defensively if another mod aborts the draw pipeline.
+        if (existingOpacityScopes.Count > 0)
+            existingOpacityScopes.Clear();
 
         if (Player.whoAmI == Main.myPlayer)
             observedInvisible = Player.invis;
     }
 
-    public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
+    internal bool IsInvisibleDraw(Player drawPlayer) =>
+        ReferenceEquals(drawPlayer, Player) &&
+        InvisibleAppearancePolicy.ShouldReveal(
+            drawPlayer.whoAmI == Main.myPlayer,
+            drawPlayer.invis || observedInvisible,
+            false,
+            false);
+
+    internal void BeginInvisibleDraw(float existingOpacity) =>
+        existingOpacityScopes.Push(existingOpacity);
+
+    internal void EndInvisibleDraw()
     {
-        if (!ReferenceEquals(drawInfo.drawPlayer, Player) ||
-            !InvisibleAppearancePolicy.ShouldReveal(
-                drawInfo.drawPlayer.whoAmI == Main.myPlayer,
-                drawInfo.drawPlayer.invis || observedInvisible,
-                drawInfo.shadow != 0f,
-                drawInfo.headOnlyRender))
-            return;
-
-        float existingOpacity = 1f;
-        // QoT clears Player.invis in its renderer hook and applies its own alpha
-        // in DrawEffects. Detect that path and compensate it in the final cache.
-        if (!drawInfo.drawPlayer.invis && observedInvisible &&
-            InvisibleAppearanceCompatibility.TryGetOpacity(out float qotOpacity))
-            existingOpacity = qotOpacity;
-
-        drawScopes.Push(new DrawScope(true, existingOpacity));
-        drawInfo.drawPlayer.invis = false;
+        if (existingOpacityScopes.Count > 0)
+            existingOpacityScopes.Pop();
     }
 
     public override void TransformDrawData(ref PlayerDrawSet drawInfo)
     {
         if (!ReferenceEquals(drawInfo.drawPlayer, Player) ||
-            drawInfo.shadow != 0f || drawInfo.headOnlyRender || drawScopes.Count == 0)
+            drawInfo.shadow != 0f || drawInfo.headOnlyRender || existingOpacityScopes.Count == 0)
             return;
 
-        DrawScope scope = drawScopes.Pop();
-        try
-        {
-            ApplyInvisibleAppearance(ref drawInfo, scope.ExistingOpacity);
-        }
-        finally
-        {
-            if (scope.RestoreInvisibility)
-                drawInfo.drawPlayer.invis = true;
-        }
+        ApplyInvisibleAppearance(ref drawInfo, existingOpacityScopes.Peek());
     }
 
     private void ApplyInvisibleAppearance(ref PlayerDrawSet drawInfo, float existingOpacity)
