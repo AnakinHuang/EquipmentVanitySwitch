@@ -10,8 +10,21 @@ SIBLINGS = {
     "EquipmentVanitySwitch": ("equipment_vanity_switch", "3854015368"),
 }
 COLLECTION = "3850056975"
-TARGET_VERSION = "4.2.1"
-PREVIOUS_VERSION = {owner: "4.2.0" for owner in SIBLINGS}
+# Releases are independent. Updating one mod never advances its siblings.
+VERSIONS = {
+    "MovementSpeedLimiter": ("4.2.0", "4.2.1"),
+    "LiveModConfig": ("4.2.0", "4.2.1"),
+    "OpacityTransparencyController": ("4.3.0", "4.3.1"),
+    "SummonBuffManager": ("4.2.1", "4.3.0"),
+    "EquipmentVanitySwitch": ("4.2.1", "4.3.0"),
+}
+PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
+
+
+def target_version(owner):
+    return VERSIONS[owner][1]
+
+
 # Decorative typography only; Chinese punctuation, emoji and native rich text remain valid.
 ASCII_TYPOGRAPHY = "—–−‑‐‒→←↔⇒⇔·×÷±≤≥≠≈…‘’“”§•   ​"
 
@@ -20,7 +33,7 @@ ASCII_TYPOGRAPHY = "—–−‑‐‒→←↔⇒⇔·×÷±≤≥≠≈…‘�
 def audit_release_version(build, owner, final=False):
     """Permit the explicit previous build only during staged document preparation."""
     version = build.get("version")
-    return version == TARGET_VERSION or (not final and version == PREVIOUS_VERSION[owner])
+    return version == target_version(owner) or (not final and version == PREVIOUS_VERSION[owner])
 
 
 def current_md_entry(value, version):
@@ -59,15 +72,15 @@ def audit_publication(root, owner):
     workshop = read("description_workshop.txt")
     build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
     check("version-v" + build.get("version", "") + "-" in readme, "README badge matches tracked build version")
-    check("v" + TARGET_VERSION in readme, "Current release target documented")
-    md = current_md_entry(read("CHANGELOG.md"), TARGET_VERSION)
-    plain = current_text_entry(read("changelog.txt"), TARGET_VERSION)
+    check("v" + target_version(owner) in readme, "Current release target documented")
+    md = current_md_entry(read("CHANGELOG.md"), target_version(owner))
+    plain = current_text_entry(read("changelog.txt"), target_version(owner))
     notes = read("RELEASE_NOTES.md")
-    check(notes.splitlines() and notes.splitlines()[0].startswith("# ") and " v" + TARGET_VERSION + " - " in notes.splitlines()[0], "Current release notes version")
+    check(notes.splitlines() and notes.splitlines()[0].startswith("# ") and " v" + target_version(owner) + " - " in notes.splitlines()[0], "Current release notes version")
     note_match = re.search(r"(?ms)^## ✨ What's new\n(.*?)^## 🛠️ Stability", notes)
     check(bool(md and plain and note_match), "Current bilingual changelog and release notes sections")
     if md and plain and note_match:
-        check("### 🇨🇳 中文更新日志" in md and "v" + TARGET_VERSION + " - " in plain and "## 🇨🇳 中文更新日志" in note_match.group(1), "Bilingual release sections")
+        check("### 🇨🇳 中文更新日志" in md and "v" + target_version(owner) + " - " in plain and "## 🇨🇳 中文更新日志" in note_match.group(1), "Bilingual release sections")
         en, _, zh = md.partition("### 🇨🇳 中文更新日志")
         check(bool(bullets(en)) and len(bullets(en)) == len(bullets(zh)), "Bilingual changelog bullet counts")
         check(bullets(md) == bullets(plain) == bullets(note_match.group(1)), "Current changelog and release-note bullet parity")
@@ -78,7 +91,7 @@ def audit_publication(root, owner):
             check((root / "docs/releases" / local).is_file(), "Broken release index link: " + local)
     previous = PREVIOUS_VERSION[owner]
     check("[Archived notes](v" + previous + ".md)" in index and (root / ("docs/releases/v" + previous + ".md")).is_file(), "Previous release archive")
-    check(any(line.startswith("| v" + TARGET_VERSION + " |") and "../../RELEASE_NOTES.md" in line for line in index.splitlines()), "Current release index")
+    check(any(line.startswith("| v" + target_version(owner) + " |") and "../../RELEASE_NOTES.md" in line for line in index.splitlines()), "Current release index")
     gallery = re.findall(r'src="docs/screenshots/(screenshot_[^"]+\.png)"', readme)
     selected = re.findall(r'\]\((screenshot_[^)]+\.png)\)', read("docs/screenshots/README.md"))
     check(bool(gallery) and gallery == selected, "Selected screenshot index matches README order")
@@ -184,6 +197,29 @@ def audit_publication(root, owner):
     feature_lists = re.findall(r"(?s)\[list\](.*?)\[/list\]", workshop)
     counts = [len(re.findall(r"(?m)^\[\*\]", section)) for section in feature_lists]
     check(len(counts) == 2 and counts[0] > 0 and counts[0] == counts[1], "Workshop bilingual feature counts")
+    if owner in ("EquipmentVanitySwitch", "OpacityTransparencyController"):
+        check(md and read("CHANGELOG.md").split("## ", 1)[-1].startswith(target_version(owner) + " - "),
+              "Release must lead the Markdown changelog")
+        title = notes.splitlines()[0].partition(" v")[2] if notes else ""
+        check(bool(title) and md.startswith("## " + title + "\n") and plain.startswith("v" + title + "\n"),
+              "Current release titles match in both changelogs")
+        check("0-200%" in readme and readme.count("65%") >= 2 and
+              all(word in text for text in (readme, workshop, md, plain, notes)
+                  for word in ("65%", "0%", "Vortex", "Shroomite", "星璇", "蘑菇", "outline", "描边")),
+              "Character visibility, armor stealth and outline in both languages")
+        check(all(word in text for text in (readme, md, plain, notes) for word in ("EVS", "OTC")),
+              "Document the optional EVS/OTC combination")
+        check(all(x in readme for x in ("Use OTC character settings with EVS", "双装时使用 OTC 的人物设置")),
+              "Character source choice in both languages")
+        if owner == "OpacityTransparencyController":
+            check(all(x in readme for x in ("55%", "20-100%", "19 values", "19 项", "18 drawing categories", "18 项绘制分类")),
+                  "Portrait defaults and sync scope remain distinct from character opacity")
+        halves = readme.split("## 🇨🇳 简体中文")
+        expected = (("💡", "✨", "🎮", "🛠️"),) * 2
+        headings = tuple(tuple(re.findall(r"(?m)^### (\S+) ", half.split("## 📸")[0])) for half in halves)
+        check(headings == expected, "Parallel English and Chinese README chapters")
+        check("outline" in read("description.txt") and "描边" in read("description.txt"),
+              "In-game outline description in both languages")
     check_player_links(owner, read, readme, workshop, check)
     errors.extend(audit_compatibility_artwork(root, owner))
     errors.extend(audit_artwork_inventory(root))
@@ -293,8 +329,12 @@ def audit_compatibility_artwork(root, owner):
             target = (root / rel).parent / link.split("#", 1)[0]
             check(target.exists(), "Broken guide/artwork local link: " + rel + " -> " + link)
     ids = re.findall(r"(?m)^\| \d+ \| \[[^\n]+?\]\(https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\) \| (\d+) \|$", guide)
-    check(len(ids) == 85 and len({a for a, b in ids}) == 85 and all(a == b for a, b in ids),
-          "Complete linked HUD whitelist (85 unique IDs)")
+    new_ids = {"2567580488", "2782337219", "2906451681", "2982372319", "3044249615", "3055383223", "3449149200", "3449158983"}
+    ordered_ids = [a for a, b in ids]
+    check(len(ids) == 93 and len(set(ordered_ids)) == 93 and all(a == b for a, b in ids)
+          and ordered_ids == sorted(ordered_ids),
+          "Complete linked HUD whitelist (93 unique sorted IDs)")
+    check(new_ids.issubset(set(ordered_ids)), "All eight newly reviewed Workshop IDs are listed")
     if owner == "SummonBuffManager":
         source = read("Common/Hud/NativeCompactPolicy.cs")
         catalog = source.partition("internal const string TrustedCatalog =")[2].partition("internal const string TrustedCatalogCommand")[0]
@@ -311,8 +351,8 @@ def audit_compatibility_artwork(root, owner):
         check("](" + rel + ")" in readme, "README guide link: " + rel)
         check("[url=" + url + "]" in workshop, "Workshop guide link: " + rel)
         check("](" + url + ")" in notes and
-              "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), TARGET_VERSION) and
-              url in current_text_entry(read("changelog.txt"), TARGET_VERSION),
+              "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), target_version(owner)) and
+              url in current_text_entry(read("changelog.txt"), target_version(owner)),
               "Current release notes and both changelogs link to: " + rel)
     check('alt="' + slogan + '"' in readme and "**" + zh + "**" in readme,
           "README slogan and Chinese text")
@@ -323,9 +363,15 @@ def audit_compatibility_artwork(root, owner):
         rel = "docs/assets/" + slug + "/slogan/" + theme + ".svg"
         check(rel in readme and audit_pixel_slogan(root / rel, slogan),
               "Visible pixel slogan matches text: " + theme)
-    if owner == "MovementSpeedLimiter":
-        rel = "docs/releases/collection_description.txt"
+    if owner in ("MovementSpeedLimiter", "OpacityTransparencyController"):
+        if owner == "OpacityTransparencyController":
+            rel = "docs/releases/collection_description_v" + target_version(owner) + ".txt"
+        else:
+            rel = "docs/releases/collection_description.txt"
         collection = read(rel)
+        if owner == "OpacityTransparencyController":
+            check(all(word in collection for word in ("93 entries", "93 项", "EVS", "OTC", "outline", "描边")),
+                  "Collection covers HUD scope and character settings")
         check_collection_links(collection, check)
         check(all("[url=" + url + "]" in collection for url in urls), "Collection links to both guides")
         budget = len(collection.replace("\n", "\r\n").encode("utf-8-sig"))

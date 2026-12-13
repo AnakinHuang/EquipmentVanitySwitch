@@ -1,4 +1,4 @@
-# Equipment & Vanity Switch v4.2.1 - Stable Maintenance Release
+# Equipment & Vanity Switch v4.3.0 - See Yourself While Invisible
 
 **Your gear. Your control.**
 
@@ -6,13 +6,19 @@
 
 ## ✨ What's new
 
-- Fixed a bug that hid the visibility buttons next to your helmet, chest armor and leg armor.
-- Your loadouts, appearance choices, equipment bonuses and multiplayer settings stay as before.
+- Keep track of your character while invisible, even in Vortex or Shroomite stealth. Only you see the change.
+- Adjust your opacity from 0 to 200% in 5% steps. The default is 65%. At 0%, you can leave just a colored outline.
+- Turn off the character controls to go back to your usual view. Your opacity and outline color are saved.
+- Centered the text on the All on and All off buttons.
+- If you use both EVS and OTC, EVS handles your character by default. You can switch to OTC in its Local Settings.
 
 ## 🇨🇳 中文更新日志
 
-- 修复了盔甲栏里头盔、胸甲和护腿旁的显示按钮消失的问题。
-- 装备配置、外观选择、装备加成和联机设置保持不变。
+- 喝了隐身药水，或穿着星璇套、蘑菇套进入潜行后，自己也能看清角色。只有你看到的画面会变。
+- 人物不透明度默认 65%，范围 0-200%，每次调 5%。想只看轮廓，调到 0% 再选个喜欢的描边颜色就行。
+- 关闭隐身人物控制就能恢复原来的显示，调好的不透明度和描边颜色会保留。
+- 「全部开启」和「全部关闭」两个按钮的文字现在居中了。
+- 同时装了 EVS 和 OTC 时，人物默认用 EVS 的设置。想用 OTC 的设置，可以在 OTC 的「本地设置」里切换。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 

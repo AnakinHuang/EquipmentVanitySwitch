@@ -18,7 +18,7 @@
 
 ### 🎮 Playing with other mods
 
-You can use any AQoL mod with [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416). I've tried these combinations in game, and players have tested them too. Install just the mods you want.
+I've tested all five AQoL mods with [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), and community players have tried them too. You don't need the whole collection; install whichever mods you want. The SBM HUD whitelist below is separate. It only covers how SBM handles the Buff bar, not every feature of the listed mods or every possible AQoL combination.
 
 | Mod | What works together |
 | --- | --- |
@@ -44,7 +44,7 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 
 ### 🎮 和其他模组一起玩
 
-这五个模组都能搭配 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 使用。我和社区玩家都在游戏里试过这些搭配。五个模组可以单独用，挑喜欢的装就好。
+我把五个模组分别和 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 搭配测试过，社区玩家也帮忙实机体验了这些组合。五个模组都能单独用，挑喜欢的装就好。下面的 SBM HUD 白名单只涉及它自己的 Buff 栏，不代表名单中模组的所有功能或所有 AQoL 组合都经过适配。
 
 | 模组 | 目前支持的内容 |
 | --- | --- |
@@ -68,14 +68,18 @@ LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装�
 
 ## 🛡️ SBM HUD whitelist / HUD 兼容白名单
 
-The current list contains **85 mods**. It helps SBM choose how to organize the Buff bar when other mods change its layout. None of them are required. In Safe mode the layout never switches automatically. In Default mode, the whitelist must be enabled and cover all detected relevant HUD extensions before SBM can switch automatically. Experimental compatibility can be selected manually.
+SBM's HUD whitelist currently has **93 entries**. SBM uses it to decide when it can use its grouped Buff bar layout. The list only covers SBM's HUD handling; it doesn't mean every feature of the listed mods works with every AQoL mod. None of the listed mods are required. Safe mode never switches to SBM's layout automatically. In Default mode, automatic switching is allowed only when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. You can try other mods manually in Experimental mode.
 
-当前白名单共 **85 个模组**，用于 SBM 整理 Buff 栏时判断其他模组的界面改动，不是前置模组列表。安全模式不会自动切换。默认模式下，白名单开启且检测到的相关 HUD 扩展都在名单内时，才可能自动切换。实验性兼容也可以手动选择。
+SBM 的 HUD 白名单现有 **93 项**，用于判断什么时候可以使用自己的 Buff 分组布局。它只涉及 SBM 自己的 HUD 兼容处理，不代表名单中模组的所有功能都与 AQoL 全系列适配。名单里的模组都不是前置，按需安装即可。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。
+
+I've checked all ten of these Workshop items myself, and community players have tested them in game too: [Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219), [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681), [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488), [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615), [Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), [the Thorium & More Add-ons translation patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223), [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319), [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) and [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200). Fargo's Souls and Thorium were already on the list; the other eight bring it from 85 to 93 entries.
+
+这十项我都亲自核对过，也有社区玩家帮忙实机测试：[Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219)、[Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681)、[Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488)、[Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615)、[Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)、[瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223)、[Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319)、[Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) 和 [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200)。Fargo's Souls 和 Thorium 原本就在名单里，另外八项是这次新增的，白名单也从 85 项增加到 93 项。
 
 Use `/sbmhud trusted [page]` in game to browse the list, 12 entries per page. / 游戏内输入 `/sbmhud trusted [页码]` 查看名单，每页 12 项。
 
 <details>
-<summary>📋 All 85 entries / 展开完整白名单（85 项）</summary>
+<summary>📋 All 93 entries / 展开完整白名单（93 项）</summary>
 
 | # | Mod / 模组 | Workshop ID |
 | ---: | --- | ---: |
@@ -92,78 +96,86 @@ Use `/sbmhud trusted [page]` in game to browse the list, 12 entries per page. / 
 | 11 | [Ore Excavator](https://steamcommunity.com/sharedfiles/filedetails/?id=2565639705) | 2565639705 |
 | 12 | [Chat Source](https://steamcommunity.com/sharedfiles/filedetails/?id=2566083800) | 2566083800 |
 | 13 | [Ultimate Potions Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2566387467) | 2566387467 |
-| 14 | [Better Friendly NPCs](https://steamcommunity.com/sharedfiles/filedetails/?id=2568214360) | 2568214360 |
-| 15 | [Fargo's Mutant Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2570931073) | 2570931073 |
-| 16 | [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) | 2597324266 |
-| 17 | [AlchemistNPC Lite](https://steamcommunity.com/sharedfiles/filedetails/?id=2599842771) | 2599842771 |
-| 18 | [Armor Modifiers & Reforging](https://steamcommunity.com/sharedfiles/filedetails/?id=2603400287) | 2603400287 |
-| 19 | [Example Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2615761271) | 2615761271 |
-| 20 | [Recipe Browser](https://steamcommunity.com/sharedfiles/filedetails/?id=2619954303) | 2619954303 |
-| 21 | [Boss Checklist](https://steamcommunity.com/sharedfiles/filedetails/?id=2669644269) | 2669644269 |
-| 22 | [Lights And Shadows](https://steamcommunity.com/sharedfiles/filedetails/?id=2670628346) | 2670628346 |
-| 23 | [Census - Town NPC Checklist](https://steamcommunity.com/sharedfiles/filedetails/?id=2687866031) | 2687866031 |
-| 24 | [ArmamentDisplay](https://steamcommunity.com/sharedfiles/filedetails/?id=2763158325) | 2763158325 |
-| 25 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) | 2785100219 |
-| 26 | [Structure Helper](https://steamcommunity.com/sharedfiles/filedetails/?id=2790924965) | 2790924965 |
-| 27 | [Colored Damage Types](https://steamcommunity.com/sharedfiles/filedetails/?id=2793782057) | 2793782057 |
-| 28 | [Gravitation Don't Flip the Screen](https://steamcommunity.com/sharedfiles/filedetails/?id=2793971101) | 2793971101 |
-| 29 | [Quality of Terraria / 更好的体验](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634) | 2797518634 |
-| 30 | [Equipment Modifiers & Reforging](https://steamcommunity.com/sharedfiles/filedetails/?id=2805399398) | 2805399398 |
-| 31 | [Player Swap](https://steamcommunity.com/sharedfiles/filedetails/?id=2806899404) | 2806899404 |
-| 32 | [Shared World Map](https://steamcommunity.com/sharedfiles/filedetails/?id=2815010161) | 2815010161 |
-| 33 | [Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) | 2815540735 |
-| 34 | [Vanilla Calamity Mod Music](https://steamcommunity.com/sharedfiles/filedetails/?id=2816188633) | 2816188633 |
-| 35 | [Boss Cursor](https://steamcommunity.com/sharedfiles/filedetails/?id=2816694149) | 2816694149 |
-| 36 | [Better Blending](https://steamcommunity.com/sharedfiles/filedetails/?id=2816941454) | 2816941454 |
-| 37 | [Atmospheric Torches](https://steamcommunity.com/sharedfiles/filedetails/?id=2817496179) | 2817496179 |
-| 38 | [Pylons Prevent Evils](https://steamcommunity.com/sharedfiles/filedetails/?id=2820025575) | 2820025575 |
-| 39 | [Fancy Lighting](https://steamcommunity.com/sharedfiles/filedetails/?id=2822950837) | 2822950837 |
-| 40 | [Calamity Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) | 2824688072 |
-| 41 | [Calamity Mod Music](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688266) | 2824688266 |
-| 42 | [灾厄Mod-汉化补丁](https://steamcommunity.com/sharedfiles/filedetails/?id=2825151264) | 2825151264 |
-| 43 | [More Accessory Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=2825583251) | 2825583251 |
-| 44 | [DPSExtreme](https://steamcommunity.com/sharedfiles/filedetails/?id=2827999994) | 2827999994 |
-| 45 | [UnNerfs Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2828997816) | 2828997816 |
-| 46 | [Aimbot](https://steamcommunity.com/sharedfiles/filedetails/?id=2831179995) | 2831179995 |
-| 47 | [Wikithis](https://steamcommunity.com/sharedfiles/filedetails/?id=2832487441) | 2832487441 |
-| 48 | [Exotic Life Fruits](https://steamcommunity.com/sharedfiles/filedetails/?id=2836321449) | 2836321449 |
-| 49 | [Basic Automated (Vein) Mining](https://steamcommunity.com/sharedfiles/filedetails/?id=2838188064) | 2838188064 |
-| 50 | [WorldGen Previewer](https://steamcommunity.com/sharedfiles/filedetails/?id=2843258712) | 2843258712 |
-| 51 | [Chinese Patch for Fargo's Mutant Mod & Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2847120725) | 2847120725 |
-| 52 | [Snatcher from AlchemistNPC](https://steamcommunity.com/sharedfiles/filedetails/?id=2859362196) | 2859362196 |
-| 53 | [Smarter Cursor](https://steamcommunity.com/sharedfiles/filedetails/?id=2877850919) | 2877850919 |
-| 54 | [absoluteAquarian Utilities](https://steamcommunity.com/sharedfiles/filedetails/?id=2908170107) | 2908170107 |
-| 55 | [Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) | 2909886416 |
-| 56 | [Shoe Slot](https://steamcommunity.com/sharedfiles/filedetails/?id=2917091521) | 2917091521 |
-| 57 | [Pinyin Search Support for Recipe Browser](https://steamcommunity.com/sharedfiles/filedetails/?id=2938711389) | 2938711389 |
-| 58 | [DragonLens](https://steamcommunity.com/sharedfiles/filedetails/?id=2939737748) | 2939737748 |
-| 59 | [Extra Accessory Slot](https://steamcommunity.com/sharedfiles/filedetails/?id=2984386500) | 2984386500 |
-| 60 | [In-game Translate](https://steamcommunity.com/sharedfiles/filedetails/?id=3001536716) | 3001536716 |
-| 61 | [Disable Meteor Dropping](https://steamcommunity.com/sharedfiles/filedetails/?id=3009011436) | 3009011436 |
-| 62 | [Bank Buttons](https://steamcommunity.com/sharedfiles/filedetails/?id=3010989007) | 3010989007 |
-| 63 | [True Tooltips](https://steamcommunity.com/sharedfiles/filedetails/?id=3014421997) | 3014421997 |
-| 64 | [Magic Builder](https://steamcommunity.com/sharedfiles/filedetails/?id=3024322683) | 3024322683 |
-| 65 | [Magic Storage Pinyin Search](https://steamcommunity.com/sharedfiles/filedetails/?id=3025497808) | 3025497808 |
-| 66 | [Zenith Armor](https://steamcommunity.com/sharedfiles/filedetails/?id=3036601662) | 3036601662 |
-| 67 | [Cursor Indicator](https://steamcommunity.com/sharedfiles/filedetails/?id=3045309304) | 3045309304 |
-| 68 | [UltraSonic](https://steamcommunity.com/sharedfiles/filedetails/?id=3046264015) | 3046264015 |
-| 69 | [High FPS Support](https://steamcommunity.com/sharedfiles/filedetails/?id=3119712528) | 3119712528 |
-| 70 | [More Accessories CN](https://steamcommunity.com/sharedfiles/filedetails/?id=3128243548) | 3128243548 |
-| 71 | [Generated Housing](https://steamcommunity.com/sharedfiles/filedetails/?id=3141716573) | 3141716573 |
-| 72 | [InfraSonic](https://steamcommunity.com/sharedfiles/filedetails/?id=3148310222) | 3148310222 |
-| 73 | [Ultimate Potions-汉化](https://steamcommunity.com/sharedfiles/filedetails/?id=3170319792) | 3170319792 |
-| 74 | [MooMoo's MegaMap](https://steamcommunity.com/sharedfiles/filedetails/?id=3213525145) | 3213525145 |
-| 75 | [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) | 3241704749 |
-| 76 | [Off Hand Slot](https://steamcommunity.com/sharedfiles/filedetails/?id=3293218222) | 3293218222 |
-| 77 | [SilkyUI](https://steamcommunity.com/sharedfiles/filedetails/?id=3403460014) | 3403460014 |
-| 78 | [BetterChatBox](https://steamcommunity.com/sharedfiles/filedetails/?id=3429640606) | 3429640606 |
-| 79 | [Surge Protector 电涌保护器](https://steamcommunity.com/sharedfiles/filedetails/?id=3434540432) | 3434540432 |
-| 80 | [ExoticFruits汉化](https://steamcommunity.com/sharedfiles/filedetails/?id=3542415511) | 3542415511 |
-| 81 | [Liquid Slopes Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3567964103) | 3567964103 |
-| 82 | [Movement Speed Limiter 移动速度限制器](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) | 3849511589 |
-| 83 | [Opacity & Transparency Controller](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) | 3850014669 |
-| 84 | [Live Mod Config 模组实时配置器](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) | 3850561384 |
-| 85 | [Equipment & Vanity Switch 装备与时装切换器](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) | 3854015368 |
+| 14 | [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488) | 2567580488 |
+| 15 | [Better Friendly NPCs](https://steamcommunity.com/sharedfiles/filedetails/?id=2568214360) | 2568214360 |
+| 16 | [Fargo's Mutant Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2570931073) | 2570931073 |
+| 17 | [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) | 2597324266 |
+| 18 | [AlchemistNPC Lite](https://steamcommunity.com/sharedfiles/filedetails/?id=2599842771) | 2599842771 |
+| 19 | [Armor Modifiers & Reforging](https://steamcommunity.com/sharedfiles/filedetails/?id=2603400287) | 2603400287 |
+| 20 | [Example Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2615761271) | 2615761271 |
+| 21 | [Recipe Browser](https://steamcommunity.com/sharedfiles/filedetails/?id=2619954303) | 2619954303 |
+| 22 | [Boss Checklist](https://steamcommunity.com/sharedfiles/filedetails/?id=2669644269) | 2669644269 |
+| 23 | [Lights And Shadows](https://steamcommunity.com/sharedfiles/filedetails/?id=2670628346) | 2670628346 |
+| 24 | [Census - Town NPC Checklist](https://steamcommunity.com/sharedfiles/filedetails/?id=2687866031) | 2687866031 |
+| 25 | [ArmamentDisplay](https://steamcommunity.com/sharedfiles/filedetails/?id=2763158325) | 2763158325 |
+| 26 | [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219) | 2782337219 |
+| 27 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) | 2785100219 |
+| 28 | [Structure Helper](https://steamcommunity.com/sharedfiles/filedetails/?id=2790924965) | 2790924965 |
+| 29 | [Colored Damage Types](https://steamcommunity.com/sharedfiles/filedetails/?id=2793782057) | 2793782057 |
+| 30 | [Gravitation Don't Flip the Screen](https://steamcommunity.com/sharedfiles/filedetails/?id=2793971101) | 2793971101 |
+| 31 | [Quality of Terraria / 更好的体验](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634) | 2797518634 |
+| 32 | [Equipment Modifiers & Reforging](https://steamcommunity.com/sharedfiles/filedetails/?id=2805399398) | 2805399398 |
+| 33 | [Player Swap](https://steamcommunity.com/sharedfiles/filedetails/?id=2806899404) | 2806899404 |
+| 34 | [Shared World Map](https://steamcommunity.com/sharedfiles/filedetails/?id=2815010161) | 2815010161 |
+| 35 | [Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) | 2815540735 |
+| 36 | [Vanilla Calamity Mod Music](https://steamcommunity.com/sharedfiles/filedetails/?id=2816188633) | 2816188633 |
+| 37 | [Boss Cursor](https://steamcommunity.com/sharedfiles/filedetails/?id=2816694149) | 2816694149 |
+| 38 | [Better Blending](https://steamcommunity.com/sharedfiles/filedetails/?id=2816941454) | 2816941454 |
+| 39 | [Atmospheric Torches](https://steamcommunity.com/sharedfiles/filedetails/?id=2817496179) | 2817496179 |
+| 40 | [Pylons Prevent Evils](https://steamcommunity.com/sharedfiles/filedetails/?id=2820025575) | 2820025575 |
+| 41 | [Fancy Lighting](https://steamcommunity.com/sharedfiles/filedetails/?id=2822950837) | 2822950837 |
+| 42 | [Calamity Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) | 2824688072 |
+| 43 | [Calamity Mod Music](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688266) | 2824688266 |
+| 44 | [灾厄Mod-汉化补丁](https://steamcommunity.com/sharedfiles/filedetails/?id=2825151264) | 2825151264 |
+| 45 | [More Accessory Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=2825583251) | 2825583251 |
+| 46 | [DPSExtreme](https://steamcommunity.com/sharedfiles/filedetails/?id=2827999994) | 2827999994 |
+| 47 | [UnNerfs Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2828997816) | 2828997816 |
+| 48 | [Aimbot](https://steamcommunity.com/sharedfiles/filedetails/?id=2831179995) | 2831179995 |
+| 49 | [Wikithis](https://steamcommunity.com/sharedfiles/filedetails/?id=2832487441) | 2832487441 |
+| 50 | [Exotic Life Fruits](https://steamcommunity.com/sharedfiles/filedetails/?id=2836321449) | 2836321449 |
+| 51 | [Basic Automated (Vein) Mining](https://steamcommunity.com/sharedfiles/filedetails/?id=2838188064) | 2838188064 |
+| 52 | [WorldGen Previewer](https://steamcommunity.com/sharedfiles/filedetails/?id=2843258712) | 2843258712 |
+| 53 | [Chinese Patch for Fargo's Mutant Mod & Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2847120725) | 2847120725 |
+| 54 | [Snatcher from AlchemistNPC](https://steamcommunity.com/sharedfiles/filedetails/?id=2859362196) | 2859362196 |
+| 55 | [Smarter Cursor](https://steamcommunity.com/sharedfiles/filedetails/?id=2877850919) | 2877850919 |
+| 56 | [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681) | 2906451681 |
+| 57 | [absoluteAquarian Utilities](https://steamcommunity.com/sharedfiles/filedetails/?id=2908170107) | 2908170107 |
+| 58 | [Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) | 2909886416 |
+| 59 | [Shoe Slot](https://steamcommunity.com/sharedfiles/filedetails/?id=2917091521) | 2917091521 |
+| 60 | [Pinyin Search Support for Recipe Browser](https://steamcommunity.com/sharedfiles/filedetails/?id=2938711389) | 2938711389 |
+| 61 | [DragonLens](https://steamcommunity.com/sharedfiles/filedetails/?id=2939737748) | 2939737748 |
+| 62 | [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319) | 2982372319 |
+| 63 | [Extra Accessory Slot](https://steamcommunity.com/sharedfiles/filedetails/?id=2984386500) | 2984386500 |
+| 64 | [In-game Translate](https://steamcommunity.com/sharedfiles/filedetails/?id=3001536716) | 3001536716 |
+| 65 | [Disable Meteor Dropping](https://steamcommunity.com/sharedfiles/filedetails/?id=3009011436) | 3009011436 |
+| 66 | [Bank Buttons](https://steamcommunity.com/sharedfiles/filedetails/?id=3010989007) | 3010989007 |
+| 67 | [True Tooltips](https://steamcommunity.com/sharedfiles/filedetails/?id=3014421997) | 3014421997 |
+| 68 | [Magic Builder](https://steamcommunity.com/sharedfiles/filedetails/?id=3024322683) | 3024322683 |
+| 69 | [Magic Storage Pinyin Search](https://steamcommunity.com/sharedfiles/filedetails/?id=3025497808) | 3025497808 |
+| 70 | [Zenith Armor](https://steamcommunity.com/sharedfiles/filedetails/?id=3036601662) | 3036601662 |
+| 71 | [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615) | 3044249615 |
+| 72 | [Cursor Indicator](https://steamcommunity.com/sharedfiles/filedetails/?id=3045309304) | 3045309304 |
+| 73 | [UltraSonic](https://steamcommunity.com/sharedfiles/filedetails/?id=3046264015) | 3046264015 |
+| 74 | [瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223) | 3055383223 |
+| 75 | [High FPS Support](https://steamcommunity.com/sharedfiles/filedetails/?id=3119712528) | 3119712528 |
+| 76 | [More Accessories CN](https://steamcommunity.com/sharedfiles/filedetails/?id=3128243548) | 3128243548 |
+| 77 | [Generated Housing](https://steamcommunity.com/sharedfiles/filedetails/?id=3141716573) | 3141716573 |
+| 78 | [InfraSonic](https://steamcommunity.com/sharedfiles/filedetails/?id=3148310222) | 3148310222 |
+| 79 | [Ultimate Potions-汉化](https://steamcommunity.com/sharedfiles/filedetails/?id=3170319792) | 3170319792 |
+| 80 | [MooMoo's MegaMap](https://steamcommunity.com/sharedfiles/filedetails/?id=3213525145) | 3213525145 |
+| 81 | [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) | 3241704749 |
+| 82 | [Off Hand Slot](https://steamcommunity.com/sharedfiles/filedetails/?id=3293218222) | 3293218222 |
+| 83 | [SilkyUI](https://steamcommunity.com/sharedfiles/filedetails/?id=3403460014) | 3403460014 |
+| 84 | [BetterChatBox](https://steamcommunity.com/sharedfiles/filedetails/?id=3429640606) | 3429640606 |
+| 85 | [Surge Protector 电涌保护器](https://steamcommunity.com/sharedfiles/filedetails/?id=3434540432) | 3434540432 |
+| 86 | [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200) | 3449149200 |
+| 87 | [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) | 3449158983 |
+| 88 | [ExoticFruits汉化](https://steamcommunity.com/sharedfiles/filedetails/?id=3542415511) | 3542415511 |
+| 89 | [Liquid Slopes Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3567964103) | 3567964103 |
+| 90 | [Movement Speed Limiter 移动速度限制器](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) | 3849511589 |
+| 91 | [Opacity & Transparency Controller](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) | 3850014669 |
+| 92 | [Live Mod Config 模组实时配置器](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) | 3850561384 |
+| 93 | [Equipment & Vanity Switch 装备与时装切换器](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) | 3854015368 |
 
 </details>
 

@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v4.2.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.3.0-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -34,10 +34,11 @@ Visibility buttons are on by default. Extra effects are off. If you want vanity 
 - **Vanity armor** - Choose whether to add defense and life regeneration, apply individual piece effects or check for a second set bonus. The game decides which sets qualify.
 - **Vanity accessories** - Enable effects and prefix bonuses separately in vanilla and supported modded slots. Wings, multiple wings and footwear have separate switches. Duplicate effects can stack when the game allows it.
 - **Visibility** - Show or hide each head, body and leg piece separately for armor and vanity gear. You can also toggle vanilla vanity accessories and supported modded slots. EVS remembers each character's loadouts. Disable the controls to restore normal appearance.
+- **See yourself while invisible** - Keep track of your character after drinking an Invisibility Potion, activating Vortex stealth or standing still in Shroomite armor. Other players see you as usual.
 - **Limits and exclusions** - Type separate limits for vanilla and modded vanity accessories or leave either unlimited. Exclude individual armor pieces or accessories. Limits only affect how many slots can grant extra bonuses. Your inventory stays the same size.
 - **Two modes** - Standard (default) lets you choose individual effects where supported. Full Functionality Mode works more like Antisocial. Full mode and extra ModItem/GlobalItem callbacks are separate opt-ins. See the warnings below.
 - **Stats and integrations** - Check item and set tooltips to see which effects are active and optionally which mod they come from. View 47 stats in a movable window. The Status Buff is on by default. LMC and SBM are optional.
-- **Multiplayer** - Clients and server need EVS. Your appearance choices sync to other players after validation. The server controls bonuses. English and Simplified Chinese are supported. Diagnostic logging is optional and limited. No other mods required.
+- **Multiplayer** - Clients and server need EVS. Your gear visibility choices sync to other players. Your invisibility settings stay local. The server controls bonuses. English and Simplified Chinese are supported. Diagnostic logging is optional and limited. No other mods required.
 
 - **Which piece shows?** - Visible vanity gear takes priority. Hide it to see the armor underneath. Hide both to see your character without changing defense or bonuses. Toggle the four categories separately or together.
 
@@ -45,10 +46,13 @@ Visibility buttons are on by default. Extra effects are off. If you want vanity 
 
 For appearance alone, leave functional vanity off. Click the buttons on your armor and vanity slots. EVS saves your choices for each character and loadout. Unsupported slots keep their normal behavior.
 
+In **Local Settings**, try **Enable invisible character controls** with the default 65% opacity. Want just the outline? Leave the outline on, pick a color and set opacity to 0%. Turn off the character controls to restore your usual view without losing these settings.
+
 For extra effects, open Server Settings and select **Enable functional vanity slots**. Choose which bonuses to allow. Modded slots, mod callbacks, wings and shoes have separate switches. Exclusions affect only extra bonuses from EVS. Your regular equipment works as usual.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
+| Invisible character | On, 65% | 0-200% in 5% steps. Outline on, #F29AAE. Independent of the four equipment categories |
 | Armor and vanity visibility controls | All on | Cosmetic only; four linked categories, independent of functional vanity |
 | Functional vanity master | Off | Enables extra EVS effects only with the corresponding options enabled |
 | Armor base / special / set effects | All off | Defense and life regeneration, individual effects and a separate check for set bonuses |
@@ -66,11 +70,13 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 ### 🛠️ Stability & Compatibility
 
+- **Using EVS and [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) together** - EVS handles your character by default. To use OTC instead, leave its master switch on and select **Use OTC character settings with EVS** in OTC. Turn off the character controls in the mod you chose to restore your usual view. OTC handles the map either way.
+- **Above 100%** - Partly transparent layers can become easier to see. A layer the game skips entirely can't be brought back, and some custom effects may have no outline.
 - **Appearance and effects** - Hiding vanity gear leaves its bonuses active. Some items combine visual and gameplay effects in the same code. EVS leaves gear in place and keeps the original inventory. Some custom slots draw their own UI and may lack visibility controls.
 - **Standard and Full** - If Standard can't safely apply an effect on its own, it skips it. Full can call the game directly for a complete group of effects where supported, without the extra checks used by Standard. Individual choices still require compatible hooks. Results can differ from Antisocial.
 - **Use at your own risk** - Full Functionality Mode and extra mod callbacks both start off. This includes GlobalItem callbacks on vanilla items. Either option can change game balance or conflict with other mods. Item code determines the results. Unsupported individual effects stay off.
 - **Other equipment mods** - EVS skips bonuses it can verify Antisocial already handles through SocialArmor or SocialAccessories. It avoids applying the same equipment effects twice. Tests covered specific setups with [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot). Other versions, items and custom slots may behave differently. EVS uses the game's item data to identify wings and shoes.
-- **Multiplayer** - Install the same version on clients and server. The server decides which extra effects are allowed. With host protection off, connected guests can request ordinary settings changes but can't change protection itself. Appearance sync sends only your display preferences. Items and stat bonuses stay out of those messages. EVS provides no remote admin login for dedicated servers.
+- **Multiplayer** - Install the same version on clients and server. The server decides which extra effects are allowed. With host protection off, connected guests can request ordinary settings changes but can't change protection itself. Appearance sync covers equipment visibility only. Items and stat bonuses stay out of those messages. EVS provides no remote admin login for dedicated servers.
 - **Reading the stats** - Tooltips and the 47 stats show settings, observed slot activity, effects handled by other mods, unavailable data and the game's set descriptions. Exact stat gains, compatibility and performance depend on your setup. See the [product contract](docs/product_contract.md) and [A/B validation contract](docs/ats_parity_acceptance.md) for details.
 
 <a id="simplified-chinese"></a>
@@ -91,10 +97,11 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **时装栏里的盔甲** - 可以分别开启防御和生命再生、单件特殊效果、第二套套装奖励。能否凑出套装由游戏判定。
 - **时装栏里的饰品** - 原版和受支持的模组栏位都能分别开启饰品效果和词缀加成。翅膀、多翅膀、鞋靴各有开关。游戏允许时，重复饰品的效果可以叠加。
 - **单独控制显示** - 盔甲和时装的头、胸、腿各有按钮。也可以控制原版时装饰品栏和部分模组栏位。每个角色的三套装备配置都会分别保存。关掉外观控制后恢复原来的显示。
+- **隐身时也能看见自己** - 喝了隐身药水、开启星璇套潜行，或穿蘑菇套站着不动时，自己也能看清角色。其他玩家看到的效果不变。
 - **上限和排除名单** - 原版和模组时装饰品栏可以分别输入上限，也能选不限数量。盔甲和饰品可以按物品排除。上限只管有多少栏位能额外生效，物品栏大小不变。
 - **两种模式** - 标准模式默认开启，可以逐项选择支持的效果。完整功能模式的做法更接近 Antisocial。完整功能模式和额外 ModItem/GlobalItem 回调分别开启，使用前请看下方风险提示。
 - **统计与联动** - 在物品和套装提示里看哪些效果已经生效，也可以显示来源模组。独立窗口能移动，提供 47 项统计。状态 Buff 默认开启，支持 LMC 和 SBM 联动。
-- **联机** - 服务端和客户端都要装 EVS。外观设置通过检查后会同步给其他玩家，额外效果由服务端控制。支持中英双语，诊断日志默认关闭，记录量有上限。无需其他前置模组。
+- **联机** - 服务端和客户端都要装 EVS。装备显示偏好会同步给其他玩家。隐身人物设置只影响自己的画面，额外效果由服务端控制。支持中英双语，诊断日志默认关闭，记录量有上限。无需其他前置模组。
 
 - **哪件会显示？** - 时装优先。隐藏时装，就能看到下面的盔甲。两件都隐藏，就露出角色原貌，防御和加成照常保留。四类外观可以分开切换，也可以一起切换。
 
@@ -102,10 +109,13 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 只想改外观，不用开启时装栏功能化，点盔甲和时装栏旁的按钮就行。每个角色的外观选择会按装备配置分别保存。暂不支持的栏位保持原样。
 
+在「本地设置」里找到「启用隐身人物控制」，先试试默认的 65%。想只留一圈轮廓？保持描边开启，选好颜色，再把人物不透明度调到 0%。关掉人物控制就能恢复原来的显示，调好的数值和颜色都会保留。
+
 想让时装提供属性，到服务端设置勾选「启用时装栏功能化」，再选择要开启的效果。模组栏位、额外模组回调、翅膀和鞋靴要分别开。排除名单只影响 EVS 额外提供的效果，普通装备照常生效。
 
 | 设置 | 默认值 | 含义 |
 | --- | --- | --- |
+| 隐身人物控制 | 开启，65% | 0-200%，步长 5%。描边默认开启，颜色 #F29AAE。与四类装备显示开关相互独立 |
 | 盔甲和时装的显示按钮 | 全部开启 | 四类按钮只改外观，关闭时装栏功能化后也能用 |
 | 时装栏功能化总开关 | 关闭 | 还要选择允许生效的项目 |
 | 盔甲基础 / 特殊 / 套装效果 | 均关闭 | 防御和生命再生、单件效果、单独判定第二套套装奖励 |
@@ -123,11 +133,13 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 ### 🛠️ 稳定性与兼容性
 
+- **同时使用 EVS 和 [OTC](https://github.com/AnakinHuang/OpacityTransparencyController)** - 人物默认用 EVS 的设置。想改用 OTC，就打开 OTC 总开关，勾选「双装时使用 OTC 的人物设置」。想恢复原来的显示，关掉所选模组的「启用隐身人物控制」即可。地图头像始终由 OTC 管。
+- **超过 100%** - 可以让半透明的部分更清楚。游戏完全没画出来的部分无法补回，部分自定义特效也可能没有描边。
 - **外观和效果** - 隐藏时装不会关掉它的额外效果。有些物品把外观和属性写在同一段逻辑里。EVS 不移动装备，也不替换物品栏。部分模组自己绘制的栏位可能没有外观按钮。
 - **标准模式和完整模式** - 标准模式会跳过无法安全分开处理的效果。完整模式在支持时可以直接调用游戏方法，一次应用整组效果，略过标准模式的部分额外检查。只开其中几项仍需兼容的钩子。实际数值可能和 Antisocial 不同。
 - **风险提示** - 额外模组回调和完整功能模式默认关闭。额外回调也包括作用于原版物品的 GlobalItem 回调。两项都可能影响平衡或与其他模组冲突。实际效果取决于物品自身的逻辑，无法单独启用的效果保持关闭。
 - **与其他装备模组一起用** - 能确认已由 Antisocial 的 SocialArmor 或 SocialAccessories 处理的效果，EVS 会跳过，避免重复生效。已经在特定配置下测试过 [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot](https://github.com/stormytuna/ShoeSlot)。版本、物品或自定义栏位不同时，结果可能有差异。翅膀和鞋靴根据游戏里的物品数据识别。
-- **联机** - 服务端和所有玩家都要装相同版本，额外效果由服务端决定。关闭房主保护后，其他在线玩家可以申请修改普通设置，但不能改保护开关。外观同步只传显示偏好，不传物品或属性加成。EVS 不提供专用服务器的远程管理员登录功能。
+- **联机** - 服务端和所有玩家都要装相同版本，额外效果由服务端决定。关闭房主保护后，其他在线玩家可以申请修改普通设置，但不能改保护开关。外观同步只传装备显示偏好，不传物品或属性加成。EVS 不提供专用服务器的远程管理员登录功能。
 - **怎么看统计** - 提示和 47 项统计会显示设置、实际生效的栏位、其他模组接管的效果、暂时读不到的数据和游戏里的套装说明。具体加了多少属性、兼容性和性能都要看实际配置。技术细节见[产品契约](docs/product_contract.md)和[A/B 验收契约](docs/ats_parity_acceptance.md)。
 
 <a id="screenshots"></a>
