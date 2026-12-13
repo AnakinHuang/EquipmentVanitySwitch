@@ -77,6 +77,13 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         invisible_player.index("int count = cache.Count") < invisible_player.index("InvisibleOutline.TryAppend") and
         "cache.Add(new DrawData(edge" in outline and ".Insert" not in invisible_player + outline,
         "Preserve original layer indices and append a separate edge")
+    require(all("TextureAssets." + name in outline for name in (
+        "Players", "PlayerHair", "PlayerHairAlt", "ArmorHead", "ArmorBody", "ArmorBodyComposite",
+        "ArmorArm", "FemaleBody", "ArmorLeg", "AccShoes", "Wings")) and
+        not any("TextureAssets." + name in outline for name in ("Item", "Projectile", "Extra", "GlowMask")) and
+        "silhouette.Clear()" in outline and "CollectSources(ref info)" in outline and
+        0 <= outline.find("!silhouette.Contains(item.texture)") < outline.find("GetAlpha(texture)"),
+        "Only sample the current character, armor, boots and wings for the invisible outline")
     require(all(token in invisible_system for token in (
         "if (!Main.dedServ)", "On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull",
         "On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull",

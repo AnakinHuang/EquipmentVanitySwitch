@@ -101,7 +101,7 @@ Configs: {
 			Tooltip:
 				'''
 				Default on. Draw a 1-pixel outline around your character while invisible.
-				Works at 0% opacity. Some custom effects may lack an outline.
+				Works even at 0% opacity. Includes armor, boots and wings, but skips weapons and armor set effects.
 				'''
 		}
 

@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace EquipmentVanitySwitch.Common.Vanity;
@@ -21,6 +24,7 @@ internal sealed class InvisibleOutline
 
     private readonly InvisibleOutlineMask mask = new();
     private readonly InvisibleOutlineCache<Texture2D> sources = new(MaxSources, MaxCachedPixels);
+    private readonly HashSet<Texture2D> silhouette = new(32, ReferenceEqualityComparer.Instance);
     private Color[] scratch = Array.Empty<Color>();
     private Texture2D edge;
     private readonly uint[] uploaded = new uint[Size * Size];
@@ -94,6 +98,45 @@ internal sealed class InvisibleOutline
         return alpha;
     }
 
+    // Use the current visual slots (including vanity), never the inventory.
+    // A source only contributes if its sprite is also in this frame's draw list.
+    private void CollectSources(ref PlayerDrawSet info)
+    {
+        silhouette.Clear();
+        Player player = info.drawPlayer;
+        var skin = TextureAssets.Players;
+        if (skin != null && (uint)info.skinVar < (uint)skin.GetLength(0))
+            for (int part = 0; part < skin.GetLength(1); part++)
+                Include(skin[info.skinVar, part]);
+
+        IncludeSlot(TextureAssets.PlayerHair, player.hair, allowZero: true);
+        IncludeSlot(TextureAssets.PlayerHairAlt, player.hair, allowZero: true);
+        IncludeSlot(TextureAssets.ArmorHead, player.head);
+        int[] back = ArmorIDs.Head.Sets.FrontToBackID;
+        if (player.head > 0 && back != null && player.head < back.Length)
+            IncludeSlot(TextureAssets.ArmorHead, back[player.head]);
+
+        IncludeSlot(TextureAssets.ArmorBody, player.body);
+        IncludeSlot(TextureAssets.ArmorBodyComposite, player.body);
+        IncludeSlot(TextureAssets.ArmorArm, player.body);
+        IncludeSlot(TextureAssets.FemaleBody, player.body);
+        IncludeSlot(TextureAssets.ArmorLeg, player.legs);
+        IncludeSlot(TextureAssets.AccShoes, player.shoe);
+        IncludeSlot(TextureAssets.Wings, player.wings);
+    }
+
+    private void IncludeSlot(Asset<Texture2D>[] assets, int slot, bool allowZero = false)
+    {
+        if (assets != null && slot >= (allowZero ? 0 : 1) && slot < assets.Length)
+            Include(assets[slot]);
+    }
+
+    private void Include(Asset<Texture2D> asset)
+    {
+        if (asset?.State == AssetState.Loaded && asset.Value is { } texture)
+            silhouette.Add(texture);
+    }
+
     private bool Append(ref PlayerDrawSet info, Color color)
     {
         if (lastUpdate != Main.GameUpdateCount)
@@ -105,13 +148,16 @@ internal sealed class InvisibleOutline
         Vector2 center = info.Center - Main.screenPosition;
         Vector2 origin = new(MathF.Floor(center.X) - Size / 2, MathF.Floor(center.Y) - Size / 2);
         List<DrawData> cache = info.DrawDataCache;
+        CollectSources(ref info);
         mask.Clear();
-        for (int i = 0; i < Math.Min(cache.Count, MaxLayers); i++)
+        int layers = 0;
+        for (int i = 0; i < cache.Count && layers < MaxLayers; i++)
         {
             DrawData item = cache[i];
-            if (item.color.A == 0)
+            if (item.color.A == 0 || !silhouette.Contains(item.texture))
                 continue;
 
+            layers++;
             Texture2D texture = item.texture;
             byte[] alpha = GetAlpha(texture);
             if (alpha == null)
