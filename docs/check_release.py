@@ -73,7 +73,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         "existingOpacityScopes.Peek()", "GetCorrectionFactor")),
         "Invisible appearance transforms the completed local player draw cache")
     require(all(token in invisible_system for token in (
-        "On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull",
+        "if (!Main.dedServ)", "On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull",
         "On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull",
         "drawPlayer.invis = false", "drawPlayer.invis = wasInvisible || player.ObservedInvisible",
         "try", "finally", "InvisibleAppearanceCompatibility.TryGetOpacity")),

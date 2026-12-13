@@ -9,12 +9,16 @@ namespace EquipmentVanitySwitch.Common.Vanity;
 // This lets vanilla and other mods build every player layer normally.
 public sealed class InvisibleAppearanceSystem : ModSystem
 {
-    public override void Load() =>
-        On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull;
+    public override void Load()
+    {
+        if (!Main.dedServ)
+            On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull;
+    }
 
     public override void Unload()
     {
-        On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull;
+        if (!Main.dedServ)
+            On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull;
         InvisibleAppearanceCompatibility.Reset();
     }
 
