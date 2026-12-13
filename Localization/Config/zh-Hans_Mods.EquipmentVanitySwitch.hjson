@@ -74,6 +74,35 @@ Configs: {
 				'''
 		}
 
+		InvisiblePlayerOpacity: {
+			Label: 隐身时的自身不透明度
+			Tooltip:
+				'''
+				默认 30%。范围 0-100%，每次调整 5%。
+				只改变本地画面中自己角色的显示效果。
+				不会改变隐身状态或其他玩家看到的效果。
+				设为 0% 后隐藏角色本体；如果开启描边，仍会显示轮廓。
+				'''
+		}
+
+		ShowInvisibleOutline: {
+			Label: 隐身时显示描边
+			Tooltip:
+				'''
+				默认开启。只在自己的角色隐身时显示 1 像素描边。
+				即使不透明度设为 0%，描边仍然可见。
+				'''
+		}
+
+		InvisibleOutlineColor: {
+			Label: 隐身描边颜色
+			Tooltip:
+				'''
+				自定义隐身时的角色描边颜色。
+				关闭描边后，此设置不会生效。
+				'''
+		}
+
 		ShowStatusBuff: {
 			Label: 显示状态 Buff
 			Tooltip:

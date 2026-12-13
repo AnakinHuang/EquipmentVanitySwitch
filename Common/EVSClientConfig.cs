@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.Serialization;
+using Microsoft.Xna.Framework;
 using Newtonsoft.Json;
 using Terraria.ModLoader.Config;
 using EquipmentVanitySwitch.Common.UI;
@@ -57,6 +58,22 @@ public sealed class EVSClientConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool ControlModSlotVanity { get; set; } = true;
+
+    [DefaultValue(30)]
+    [Range(0, 100)]
+    [Increment(5)]
+    [Slider]
+    [BackgroundColor(102, 59, 75, 224)]
+    public int InvisiblePlayerOpacity { get; set; } = 30;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ShowInvisibleOutline { get; set; } = true;
+
+    [DefaultValue(typeof(Color), "242, 154, 174, 255")]
+    [ColorNoAlpha]
+    [BackgroundColor(102, 59, 75, 224)]
+    public Color InvisibleOutlineColor { get; set; } = new(242, 154, 174, 255);
 
     // Keep old explicit master-off behavior, independent of JSON field order.
     // New saves contain only the four real settings, not the legacy master.

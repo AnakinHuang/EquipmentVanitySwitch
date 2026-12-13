@@ -74,6 +74,35 @@ Configs: {
 				'''
 		}
 
+		InvisiblePlayerOpacity: {
+			Label: Your character opacity while invisible
+			Tooltip:
+				'''
+				Default 30%. Range 0-100%, in 5% steps.
+				Only changes how your character looks on your screen.
+				It does not change the invisibility effect or what other players see.
+				At 0%, the character itself is hidden; the outline can still show.
+				'''
+		}
+
+		ShowInvisibleOutline: {
+			Label: Show an outline while invisible
+			Tooltip:
+				'''
+				Default on. Draw a 1-pixel outline around your character while invisible.
+				The outline remains visible when opacity is 0%.
+				'''
+		}
+
+		InvisibleOutlineColor: {
+			Label: Invisible outline color
+			Tooltip:
+				'''
+				Choose the outline color used while your character is invisible.
+				This setting has no effect when the outline is off.
+				'''
+		}
+
 		ShowStatusBuff: {
 			Label: Show status Buff
 			Tooltip:

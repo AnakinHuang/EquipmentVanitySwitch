@@ -65,6 +65,31 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "GetStatisticsRowsV1", "GetHudApiVersion", "GetHudSurfaceIdsV1", "GetHudStateV1")),
             "Scoped authority capability and statistics/HUD V1")
     client = (root / "Common/EVSClientConfig.cs").read_text(encoding="utf-8")
+    invisible_player = (root / "Common/Vanity/InvisibleAppearancePlayer.cs").read_text(encoding="utf-8")
+    invisible_policy = (root / "Common/Vanity/InvisibleAppearancePolicy.cs").read_text(encoding="utf-8")
+    require(all(token in invisible_player for token in (
+        "override void ModifyDrawInfo", "override void TransformDrawData",
+        "drawInfo.drawPlayer.invis = false", "drawInfo.drawPlayer.invis = true",
+        "DrawDataCache", "InsertRange(0, outlineData)", "finally",
+        "ImproveGame.Common.Configs.UIConfigs", "GetCorrectionFactor")),
+        "Local invisible appearance uses scoped native draw hooks, safe restoration and QoT opacity compensation")
+    require(all(token in invisible_policy for token in (
+        "NormalizeOpacityPercent", "GetOpacityFactor", "GetCorrectionFactor",
+        "GetOutlineCorrectionFactor", "ScaleChannel", "ShouldReveal")),
+        "Invisible appearance policy keeps opacity, compensation and local-draw boundaries testable")
+    require((root / "docs/tests/InvisibleAppearancePolicyTests.csproj").is_file() and
+            (root / "docs/tests/InvisibleAppearancePolicyTests.cs").is_file(),
+            "Invisible appearance policy test project and fixtures")
+    require(all(token in client for token in (
+        "InvisiblePlayerOpacity", "ShowInvisibleOutline", "InvisibleOutlineColor",
+        "[DefaultValue(30)]", "[Range(0, 100)]", "[Increment(5)]", "[ColorNoAlpha]")),
+        "Invisible self appearance defaults and native color control")
+    for lang in ("en-US", "zh-Hans"):
+        data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
+        require(all(key + ":" in data for key in (
+            "InvisiblePlayerOpacity", "ShowInvisibleOutline", "InvisibleOutlineColor")) and
+            data.index("InvisiblePlayerOpacity:") < data.index("ShowStatusBuff:"),
+            "Invisible self appearance localization and Appearance section placement " + lang)
     server = (root / "Common/EVSServerConfig.cs").read_text(encoding="utf-8")
     welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")
     require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage { get; set; } = true" in client, "Local welcome default")
