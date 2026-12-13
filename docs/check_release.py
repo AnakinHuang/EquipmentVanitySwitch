@@ -158,8 +158,11 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "EnableInvisibleSelf", "InvisiblePlayerOpacity", "ShowInvisibleOutline", "OutlineInvisibleWings", "OutlineInvisibleWeapon", "InvisibleOutlineColor")) and
             data.index("InvisiblePlayerOpacity:") < data.index("ShowStatusBuff:") and
             all(token in data.split("InvisiblePlayerOpacity:", 1)[1].split("ShowInvisibleOutline:", 1)[0]
-                for token in ("65%", "0-200%", "5%", "100%")),
+                for token in ("65%", "0–200%", "5%", "100%")),
             "Invisible self appearance localization and Appearance section placement " + lang)
+        palette = data.split("InvisibleOutlineColor:", 1)[-1].split("\n\t\t}", 1)[0]
+        require("[c/F29AAE:#F29AAE]" in palette and "0–255" in palette,
+                lang + ": character outline swatch and RGB range")
     server = (root / "Common/EVSServerConfig.cs").read_text(encoding="utf-8")
     welcome = (root / "Common/WelcomePlayer.cs").read_text(encoding="utf-8")
     require("ConfigScope.ClientSide" in client and "ShowWelcomeMessage { get; set; } = true" in client, "Local welcome default")

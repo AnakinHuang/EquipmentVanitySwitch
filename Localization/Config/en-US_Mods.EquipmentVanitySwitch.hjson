@@ -78,21 +78,23 @@ Configs: {
 			Label: Enable invisible character controls
 			Tooltip:
 				'''
-				On by default. Turn off to keep your settings and let the game or other mods draw your character.
-				Only affects your character on your screen. Map portraits and gameplay are unchanged.
-				With both mods installed, this switch applies unless you select OTC as the source.
+				Default on. Only changes how you see your character.
+				Stealth and your map portrait are unaffected.
+				Turn off to restore the usual appearance and keep your settings.
+				EVS takes priority by default.
+				To switch, turn on “Use OTC character settings” in OTC.
 				'''
 		}
 
 		InvisiblePlayerOpacity: {
-			Label: Your character opacity while invisible
+			Label: Opacity while invisible (%)
 			Tooltip:
 				'''
-				Default 65%. Range 0-200%, in 5% steps.
-				Applies to invisibility potions, Vortex and Shroomite stealth on your screen only.
-				With OTC installed, EVS settings take priority unless you switch to OTC.
-				At 0%, only the outline can show. At 100%, EVS keeps the original opacity.
-				Above 100%, EVS boosts partially visible layers. It cannot restore hidden layers.
+				Range 0–200%, default 65%, step 5%.
+				Works with invisibility potions, Vortex and Shroomite stealth.
+				For just an outline, set this to 0% and turn on the outline below.
+				100% keeps the original opacity. Try more if stealth effects stack.
+				Fully hidden parts stay hidden.
 				'''
 		}
 
@@ -100,27 +102,38 @@ Configs: {
 			Label: Show an outline while invisible
 			Tooltip:
 				'''
-				Default on. Draw a 1-pixel outline around your character while invisible.
-				Outlines your character, armor and boots even at 0% opacity. Leaves out armor set effects.
+				Default on. Adds a 1-pixel outline to your character, armor and boots.
+				Toggle wings and held weapons separately below.
+				Armor set effects get no outline.
 				'''
 		}
 
 		OutlineInvisibleWings: {
 			Label: Outline wings while invisible
-			Tooltip: On by default. Turn this off to remove the outline without hiding your wings.
+			Tooltip:
+				'''
+				Default on. Requires “Show an outline while invisible”.
+				Turn off to remove the wing outline without changing wing opacity.
+				'''
 		}
 
 		OutlineInvisibleWeapon: {
 			Label: Outline held weapons while invisible
-			Tooltip: Off by default. Only outlines the weapon in your hand. Projectiles and effects are left out.
+			Tooltip:
+				'''
+				Default off. Requires “Show an outline while invisible”.
+				Only outlines the weapon in your hand.
+				Skips effects, projectiles and weapons drawn as projectiles.
+				'''
 		}
 
 		InvisibleOutlineColor: {
-			Label: Invisible outline color
+			Label: Character outline color
 			Tooltip:
 				'''
-				Choose the outline color used while your character is invisible.
-				This setting has no effect when the outline is off.
+				Default: [c/F29AAE:#F29AAE].
+				RGB channels: 0–255, step 1.
+				Your character, wings and held weapon share this outline color.
 				'''
 		}
 
@@ -140,11 +153,9 @@ Configs: {
 			Label: Show source mod
 			Tooltip:
 				'''
-				Default on.
-				Show source attribution at the bottom of equipped
-				accessory and vanity set tooltips.
-				Native items show Terraria.
-				Does not hide status, descriptions or callback hints.
+				Default on. Shows the source mod for equipped accessories and vanity sets.
+				Vanilla items show Terraria.
+				Turn off to hide only the source. Other hints stay visible.
 				'''
 		}
 
@@ -152,10 +163,9 @@ Configs: {
 			Label: Enable debug mode
 			Tooltip:
 				'''
-				Default off. Local only.
-				Report bounded, deduplicated changes to client.log.
-				No automatic diagnostic chat.
-				Statistics and explicit print work independently.
+				Default off. Logs local changes to client.log and skips repeats.
+				Nothing is sent to chat automatically.
+				You can still view or print statistics with debug mode off.
 				'''
 		}
 	}
@@ -211,7 +221,7 @@ Configs: {
 			Label: Enable functional vanity slots
 			Tooltip:
 				'''
-				Default off. Let vanity slots provide the equipment effects and prefixes enabled below.
+				Default off. Vanity slots can grant the effects and prefixes enabled below.
 				Turn off to pause extra effects without losing your settings.
 				Ordinary equipment and other mods are unchanged.
 				'''
@@ -221,7 +231,7 @@ Configs: {
 			Label: Enable vanity armor base stats
 			Tooltip:
 				'''
-				Default off. Requires functional vanity slots and permission for that armor part.
+				Default off. Enable functional vanity slots and the matching armor slot.
 				Adds only direct defense and life regeneration.
 				Special effects are controlled separately.
 				'''
@@ -242,14 +252,14 @@ Configs: {
 			Label: Enable vanity armor set bonuses
 			Tooltip:
 				'''
-				Default off. Requires functional vanity slots.
-				Lets the vanity armor form a second set after your normal armor.
-				Independent of individual armor effects and part permissions.
-				The game decides which partial or complete sets qualify.
-				Identical sets or shared bonuses may stack.
-				Armor exclusions apply; EVS respects Antisocial SocialArmor ownership.
-				Mod set callbacks require extra modded equipment effects.
-				Full Functionality Mode follows Antisocial-style set checks.
+				Default off. Enable functional vanity slots first.
+				Vanity armor can grant a second set bonus alongside your equipped set.
+				Piece stats, special effects and individual slot switches are separate.
+				Terraria checks the set. Matching bonuses may stack.
+				Armor exclusions still apply.
+				Enable “Allow extra modded equipment effects” for modded set bonuses.
+				EVS skips sets handled by Antisocial.
+				Full functionality mode uses Antisocial's set rules.
 				'''
 		}
 
@@ -290,11 +300,9 @@ Configs: {
 			Label: Enable vanity accessory effects
 			Tooltip:
 				'''
-				Default off; requires the functional vanity master switch.
+				Default off. Enable functional vanity slots first.
 				Applies to vanilla and enabled modded vanity accessory slots.
-				Each eligible accessory grants its own effects;
-				duplicate accessories may stack.
-				Wings and shoes also require their category permissions.
+				Duplicate accessories may stack. Enable wings and footwear separately.
 				'''
 		}
 
@@ -302,10 +310,9 @@ Configs: {
 			Label: Enable vanity accessory prefix benefits
 			Tooltip:
 				'''
-				Default off; requires the functional vanity master switch.
-				Shared by native and enabled Mod vanity accessory slots.
-				Independent of accessory effects;
-				retains native and Mod prefixes.
+				Default off. Enable functional vanity slots first.
+				Applies to vanilla and enabled modded vanity accessory slots.
+				Vanilla and modded prefixes work even with accessory effects off.
 				'''
 		}
 
@@ -314,8 +321,8 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default off. Requires the corresponding accessory, armor special or set effect option.
-				Allows extra ModItem and GlobalItem equipment callbacks, including those on vanilla items.
+				Default off. Enable the relevant accessory, armor or set effect first.
+				Lets mods apply extra equipment effects, even on vanilla items.
 				May conflict with some modded equipment mechanics.
 				Does not change ordinary equipment, vanity callbacks or prefixes.
 				'''
@@ -331,7 +338,7 @@ Configs: {
 				bypassing EVS-specific compatibility restrictions.
 				Native and Mod callbacks determine equipment effects.
 				Respects enabled features, limits and exclusions.
-				May conflict with some third-party Mods.
+				May conflict with other mods.
 				'''
 		}
 
@@ -339,7 +346,7 @@ Configs: {
 			Label: Unlimited effective vanilla vanity accessory slots
 			Tooltip:
 				'''
-				Default on. All eligible vanilla vanity accessory slots can receive enabled effects.
+				Default on. All eligible vanilla vanity accessory slots can grant effects.
 				Turn off to use the limit below without losing its saved value.
 				Does not add actual slots or affect modded slots.
 				'''
@@ -351,7 +358,7 @@ Configs: {
 				'''
 				Default 7, range 0–7. Editable when the unlimited option is off.
 				Zero disables extra effects from vanilla vanity accessory slots.
-				Standard counts eligible slots; Full Functionality uses the first N physical slots.
+				Standard counts eligible slots. Full mode uses the first N slots.
 				Exclusions and vanilla unlock rules still apply.
 				Expert-only items outside Expert may receive functional effects,
 				but not extra prefix or armor-benefit effects.
@@ -363,7 +370,7 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Requires functional vanity slots.
-				Supported modded vanity slots can receive the enabled accessory effects or prefixes.
+				Supported modded vanity slots can grant accessory effects or prefixes.
 				Vanilla and modded items both qualify; effect switches still apply.
 				EVS does not repeat effects already owned by another accessory-slot mod.
 				'''
@@ -395,12 +402,10 @@ Configs: {
 			Label: Allow vanity wing effects
 			Tooltip:
 				'''
-				Default off.
-				Allows wings identified by native item metadata
-				in native and supported Mod vanity slots
-				to receive enabled extra effects or prefixes.
-				Multiple-wing, slot and other restrictions still apply.
-				Ordinary equipment and foreign effects are unchanged.
+				Default off. Vanity wings can grant enabled effects or prefixes.
+				Works in vanilla and supported modded slots if Terraria recognizes the wings.
+				Slot limits and multiple-wing settings still apply.
+				Equipped wings keep their usual effects.
 				'''
 		}
 
@@ -408,13 +413,10 @@ Configs: {
 			Label: Allow multiple wings
 			Tooltip:
 				'''
-				Default off; requires vanity wing permission.
-				Off suppresses extra vanity-wing effects if an ordinary
-				or foreign wing effect has already been observed.
-				Without another wing effect, an eligible vanity wing can
-				still receive EVS effects.
-				On permits additional wing effects without changing
-				slot admission, placement or native wing calculations.
+				Default off. Turn on “Allow vanity wing effects” first.
+				Enable this to use vanity wings alongside another active wing effect.
+				If no other wings are active, leave this off.
+				Slot restrictions and Terraria's flight calculations stay the same.
 				'''
 		}
 
@@ -422,12 +424,10 @@ Configs: {
 			Label: Allow vanity shoe effects
 			Tooltip:
 				'''
-				Default off.
-				Allows shoes identified by native item metadata
-				in native and supported Mod vanity slots
-				to receive enabled extra effects or prefixes.
-				Items without shoe metadata may not be recognized.
-				Ordinary equipment and foreign effects are unchanged.
+				Default off. Vanity footwear can grant enabled effects or prefixes.
+				Works in vanilla and supported modded slots.
+				Items Terraria doesn't recognize as footwear may be skipped.
+				Equipped footwear keeps its usual effects.
 				'''
 		}
 
@@ -478,7 +478,7 @@ VanityVisibility: {
 
 VisualTrace: {
 	Description: Capture a short read-only local vanity contribution trace.
-	Start: "[EVS] Visual trace started. Keep the equipment unchanged for two seconds; details are in client.log."
+	Start: "[EVS] Keep your gear unchanged for two seconds. Results go to client.log."
 }
 
 Keybinds: {
@@ -512,7 +512,7 @@ Statistics: {
 	StandardMode: Standard
 	FullPartial: Full Functionality / path unavailable
 	StandardPartial: Standard / path unavailable
-	ExecutionModeTip: Which mode EVS is using. If an effect can't be applied separately, EVS leaves disabled effects off.
+	ExecutionModeTip: Current EVS mode. Effects you turned off stay off in either mode.
 	Overview: Overview
 	Accessories: Accessory effects
 	Qualification: Accessory qualification
@@ -561,23 +561,36 @@ Statistics: {
 	NativeSet: Extra native set passes
 	ModSet: Extra Mod loader passes
 	Description: Vanity set description
-	RequestedTip: Your setting or the server's choice. Check the results to see which bonuses applied.
+	RequestedTip: Your settings or the server’s. See the results below for active bonuses.
 	LoadoutTip: Your current equipment loadout, numbered from 1.
 	VisibilityTip: Whether visibility controls are available for this slot category.
-	SampleTip: Shows the last completed local check. A missing result doesn't mean the effect is off.
-	LimitTip: Configured limit, not capacity or actual grants. Full Functionality uses the first N native rows; Standard and Mod limits count eligible rows.
-	GrantTip:
+	SampleTip: Last local check. Effects may be active even if there’s no result yet.
+	LimitTip:
 		'''
-		Rows whose requested native calls completed;
-		opaque Mod stat changes are not measured.
+		Standard mode counts eligible slots up to this limit.
+		Full mode uses the first N vanilla slots.
+		Modded slots still count only if eligible.
 		'''
-	PhaseTip: Completed native grant phases, not number of items.
+	GrantTip: Counts slots where effects ran. Actual bonuses depend on the gear and mods.
+	PhaseTip: One item can apply effects in several steps. This counts completed steps.
 	OccupiedTip: Accessories detected before EVS adds bonuses. Each item counts once.
 	DeniedTip: Counts only nonempty slots EVS checked. Skipped slots are left out.
-	WingLimitTip: Vanity wing candidates suppressed because a wing effect was already observed while AllowMultipleWings is off.
-	QualifiedTip: Shows whether EVS finished checking your vanity armor. Terraria decides whether it forms a set.
-	SetTip: Completed second native set pass and ItemLoader dispatch pass; not measured stat deltas or individual callback counts.
-	DescriptionTip: Observed vanity set text; full text is available on exact armor hover. Unchanged text in Full Functionality Mode is not independent evidence.
+	WingLimitTip:
+		'''
+		Other wings are already active. Turn on “Allow multiple wings”
+		to let vanity wings work alongside them.
+		'''
+	QualifiedTip: EVS checks your vanity armor. Terraria decides if it forms a set.
+	SetTip:
+		'''
+		Shows whether Terraria and mods completed the extra set checks.
+		Check your character stats for the actual bonuses.
+		'''
+	DescriptionTip:
+		'''
+		Hover over vanity armor for the full set bonus.
+		In full mode, unchanged text may belong to your equipped set.
+		'''
 }
 
 ArmorTooltip: {
@@ -619,7 +632,7 @@ SetTooltip: {
 	VanitySetBonus: Vanity set bonus
 	ModCallbacksAllowed: Mod set callbacks: Allowed by EVS.
 	ModCallbacksDisabled: Mod set callbacks: Disabled by EVS.
-	ModCallbacksHint: Enable "Allow extra modded equipment effects" in EVS Server Settings to permit ModItem and GlobalItem set callbacks.
+	ModCallbacksHint: Turn on “Allow extra modded equipment effects” in EVS Server Settings.
 	SourceMod: Source Mod:
 	VanillaSource: Terraria
 }
