@@ -11,14 +11,14 @@ internal static class VortexDrawAnchor
         reference.DeclaringType.FullName == owner && reference.Name == field;
 
     // Three branches read Player.stealth. Admit exactly one read dominated by
-    // the setVortex guard and followed by the native 0.03 floor.
-    internal static int Find(IList<Instruction> il)
+    // the requested armor guard and followed by the native 0.03 floor.
+    internal static int Find(IList<Instruction> il, string guard = "setVortex")
     {
         int hit = -1;
         for (int i = 4; i + 4 < il.Count; i++)
         {
             if (!Reads(il[i], "Terraria.Player", "stealth") ||
-                !Reads(il[i - 4], "Terraria.Player", "setVortex") ||
+                !Reads(il[i - 4], "Terraria.Player", guard) ||
                 il[i - 3].OpCode.Code is not (Code.Brfalse or Code.Brfalse_S) ||
                 il[i - 2].OpCode != OpCodes.Ldarg_0 ||
                 !Reads(il[i - 1], "Terraria.DataStructures.PlayerDrawSet", "drawPlayer") ||

@@ -95,10 +95,10 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         "IL_PlayerDrawSet.BoringSetup_2 -= Edit", "VortexDrawAnchor.Find", "ReferenceEquals(owner, Main.LocalPlayer)",
         "info.shadow != 0f", "info.headOnlyRender")) and
         all(token in anchor for token in ('"setVortex"', '"stealth"', 'floor != 0.03', 'if (hit != -1)')),
-        "Match only the Vortex visual read and reject an ambiguous anchor")
+        "Match the Vortex visual read and reject an ambiguous anchor")
     require("drawPlayer.vortexStealthActive" in invisible_system and "player.Vortex = previous" in invisible_system and
             "Correction > 0f || Vortex.Applied" in invisible_player and
-            not re.search(r"\.(?:stealth|setVortex|vortexStealthActive)\s*=(?!=)",
+            not re.search(r"\.(?:stealth|setVortex|vortexStealthActive|shroomiteStealth)\s*=(?!=)",
                           vortex + invisible_system + invisible_player),
             "Scoped Vortex and potion rendering without writing native stealth fields")
     require("inside[i] == 0" in mask and "BuildEdge()" in mask and "mask.BuildEdge()" in outline and
@@ -117,12 +117,23 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require("InvisibleAppearancePolicy.cs" in project and "InvisibleOutlineMask.cs" in project and
             "TestScopes();" in fixture and "TestMask();" in fixture and "TestVortex();" in fixture,
             "Actual-source opacity, scope and outline fixtures")
+    require('VortexDrawAnchor.Find(code, "shroomiteStealth")' in vortex and
+            "player.Shroomite = previousShroomite" in invisible_system and "Shroomite.Applied" in invisible_player and
+            "TestShroomite();" in fixture and "RegisterInvisibleSelfV1" in invisible_system and
+            "if (!InvisibleAppearanceSystem.DeferredToOtc)" in invisible_player,
+            "Shroomite visual branch, scoped restoration and one final body renderer")
     opacity_block = client[client.index("public bool ControlModSlotVanity"):client.index("public bool ShowInvisibleOutline")]
     require(all(token in opacity_block for token in (
         "InvisiblePlayerOpacity { get; set; } = 65;", "[DefaultValue(65)]", "[Range(0, 200)]", "[Increment(5)]")) and
         "ShowInvisibleOutline { get; set; } = true;" in client and "[ColorNoAlpha]" in client and
         "InvisibleOutlineColor { get; set; } = new(242, 154, 174, 255);" in client,
         "Invisible self appearance defaults and native color control")
+    require("CustomModConfigItem(typeof(IntegerPrecisionElement))" in opacity_block and
+            "nameof(EVSClientConfig.InvisiblePlayerOpacity)" in (root / "Common/UI/IntegerPrecisionElement.cs").read_text(encoding="utf-8") and
+            "CustomModConfigItem(typeof(OutlineColorElement))" in client and
+            "NativeIntegerPrecision.Attach" in (root / "Common/UI/OutlineColorElement.cs").read_text(encoding="utf-8") and
+            "UI.OutlineColorElement)" in (root / "Common/Diagnostics/EquipmentDiagnostics.cs").read_text(encoding="utf-8"),
+            "Native and LMC precision controls for body and RGB channels")
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key + ":" in data for key in (

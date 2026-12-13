@@ -1,4 +1,7 @@
+using System;
+using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.Graphics;
 using Terraria.Graphics.Renderers;
 using Terraria.ModLoader;
@@ -16,12 +19,32 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         }
     }
 
+    internal static bool DeferredToOtc { get; private set; }
+
+    public override void PostSetupContent()
+    {
+        if (Main.dedServ || !ModLoader.TryGetMod("ProjectileEffectOpacity", out var otc))
+            return;
+
+        // Register once. Older OTC builds return null and EVS keeps its normal pass.
+        try
+        {
+            Action<PlayerDrawSet, bool, int, bool, Color, bool> render = InvisibleAppearancePlayer.RenderAfterEquipment;
+            DeferredToOtc = otc.Call("RegisterInvisibleSelfV1", Mod, render) is true;
+        }
+        catch (Exception error)
+        {
+            Mod.Logger.Warn($"[EVS] Retaining local invisibility pass: {error.GetType().Name}");
+        }
+    }
+
     public override void OnWorldUnload() => InvisibleOutline.Release();
 
     public override void Unload()
     {
         try
         {
+            DeferredToOtc = false;
             if (!Main.dedServ)
                 On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull;
         }
@@ -55,7 +78,10 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         bool invisible = drawPlayer.invis || player.Correction != 0f ||
             (player.ObservedInvisible && InvisibleAppearanceCompatibility.TryGetActiveOpacity(drawPlayer, out applied));
         var previous = player.Vortex;
-        player.Vortex = new VortexDrawPass(VortexDrawHook.Ready, drawPlayer.setVortex, drawPlayer.vortexStealthActive);
+        var previousShroomite = player.Shroomite;
+        player.Shroomite = ArmorStealthPass.ForShroomite(VortexDrawHook.ShroomiteReady,
+            drawPlayer.shroomiteStealth, drawPlayer.stealth);
+        player.Vortex = new ArmorStealthPass(VortexDrawHook.Ready, drawPlayer.setVortex, drawPlayer.vortexStealthActive);
         try
         {
             if (!invisible)
@@ -70,6 +96,7 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         finally
         {
             player.Vortex = previous;
+            player.Shroomite = previousShroomite;
         }
     }
 }

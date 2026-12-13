@@ -353,6 +353,13 @@ internal sealed class EquipmentDiagnostics : ModSystem
         catch(Exception ex){Mod.Logger.Warn("[EVS] LMC scalar registration unavailable: "+ex.GetType().Name);}
         try
         {
+            if(lmc.Call("GetScalarEditorApiVersion") is int colorVersion && colorVersion==1 &&
+                lmc.Call("RegisterScalarEditor",Mod,typeof(global::EquipmentVanitySwitch.Common.UI.OutlineColorElement),typeof(Microsoft.Xna.Framework.Color)) is not true)
+                Mod.Logger.Warn("[EVS] LMC outline color scalar rejected");
+        }
+        catch(Exception ex){Mod.Logger.Warn("[EVS] LMC color registration unavailable: "+ex.GetType().Name);}
+        try
+        {
             bool v2=false;
             try { v2=lmc.Call("GetReadOnlyPanelApiVersionV2") is int typed && typed==2; }
             catch(Exception) { /* Older consumer. */ }

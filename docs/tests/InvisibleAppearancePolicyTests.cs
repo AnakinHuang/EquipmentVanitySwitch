@@ -61,6 +61,7 @@ internal static class InvisibleAppearancePolicyTests
 
         TestScopes();
         TestVortex();
+        TestShroomite();
         TestMask();
         Console.WriteLine($"Invisible appearance policy: {total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
@@ -104,7 +105,7 @@ internal static class InvisibleAppearancePolicyTests
 
     private static void TestVortex()
     {
-        var pass = new VortexDrawPass(true, true, true);
+        var pass = new ArmorStealthPass(true, true, true);
         Check(!pass.Applied, "unrelated branches are not eligible");
         Check(pass.Resolve(0f, false, false) == 1f && pass.Applied, "full Vortex reveal without a potion");
         Check(pass.Resolve(0.25f, false, false) == 1f, "fade neutralized before tint");
@@ -114,9 +115,9 @@ internal static class InvisibleAppearancePolicyTests
         Check(pass.Resolve(0.3f, false, true) == 0.3f && !pass.Applied, "keep map portrait native");
         Check(float.IsNaN(pass.Resolve(float.NaN, false, false)) && !pass.Applied, "ignore invalid stealth");
         Check(pass.Resolve(1.5f, false, false) == 1.5f && !pass.Applied, "keep custom range");
-        Check(new VortexDrawPass(false, true, true).Resolve(0.2f, false, false) == 0.2f, "hook unavailable");
-        Check(new VortexDrawPass(true, false, true).Resolve(0.2f, false, false) == 0.2f, "missing set");
-        Check(new VortexDrawPass(true, true, false).Resolve(0.2f, false, false) == 0.2f, "toggle off");
+        Check(new ArmorStealthPass(false, true, true).Resolve(0.2f, false, false) == 0.2f, "hook unavailable");
+        Check(new ArmorStealthPass(true, false, true).Resolve(0.2f, false, false) == 0.2f, "missing set");
+        Check(new ArmorStealthPass(true, true, false).Resolve(0.2f, false, false) == 0.2f, "toggle off");
         bool invis = false;
         float correction = 0f;
         using (new InvisibleDrawScope(ref invis, ref correction, 0.35f))
@@ -128,6 +129,22 @@ internal static class InvisibleAppearancePolicyTests
         }
         Check(!invis && correction == 0f, "stacked QoT scope restored");
         Check(!InvisibleAppearancePolicy.ShouldReveal(false, pass.Applied, false, false), "never reveal remote Vortex");
+    }
+
+    private static void TestShroomite()
+    {
+        Check(!InvisibleAppearancePolicy.ShroomiteActive(false, 0f), "other sources are independent");
+        Check(!InvisibleAppearancePolicy.ShroomiteActive(true, 1f), "movement restores normal body");
+        Check(!InvisibleAppearancePolicy.ShroomiteActive(true, float.NaN), "ignore invalid stealth");
+        Check(!InvisibleAppearancePolicy.ShroomiteActive(true, -1f), "ignore negative stealth");
+        Check(!InvisibleAppearancePolicy.ShroomiteActive(true, 1.1f), "ignore custom values");
+        foreach (float native in new[] { 0f, 0.03f, 0.5f, 0.99f })
+        {
+            var pass = ArmorStealthPass.ForShroomite(true, true, native);
+            Check(pass.Resolve(native, false, false) == 1f && pass.Applied, "reset before Shroomite tint");
+            Check(pass.Resolve(native, true, false) == native && !pass.Applied, "skip Shroomite shadow");
+            Check(pass.Resolve(native, false, true) == native && !pass.Applied, "skip Shroomite head");
+        }
     }
 
     private static void TestMask()

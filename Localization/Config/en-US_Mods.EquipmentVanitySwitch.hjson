@@ -79,7 +79,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default 65%. Range 0-200%, in 5% steps.
-				Applies to invisibility and Vortex armor stealth on your screen only.
+				Applies to invisibility potions, Vortex and Shroomite stealth on your screen only.
+				With OTC installed, EVS settings take priority unless you switch to OTC.
 				At 0%, only the outline can show. At 100%, EVS keeps the original opacity.
 				Above 100%, EVS boosts partially visible layers. It cannot restore hidden layers.
 				'''

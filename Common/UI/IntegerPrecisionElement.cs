@@ -14,11 +14,13 @@ namespace EquipmentVanitySwitch.Common.UI;
 public sealed class IntegerPrecisionElement : ConfigElement
 {
     private readonly Dictionary<UIElement, bool> originalMouse = new();
-    private bool Editable => MemberInfo.CanWrite && Item is EVSServerConfig config &&
+    private bool Editable => MemberInfo.CanWrite && (
+        Item is EVSClientConfig && MemberInfo.Name == nameof(EVSClientConfig.InvisiblePlayerOpacity) ||
+        Item is EVSServerConfig config &&
         (MemberInfo.Name == nameof(EVSServerConfig.NativeAccessoryLimit)
             ? !config.UnlimitedNativeAccessorySlots
             : MemberInfo.Name == nameof(EVSServerConfig.ModAccessoryLimit) &&
-                config.EnableModSlotEffects && !config.UnlimitedModAccessorySlots);
+                config.EnableModSlotEffects && !config.UnlimitedModAccessorySlots));
 
     public override void OnBind()
     {
@@ -27,7 +29,7 @@ public sealed class IntegerPrecisionElement : ConfigElement
         Height.Set(66f, 0f);
         if (RangeAttribute?.Min is not int min || RangeAttribute.Max is not int max ||
             IncrementAttribute?.Increment is not int step || max <= min || step <= 0)
-            throw new InvalidOperationException("EVS accessory limit range missing.");
+            throw new InvalidOperationException("EVS integer range missing.");
         int Read() => IntegerPrecisionPolicy.Normalize((int)GetObject(), min, max, step);
         void Write(int value)
         {

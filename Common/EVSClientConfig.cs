@@ -62,7 +62,8 @@ public sealed class EVSClientConfig : ModConfig
     [DefaultValue(65)]
     [Range(0, 200)]
     [Increment(5)]
-    [Slider]
+    [SliderColor(242, 154, 174)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
     [BackgroundColor(102, 59, 75, 224)]
     public int InvisiblePlayerOpacity { get; set; } = 65;
 
@@ -72,6 +73,7 @@ public sealed class EVSClientConfig : ModConfig
 
     [DefaultValue(typeof(Color), "242, 154, 174, 255")]
     [ColorNoAlpha]
+    [CustomModConfigItem(typeof(OutlineColorElement))]
     [BackgroundColor(102, 59, 75, 224)]
     public Color InvisibleOutlineColor { get; set; } = new(242, 154, 174, 255);
 

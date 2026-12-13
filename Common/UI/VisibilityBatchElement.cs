@@ -28,6 +28,9 @@ public sealed class VisibilityBatchElement : ConfigElement<VisibilityControlStat
     {
         var button = new UITextPanel<string>(Language.GetTextValue(Key + state + ".Label"), 0.8f);
         button.SetPadding(0f);
+        // UITextPanel positions small text from the inner top. Center its
+        // 16-unit line at 0.8 scale inside the existing 28-unit hit target.
+        button.PaddingTop = 8f;
         button.BackgroundColor = new Color(102, 59, 75, 224);
         button.BorderColor = new Color(242, 154, 174, 180);
         button.Left.Set(4f, fraction);

@@ -30,6 +30,10 @@ internal static class InvisibleAppearancePolicy
         return (byte)Math.Min(255f, channel * factor + 0.5f);
     }
 
+    // Wearing Shroomite alone is insufficient. Movement restores stealth to 1.
+    internal static bool ShroomiteActive(bool equipped, float stealth) =>
+        equipped && stealth >= 0f && stealth < 1f;
+
     internal static bool ShouldReveal(bool isLocalPlayer, bool isInvisible, bool isShadow, bool isHeadOnly) =>
         isLocalPlayer && isInvisible && !isShadow && !isHeadOnly;
 }
@@ -61,18 +65,23 @@ internal readonly ref struct InvisibleDrawScope
     }
 }
 
-// A candidate becomes active only if vanilla actually selects its Vortex
+// A candidate becomes active only if vanilla actually selects its armor
 // branch for this body. Other stealth sources and the inactive set pass through.
-internal struct VortexDrawPass
+internal struct ArmorStealthPass
 {
     internal bool Armed { get; }
     internal bool Applied { get; private set; }
 
-    internal VortexDrawPass(bool available, bool equipped, bool active)
+    internal ArmorStealthPass(bool available, bool equipped, bool active) : this(available, equipped && active) { }
+
+    private ArmorStealthPass(bool available, bool active)
     {
-        Armed = available && equipped && active;
+        Armed = available && active;
         Applied = false;
     }
+
+    internal static ArmorStealthPass ForShroomite(bool available, bool equipped, float stealth) =>
+        new(available, InvisibleAppearancePolicy.ShroomiteActive(equipped, stealth));
 
     internal void BeginLayers() => Applied = false;
 
