@@ -60,3 +60,25 @@ internal readonly ref struct InvisibleDrawScope
         correction = savedCorrection;
     }
 }
+
+// A candidate becomes active only if vanilla actually selects its Vortex
+// branch for this body. Other stealth sources and the inactive set pass through.
+internal struct VortexDrawPass
+{
+    internal bool Armed { get; }
+    internal bool Applied { get; private set; }
+
+    internal VortexDrawPass(bool available, bool equipped, bool active)
+    {
+        Armed = available && equipped && active;
+        Applied = false;
+    }
+
+    internal void BeginLayers() => Applied = false;
+
+    internal float Resolve(float native, bool shadow, bool headOnly)
+    {
+        Applied = Armed && !shadow && !headOnly && native >= 0f && native <= 1f;
+        return Applied ? 1f : native;
+    }
+}

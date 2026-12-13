@@ -8,6 +8,7 @@ namespace EquipmentVanitySwitch.Common.Vanity;
 public sealed class InvisibleAppearancePlayer : ModPlayer
 {
     internal float Correction;
+    internal VortexDrawPass Vortex;
     internal bool ObservedInvisible { get; private set; }
     private ulong nextReport;
 
@@ -18,16 +19,17 @@ public sealed class InvisibleAppearancePlayer : ModPlayer
     }
 
     private bool IsBody(ref PlayerDrawSet info) =>
-        Correction > 0f && ReferenceEquals(info.drawPlayer, Player) &&
+        ReferenceEquals(info.drawPlayer, Player) &&
         InvisibleAppearancePolicy.ShouldReveal(ReferenceEquals(Player, Main.LocalPlayer),
-            true, info.shadow != 0f, info.headOnlyRender);
+            Correction > 0f || Vortex.Applied, info.shadow != 0f, info.headOnlyRender);
 
     public override void DrawEffects(PlayerDrawSet drawInfo, ref float r, ref float g, ref float b,
         ref float a, ref bool fullBright)
     {
         // Counteract QoT only in its own multiplier pipeline. Applying the
         // inverse to the final cache would brighten unrelated custom layers.
-        if (Correction == 1f || !IsBody(ref drawInfo))
+        Vortex.BeginLayers();
+        if (Correction <= 1f || !IsBody(ref drawInfo))
             return;
 
         r *= Correction;
@@ -71,7 +73,9 @@ public sealed class InvisibleAppearancePlayer : ModPlayer
         {
             nextReport = Main.GameUpdateCount + 300;
             Mod.Logger.Info($"[EVS][INVIS] tick={Main.GameUpdateCount} opacity={percent}% " +
-                $"qotCorrection={Correction:0.###} layers={count} outline={config.ShowInvisibleOutline} appended={outlined}");
+                $"invis={Correction > 0f} vortex={Vortex.Applied} stealth={Player.stealth:0.###} " +
+                $"qotCorrection={System.Math.Max(1f, Correction):0.###} layers={count} " +
+                $"outline={config.ShowInvisibleOutline} appended={outlined}");
         }
     }
 

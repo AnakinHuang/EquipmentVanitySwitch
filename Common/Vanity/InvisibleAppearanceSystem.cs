@@ -10,7 +10,10 @@ public sealed class InvisibleAppearanceSystem : ModSystem
     public override void Load()
     {
         if (!Main.dedServ)
+        {
             On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull;
+            VortexDrawHook.Install(Mod);
+        }
     }
 
     public override void OnWorldUnload() => InvisibleOutline.Release();
@@ -24,8 +27,15 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         }
         finally
         {
-            InvisibleAppearanceCompatibility.Reset();
-            InvisibleOutline.Release();
+            try
+            {
+                VortexDrawHook.Uninstall();
+            }
+            finally
+            {
+                InvisibleAppearanceCompatibility.Reset();
+                InvisibleOutline.Release();
+            }
         }
     }
 
@@ -33,7 +43,7 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         LegacyPlayerRenderer self, Camera camera, Player drawPlayer)
     {
         if (Main.gameMenu || drawPlayer == null || !ReferenceEquals(drawPlayer, Main.LocalPlayer) ||
-            !drawPlayer.active || drawPlayer.dead || !drawPlayer.TryGetModPlayer(out InvisibleAppearancePlayer player))
+            !drawPlayer.active || drawPlayer.dead || drawPlayer.ghost || !drawPlayer.TryGetModPlayer(out InvisibleAppearancePlayer player))
         {
             orig(self, camera, drawPlayer);
             return;
@@ -42,14 +52,24 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         // If QoT is outside EVS it temporarily hides the real flag. Never infer
         // invisibility or a multiplier from its settings or an old update alone.
         float applied = 1f;
-        if (!drawPlayer.invis && player.Correction == 0f &&
-            !(player.ObservedInvisible && InvisibleAppearanceCompatibility.TryGetActiveOpacity(drawPlayer, out applied)))
+        bool invisible = drawPlayer.invis || player.Correction != 0f ||
+            (player.ObservedInvisible && InvisibleAppearanceCompatibility.TryGetActiveOpacity(drawPlayer, out applied));
+        var previous = player.Vortex;
+        player.Vortex = new VortexDrawPass(VortexDrawHook.Ready, drawPlayer.setVortex, drawPlayer.vortexStealthActive);
+        try
         {
-            orig(self, camera, drawPlayer);
-            return;
-        }
+            if (!invisible)
+            {
+                orig(self, camera, drawPlayer);
+                return;
+            }
 
-        using var scope = new InvisibleDrawScope(ref drawPlayer.invis, ref player.Correction, applied);
-        orig(self, camera, drawPlayer);
+            using var scope = new InvisibleDrawScope(ref drawPlayer.invis, ref player.Correction, applied);
+            orig(self, camera, drawPlayer);
+        }
+        finally
+        {
+            player.Vortex = previous;
+        }
     }
 }

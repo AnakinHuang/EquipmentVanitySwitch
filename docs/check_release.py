@@ -89,6 +89,18 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "InvisibleTransparency" in qot and "player.TryGetModPlayer" in qot and
             "override void DrawEffects" in invisible_player and "a *= Correction" in invisible_player,
             "Only compensate active QoT in the floating-point effects pass")
+    vortex = (root / "Common/Vanity/VortexDrawHook.cs").read_text(encoding="utf-8")
+    anchor = (root / "Common/Vanity/VortexDrawAnchor.cs").read_text(encoding="utf-8")
+    require(all(token in vortex for token in ("IL_PlayerDrawSet.BoringSetup_2 += Edit",
+        "IL_PlayerDrawSet.BoringSetup_2 -= Edit", "VortexDrawAnchor.Find", "ReferenceEquals(owner, Main.LocalPlayer)",
+        "info.shadow != 0f", "info.headOnlyRender")) and
+        all(token in anchor for token in ('"setVortex"', '"stealth"', 'floor != 0.03', 'if (hit != -1)')),
+        "Match only the Vortex visual read and reject an ambiguous anchor")
+    require("drawPlayer.vortexStealthActive" in invisible_system and "player.Vortex = previous" in invisible_system and
+            "Correction > 0f || Vortex.Applied" in invisible_player and
+            not re.search(r"\.(?:stealth|setVortex|vortexStealthActive)\s*=(?!=)",
+                          vortex + invisible_system + invisible_player),
+            "Scoped Vortex and potion rendering without writing native stealth fields")
     require("inside[i] == 0" in mask and "BuildEdge()" in mask and "mask.BuildEdge()" in outline and
             "texture is RenderTarget2D" in outline and "MaxCachedPixels" in outline and
             "owned.Dispose" in outline and "OnWorldUnload()" in invisible_system and
@@ -103,7 +115,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     project = (root / "docs/tests/InvisibleAppearancePolicyTests.csproj").read_text(encoding="utf-8")
     fixture = (root / "docs/tests/InvisibleAppearancePolicyTests.cs").read_text(encoding="utf-8")
     require("InvisibleAppearancePolicy.cs" in project and "InvisibleOutlineMask.cs" in project and
-            "TestScopes();" in fixture and "TestMask();" in fixture,
+            "TestScopes();" in fixture and "TestMask();" in fixture and "TestVortex();" in fixture,
             "Actual-source opacity, scope and outline fixtures")
     opacity_block = client[client.index("public bool ControlModSlotVanity"):client.index("public bool ShowInvisibleOutline")]
     require(all(token in opacity_block for token in (

@@ -79,7 +79,7 @@ Configs: {
 			Tooltip:
 				'''
 				Default 65%. Range 0-200%, in 5% steps.
-				Only changes how you see your own character while invisible.
+				Applies to invisibility and Vortex armor stealth on your screen only.
 				At 0%, only the outline can show. At 100%, EVS keeps the original opacity.
 				Above 100%, EVS boosts partially visible layers. It cannot restore hidden layers.
 				'''

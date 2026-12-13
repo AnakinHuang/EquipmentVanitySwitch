@@ -60,6 +60,7 @@ internal static class InvisibleAppearancePolicyTests
         Check(!InvisibleAppearancePolicy.ShouldReveal(true, true, false, true), "map/head-only draw unchanged");
 
         TestScopes();
+        TestVortex();
         TestMask();
         Console.WriteLine($"Invisible appearance policy: {total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
@@ -99,6 +100,34 @@ internal static class InvisibleAppearancePolicyTests
         {
             Check(!invis && correction == 0f, "exception restores exact incoming false");
         }
+    }
+
+    private static void TestVortex()
+    {
+        var pass = new VortexDrawPass(true, true, true);
+        Check(!pass.Applied, "unrelated branches are not eligible");
+        Check(pass.Resolve(0f, false, false) == 1f && pass.Applied, "full Vortex reveal without a potion");
+        Check(pass.Resolve(0.25f, false, false) == 1f, "fade neutralized before tint");
+        pass.BeginLayers();
+        Check(!pass.Applied, "fresh body does not inherit previous match");
+        Check(pass.Resolve(0.3f, true, false) == 0.3f && !pass.Applied, "keep Vortex shadow native");
+        Check(pass.Resolve(0.3f, false, true) == 0.3f && !pass.Applied, "keep map portrait native");
+        Check(float.IsNaN(pass.Resolve(float.NaN, false, false)) && !pass.Applied, "ignore invalid stealth");
+        Check(pass.Resolve(1.5f, false, false) == 1.5f && !pass.Applied, "keep custom range");
+        Check(new VortexDrawPass(false, true, true).Resolve(0.2f, false, false) == 0.2f, "hook unavailable");
+        Check(new VortexDrawPass(true, false, true).Resolve(0.2f, false, false) == 0.2f, "missing set");
+        Check(new VortexDrawPass(true, true, false).Resolve(0.2f, false, false) == 0.2f, "toggle off");
+        bool invis = false;
+        float correction = 0f;
+        using (new InvisibleDrawScope(ref invis, ref correction, 0.35f))
+        {
+            Check(pass.Resolve(0f, false, false) == 1f && Near(correction * 0.35f, 1f),
+                "stacked QoT potion and Vortex use separate corrections");
+            Check(InvisibleAppearancePolicy.ShouldReveal(true, correction > 0f || pass.Applied, false, false),
+                "stacked sources route to one body transform");
+        }
+        Check(!invis && correction == 0f, "stacked QoT scope restored");
+        Check(!InvisibleAppearancePolicy.ShouldReveal(false, pass.Applied, false, false), "never reveal remote Vortex");
     }
 
     private static void TestMask()
