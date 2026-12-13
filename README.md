@@ -72,7 +72,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 - **Using EVS and [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) together** - EVS handles your character by default. To use OTC instead, leave its master switch on and select **Use OTC character settings with EVS** in OTC. Turn off the character controls in the mod you chose to restore your usual view. OTC handles the map either way.
 - **Above 100%** - Partly transparent layers can become easier to see. A layer the game skips entirely can't be brought back.
-- **Character outline** - The outline follows your character, armor, boots and wings. Weapons and armor set effects get no outline.
+- **Character outline** - The outline follows your character, armor and boots. Wings are on by default, held weapons are off. You can toggle each separately. Armor set effects stay out.
 - **Appearance and effects** - Hiding vanity gear leaves its bonuses active. Some items combine visual and gameplay effects in the same code. EVS leaves gear in place and keeps the original inventory. Some custom slots draw their own UI and may lack visibility controls.
 - **Standard and Full** - If Standard can't safely apply an effect on its own, it skips it. Full can call the game directly for a complete group of effects where supported, without the extra checks used by Standard. Individual choices still require compatible hooks. Results can differ from Antisocial.
 - **Use at your own risk** - Full Functionality Mode and extra mod callbacks both start off. This includes GlobalItem callbacks on vanilla items. Either option can change game balance or conflict with other mods. Item code determines the results. Unsupported individual effects stay off.
@@ -136,7 +136,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 - **同时使用 EVS 和 [OTC](https://github.com/AnakinHuang/OpacityTransparencyController)** - 人物默认用 EVS 的设置。想改用 OTC，就打开 OTC 总开关，勾选「双装时使用 OTC 的人物设置」。想恢复原来的显示，关掉所选模组的「启用隐身人物控制」即可。地图头像始终由 OTC 管。
 - **超过 100%** - 可以让半透明的部分更清楚。游戏完全没画出来的部分无法补回。
-- **人物描边** - 描边只勾勒角色本体、盔甲、鞋子和翅膀，武器和套装特效不描边。
+- **人物描边** - 隐身时会勾勒人物、盔甲和鞋子的轮廓，套装特效不描边。翅膀和手持武器可以分别开关，默认只勾选翅膀。
 - **外观和效果** - 隐藏时装不会关掉它的额外效果。有些物品把外观和属性写在同一段逻辑里。EVS 不移动装备，也不替换物品栏。部分模组自己绘制的栏位可能没有外观按钮。
 - **标准模式和完整模式** - 标准模式会跳过无法安全分开处理的效果。完整模式在支持时可以直接调用游戏方法，一次应用整组效果，略过标准模式的部分额外检查。只开其中几项仍需兼容的钩子。实际数值可能和 Antisocial 不同。
 - **风险提示** - 额外模组回调和完整功能模式默认关闭。额外回调也包括作用于原版物品的 GlobalItem 回调。两项都可能影响平衡或与其他模组冲突。实际效果取决于物品自身的逻辑，无法单独启用的效果保持关闭。

@@ -75,6 +75,14 @@ public sealed class EVSClientConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool ShowInvisibleOutline { get; set; } = true;
 
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool OutlineInvisibleWings { get; set; } = true;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool OutlineInvisibleWeapon { get; set; }
+
     [DefaultValue(typeof(Color), "242, 154, 174, 255")]
     [ColorNoAlpha]
     [CustomModConfigItem(typeof(OutlineColorElement))]

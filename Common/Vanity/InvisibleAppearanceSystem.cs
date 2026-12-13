@@ -22,6 +22,8 @@ public sealed class InvisibleAppearanceSystem : ModSystem
     // null means EVS owns the settings. An explicit false from OTC bypasses
     // the entire draw scope, including potion correction and both armor hooks.
     private static Func<bool?> otcControl;
+    private static Func<(bool Wings, bool Weapon)> otcParts;
+    internal static (bool Wings, bool Weapon) OtcParts => otcParts?.Invoke() ?? (true, false);
     private static bool ControlEnabled() =>
         otcControl?.Invoke() ?? ModContent.GetInstance<EVSClientConfig>().EnableInvisibleSelf;
 
@@ -29,7 +31,10 @@ public sealed class InvisibleAppearanceSystem : ModSystem
 
     public override void PostSetupContent()
     {
-        if (Main.dedServ || !ModLoader.TryGetMod("ProjectileEffectOpacity", out var otc))
+        if (Main.dedServ)
+            return;
+        InvisibleOutline.LoadWingSource(Mod);
+        if (!ModLoader.TryGetMod("ProjectileEffectOpacity", out var otc))
             return;
 
         // Register once. Older OTC builds return null and EVS keeps its normal pass.
@@ -39,7 +44,10 @@ public sealed class InvisibleAppearanceSystem : ModSystem
             var control = otc.Call("GetInvisibleSelfControlV1") as Func<bool?>;
             DeferredToOtc = otc.Call("RegisterInvisibleSelfV1", Mod, render) is true;
             if (DeferredToOtc)
+            {
                 otcControl = control;
+                otcParts = otc.Call("GetInvisibleOutlinePartsV1") as Func<(bool, bool)>;
+            }
         }
         catch (Exception error)
         {
@@ -54,6 +62,7 @@ public sealed class InvisibleAppearanceSystem : ModSystem
         try
         {
             otcControl = null;
+            otcParts = null;
             DeferredToOtc = false;
             if (!Main.dedServ)
                 On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull;
@@ -67,6 +76,7 @@ public sealed class InvisibleAppearanceSystem : ModSystem
             finally
             {
                 InvisibleAppearanceCompatibility.Reset();
+                InvisibleOutline.UnloadWingSource();
                 InvisibleOutline.Release();
             }
         }

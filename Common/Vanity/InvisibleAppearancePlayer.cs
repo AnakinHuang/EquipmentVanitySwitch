@@ -60,9 +60,13 @@ public sealed class InvisibleAppearancePlayer : ModPlayer
         if (!IsBody(ref drawInfo) || drawInfo.DrawDataCache == null)
             return;
 
-        if (!preferOtc)
+        (bool Wings, bool Weapon) parts;
+        if (preferOtc)
+            parts = InvisibleAppearanceSystem.OtcParts;
+        else
         {
             var config = ModContent.GetInstance<EVSClientConfig>();
+            parts = (config.OutlineInvisibleWings, config.OutlineInvisibleWeapon);
             opacity = config.InvisiblePlayerOpacity;
             outline = config.ShowInvisibleOutline;
             color = config.InvisibleOutlineColor;
@@ -76,7 +80,7 @@ public sealed class InvisibleAppearancePlayer : ModPlayer
         // Sample before fading, append after every original index. OTC records
         // layer identities by index and texture before this callback.
         bool outlined = outline && color.A > 0 &&
-            InvisibleOutline.TryAppend(ref drawInfo, color, Mod);
+            InvisibleOutline.TryAppend(ref drawInfo, color, Mod, parts.Wings, parts.Weapon);
         if (percent != 100)
         {
             for (int i = 0; i < count; i++)

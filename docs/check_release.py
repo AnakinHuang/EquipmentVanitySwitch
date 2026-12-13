@@ -80,10 +80,16 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(all("TextureAssets." + name in outline for name in (
         "Players", "PlayerHair", "PlayerHairAlt", "ArmorHead", "ArmorBody", "ArmorBodyComposite",
         "ArmorArm", "FemaleBody", "ArmorLeg", "AccShoes", "Wings")) and
-        not any("TextureAssets." + name in outline for name in ("Item", "Projectile", "Extra", "GlowMask")) and
-        "silhouette.Clear()" in outline and "CollectSources(ref info)" in outline and
+        not any("TextureAssets." + name in outline for name in ("Projectile", "Extra", "GlowMask")) and
+        "silhouette.Clear()" in outline and "CollectSources(ref info, wings, weapon)" in outline and
         0 <= outline.find("!silhouette.Contains(item.texture)") < outline.find("GetAlpha(texture)"),
-        "Only sample the current character, armor, boots and wings for the invisible outline")
+        "Only sample approved visual slots for the invisible outline")
+    require("OutlineInvisibleWings { get; set; } = true;" in client and
+            "[DefaultValue(false)]" in client.split("public bool OutlineInvisibleWings", 1)[1].split("public bool OutlineInvisibleWeapon", 1)[0] and
+            "GetInvisibleOutlinePartsV1" in invisible_system and
+            all(t in outline for t in ("if (wings)", "player.wings == rebirthSlot", "WingsofRebirth_Wings_Real",
+                "if (weapon && info.heldItem is { type: > 0, damage: > 0 } held)", "IncludeSlot(TextureAssets.Item, held.type)")),
+            "Live outline options for wings, Wings of Rebirth and held weapons")
     require(all(token in invisible_system for token in (
         "if (!Main.dedServ)", "On_LegacyPlayerRenderer.DrawPlayerFull += DrawPlayerFull",
         "On_LegacyPlayerRenderer.DrawPlayerFull -= DrawPlayerFull",
@@ -149,7 +155,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     for lang in ("en-US", "zh-Hans"):
         data = (root / f"Localization/Config/{lang}_Mods.EquipmentVanitySwitch.hjson").read_text(encoding="utf-8")
         require(all(key + ":" in data for key in (
-            "EnableInvisibleSelf", "InvisiblePlayerOpacity", "ShowInvisibleOutline", "InvisibleOutlineColor")) and
+            "EnableInvisibleSelf", "InvisiblePlayerOpacity", "ShowInvisibleOutline", "OutlineInvisibleWings", "OutlineInvisibleWeapon", "InvisibleOutlineColor")) and
             data.index("InvisiblePlayerOpacity:") < data.index("ShowStatusBuff:") and
             all(token in data.split("InvisiblePlayerOpacity:", 1)[1].split("ShowInvisibleOutline:", 1)[0]
                 for token in ("65%", "0-200%", "5%", "100%")),

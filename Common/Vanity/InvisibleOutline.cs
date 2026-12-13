@@ -21,6 +21,38 @@ internal sealed class InvisibleOutline
     private const int MaxLayers = 128;
     private const int Size = InvisibleOutlineMask.Size;
     private static InvisibleOutline current;
+    private static int rebirthSlot = -1;
+    private static Asset<Texture2D> rebirthWings;
+
+    // Calamity registers a blank wing sprite. Its child layer submits the
+    // actual nine-frame sprite, with its own frame, direction and dye.
+    internal static void LoadWingSource(Mod mod)
+    {
+        const string path = "CalamityMod/Items/Accessories/Wings/WingsofRebirth_Wings_Real";
+        try
+        {
+            if (!ModLoader.TryGetMod("CalamityMod", out var calamity) || !ModContent.HasAsset(path))
+                return;
+
+            int slot = EquipLoader.GetEquipSlot(calamity, "WingsofRebirth", EquipType.Wings);
+            if (slot <= 0)
+                return;
+
+            rebirthWings = ModContent.Request<Texture2D>(path, AssetRequestMode.AsyncLoad);
+            rebirthSlot = slot;
+        }
+        catch (Exception error)
+        {
+            mod.Logger.Warn($"Wings of Rebirth outline unavailable: {error.GetType().Name}");
+        }
+    }
+
+    internal static void UnloadWingSource()
+    {
+        // The asset belongs to Calamity. Only drop our reference.
+        rebirthWings = null;
+        rebirthSlot = -1;
+    }
 
     private readonly InvisibleOutlineMask mask = new();
     private readonly InvisibleOutlineCache<Texture2D> sources = new(MaxSources, MaxCachedPixels);
@@ -40,7 +72,7 @@ internal sealed class InvisibleOutline
             Main.QueueMainThreadAction(owned.Dispose);
     }
 
-    internal static bool TryAppend(ref PlayerDrawSet info, Color color, Mod mod)
+    internal static bool TryAppend(ref PlayerDrawSet info, Color color, Mod mod, bool wings, bool weapon)
     {
         current ??= new InvisibleOutline();
         if (current.disabled)
@@ -48,7 +80,7 @@ internal sealed class InvisibleOutline
 
         try
         {
-            return current.Append(ref info, color);
+            return current.Append(ref info, color, wings, weapon);
         }
         catch (Exception error)
         {
@@ -100,7 +132,7 @@ internal sealed class InvisibleOutline
 
     // Use the current visual slots (including vanity), never the inventory.
     // A source only contributes if its sprite is also in this frame's draw list.
-    private void CollectSources(ref PlayerDrawSet info)
+    private void CollectSources(ref PlayerDrawSet info, bool wings, bool weapon)
     {
         silhouette.Clear();
         Player player = info.drawPlayer;
@@ -122,7 +154,16 @@ internal sealed class InvisibleOutline
         IncludeSlot(TextureAssets.FemaleBody, player.body);
         IncludeSlot(TextureAssets.ArmorLeg, player.legs);
         IncludeSlot(TextureAssets.AccShoes, player.shoe);
-        IncludeSlot(TextureAssets.Wings, player.wings);
+        if (wings)
+        {
+            IncludeSlot(TextureAssets.Wings, player.wings);
+            if (player.wings > 0 && player.wings == rebirthSlot)
+                Include(rebirthWings);
+        }
+
+        // Only the held sprite, never its shots, trails or the entire item atlas.
+        if (weapon && info.heldItem is { type: > 0, damage: > 0 } held)
+            IncludeSlot(TextureAssets.Item, held.type);
     }
 
     private void IncludeSlot(Asset<Texture2D>[] assets, int slot, bool allowZero = false)
@@ -137,7 +178,7 @@ internal sealed class InvisibleOutline
             silhouette.Add(texture);
     }
 
-    private bool Append(ref PlayerDrawSet info, Color color)
+    private bool Append(ref PlayerDrawSet info, Color color, bool wings, bool weapon)
     {
         if (lastUpdate != Main.GameUpdateCount)
         {
@@ -148,7 +189,7 @@ internal sealed class InvisibleOutline
         Vector2 center = info.Center - Main.screenPosition;
         Vector2 origin = new(MathF.Floor(center.X) - Size / 2, MathF.Floor(center.Y) - Size / 2);
         List<DrawData> cache = info.DrawDataCache;
-        CollectSources(ref info);
+        CollectSources(ref info, wings, weapon);
         mask.Clear();
         int layers = 0;
         for (int i = 0; i < cache.Count && layers < MaxLayers; i++)

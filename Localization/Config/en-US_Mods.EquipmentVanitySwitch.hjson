@@ -101,8 +101,18 @@ Configs: {
 			Tooltip:
 				'''
 				Default on. Draw a 1-pixel outline around your character while invisible.
-				Works even at 0% opacity. Includes armor, boots and wings, but skips weapons and armor set effects.
+				Outlines your character, armor and boots even at 0% opacity. Leaves out armor set effects.
 				'''
+		}
+
+		OutlineInvisibleWings: {
+			Label: Outline wings while invisible
+			Tooltip: On by default. Turn this off to remove the outline without hiding your wings.
+		}
+
+		OutlineInvisibleWeapon: {
+			Label: Outline held weapons while invisible
+			Tooltip: Off by default. Only outlines the weapon in your hand. Projectiles and effects are left out.
 		}
 
 		InvisibleOutlineColor: {

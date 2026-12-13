@@ -101,8 +101,18 @@ Configs: {
 			Tooltip:
 				'''
 				默认开启。只在自己的角色隐身时显示 1 像素描边。
-				不透明度为 0% 时也能看到轮廓。盔甲、鞋子和翅膀会描边，武器和套装特效不会。
+				不透明度为 0% 时也能看到人物、盔甲和鞋子的轮廓。套装特效不描边。
 				'''
+		}
+
+		OutlineInvisibleWings: {
+			Label: 隐身时为翅膀描边
+			Tooltip: 默认开启。关闭后，翅膀仍然显示，只去掉描边。
+		}
+
+		OutlineInvisibleWeapon: {
+			Label: 隐身时为手持武器描边
+			Tooltip: 默认关闭。只勾勒手中显示的武器，不包括弹幕和特效。
 		}
 
 		InvisibleOutlineColor: {
