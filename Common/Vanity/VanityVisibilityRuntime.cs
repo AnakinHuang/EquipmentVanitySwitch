@@ -105,9 +105,17 @@ internal static class VanityVisibilityRuntime
         return true;
     }
 
+    private static bool CanReadAppearance(Player player) =>
+        Main.gameMenu ? CharacterListPreview.Matches(player) : Wearer(player);
+
     private static bool Hidden(Player player, VanitySlotKey key)
     {
-        if (!Wearer(player) || !DomainReady(key))
+        if (!DomainReady(key))
+            return false;
+        if (Main.gameMenu)
+            return CharacterListPreview.Matches(player) && Allowed(key) &&
+                player.TryGetModPlayer(out VanityPreferencePlayer preview) && preview.IsHidden(key);
+        if (!Wearer(player))
             return false;
         if (player.whoAmI == Main.myPlayer)
             return LocalOwner(player) && Allowed(key) &&
@@ -117,7 +125,7 @@ internal static class VanityVisibilityRuntime
     }
 
     internal static bool ShouldHideFunctionalArmor(Player player, int part) =>
-        ArmorVanityHooks.FunctionalActive && Wearer(player) && player.armor != null &&
+        ArmorVanityHooks.FunctionalActive && CanReadAppearance(player) && player.armor != null &&
         part >= 0 && part < 3 && part < player.armor.Length &&
         !FunctionalArmorSetRuntime.IsExtraPass(player) &&
         VanitySlotKey.TryFunctionalArmor(player.CurrentLoadoutIndex, part, out var key) && Hidden(player, key);
@@ -125,7 +133,7 @@ internal static class VanityVisibilityRuntime
     internal static bool ShouldHideArmor(Player player, int slot) => slot >= 0 && slot < 3
         ? ShouldHideFunctionalArmor(player, slot)
         : ArmorVanityHooks.Active && slot >= 10 && slot <= 12 &&
-        Wearer(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
+        CanReadAppearance(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
         Hidden(player, key);
 
     internal static bool ShouldHideNativeDye(Player player, int slot)
@@ -133,12 +141,12 @@ internal static class VanityVisibilityRuntime
         if (slot >= 10 && slot <= 12)
             return ShouldHideArmor(player, slot);
         return AccessoryVanityHooks.Active && slot >= 13 && slot <= 19 &&
-            Wearer(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
+            CanReadAppearance(player) && NativeVanitySlotIdentity.TryNative(player, slot, out var key) &&
             Hidden(player, key);
     }
 
     internal static bool ShouldHideAccessory(Player player, int index, Item item, bool modded) =>
-        AccessoryVanityHooks.Active && Wearer(player) &&
+        AccessoryVanityHooks.Active && CanReadAppearance(player) &&
         (modded || (index >= 13 && index <= 19)) &&
         NativeVanitySlotBoundary.TryResolveContribution(player, index, item, modded, true, out var key) &&
         Hidden(player, key);
