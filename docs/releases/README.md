@@ -1,6 +1,6 @@
 # Releases / 发行记录
 
-Current release / 当前版本: [v4.3.1](../../RELEASE_NOTES.md)
+Current release / 当前版本: [v4.3.2](../../RELEASE_NOTES.md)
 
 | Version | Status | Notes |
 | --- | --- | --- |
@@ -10,10 +10,11 @@ Current release / 当前版本: [v4.3.1](../../RELEASE_NOTES.md)
 | v4.1.3 | Equipment & Vanity Switch v4.1.3 - Documentation & Publication Alignment | [Archived notes](v4.1.3.md) / [Original / 原文](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/c4524cbc96b6bb5e3b4ee021f1599e81e14c3c9e/docs/releases/v4.1.3.md) |
 | v4.2.0 | Equipment & Vanity Switch v4.2.0 - Independent Armor Visibility | [Archived notes](v4.2.0.md) |
 | v4.2.1 | Equipment & Vanity Switch v4.2.1 - Stable Maintenance Release | [Archived notes](v4.2.1.md) |
-| v4.3.1 | Equipment & Vanity Switch v4.3.1 - See Yourself While Invisible | [Current notes](../../RELEASE_NOTES.md) |
+| v4.3.1 | Equipment & Vanity Switch v4.3.1 - See Yourself While Invisible | [Archived notes](v4.3.1.md) |
+| v4.3.2 | Equipment & Vanity Switch v4.3.2 - Armor and Vanity in the Character List | [Current notes](../../RELEASE_NOTES.md) |
 
 [Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/c4524cbc96b6bb5e3b4ee021f1599e81e14c3c9e/RELEASE_NOTES.md)
 
 ## Repository About / 仓库简介
 
-Hide individual pieces of armor without losing defense, or let vanity equipment grant bonuses if the server allows it. / 隐藏头盔也能保留防御。服务端允许时，还能让时装栏里的装备提供加成。
+Show or hide armor and vanity gear separately. Let vanity gear grant bonuses if the server allows it. / 盔甲和时装各有显示开关。服务端允许时，时装栏里的装备也能生效。

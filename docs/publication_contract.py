@@ -14,9 +14,9 @@ COLLECTION = "3850056975"
 VERSIONS = {
     "MovementSpeedLimiter": ("4.2.1", "4.3.1"),
     "LiveModConfig": ("4.2.1", "4.3.1"),
-    "OpacityTransparencyController": ("4.3.0", "4.3.1"),
+    "OpacityTransparencyController": ("4.3.1", "4.3.2"),
     "SummonBuffManager": ("4.3.0", "4.3.1"),
-    "EquipmentVanitySwitch": ("4.2.1", "4.3.1"),
+    "EquipmentVanitySwitch": ("4.3.1", "4.3.2"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
 
@@ -204,9 +204,19 @@ def audit_publication(root, owner):
           "Current release titles match in both changelogs")
     if owner in ("EquipmentVanitySwitch", "OpacityTransparencyController"):
         check("0-200%" in readme and readme.count("65%") >= 2 and
-              all(word in text for text in (readme, workshop, md, plain, notes)
+              all(word in text for text in (readme, workshop, read("docs/releases/v4.3.1.md"))
                   for word in ("65%", "0%", "Vortex", "Shroomite", "星璇", "蘑菇", "outline", "描边")),
               "Character visibility, armor stealth and outline in both languages")
+        for text in (readme, workshop, md, plain, notes, read("description.txt")):
+            check("character list" in text.lower() and "选角色" in text,
+                  "Character selection preview in both languages")
+        if owner == "EquipmentVanitySwitch":
+            for text, ordered in ((readme, ("**Armor visibility**", "**Vanity visibility**", "**Vanity armor**", "**See yourself while invisible**")),
+                                  (readme, ("**盔甲显示开关**", "**时装显示开关**", "**时装栏里的盔甲**", "**隐身时")),
+                                  (workshop, ("Hide your armor.", "Toggle vanity gear too.", "Wear two armor sets.", "See yourself while invisible.")),
+                                  (workshop, ("盔甲分开显示", "时装也有开关", "两套盔甲都能生效", "隐身时也能看见自己"))):
+                indices = [text.find(label) for label in ordered]
+                check(min(indices) >= 0 and indices == sorted(indices), "Visibility controls lead the feature list")
         check(all(word in text for text in (readme, md, plain, notes) for word in ("EVS", "OTC")),
               "Document the optional EVS/OTC combination")
         check(all(x in readme for x in ("Use OTC character settings", "优先使用 OTC 的人物设置")),

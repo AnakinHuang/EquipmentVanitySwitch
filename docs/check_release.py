@@ -604,10 +604,10 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         require(hashlib.sha1(b"blob " + str(len(collection_raw)).encode() + b"\0" + collection_raw).hexdigest() == collection_blob, "Collection artwork bytes: " + collection_rel)
     require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
     expected = {
-        "screenshot_armor_effective_en.png": "44b77690fca731006d34c746f25dc6b91e363b48854b40939adf44071b066519",
-        "screenshot_armor_effective_zh.png": "f0d4fff3571765048f278913050e31014630590d2a3fdc29a2890fb383e8faaf",
         "screenshot_accessory_visibility_en.png": "2ef56bb600024566d45f1a53fc24d04004bbf52f62bb1e5238dc0f08007b26fb",
         "screenshot_accessory_visibility_zh.png": "321a417932b7c1b2fd6b6af30523cf821018e7025a15532b3806fea81b0ebe58",
+        "screenshot_armor_effective_en.png": "44b77690fca731006d34c746f25dc6b91e363b48854b40939adf44071b066519",
+        "screenshot_armor_effective_zh.png": "f0d4fff3571765048f278913050e31014630590d2a3fdc29a2890fb383e8faaf",
         "screenshot_accessory_effective_en.png": "d090b3c70165bfe0b408004bfc1991f1f6decfb37782c20e4e7f8c3caa56dbea",
         "screenshot_accessory_effective_zh.png": "ddc930c15a689f27513e061c1e83701403b4e3fc41c2f8c64c11eb976ab0b31f",
         "screenshot_native_server_en.png": "bd5f3b0afb690070747e02364ddb1479221dd970756c067084bef996e959a502",
@@ -659,7 +659,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "565db18a9c951b048addcc6d9b0831e7d85cb1b2", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "01e67437caf616792c1d986bf7a665e72809893e", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

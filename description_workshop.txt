@@ -5,13 +5,14 @@
 Terraria / tModLoader 1.4.4 Stable / English / 简体中文
 
 [h2]💡 Why I Made This Mod[/h2]
-I wanted to hide my helmet without losing defense, and sometimes try a second set bonus. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] gave me the idea for that second option. In EVS, you can change your look and leave the extra effects off.
+I wanted to hide my helmet and keep its defense. Then I wanted to take off my vanity hat without finding room for it in my inventory. With EVS, each has its own button.
 
 [h2]✨ Features[/h2]
 [list]
+[*][b]Hide your armor.[/b] Toggle your helmet, chest piece and leggings separately. Keep their bonuses.
+[*][b]Toggle vanity gear too.[/b] Hide a hat to reveal your helmet, or hide both to see your hair. Works with supported vanity accessories. Your choices carry over to the character list.
 [*][b]Wear two armor sets.[/b] Choose whether vanity armor adds base stats, individual effects or a second set bonus.
 [*][b]Use vanity accessories[/b] for their effects, their prefixes or both. Some duplicate items can stack.
-[*][b]Show or hide armor and vanity gear[/b], including accessories in supported vanity slots. Choices are saved per character and loadout.
 [*][b]See yourself while invisible.[/b] Try 65% or 0% with a colored outline. Works with Vortex and Shroomite stealth. Only you see it.
 [*][b]Limit vanilla and modded slots[/b] separately or leave them unlimited. Allow wings, multiple wings or shoes, and exclude specific items.
 [*][b]Pick individual effects[/b] in Standard mode or try Antisocial-style Full Functionality Mode. Extra effects from modded equipment have a separate switch.
@@ -19,7 +20,7 @@ I wanted to hide my helmet without losing defense, and sometimes try a second se
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Visibility buttons start on, extra effects off. Hide vanity to see armor. For bonuses, select [b]Enable functional vanity slots[/b] in Server Settings, then choose the effects. Modded slots, extra mod callbacks, wings and shoes have separate switches. Limits (0-7 vanilla, 0-250 modded) cap bonuses without adding slots. Right-click the Status Buff for stats.
+Visibility buttons start on, extra effects off. To enable bonuses, select [b]Enable functional vanity slots[/b] in Server Settings, then choose the effects. Modded slots, extra mod callbacks, wings and shoes have separate switches. Limits (0-7 vanilla, 0-250 modded) cap bonuses without adding slots. Right-click the Status Buff for stats.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Match client and server versions. No dependencies. The server controls bonuses. Host protection starts on. Hiding gear keeps its stats. With a vanilla limit of 2, Standard counts two qualifying slots. Full checks slots 1 and 2, even if empty. Set bonuses follow game rules and may stack. EVS respects exclusions and skips effects it can verify Antisocial already handles.
@@ -33,13 +34,14 @@ Match client and server versions. No dependencies. The server controls bonuses. 
 适用于泰拉瑞亚及 tModLoader 1.4.4 Stable，中英双语。
 
 [h2]💡 开发初衷[/h2]
-有时我只是想把头盔藏起来，防御照留。有时又想试试 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] 那样的双装备玩法，让时装栏里的另一套盔甲也能生效。EVS 把这两件事分开了，只想改外观的话，装好就能用。
+我想露出发型，又舍不得头盔的防御。想看看头盔，还得把时装栏里的帽子放回背包。干脆给盔甲和时装各加一个开关，想看哪件就点一下。
 
 [h2]✨ 主要功能[/h2]
 [list]
+[*][b]盔甲分开显示。[/b]头、胸、腿各有开关，隐藏不影响属性。
+[*][b]时装也有开关。[/b]隐藏帽子露出头盔，两件都藏就能看到发型。支持原版和部分模组的时装饰品栏。每个角色按配装保存，选角色时也看得到。
 [*][b]两套盔甲都能生效。[/b]时装栏里盔甲的基础属性、单件特殊效果和套装奖励可以分别开启。
 [*][b]时装饰品的效果和词缀可以分开选。[/b]部分重复饰品的效果可以叠加。
-[*][b]盔甲和时装可以分开显示。[/b]头、胸、腿的盔甲和时装各有按钮，也支持原版时装饰品栏和部分模组栏位。每个角色的三套装备配置都会分别保存。
 [*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留彩色描边。星璇套和蘑菇套潜行也能用，只影响自己的画面。
 [*][b]原版和模组饰品栏可以分别设上限[/b]，也能不限数量。翅膀、多翅膀和鞋靴各有开关，还能排除指定物品。
 [*][b]标准模式可以逐项选效果[/b]，也可以试试类似 Antisocial 的完整功能模式。模组装备的额外效果另有开关。
@@ -47,7 +49,7 @@ Match client and server versions. No dependencies. The server controls bonuses. 
 [/list]
 
 [h2]🎮 使用方式[/h2]
-显示按钮默认开，额外效果默认关。点按钮隐藏时装就能看到盔甲。想让时装提供属性，到服务端设置打开「启用时装栏功能化」，再选需要的效果。模组栏位、额外模组回调、翅膀和鞋靴要分别开启。上限（原版 0-7、模组 0-250）只管几格生效，不增加栏位。右键状态 Buff 查看统计。
+显示按钮默认开，额外效果默认关。想要加成，到服务端设置打开「启用时装栏功能化」，再选需要的效果。模组栏位、额外模组回调、翅膀和鞋靴要分别开启。上限（原版 0-7、模组 0-250）只管几格生效，不增加栏位。右键状态 Buff 查看统计。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
 联机双方要装相同版本，无需其他前置模组。额外效果由服务端决定，房主保护默认开启。隐藏装备不影响属性。原版饰品栏上限设为 2 时，标准模式找前两个符合条件的栏位，完整模式只看第 1、2 格，空格也算。套装奖励按游戏规则判定，可能叠加。排除名单优先，能确认已由 Antisocial 处理的效果会跳过。
@@ -71,8 +73,8 @@ Match client and server versions. No dependencies. The server controls bonuses. 
 
 Each works on its own. / 都能单独使用。
 
-Thanks to the tModLoader community and JavidPack's Antisocial for conceptual inspiration. EVS is independently implemented; no Antisocial source copied or redistributed.
-感谢 tModLoader 社区，双装备玩法的灵感来自 JavidPack 的 Antisocial。EVS 独立实现，未复制或再分发 Antisocial 源码。
+Thanks to the tModLoader community and JavidPack's [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] for conceptual inspiration. EVS is independently implemented; no Antisocial source copied or redistributed.
+感谢 tModLoader 社区，双装备玩法的灵感来自 JavidPack 的 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url]。EVS 独立实现，未复制或再分发 Antisocial 源码。
 
 [b]Made for players who want more freedom in their Terraria equipment.[/b]
 [b]献给每一位希望自由搭配泰拉瑞亚装备的玩家。[/b]

@@ -25,7 +25,7 @@ I've tested all five AQoL mods with [Fargo's Souls](https://steamcommunity.com/s
 | [MSL](https://github.com/AnakinHuang/MovementSpeedLimiter) | Keep your gear and adjust how you move. Use LMC to fine-tune settings or SBM to view stats. |
 | [LMC](https://github.com/AnakinHuang/LiveModConfig) | Search and change supported settings while you play. Star your favorites and view stats from mods that share them. |
 | [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) | Fade supported projectiles, summons and gear. Adjust opacity in LMC or check your settings in SBM. |
-| [EVS](https://github.com/AnakinHuang/EquipmentVanitySwitch) | Show or hide armor and vanity gear. Tested with Wing Slot Extra and Shoe Slot. EVS skips bonuses it can tell Antisocial already applies. |
+| [EVS](https://github.com/AnakinHuang/EquipmentVanitySwitch) | Toggle each armor piece and its vanity counterpart separately. The buttons also work with functional vanity off. Tested with Wing Slot Extra and Shoe Slot. EVS skips bonuses it can tell Antisocial already applies. |
 | [SBM](https://github.com/AnakinHuang/SummonBuffManager) | Choose which minions go first and group your buffs. SBM works with Quality of Terraria's Hide option. If you install FIFO Minions, it handles replacements when you use a summon staff. |
 
 LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients and server. Experimental settings retain their own warnings in the mod README.
@@ -51,7 +51,7 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 | [MSL 移动速度限制器](https://github.com/AnakinHuang/MovementSpeedLimiter) | 不用换装备就能调跑、跳、飞。可以用 LMC 边玩边调，用 SBM 查看统计。 |
 | [LMC 模组实时配置器](https://github.com/AnakinHuang/LiveModConfig) | 跨模组搜索设置，收藏常用选项，边玩边改。支持联动的模组还能在这里显示统计。 |
 | [OTC 透明度控制器](https://github.com/AnakinHuang/OpacityTransparencyController) | 把挡视线的弹幕、召唤物和装备调淡。可以用 LMC 调不透明度，用 SBM 查看设置。 |
-| [EVS 装备与时装切换器](https://github.com/AnakinHuang/EquipmentVanitySwitch) | 盔甲和时装可以分开显示或隐藏。已搭配翅膀栏和鞋靴栏测试。能确认由 Antisocial 提供的加成，EVS 会跳过。 |
+| [EVS 装备与时装切换器](https://github.com/AnakinHuang/EquipmentVanitySwitch) | 盔甲和对应的时装各有显示按钮。只想改外观，不用开时装栏功能化。已搭配翅膀栏和鞋靴栏测试。能确认由 Antisocial 提供的加成，EVS 会跳过。 |
 | [SBM 召唤与Buff管理器](https://github.com/AnakinHuang/SummonBuffManager) | 选择先换掉哪只召唤物，给 Buff 分组。可以配合「更好的体验」的隐藏选项使用。装了 FIFO Minions 后，用召唤杖时由它决定换掉哪只。 |
 
 LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装同一版本。实验性设置的说明见各模组介绍。

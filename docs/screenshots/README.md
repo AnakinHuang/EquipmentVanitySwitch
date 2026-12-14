@@ -6,8 +6,8 @@ Each pair follows the README order, English first, then Simplified Chinese. Use 
 
 | Feature / 功能 | English | 简体中文 |
 | --- | --- | --- |
-| Functional vanity armor and effective set tooltip / 时装盔甲与套装生效提示 | [EN](screenshot_armor_effective_en.png) | [ZH](screenshot_armor_effective_zh.png) |
 | Vanilla and modded accessory vanity visibility / 饰品时装栏可见性 | [EN](screenshot_accessory_visibility_en.png) | [ZH](screenshot_accessory_visibility_zh.png) |
+| Functional vanity armor and effective set tooltip / 时装盔甲与套装生效提示 | [EN](screenshot_armor_effective_en.png) | [ZH](screenshot_armor_effective_zh.png) |
 | Accessory effect tooltip / 饰品实际生效提示 | [EN](screenshot_accessory_effective_en.png) | [ZH](screenshot_accessory_effective_zh.png) |
 | Server-side equipment settings / 服务端装备效果设置 | [EN](screenshot_native_server_en.png) | [ZH](screenshot_native_server_zh.png) |
 

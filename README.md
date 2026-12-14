@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v4.3.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.3.2-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -25,22 +25,21 @@
 
 ### 💡 Why I made this mod
 
-Sometimes I just want to hide my helmet and keep its defense. Other times I'd like to try a second set bonus. [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) gave me the idea for the second part. EVS lets you make those choices separately, without moving your gear.
+I wanted to hide my helmet and keep its defense. Then I wanted to take off my vanity hat without finding room for it in my inventory. With EVS, each has its own button.
 
-Visibility buttons are on by default. Extra effects are off. If you want vanity gear to grant bonuses, the server needs to allow them.
+The buttons are on by default. I also liked the idea behind [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), so you can let vanity gear grant bonuses too. Extra effects are off by default and require server permission.
 
 ### ✨ Features
 
+- **Armor visibility** - Show or hide your helmet, chest piece and leggings independently. Defense and set bonuses stay the same.
+- **Vanity visibility** - Hide a vanity hat to reveal your helmet, or hide both to see your hair. Toggle vanity accessories in vanilla and supported modded slots. The character list shows each character's current outfit.
 - **Vanity armor** - Choose whether to add defense and life regeneration, apply individual piece effects or check for a second set bonus. The game decides which sets qualify.
 - **Vanity accessories** - Enable effects and prefix bonuses separately in vanilla and supported modded slots. Wings, multiple wings and footwear have separate switches. Duplicate effects can stack when the game allows it.
-- **Visibility** - Show or hide each head, body and leg piece separately for armor and vanity gear. You can also toggle vanilla vanity accessories and supported modded slots. EVS remembers each character's loadouts. Disable the controls to restore normal appearance.
 - **See yourself while invisible** - Keep track of your character after drinking an Invisibility Potion, activating Vortex stealth or standing still in Shroomite armor. Other players see you as usual.
 - **Limits and exclusions** - Type separate limits for vanilla and modded vanity accessories or leave either unlimited. Exclude individual armor pieces or accessories. Limits only affect how many slots can grant extra bonuses. Your inventory stays the same size.
 - **Two modes** - Standard (default) lets you choose individual effects where supported. Full Functionality Mode works more like Antisocial. Full mode and extra ModItem/GlobalItem callbacks are separate opt-ins. See the warnings below.
 - **Stats and integrations** - Check item and set tooltips to see which effects are active and optionally which mod they come from. View 47 stats in a movable window. The Status Buff is on by default. LMC and SBM are optional.
 - **Multiplayer** - Clients and server need EVS. Your gear visibility choices sync to other players. Your invisibility settings stay local. The server controls bonuses. English and Simplified Chinese are supported. Diagnostic logging is optional and limited. No other mods required.
-
-- **Which piece shows?** - Visible vanity gear takes priority. Hide it to see the armor underneath. Hide both to see your character without changing defense or bonuses. Toggle the four categories separately or together.
 
 ### 🎮 Getting started
 
@@ -89,22 +88,21 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 ### 💡 开发初衷
 
-有时我想隐藏头盔，又舍不得它加的防御。有时又想试试 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 那样的双装备玩法，让时装栏里的另一套盔甲也能生效。EVS 把这两件事分开了，不用来回挪装备。
+我想露出发型，又舍不得头盔的防御。想看看头盔，还得把时装栏里的帽子放回背包。干脆给盔甲和时装各加一个开关，想看哪件就点一下。
 
-外观按钮默认开启，额外效果默认关闭。只想换外观，装好就能用。想让时装提供属性，需要服务端允许。
+只想换外观，装好就能用。我也很喜欢 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 的双装备玩法，所以还可以让时装栏里的装备生效。额外效果默认关闭，由服务端决定是否开启。
 
 ### ✨ 主要功能
 
+- **盔甲显示开关** - 头、胸、腿可以分别隐藏，防御和套装奖励照常生效。
+- **时装显示开关** - 隐藏帽子就能看到头盔，两件都隐藏就能看到发型。原版时装饰品栏和部分模组栏位也有按钮。每个角色的三套装备配置分别保存，选角色时就能看到当前穿搭。
 - **时装栏里的盔甲** - 可以分别开启防御和生命再生、单件特殊效果、第二套套装奖励。能否凑出套装由游戏判定。
 - **时装栏里的饰品** - 原版和受支持的模组栏位都能分别开启饰品效果和词缀加成。翅膀、多翅膀、鞋靴各有开关。游戏允许时，重复饰品的效果可以叠加。
-- **单独控制显示** - 盔甲和时装的头、胸、腿各有按钮。也可以控制原版时装饰品栏和部分模组栏位。每个角色的三套装备配置都会分别保存。关掉外观控制后恢复原来的显示。
 - **隐身时也能看见自己** - 喝了隐身药水、开启星璇套潜行，或穿蘑菇套站着不动时，自己也能看清角色。其他玩家看到的效果不变。
 - **上限和排除名单** - 原版和模组时装饰品栏可以分别输入上限，也能选不限数量。盔甲和饰品可以按物品排除。上限只管有多少栏位能额外生效，物品栏大小不变。
 - **两种模式** - 标准模式默认开启，可以逐项选择支持的效果。完整功能模式的做法更接近 Antisocial。完整功能模式和额外 ModItem/GlobalItem 回调分别开启，使用前请看下方风险提示。
 - **统计与联动** - 在物品和套装提示里看哪些效果已经生效，也可以显示来源模组。独立窗口能移动，提供 47 项统计。状态 Buff 默认开启，支持 LMC 和 SBM 联动。
 - **联机** - 服务端和客户端都要装 EVS。装备显示偏好会同步给其他玩家。隐身人物设置只影响自己的画面，额外效果由服务端控制。支持中英双语，诊断日志默认关闭，记录量有上限。无需其他前置模组。
-
-- **哪件会显示？** - 时装优先。隐藏时装，就能看到下面的盔甲。两件都隐藏，就露出角色原貌，防御和加成照常保留。四类外观可以分开切换，也可以一起切换。
 
 ### 🎮 使用方式
 
@@ -150,17 +148,17 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 > Screenshots span several versions. Some icons and setting names have changed. New screenshots have only been cropped. / 截图来自不同版本，部分旧图中的图标和设置名称与当前版本有出入。新增截图只做了裁切。
 
-### Functional vanity armor and effective set tooltip / 时装盔甲与套装生效提示
-
-| English | 简体中文 |
-| --- | --- |
-| <img src="docs/screenshots/screenshot_armor_effective_en.png" width="420" alt="Functional vanity armor and effective set tooltip"> | <img src="docs/screenshots/screenshot_armor_effective_zh.png" width="420" alt="时装盔甲与套装生效提示"> |
-
 ### Vanilla and modded accessory vanity visibility / 饰品时装栏可见性
 
 | English | 简体中文 |
 | --- | --- |
 | <img src="docs/screenshots/screenshot_accessory_visibility_en.png" width="420" alt="Vanilla and modded accessory vanity visibility"> | <img src="docs/screenshots/screenshot_accessory_visibility_zh.png" width="420" alt="饰品时装栏可见性"> |
+
+### Functional vanity armor and effective set tooltip / 时装盔甲与套装生效提示
+
+| English | 简体中文 |
+| --- | --- |
+| <img src="docs/screenshots/screenshot_armor_effective_en.png" width="420" alt="Functional vanity armor and effective set tooltip"> | <img src="docs/screenshots/screenshot_armor_effective_zh.png" width="420" alt="时装盔甲与套装生效提示"> |
 
 ### Accessory effect tooltip / 饰品实际生效提示
 

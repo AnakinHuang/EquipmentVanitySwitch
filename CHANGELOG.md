@@ -1,5 +1,17 @@
 # 📋 Changelog
 
+## 4.3.2 - Armor and Vanity in the Character List
+
+- The character list now shows the armor, vanity gear and accessories you chose to display for each character's active loadout.
+- Hide your vanity hat in EVS to show your helmet. If you use OTC too, the helmet keeps its opacity setting.
+
+### 🇨🇳 中文更新日志
+
+- 现在选角色时也能看到每个角色当前的穿搭，隐藏的盔甲、时装和饰品不会再冒出来。
+- 比如在 EVS 里隐藏时装栏的帽子，就能看到下面的头盔。装了 OTC，还会沿用头盔的不透明度。
+
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md)
+
 ## 4.3.1 - See Yourself While Invisible
 
 - Keep track of your character while invisible, even in Vortex or Shroomite stealth. Only you see the change.

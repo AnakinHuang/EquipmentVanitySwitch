@@ -1,4 +1,4 @@
-# Equipment & Vanity Switch v4.3.1 - See Yourself While Invisible
+# Equipment & Vanity Switch v4.3.2 - Armor and Vanity in the Character List
 
 **Your gear. Your control.**
 
@@ -6,21 +6,13 @@
 
 ## ✨ What's new
 
-- Keep track of your character while invisible, even in Vortex or Shroomite stealth. Only you see the change.
-- Adjust your opacity from 0 to 200% in 5% steps. The default is 65%. At 0%, you can leave just a colored outline.
-- Turn off the character controls to go back to your usual view. Your opacity and outline color are saved.
-- Centered the text on the All on and All off buttons.
-- The outline follows your character, armor and boots. Wings are on by default, held weapons are off. You can toggle each separately. Armor set effects stay out.
-- If you use both EVS and OTC, EVS handles your character by default. You can switch to OTC in its Local Settings.
+- The character list now shows the armor, vanity gear and accessories you chose to display for each character's active loadout.
+- Hide your vanity hat in EVS to show your helmet. If you use OTC too, the helmet keeps its opacity setting.
 
 ## 🇨🇳 中文更新日志
 
-- 喝了隐身药水，或穿着星璇套、蘑菇套进入潜行后，自己也能看清角色。只有你看到的画面会变。
-- 人物不透明度默认 65%，范围 0-200%，每次调 5%。想只看轮廓，调到 0% 再选个喜欢的描边颜色就行。
-- 关闭隐身人物控制就能恢复原来的显示，调好的不透明度和描边颜色会保留。
-- 「全部开启」和「全部关闭」两个按钮的文字现在居中了。
-- 隐身时会勾勒人物、盔甲和鞋子的轮廓，套装特效不描边。翅膀和手持武器可以分别开关，默认只勾选翅膀。
-- 同时装了 EVS 和 OTC 时，人物默认用 EVS 的设置。想用 OTC 的设置，可以在 OTC 的「本地设置」里切换。
+- 现在选角色时也能看到每个角色当前的穿搭，隐藏的盔甲、时装和饰品不会再冒出来。
+- 比如在 EVS 里隐藏时装栏的帽子，就能看到下面的头盔。装了 OTC，还会沿用头盔的不透明度。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 
