@@ -582,6 +582,12 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "Historical scaffold notes retained exactly")
     workshop = read("description_workshop.txt")
     workshop_file = root / "description_workshop.txt"
+    release_title = read("RELEASE_NOTES.md").partition("\n")[0].removeprefix("# ").strip()
+    require(f'| v{build["version"]} | {release_title} | [Current notes](../../RELEASE_NOTES.md) |'
+            in read("docs/releases/README.md").splitlines(), "Release index matches the current title and version")
+    require(all(term in text for text in (readme, workshop, read("docs/compatibility.md"))
+                for term in ("Multiple Armor Sets Framework", "Exodus Wings", "逸界之翼", "手套", "跨职业")),
+            "Framework and Calamity options are covered on player-facing pages")
     workshop_bytes = max(workshop_file.stat().st_size if workshop_file.is_file() else 0,
                          len(workshop.replace("\n", "\r\n").encode("utf-8")) + 3)
     require(workshop_bytes < 8000, f"Workshop UTF-8 budget: {workshop_bytes}/8000")

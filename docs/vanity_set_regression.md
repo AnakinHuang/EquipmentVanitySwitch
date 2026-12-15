@@ -3,6 +3,12 @@
 Target: tModLoader 1.4.4.9 stable 2026.10.3.1. Baseline: EVS 4.3.2 (`76e373e`).
 The optional providers used for this check were [Antisocial 1.7](https://github.com/JavidPack/Antisocial/tree/c5966d9) and [Multiple Armor Sets Framework 1.2.1](https://github.com/fI8YGFSOcaTYxhhuu3/MultipleArmorSetsFramework/tree/2a16c5a).
 
+## Runtime acceptance
+
+The maintainer confirmed 15/15 in game on 2026-12-15 with the v4.3.3 RC2 build from `0d1e34964bb6ad54bf5175b84ef5d64270720e52`. This covers loading and localization, both ownership modes, set descriptions and equipment changes, glove stacking, cross-class summon damage, Exodus Wings and visual regression. The tests below describe the isolated checks and how to repeat the client checks. They do not extend coverage to other framework versions.
+
+Accepted EquipmentVanitySwitch.tmod SHA-256 is `fdc96ce965a657ef1f2e04df55d2784316d3bc1532bf0a7a426005092a440f75`.
+
 ## Reproduction
 
 Equip two different complete sets. Leave the primary slots untouched. Test with Antisocial's SocialArmor off, then on. For the EVS run, enable functional vanity, piece stats, special effects, set bonuses and mod callbacks. Check a measurable set-only bonus separately from the two tooltips.
@@ -25,7 +31,7 @@ The test used a temporary mod with a primary set granting 115 mana and a vanity 
 
 All four mod combinations passed the 27 observations per run. Only EVS was installed in every run. The other two mods were toggled independently. The framework has no vanilla-only registration mode, so EVS withdraws its triple when mod callbacks are disabled. When ATS owns the slots its own permission applies.
 
-## In-game check still needed
+## In-game reproduction
 
 With Calamity 2.2.4 and Item Bags 1.4.3, equip Empyrean in the primary slots and Demonshade in vanity. Keep another copy of Demonshade out of armor bags. Compare the minion cap with just the set toggle changed under EVS. Check both owners, break and restore the set, then swap loadouts. Verify the real client renders each tooltip once, with the matching set.
 

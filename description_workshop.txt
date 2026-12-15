@@ -16,15 +16,16 @@ I wanted to hide my helmet and keep its defense. Then I wanted to take off my va
 [*][b]See yourself while invisible.[/b] Try 65% or 0% with a colored outline. Works with Vortex and Shroomite stealth. Only you see it.
 [*][b]Limit vanilla and modded slots[/b] separately or leave them unlimited. Allow wings, multiple wings or shoes, and exclude specific items.
 [*][b]Pick individual effects[/b] in Standard mode or try Antisocial-style Full Functionality Mode. Extra effects from modded equipment have a separate switch.
+[*][b]Play Calamity?[/b] Exodus Wings keep Empyrean Wrath active when your Empyrean set is active in vanity. Two server options let you stack melee speed from different gloves or keep full minion damage while holding another class's weapon. Both start off.
 [*][b]Check what's active[/b] in tooltips or view 47 stats. The Status Buff starts on. LMC and SBM are optional.
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Visibility buttons start on, extra effects off. To enable bonuses, select [b]Enable functional vanity slots[/b] in Server Settings, then choose the effects. Modded slots, extra mod callbacks, wings and shoes have separate switches. Limits (0-7 vanilla, 0-250 modded) cap bonuses without adding slots. Right-click the Status Buff for stats.
+Visibility buttons start on, extra effects off. In Server Settings, turn on [b]Enable functional vanity slots[/b] and choose your bonuses. Limits (0-7 vanilla, 0-250 modded) don't add slots. Right-click the Status Buff for stats.
 
 [h2]🛠️ Stability & Compatibility[/h2]
-Match client and server versions. No dependencies. The server controls bonuses. Host protection starts on. Hiding gear keeps its stats. With a vanilla limit of 2, Standard counts two qualifying slots. Full checks slots 1 and 2, even if empty. Set bonuses follow game rules and may stack. EVS respects exclusions and skips effects it can verify Antisocial already handles.
-[b]Use at your own risk.[/b] Extra mod callbacks and Full Functionality Mode start off. Either can affect balance or conflict with other mods. Some items don't support individual effect switches. Stats show which effects appear active. Exact gains can vary.
+Use matching versions on clients and server. No dependencies. The server controls bonuses. Host protection starts on. EVS respects exclusions and skips bonuses it can confirm Antisocial already handles. With Multiple Armor Sets Framework 1.2.1, enable extra modded equipment effects for vanity sets, even vanilla ones.
+[b]Use at your own risk.[/b] Extra mod callbacks and Full Functionality Mode start off. Both can affect balance or conflict with other mods. Some effects can't be toggled separately.
 
 [hr][/hr]
 [h1]🇨🇳 装备与时装切换器[/h1]
@@ -45,15 +46,16 @@ Match client and server versions. No dependencies. The server controls bonuses. 
 [*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留彩色描边。星璇套和蘑菇套潜行也能用，只影响自己的画面。
 [*][b]原版和模组饰品栏可以分别设上限[/b]，也能不限数量。翅膀、多翅膀和鞋靴各有开关，还能排除指定物品。
 [*][b]标准模式可以逐项选效果[/b]，也可以试试类似 Antisocial 的完整功能模式。模组装备的额外效果另有开关。
+[*][b]玩灾厄？[/b]时装栏的皇天套装生效后，配上逸界之翼也能常驻皇天之暴怒。服务端还可以让不同手套的近战攻速叠加，或取消召唤跨职业伤害惩罚。两项默认关闭。
 [*][b]查看当前加成。[/b]可以看物品和套装提示，或打开独立窗口看 47 项统计。状态 Buff 默认开启，LMC 和 SBM 为可选联动。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-显示按钮默认开，额外效果默认关。想要加成，到服务端设置打开「启用时装栏功能化」，再选需要的效果。模组栏位、额外模组回调、翅膀和鞋靴要分别开启。上限（原版 0-7、模组 0-250）只管几格生效，不增加栏位。右键状态 Buff 查看统计。
+显示按钮默认开，额外效果默认关。到服务端设置打开「启用时装栏功能化」，再选需要的加成。上限（原版 0-7、模组 0-250）只管几格生效，不增加栏位。右键状态 Buff 查看统计。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
-联机双方要装相同版本，无需其他前置模组。额外效果由服务端决定，房主保护默认开启。隐藏装备不影响属性。原版饰品栏上限设为 2 时，标准模式找前两个符合条件的栏位，完整模式只看第 1、2 格，空格也算。套装奖励按游戏规则判定，可能叠加。排除名单优先，能确认已由 Antisocial 处理的效果会跳过。
-[b]开启前请注意风险。[/b]额外模组回调和完整功能模式默认关闭。两者都可能改变平衡或与其他模组冲突。部分装备的特殊效果无法分开启用。统计能看到哪些效果在生效，具体加了多少属性还要看实际情况。
+联机双方要装相同版本，无需前置。加成由服务端决定，房主保护默认开启。排除名单优先，能确认已由 Antisocial 处理的效果会跳过。装了 Multiple Armor Sets Framework 1.2.1，用 EVS 管时装套装时，原版套装也要开启「允许模组装备特殊效果」。
+[b]开启前请注意风险。[/b]额外模组回调和完整功能模式默认关闭，都可能影响平衡或与其他模组冲突。部分装备的效果无法分开设置。
 
 [hr][/hr]
 [h2]💬 Project Links / 项目链接[/h2]

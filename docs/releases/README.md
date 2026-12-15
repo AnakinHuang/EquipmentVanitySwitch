@@ -12,7 +12,7 @@ Current release / 当前版本: [v4.3.3](../../RELEASE_NOTES.md)
 | v4.2.1 | Equipment & Vanity Switch v4.2.1 - Stable Maintenance Release | [Archived notes](v4.2.1.md) |
 | v4.3.1 | Equipment & Vanity Switch v4.3.1 - See Yourself While Invisible | [Archived notes](v4.3.1.md) |
 | v4.3.2 | Equipment & Vanity Switch v4.3.2 - Armor and Vanity in the Character List | [Archived notes](v4.3.2.md) |
-| v4.3.3 | Equipment & Vanity Switch v4.3.3 - Vanity Set Bonuses with Multiple Armor Sets Framework | [Current notes](../../RELEASE_NOTES.md) |
+| v4.3.3 | Equipment & Vanity Switch v4.3.3 - Vanity Set Bonuses and Calamity Gear | [Current notes](../../RELEASE_NOTES.md) |
 
 [Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/c4524cbc96b6bb5e3b4ee021f1599e81e14c3c9e/RELEASE_NOTES.md)
 
