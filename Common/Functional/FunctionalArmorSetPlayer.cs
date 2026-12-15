@@ -8,6 +8,9 @@ namespace EquipmentVanitySwitch.Common.Functional;
 internal sealed class FunctionalArmorSetPlayer : ModPlayer
 {
     internal ArmorSetFrameworkBridge Framework { get; private set; }
+    internal CalamityEquipmentState CalamityGear;
+
+    public override void ResetEffects() => CalamityGear = default;
 
     // Runs before all UpdateEquips handlers, including the framework's cache rebuild.
     public override void PostUpdateBuffs()
@@ -29,6 +32,9 @@ internal sealed class FunctionalArmorSetPlayer : ModPlayer
         }
     }
 
-    public override void PostUpdateEquips() =>
+    public override void PostUpdateEquips()
+    {
         FunctionalArmorSetRuntime.PostUpdateEquips(Player);
+        CalamityEquipment.Apply(this);
+    }
 }

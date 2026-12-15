@@ -1,4 +1,4 @@
-# Vanity set regression, v4.3.3 RC1
+# Vanity set regression, v4.3.3 RC2
 
 Target: tModLoader 1.4.4.9 stable 2026.10.3.1. Baseline: EVS 4.3.2 (`76e373e`).
 The optional providers used for this check were [Antisocial 1.7](https://github.com/JavidPack/Antisocial/tree/c5966d9) and [Multiple Armor Sets Framework 1.2.1](https://github.com/fI8YGFSOcaTYxhhuu3/MultipleArmorSetsFramework/tree/2a16c5a).
@@ -28,3 +28,18 @@ All four mod combinations passed the 27 observations per run. Only EVS was insta
 ## In-game check still needed
 
 With Calamity 2.2.4 and Item Bags 1.4.3, equip Empyrean in the primary slots and Demonshade in vanity. Keep another copy of Demonshade out of armor bags. Compare the minion cap with just the set toggle changed under EVS. Check both owners, break and restore the set, then swap loadouts. Verify the real client renders each tooltip once, with the matching set.
+
+## Calamity checks in RC2
+
+The tests used isolated tModLoader processes with a small fixture for the Calamity 2.2.2 public API. They did not load Calamity 2.2.4 or UnNerfs 0.9.4. The fixture implements the tier award, the summon penalty decision, the Empyrean set flag and the wings' primary-slot check. A separate presence stub tests the CalamityFly conflict guard.
+
+| Other mods loaded with EVS and the fixture | Checks passed |
+| --- | --- |
+| None | 31 |
+| Multiple Armor Sets Framework | 31 |
+| Multiple Armor Sets Framework and Antisocial | 35 |
+| Antisocial and the CalamityFly stub | 35 |
+
+The standalone tests in `docs/tests/CalamityEquipmentTests.csproj` cover all 64 glove subsets in both orders with repeated items. Mechanical Glove and Fire Gauntlet give 14% by default and 26% with stacking enabled. A second copy of Fire Gauntlet alone adds nothing. Glove tooltips follow the active provider. The summon check covers forwarding, bypass and restoration of the predicate only.
+
+For the client run, disable UnNerfs, reload, and check the EVS Calamity line in client.log. Compare glove speed with other bonuses removed. Hold a summon staff and then an ordinary melee weapon against the same target, comparing the same minion's hits with the penalty option off and on. Avoid other cross-class exemptions. With full health and no recent hits, put Empyrean in vanity and equip Exodus Wings. Hide their appearance, then unequip them or break the set. Check that Empyrean Wrath persists only while both effects are active. Repeat with Antisocial in charge and with the wings in an active vanity accessory slot.

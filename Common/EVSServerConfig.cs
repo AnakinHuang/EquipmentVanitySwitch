@@ -107,6 +107,15 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowVanityShoes;
 
+    [Header("Calamity")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool StackCalamityGloves;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool RemoveCalamitySummonPenalty;
+
     [Header("Exclusions")]
     [BackgroundColor(102, 59, 75, 224)]
     public List<ItemDefinition> ExcludedAccessories = new();

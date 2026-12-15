@@ -201,6 +201,7 @@ Configs: {
 			EffectiveSlots: "[i:3335] Native vanity accessory slots"
 			ModEffectiveSlots: "[i:407] Mod vanity accessory slots"
 			AccessoryCategories: "[i:493] Wings and shoes"
+			Calamity: "[i:1343] Calamity Mod"
 			Exclusions: "[i:156] Exclusions"
 		}
 
@@ -260,6 +261,7 @@ Configs: {
 				Enable “Allow extra modded equipment effects” for modded set bonuses.
 				With Multiple Armor Sets Framework, vanilla sets also need this option.
 				If Antisocial handles vanity armor, its own armor setting applies.
+				Active Empyrean armor in vanity also works with Exodus Wings.
 				'''
 		}
 
@@ -428,6 +430,29 @@ Configs: {
 				Works in vanilla and supported modded slots.
 				Items Terraria doesn't recognize as footwear may be skipped.
 				Equipped footwear keeps its usual effects.
+				'''
+		}
+
+		StackCalamityGloves: {
+			Label: Stack melee speed from different gloves
+			Tooltip:
+				'''
+				Default off. Requires Calamity Mod.
+				Each glove counts once, even across multiple slots.
+				Mechanical Glove and Fire Gauntlet together give
+				26% melee speed instead of 14%.
+				If UnNerfs Calamity is loaded, use its glove setting.
+				'''
+		}
+
+		RemoveCalamitySummonPenalty: {
+			Label: Remove the summon damage penalty
+			Tooltip:
+				'''
+				Default off. Requires Calamity Mod.
+				Your minions keep their normal damage when you
+				hold a weapon from another class.
+				Holding a summon weapon gives no extra damage.
 				'''
 		}
 
@@ -636,6 +661,8 @@ SetTooltip: {
 	SourceMod: Source Mod:
 	VanillaSource: Terraria
 }
+
+CalamityTooltips.Stacking: "[c/F29AAE:EVS] Melee speed stacks across different gloves. Each type counts once."
 
 Buffs: {
 	EquipmentStatusBuff: {

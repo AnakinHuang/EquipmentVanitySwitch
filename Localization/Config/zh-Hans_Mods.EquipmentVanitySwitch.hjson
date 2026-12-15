@@ -198,6 +198,7 @@ Configs: {
 			EffectiveSlots: "[i:3335] 原版时装饰品栏"
 			ModEffectiveSlots: "[i:407] 模组时装饰品栏"
 			AccessoryCategories: "[i:493] 翅膀与鞋靴"
+			Calamity: "[i:1343] 灾厄模组"
 			Exclusions: "[i:156] 排除名单"
 		}
 
@@ -255,6 +256,7 @@ Configs: {
 				排除名单仍然生效。模组套装回调还需开启「允许模组装备特殊效果」。
 				装了 Multiple Armor Sets Framework，原版套装也需要开启此项。
 				由 Antisocial 接管时，以它的「时装栏盔甲」设置为准。
+				时装栏的皇天套装生效时，搭配逸界之翼也能常驻皇天之暴怒。
 				'''
 		}
 
@@ -421,6 +423,28 @@ Configs: {
 				默认关闭。让时装栏里的鞋靴提供已开启的效果或词缀。
 				适用于原版和已启用的模组栏位，不改变正常装备的效果。
 				游戏未标为鞋靴的物品可能无法识别。
+				'''
+		}
+
+		StackCalamityGloves: {
+			Label: 叠加不同手套的近战攻速
+			Tooltip:
+				'''
+				默认关闭。需要安装灾厄模组。
+				不同手套的近战攻速可以叠加，同款只算一次。
+				比如同时戴上机械手套和烈火手套，
+				近战攻速加成就能从 14% 提高到 26%。
+				启用 UnNerfs Calamity 时，请在那边设置手套叠加。
+				'''
+		}
+
+		RemoveCalamitySummonPenalty: {
+			Label: 取消召唤跨职业伤害惩罚
+			Tooltip:
+				'''
+				默认关闭。需要安装灾厄模组。
+				手持其他职业的武器时，仆从也能打出正常伤害。
+				手持召唤武器时，伤害不变。
 				'''
 		}
 
@@ -624,6 +648,8 @@ SetTooltip: {
 	SourceMod: 所属模组：
 	VanillaSource: 泰拉瑞亚
 }
+
+CalamityTooltips.Stacking: "[c/F29AAE:EVS] 已允许不同手套叠加近战攻速，同款只算一次。"
 
 Buffs: {
 	EquipmentStatusBuff: {

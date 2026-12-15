@@ -3,5 +3,5 @@ author = Yuesong Huang
 version = 4.3.3
 homepage = https://github.com/AnakinHuang/EquipmentVanitySwitch
 side = Both
-sortAfter = Antisocial, MultipleArmorSetsFramework
+sortAfter = Antisocial, MultipleArmorSetsFramework, CalamityMod
 buildIgnore = .git/*, .idea/*, .vs/*, bin/*, obj/*, *.csproj, *.md, Properties/*, .gitignore, .editorconfig, .gitattributes, docs/*, .vscode/*, *.user, *.suo, *.tmod, *.sln.DotSettings.user, .DS_Store, Thumbs.db, description_workshop.txt

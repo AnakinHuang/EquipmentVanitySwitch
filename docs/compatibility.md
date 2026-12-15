@@ -36,6 +36,8 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 - [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot): EVS supports the tested equipment setups.
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136): EVS avoids double-applying bonuses it can verify Antisocial already handles.
 - With [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1, turn on both vanity set bonuses and extra modded equipment effects in EVS, even for vanilla sets. If Antisocial 1.7 handles vanity armor, its own switch is enough. Armor bags keep their stacking rules.
+- For Calamity's Exodus Wings, the full Empyrean set must be active in vanity and the wings must grant their accessory effect. Hiding the wings is fine.
+- The two Calamity server options work independently of functional vanity. Glove stacking counts each type once, from Feral Claws through the Elemental Gauntlet. While UnNerfs Calamity is loaded, use its glove setting. Removing the cross-class penalty leaves normal summon damage unchanged.
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions): SBM leaves staff replacement to it when installed.
 - Right-click the MSL, OTC or EVS Status Buff to see stats in SBM. Right-click LMC's to open its editor.
 
@@ -63,6 +65,8 @@ LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装�
 - [Wing Slot Extra（翅膀栏）](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot（鞋靴栏）](https://github.com/stormytuna/ShoeSlot)：EVS 已测试相应装备搭配。
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)：EVS 会避开已确认由它处理的加成，不重复计算。
 - 装了 [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1 后，用 EVS 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。交给 Antisocial 1.7 时，只需打开它的「时装栏盔甲」。盔甲包仍按自己的设置叠加。
+- 灾厄的皇天套装在时装栏生效后，配上逸界之翼就能常驻皇天之暴怒。翅膀可以隐藏，只要它的饰品效果生效就行。
+- 服务端的两项灾厄设置都可以单独用，不需要开启时装栏功能化。同款手套的攻速加成只算一次。启用了 UnNerfs Calamity，请在那边设置手套叠加。取消跨职业惩罚不会提高原本的召唤伤害。
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions)：安装后，用召唤杖时由它代替 SBM 决定先移除哪只召唤物。
 - 装了 SBM，右键 MSL、OTC 或 EVS 的状态 Buff 可以查看统计，右键 LMC 的状态 Buff 仍会打开实时配置。
 

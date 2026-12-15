@@ -375,8 +375,16 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "PostUpdateEquips" in set_player and "FunctionalArmorSetRuntime.PostUpdateEquips(Player)" in set_player and
             "Conflicts(" not in armor_policy and ".Conflicts(" not in piece_execution,
             "VII-D2 Antisocial-style native second pass and independent armor rows")
+    calamity = (root / "Common/Functional/CalamityEquipment.cs").read_text(encoding="utf-8")
+    for key in ("StackCalamityGloves", "RemoveCalamitySummonPenalty"):
+        require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^)]*\)\]\s*public bool ' + key + ';', server) and
+                key in calamity and all((key + ": {") in file.read_text(encoding="utf-8") for file in
+                (root / "Localization/Config").glob("*.hjson")), key + " is opt-in and localized")
+    require('ModLoader.HasMod("CalamityMod")' in calamity and 'summonHook?.Dispose()' in calamity and
+            "CalamityEquipment.Apply(this)" in set_player and
+            (root / "docs/tests/CalamityEquipmentTests.csproj").is_file(), "Optional Calamity integration and hook cleanup")
     bridge = (root / "Common/Functional/ArmorSetFrameworkBridge.cs").read_text(encoding="utf-8")
-    require(build.get("sortAfter") == "Antisocial, MultipleArmorSetsFramework" and
+    require(build.get("sortAfter") == "Antisocial, MultipleArmorSetsFramework, CalamityMod" and
             "PostUpdateBuffs()" in set_player and ".Sync(Player)" in set_player and
             'Enum.Parse(mode, "禁用"), Enum.Parse(mode, "启用")' in bridge and
             "api.Register.Invoke" in bridge and "api.Remove.Invoke" in bridge and
