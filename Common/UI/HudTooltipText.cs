@@ -182,7 +182,13 @@ internal static class HudTooltipText
         string text, bool full = false, string color = null)
     {
         if (string.IsNullOrEmpty(text)) return;
-        var font = FontAssets.MouseText.Value;
+        var font = FontAssets.MouseText?.Value;
+        if (font == null)
+        {
+            // Keep the native text available even before font assets are ready.
+            target.Add(new TooltipLine(owner, name + "0", text));
+            return;
+        }
         float scale = Math.Max(0.1f, Main.UIScale);
         int width = Math.Clamp((int)(Main.screenWidth / scale) - 100, 100, PreferredWidth);
         float lineHeight = Math.Max(20f, font.MeasureString("Ag").Y + 4f);

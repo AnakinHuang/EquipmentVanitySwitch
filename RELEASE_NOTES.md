@@ -1,4 +1,4 @@
-# Equipment & Vanity Switch v4.3.2 - Armor and Vanity in the Character List
+# Equipment & Vanity Switch v4.3.3 - Vanity Set Bonuses with Multiple Armor Sets Framework
 
 **Your gear. Your control.**
 
@@ -6,13 +6,13 @@
 
 ## ✨ What's new
 
-- The character list now shows the armor, vanity gear and accessories you chose to display for each character's active loadout.
-- Hide your vanity hat in EVS to show your helmet. If you use OTC too, the helmet keeps its opacity setting.
+- With Multiple Armor Sets Framework 1.2.1 installed, your vanity set can grant its bonus alongside your equipped set again. Turn on extra modded equipment effects in EVS, even for vanilla sets.
+- If Antisocial 1.7 handles vanity armor, hovering over it now shows its own set bonus. Break the set and the bonus disappears.
 
 ## 🇨🇳 中文更新日志
 
-- 现在选角色时也能看到每个角色当前的穿搭，隐藏的盔甲、时装和饰品不会再冒出来。
-- 比如在 EVS 里隐藏时装栏的帽子，就能看到下面的头盔。装了 OTC，还会沿用头盔的不透明度。
+- 装了 Multiple Armor Sets Framework 1.2.1 后，盔甲栏和时装栏的套装奖励又能一起生效了。用 EVS 管时装盔甲时，原版套装也要开启「允许模组装备特殊效果」。
+- 交给 Antisocial 1.7 时，鼠标移到时装盔甲上就能看到这套时装的奖励。拆掉一件凑不齐套装，奖励就会消失。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 

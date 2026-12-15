@@ -360,7 +360,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             (root / "docs/native_armor_set_anchors_tests.cs.txt").is_file() and
             "public bool ShowSourceMod { get; set; } = true;" in client and "TryGetTooltip" in set_runtime and
             "Main.GameUpdateCount - sample.Tick > 6" in set_runtime and
-            "CurrentLoadoutIndex != sample.Loadout" in set_runtime and
+            "CurrentLoadoutIndex == sample.Loadout" in set_runtime and "!SameArmor(player, sample)" in set_runtime and
             "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
             "ModCallbacksHint" in set_tooltip and 'SourceModTooltip.Format(Mod, source, L("SourceMod"), L("VanillaSource"))' in set_tooltip and
             "ModifyTooltips" in set_tooltip and "On_ItemSlot.MouseHover_ItemArray_int_int" in set_tooltip and
@@ -375,6 +375,15 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "PostUpdateEquips" in set_player and "FunctionalArmorSetRuntime.PostUpdateEquips(Player)" in set_player and
             "Conflicts(" not in armor_policy and ".Conflicts(" not in piece_execution,
             "VII-D2 Antisocial-style native second pass and independent armor rows")
+    bridge = (root / "Common/Functional/ArmorSetFrameworkBridge.cs").read_text(encoding="utf-8")
+    require(build.get("sortAfter") == "Antisocial, MultipleArmorSetsFramework" and
+            "PostUpdateBuffs()" in set_player and ".Sync(Player)" in set_player and
+            'Enum.Parse(mode, "禁用"), Enum.Parse(mode, "启用")' in bridge and
+            "api.Register.Invoke" in bridge and "api.Remove.Invoke" in bridge and
+            "next == registered" in bridge and "套装文本映射缓存" in bridge and
+            "SocialArmorSetCheat" in set_tooltip and "StaleExternalSet" in set_tooltip and
+            all(x not in bridge for x in ("GrantArmorBenefits(", "GrantPrefixBenefits(", "UpdateArmorSets(")),
+            "Optional framework registration grants sets only and keeps hover text separate")
     require("player.setBonus = string.Empty;" in set_runtime and
             set_runtime.index("player.setBonus = string.Empty;") < set_runtime.index("player.UpdateArmorSets(player.whoAmI)") <
             set_runtime.index("player.setBonus = originalSetBonus;") and
@@ -513,7 +522,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         fixture = project_path.with_suffix(".cs")
         # The E.4 manifest records historical evidence, not the v4.2 fixture count.
         # The new cosmetic tests extend the original fixture; do not rewrite history.
-        current_expected = 86 if project_path.stem == "VanitySlotPolicyTests" else case["expected"]
+        current_expected = {"VanitySlotPolicyTests": 86, "ArmorSetPolicyTests": 86}.get(project_path.stem, case["expected"])
         require(project_path.is_file() and fixture.is_file() and
                 len(re.findall(r"\bCheck\s*\(", fixture.read_text(encoding="utf-8"))) - 1 == current_expected,
                 "Current C# fixture count " + project_path.stem)
@@ -659,7 +668,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "01e67437caf616792c1d986bf7a665e72809893e", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "aa1724852bfb0d1894630aa06d5ebcdf021538b2", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

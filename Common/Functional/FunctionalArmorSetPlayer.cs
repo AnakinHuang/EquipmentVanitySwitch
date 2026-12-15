@@ -7,6 +7,15 @@ namespace EquipmentVanitySwitch.Common.Functional;
 // approach, while keeping EVS's server config, exclusions and diagnostics.
 internal sealed class FunctionalArmorSetPlayer : ModPlayer
 {
+    internal ArmorSetFrameworkBridge Framework { get; private set; }
+
+    // Runs before all UpdateEquips handlers, including the framework's cache rebuild.
+    public override void PostUpdateBuffs()
+    {
+        if (ArmorSetFrameworkBridge.Active)
+            (Framework ??= new ArmorSetFrameworkBridge()).Sync(Player);
+    }
+
     public override void UpdateEquips()
     {
         var config = ModContent.GetInstance<EVSServerConfig>();

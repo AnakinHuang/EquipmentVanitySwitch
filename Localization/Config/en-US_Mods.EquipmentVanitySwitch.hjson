@@ -258,8 +258,8 @@ Configs: {
 				Terraria checks the set. Matching bonuses may stack.
 				Armor exclusions still apply.
 				Enable “Allow extra modded equipment effects” for modded set bonuses.
-				EVS skips sets handled by Antisocial.
-				Full functionality mode uses Antisocial's set rules.
+				With Multiple Armor Sets Framework, vanilla sets also need this option.
+				If Antisocial handles vanity armor, its own armor setting applies.
 				'''
 		}
 

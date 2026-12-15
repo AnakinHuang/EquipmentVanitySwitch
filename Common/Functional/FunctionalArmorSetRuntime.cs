@@ -19,7 +19,7 @@ internal static class FunctionalArmorSetRuntime
     internal readonly record struct TooltipSnapshot(ArmorItem<Item> Head, ArmorItem<Item> Body,
         ArmorItem<Item> Legs, string Description, bool ModCallbacksAllowed);
     private readonly record struct TooltipSample(Player Owner, ulong Tick, int Loadout,
-        ArmorOptions Options, TooltipSnapshot Value);
+        ArmorOptions Options, TooltipSnapshot Value, bool External = false);
     private static TooltipSample tooltipSample;
 
     private static Mod owner;
@@ -30,12 +30,14 @@ internal static class FunctionalArmorSetRuntime
     internal static bool IsExtraPass(Player player) => running && ReferenceEquals(extraPassPlayer, player);
 
     internal static bool IsSuspended => ModContent.GetInstance<EVSServerConfig>()?.EnableFullFunctionalityMode == true ? fullFailed : suspended;
-    internal static bool Ready(ArmorOptions options) => NativeArmorSetHooks.Ready || (options.FullFunctionality && options.ModCallbacks);
+    internal static bool Ready(ArmorOptions options) => ArmorSetFrameworkBridge.Active
+        ? options.ModCallbacks : NativeArmorSetHooks.Ready || (options.FullFunctionality && options.ModCallbacks);
 
     internal static void Initialize(Mod mod)
     {
         ClearWorld();
         owner = mod;
+        ArmorSetFrameworkBridge.Load(mod);
     }
 
     // ItemLoader.UpdateArmorSet is called by the native UpdateArmorSets pass.
@@ -58,6 +60,21 @@ internal static class FunctionalArmorSetRuntime
             tooltipSample = default;
     }
 
+    private static TooltipSnapshot Capture(Player p, string text, bool modCallbacks) =>
+        new(FunctionalArmorRuntime.Describe(p.armor[10]), FunctionalArmorRuntime.Describe(p.armor[11]),
+            FunctionalArmorRuntime.Describe(p.armor[12]), text, modCallbacks);
+
+    private static bool SameArmor(Player p, TooltipSample sample) =>
+        p.CurrentLoadoutIndex == sample.Loadout && p.armor != null && p.armor.Length >= 13 &&
+        ArmorSetTooltipPolicy.SameStamp(sample.Value.Head, FunctionalArmorRuntime.Describe(p.armor[10])) &&
+        ArmorSetTooltipPolicy.SameStamp(sample.Value.Body, FunctionalArmorRuntime.Describe(p.armor[11])) &&
+        ArmorSetTooltipPolicy.SameStamp(sample.Value.Legs, FunctionalArmorRuntime.Describe(p.armor[12]));
+
+    // ATS caches its description until the next equipment update. An inventory
+    // click can already have changed a different piece before this frame's hover.
+    internal static bool StaleExternalSet(Player p) =>
+        tooltipSample.External && ReferenceEquals(tooltipSample.Owner, p) && !SameArmor(p, tooltipSample);
+
     internal static bool TryGetTooltip(Player player, out TooltipSnapshot snapshot)
     {
         snapshot = default;
@@ -67,9 +84,8 @@ internal static class FunctionalArmorSetRuntime
             return false;
 
         var sample = tooltipSample;
-        if (!ReferenceEquals(sample.Owner, player) || Main.GameUpdateCount < sample.Tick ||
-            Main.GameUpdateCount - sample.Tick > 6 || player.CurrentLoadoutIndex != sample.Loadout ||
-            player.armor == null || player.armor.Length < 13)
+        if (sample.External || !ReferenceEquals(sample.Owner, player) || Main.GameUpdateCount < sample.Tick ||
+            Main.GameUpdateCount - sample.Tick > 6 || !SameArmor(player, sample))
             return false;
 
         var config = ModContent.GetInstance<EVSServerConfig>();
@@ -87,11 +103,6 @@ internal static class FunctionalArmorSetRuntime
                     !stamp.Present || player.IsItemSlotUnlockedAndUsable(10 + part), false)))
                 return false;
         }
-
-        if (!ArmorSetTooltipPolicy.SameStamp(sample.Value.Head, FunctionalArmorRuntime.Describe(player.armor[10])) ||
-            !ArmorSetTooltipPolicy.SameStamp(sample.Value.Body, FunctionalArmorRuntime.Describe(player.armor[11])) ||
-            !ArmorSetTooltipPolicy.SameStamp(sample.Value.Legs, FunctionalArmorRuntime.Describe(player.armor[12])))
-            return false;
 
         snapshot = sample.Value;
         return !string.IsNullOrWhiteSpace(snapshot.Description);
@@ -116,9 +127,6 @@ internal static class FunctionalArmorSetRuntime
                 if (EquipmentDiagnostics.TryLocalPlayer(out var activeLocal) && ReferenceEquals(activeLocal,player)) fullFailed = false;
             }
             else if (suspended) return;
-            if (!options.WantsSets || !Ready(options) ||
-                (!options.FullFunctionality && !FunctionalArmorRuntime.Context(player))) return;
-
             if (!FunctionalProviderCoverage.TryReadArmor(out bool foreignOwner))
             {
                 Notice("provider-coverage-unavailable");
@@ -126,8 +134,30 @@ internal static class FunctionalArmorSetRuntime
             }
             if (foreignOwner)
             {
+                if (!ArmorSetFrameworkBridge.Active && EquipmentDiagnostics.TryLocalPlayer(out var wearer) &&
+                    ReferenceEquals(wearer, player))
+                    tooltipSample = new(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options,
+                        Capture(player, null, true), External: true);
                 EquipmentDiagnostics.ObserveSets(player,options,0,null,null,true);
                 Notice("external-armor-owner");
+                return;
+            }
+
+            if (!options.WantsSets || !Ready(options) ||
+                (!options.FullFunctionality && !FunctionalArmorRuntime.Context(player))) return;
+
+            if (ArmorSetFrameworkBridge.Active)
+            {
+                // Already applied in UpdateEquips. Reading its cache here must
+                // neither swap armor nor claim a native or ItemLoader pass.
+                if (EquipmentDiagnostics.TryLocalPlayer(out var current) && ReferenceEquals(current, player))
+                {
+                    string text = player.GetModPlayer<FunctionalArmorSetPlayer>().Framework?.Description(player, false);
+                    EquipmentDiagnostics.ObserveSets(player, options, 0, 0, text);
+                    if (!string.IsNullOrWhiteSpace(text))
+                        tooltipSample = new(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options,
+                            Capture(player, text, options.ModCallbacks));
+                }
                 return;
             }
 
@@ -271,6 +301,7 @@ internal static class FunctionalArmorSetRuntime
     internal static void Unload()
     {
         ClearWorld();
+        ArmorSetFrameworkBridge.Unload();
         owner = null;
     }
 }

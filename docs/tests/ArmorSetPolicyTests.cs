@@ -13,6 +13,14 @@ internal static class ArmorSetPolicyTests
     public static int Main()
     {
         var enabled = new ArmorOptions(true, false, false, false, true, true, true, true);
+        var modded = enabled with { ModCallbacks = true };
+        Check(ArmorSetPolicy.ShouldRegister(modded, true, false), "framework can grant sets without pieces");
+        Check(ArmorSetPolicy.ShouldRegister(modded with { FullFunctionality = true }, true, false), "full mode uses framework too");
+        Check(!ArmorSetPolicy.ShouldRegister(enabled, true, false), "do not opt into framework callbacks without permission");
+        Check(!ArmorSetPolicy.ShouldRegister(modded with { SetBonuses = false }, true, false), "remove EVS entry on set toggle");
+        Check(!ArmorSetPolicy.ShouldRegister(modded with { Master = false }, true, false), "remove EVS entry on master toggle");
+        Check(ArmorSetPolicy.ShouldRegister(default, true, true), "ATS can own the framework entry independently");
+        Check(!ArmorSetPolicy.ShouldRegister(modded, false, true), "uncertain owner cannot keep a stale framework entry");
         Check(ArmorSetPolicy.ShouldReplay(enabled, true, false, true),
             "enabled vanity armor receives an independent native set pass");
         Check(ArmorSetPolicy.ShouldReplay(enabled, true, false, true),
@@ -97,6 +105,7 @@ internal static class ArmorSetPolicyTests
         Check(Slot(enabled,eligible:false,set:true) == ArmorSlotTooltipState.NotEffective,"excluded or locked");
         Check(Slot(pieceOptions,known:false,piece:true) == ArmorSlotTooltipState.NotEffective,"unknown provider");
         Check(Slot(pieceOptions,external:true,piece:true) == ArmorSlotTooltipState.ExternalOwner,"verified external owner");
+        Check(Slot(default,external:true) == ArmorSlotTooltipState.ExternalOwner,"ATS still owns armor if EVS effects are off");
         Check(Slot(pieceOptions,pieceFailed:true,piece:true) == ArmorSlotTooltipState.Error,"piece suspension");
         Check(Slot(enabled,setFailed:true,set:true) == ArmorSlotTooltipState.Error,"set suspension");
         Check(Slot(pieceOptions,setFailed:true,piece:true) == ArmorSlotTooltipState.Effective,"unused set failure irrelevant");

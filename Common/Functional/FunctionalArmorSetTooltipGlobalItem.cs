@@ -101,6 +101,7 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
                     ArmorSetTooltipPolicy.SameStamp(hoveredStamp, FunctionalArmorRuntime.Describe(hoveredOriginal))))
                 return;
 
+            CorrectSetLines(player, tooltips);
             var state = FunctionalArmorRuntime.TooltipState(player, hoveredSlot - 10, hoveredOriginal);
             string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.ArmorTooltip." +
                 ArmorSlotTooltipPolicy.Label(state));
@@ -135,6 +136,34 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
             tooltips.AddRange(extra);
         }
         catch (Exception) { ClearHover(); } // Preserve the native tooltip on failure.
+    }
+
+    // sortAfter ensures both providers have supplied their lines. Only the
+    // exact vanity hover reaches here. Keep ATS's separate stats message.
+    private void CorrectSetLines(Player player, List<TooltipLine> lines)
+    {
+        static bool AtsBonus(TooltipLine line) =>
+            line.Mod == "Antisocial" && line.Name == "SocialArmorSetCheat";
+
+        if (!ArmorSetFrameworkBridge.Active)
+        {
+            if (FunctionalArmorSetRuntime.StaleExternalSet(player)) lines.RemoveAll(AtsBonus);
+            return;
+        }
+
+        // MASF leaves the primary text in player.setBonus, so ATS 1.7 can
+        // cache that string even when the vanity set is incomplete.
+        if (!FunctionalProviderCoverage.TryReadArmor(out bool foreign)) return;
+        lines.RemoveAll(t => t.Mod == ArmorSetFrameworkBridge.ModName && t.Name == "SetBonus");
+        int index = lines.FindIndex(AtsBonus);
+        lines.RemoveAll(AtsBonus);
+        if (!foreign) return;
+
+        string text = player.GetModPlayer<FunctionalArmorSetPlayer>().Framework?.Description(player, true);
+        if (string.IsNullOrWhiteSpace(text)) return;
+        if (index < 0) index = lines.FindIndex(t => t.Mod == "Antisocial" && t.Name == "SocialCheat");
+        lines.Insert(index < 0 ? lines.Count : index,
+            new TooltipLine(Mod, "AntisocialVanitySetBonus", Lang.tip[48].Value + " " + text));
     }
 
     private string SourceMods(FunctionalArmorSetRuntime.TooltipSnapshot sample)

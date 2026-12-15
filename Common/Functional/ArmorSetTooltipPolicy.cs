@@ -40,8 +40,8 @@ internal static class ArmorSlotTooltipPolicy
     {
         bool piece = options.Grants != ArmorGrant.None && options.Allows(part);
         bool set = options.WantsSets;
-        if (!piece && !set) return ArmorSlotTooltipState.Disabled;
         if (providerKnown && foreignOwner) return ArmorSlotTooltipState.ExternalOwner;
+        if (!piece && !set) return ArmorSlotTooltipState.Disabled;
         if ((piece && pieceFailed) || (set && setFailed)) return ArmorSlotTooltipState.Error;
         if (!providerKnown || !eligible) return ArmorSlotTooltipState.NotEffective;
         return (piece && pieceObserved) || (set && setObserved)

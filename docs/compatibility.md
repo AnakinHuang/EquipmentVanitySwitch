@@ -35,6 +35,7 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 - [Quality of Terraria](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634): SBM supports the Hide option and automatic switching between the regular and equipment Buff pages.
 - [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot): EVS supports the tested equipment setups.
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136): EVS avoids double-applying bonuses it can verify Antisocial already handles.
+- With [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1, turn on both vanity set bonuses and extra modded equipment effects in EVS, even for vanilla sets. If Antisocial 1.7 handles vanity armor, its own switch is enough. Armor bags keep their stacking rules.
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions): SBM leaves staff replacement to it when installed.
 - Right-click the MSL, OTC or EVS Status Buff to see stats in SBM. Right-click LMC's to open its editor.
 
@@ -61,6 +62,7 @@ LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装�
 - [Quality of Terraria（更好的体验）](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634)：SBM 支持它的隐藏选项，并可在常规页和装备页之间自动切换。
 - [Wing Slot Extra（翅膀栏）](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot（鞋靴栏）](https://github.com/stormytuna/ShoeSlot)：EVS 已测试相应装备搭配。
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)：EVS 会避开已确认由它处理的加成，不重复计算。
+- 装了 [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1 后，用 EVS 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。交给 Antisocial 1.7 时，只需打开它的「时装栏盔甲」。盔甲包仍按自己的设置叠加。
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions)：安装后，用召唤杖时由它代替 SBM 决定先移除哪只召唤物。
 - 装了 SBM，右键 MSL、OTC 或 EVS 的状态 Buff 可以查看统计，右键 LMC 的状态 Buff 仍会打开实时配置。
 
