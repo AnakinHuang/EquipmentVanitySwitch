@@ -34,8 +34,8 @@ The buttons are on by default. I also liked the idea behind [Antisocial](https:/
 - **Armor visibility** - Show or hide your helmet, chest piece and leggings independently. Defense and set bonuses stay the same.
 - **Vanity visibility** - Hide a vanity hat to reveal your helmet, or hide both to see your hair. Toggle vanity accessories in vanilla and supported modded slots. The character list shows each character's current outfit.
 - **Vanity armor** - Choose whether to add defense and life regeneration, apply individual piece effects or check for a second set bonus. The game decides which sets qualify.
-- **Extra armor columns** - Open your inventory to wear up to four more sets. Left-click to equip or swap a piece. Right-click with an empty cursor to take it back. The rows line up with your armor slots. Hover over a piece to see the set bonus for that column.
-- **Super Armor Pockets** - Prefer to use accessory slots? At a loom, combine a Gold or Platinum Chainmail with 12 Silk, 5 Fallen Stars and 2 Iron or Lead Bars. Right-click a pocket with armor to store it. Shift + right-click to unpack it. Wear several pockets, with or without extra columns. Hover over a pocket to check its set bonus. A loose pocket in your inventory is just storage.
+- **Extra armor columns** - Wear up to four more sets from your inventory screen. Left-click to equip or swap a piece. Right-click with an empty cursor to take it back. The rows line up with your armor slots. Hover over a piece to see the set bonus for that column.
+- **Super Armor Pockets** - Prefer to use accessory slots? At a loom, combine a Gold or Platinum Chainmail with 12 Silk, 5 Fallen Stars and 2 Iron or Lead Bars. Right-click a pocket with armor to store it. Shift + right-click to unpack it. Anything that won't fit stays inside. Wear several pockets, with or without extra columns. Hover over a pocket to check its set bonus. A loose pocket in your inventory is just storage.
 - **Vanity accessories** - Enable effects and prefix bonuses separately in vanilla and supported modded slots. Wings, multiple wings and footwear have separate switches. Duplicate effects can stack when the game allows it.
 - **See yourself while invisible** - Keep track of your character after drinking an Invisibility Potion, activating Vortex stealth or standing still in Shroomite armor. Other players see you as usual.
 - **Limits and exclusions** - Type separate limits for vanilla and modded vanity accessories or leave either unlimited. Exclude individual armor pieces or accessories. Limits only affect how many slots can grant extra bonuses. Your inventory stays the same size.
@@ -49,20 +49,22 @@ For appearance alone, leave functional vanity off. Click the buttons on your arm
 
 In **Local Settings**, try **Enable invisible character controls** with the default 65% opacity. Want just the outline? Leave the outline on, pick a color and set opacity to 0%. Turn off the character controls to restore your usual view without losing these settings.
 
-For extra effects, open Server Settings and select **Enable functional vanity slots**. Choose which bonuses to allow. Modded slots, mod callbacks, wings and shoes have separate switches. Exclusions affect only extra bonuses from EVS. Your regular equipment works as usual.
+For vanity bonuses, open Server Settings and select **Enable functional vanity slots**. Choose which bonuses to allow. Modded slots, mod callbacks, wings and shoes have separate switches. Exclusions affect only extra bonuses from EVS. Your regular equipment works as usual.
+
+Want to wear more armor? In **Server Settings**, set **Extra armor columns** to 1-4, select **Enable Super Armor Pocket effects**, or use both. You can leave functional vanity off. Each column and each pocket checks its own set bonus. To keep just the set bonus, turn off individual stats and prefixes, then turn off base defense in that section.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Invisible character | On, 65% | 0-200% in 5% steps. Outline on, #F29AAE. Independent of the four equipment categories |
 | Armor and vanity visibility controls | All on | Cosmetic only; four linked categories, independent of functional vanity |
-| Functional vanity master | Off | Enables extra EVS effects only with the corresponding options enabled |
+| Functional vanity | Off | Allows the selected bonuses from vanity armor and accessories |
 | Armor base / special / set effects | All off | Defense and life regeneration, individual effects and a separate check for set bonuses |
 | Head / body / leg piece permission | On | Piece effects only; set pass independent |
-| Accessory effects / prefixes | Both off | Turn on either or both |
-| Extra Mod callbacks / Full Functionality Mode | Both off | Each carries its own compatibility risks |
 | Extra armor columns | 0 | Up to 4 shared across loadouts. Choose stats, defense and set bonuses separately |
 | Super Armor Pocket effects | Off | Choose individual stats and prefixes, base defense and set bonuses separately |
 | Pocket base defense / movement bonuses | 50% / 100% | Adjusts individual pieces only. Prefixes and set bonuses keep their full value |
+| Accessory effects / prefixes | Both off | Turn on either or both |
+| Extra Mod callbacks / Full Functionality Mode | Both off | Each carries its own compatibility risks |
 | Native unlimited / finite limit | On / 7 | 0-7, step 1 when unlimited is off |
 | Mod slot effects / unlimited / finite limit | Off / on / 250 | 0-250, step 1 when unlimited is off; requires Mod slot permission |
 | Vanity wings / multiple wings / shoes | All off | Separate eligibility choices |
@@ -78,12 +80,14 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **Using EVS and [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) together** - EVS handles your character by default. To use OTC instead, leave its master switch on and select **Use OTC character settings** in OTC. Turn off the character controls in the mod you chose to restore your usual view. OTC handles the map either way.
 - **Above 100%** - Partly transparent layers can become easier to see. A layer the game skips entirely can't be brought back.
 - **Character outline** - The outline follows your character, armor and boots. Wings are on by default, held weapons are off. You can toggle each separately. Armor set effects stay out.
-- **Appearance and effects** - Hiding vanity gear leaves its bonuses active. Some items combine visual and gameplay effects in the same code. EVS leaves gear in place and keeps the original inventory. Some custom slots draw their own UI and may lack visibility controls.
+- **Appearance and effects** - Hiding gear leaves it equipped and keeps its bonuses active. Some items combine visual and gameplay effects in the same code. Some custom slots draw their own UI and may lack visibility controls.
 - **Standard and Full** - If Standard can't safely apply an effect on its own, it skips it. Full can call the game directly for a complete group of effects where supported, without the extra checks used by Standard. Individual choices still require compatible hooks. Results can differ from Antisocial.
 - **Use at your own risk** - Full Functionality Mode and extra mod callbacks both start off. This includes GlobalItem callbacks on vanilla items. Either option can change game balance or conflict with other mods. Item code determines the results. Unsupported individual effects stay off.
 - **Other equipment mods** - EVS skips bonuses it can verify Antisocial already handles through SocialArmor or SocialAccessories. It avoids applying the same equipment effects twice. Tests covered specific setups with [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot). Other versions, items and custom slots may behave differently. EVS uses the game's item data to identify wings and shoes.
 - **Multiple Armor Sets Framework 1.2.1** - If EVS handles vanity armor, enable both vanity set bonuses and extra modded equipment effects, even for vanilla sets. If Antisocial 1.7 handles it, use its vanity armor switch.
 - **Calamity** - Wear Exodus Wings with an active Empyrean set to keep Empyrean Wrath up. Two optional server settings let different gloves stack melee speed and let minions keep their damage while you hold another class's weapon.
+- **Catalyst 1.1.8** - For the upgraded Auric Tesla+ set bonus, use three + pieces in the same set. Store them in an EVS Super Armor Pocket. The original Armor Pockets 1.0 can lose the upgrade on insertion.
+- **Switching mods** - Take your armor out of old bags and slots before disabling their mods. EVS keeps its own gear separately. See [compatibility](docs/compatibility.md#english) for AccBag and TerraPlayerBot.
 - **Multiplayer** - Install the same version on clients and server. The server decides which extra effects are allowed. With host protection off, connected guests can request ordinary settings changes but can't change protection itself. Appearance sync covers equipment visibility only. Items and stat bonuses stay out of those messages. EVS provides no remote admin login for dedicated servers.
 - **Reading the stats** - Tooltips and the 47 stats show settings, observed slot activity, effects handled by other mods, unavailable data and the game's set descriptions. Exact stat gains, compatibility and performance depend on your setup. See the [product contract](docs/product_contract.md) and [A/B validation contract](docs/ats_parity_acceptance.md) for details.
 
@@ -106,7 +110,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **时装显示开关** - 隐藏帽子就能看到头盔，两件都隐藏就能看到发型。原版时装饰品栏和部分模组栏位也有按钮。每个角色的三套装备配置分别保存，选角色时就能看到当前穿搭。
 - **时装栏里的盔甲** - 可以分别开启防御和生命再生、单件特殊效果、第二套套装奖励。能否凑出套装由游戏判定。
 - **额外盔甲栏** - 打开背包，最多还能穿 4 套盔甲。每列从上往下是头盔、胸甲和护腿，左键穿上或替换，空手右键取下。默认和原版盔甲栏对齐，鼠标移上去就能看到这一列的套装奖励。
-- **超级盔甲袋** - 想用饰品栏穿盔甲也行。在织布机旁，用金链甲或铂金链甲、12 个丝绸、5 颗坠落之星和 2 个铁锭或铅锭做一个。拿着盔甲右键装进去，Shift + 右键取出。可以同时戴多个，也能和额外盔甲栏一起用。鼠标移到袋子上能看到套装奖励。只放在背包里就用来收纳。
+- **超级盔甲袋** - 想用饰品栏穿盔甲也行。在织布机旁，用金链甲或铂金链甲、12 个丝绸、5 颗坠落之星和 2 个铁锭或铅锭做一个。拿着盔甲右键装进去，Shift + 右键取出，背包放不下的会留在袋里。可以同时戴多个，也能和额外盔甲栏一起用。鼠标移到袋子上能看到套装奖励。只放在背包里就用来收纳。
 - **时装栏里的饰品** - 原版和受支持的模组栏位都能分别开启饰品效果和词缀加成。翅膀、多翅膀、鞋靴各有开关。游戏允许时，重复饰品的效果可以叠加。
 - **隐身时也能看见自己** - 喝了隐身药水、开启星璇套潜行，或穿蘑菇套站着不动时，自己也能看清角色。其他玩家看到的效果不变。
 - **上限和排除名单** - 原版和模组时装饰品栏可以分别输入上限，也能选不限数量。盔甲和饰品可以按物品排除。上限只管有多少栏位能额外生效，物品栏大小不变。
@@ -122,16 +126,18 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 
 想让时装提供属性，到服务端设置勾选「启用时装栏功能化」，再选择要开启的效果。模组栏位、额外模组回调、翅膀和鞋靴要分别开。排除名单只影响 EVS 额外提供的效果，普通装备照常生效。
 
+想多穿几套盔甲？在「服务端设置」里，把「额外盔甲栏数量」调到 1-4 列，或者打开「启用超级盔甲袋效果」。两种可以一起用，都不用先开时装栏功能化。每列、每个袋子各算一套。只想要套装奖励，就在对应分区关掉「启用单件属性和词缀」和「启用基础防御力」。
+
 | 设置 | 默认值 | 含义 |
 | --- | --- | --- |
 | 隐身人物控制 | 开启，65% | 0-200%，步长 5%。描边默认开启，颜色 #F29AAE。与四类装备显示开关相互独立 |
 | 盔甲和时装的显示按钮 | 全部开启 | 四类按钮只改外观，关闭时装栏功能化后也能用 |
-| 时装栏功能化总开关 | 关闭 | 还要选择允许生效的项目 |
+| 时装栏功能化 | 关闭 | 选择要生效的时装盔甲和饰品加成 |
+| 盔甲基础 / 特殊 / 套装效果 | 均关闭 | 防御和生命再生、单件效果、单独判定第二套套装奖励 |
+| 头 / 身 / 腿单件权限 | 开启 | 仅影响单件效果，套装计算独立 |
 | 额外盔甲栏 | 0 列 | 最多 4 列，三套装备配置共用。单件效果、基础防御和套装奖励可以分开设置 |
 | 超级盔甲袋效果 | 关闭 | 单件属性和词缀、基础防御力、套装奖励可分开设置 |
 | 袋内基础防御力 / 基础速度加成 | 50% / 100% | 只调整单件盔甲的加成，词缀和套装奖励保留原值 |
-| 盔甲基础 / 特殊 / 套装效果 | 均关闭 | 防御和生命再生、单件效果、单独判定第二套套装奖励 |
-| 头 / 身 / 腿单件权限 | 开启 | 仅影响单件效果，套装计算独立 |
 | 饰品效果 / 词缀收益 | 均关闭 | 可以只开一项，也可以都开 |
 | 额外模组回调 / 完整功能模式 | 均关闭 | 两项都可能影响兼容性 |
 | 原版栏位不限数量 / 数量上限 | 开启 / 7 | 关闭不限数量后可设为 0-7，每次调 1 |
@@ -149,12 +155,14 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **同时使用 EVS 和 [OTC](https://github.com/AnakinHuang/OpacityTransparencyController)** - 人物默认用 EVS 的设置。想改用 OTC，就打开 OTC 总开关，勾选「优先使用 OTC 的人物设置」。想恢复原来的显示，关掉所选模组的「启用隐身人物控制」即可。地图头像始终由 OTC 管。
 - **超过 100%** - 可以让半透明的部分更清楚。游戏完全没画出来的部分无法补回。
 - **人物描边** - 隐身时会勾勒人物、盔甲和鞋子的轮廓，套装特效不描边。翅膀和手持武器可以分别开关，默认只勾选翅膀。
-- **外观和效果** - 隐藏时装不会关掉它的额外效果。有些物品把外观和属性写在同一段逻辑里。EVS 不移动装备，也不替换物品栏。部分模组自己绘制的栏位可能没有外观按钮。
+- **外观和效果** - 隐藏装备后，物品还在原来的栏位，加成也会保留。有些物品把外观和属性写在同一段逻辑里。部分模组自己绘制的栏位可能没有外观按钮。
 - **标准模式和完整模式** - 标准模式会跳过无法安全分开处理的效果。完整模式在支持时可以直接调用游戏方法，一次应用整组效果，略过标准模式的部分额外检查。只开其中几项仍需兼容的钩子。实际数值可能和 Antisocial 不同。
 - **风险提示** - 额外模组回调和完整功能模式默认关闭。额外回调也包括作用于原版物品的 GlobalItem 回调。两项都可能影响平衡或与其他模组冲突。实际效果取决于物品自身的逻辑，无法单独启用的效果保持关闭。
 - **与其他装备模组一起用** - 能确认已由 Antisocial 的 SocialArmor 或 SocialAccessories 处理的效果，EVS 会跳过，避免重复生效。已经在特定配置下测试过 [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot](https://github.com/stormytuna/ShoeSlot)。版本、物品或自定义栏位不同时，结果可能有差异。翅膀和鞋靴根据游戏里的物品数据识别。
 - **Multiple Armor Sets Framework 1.2.1** - 用 EVS 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。用 Antisocial 1.7 接管时，打开它的「时装栏盔甲」即可。
 - **灾厄模组** - 皇天套装生效时，搭配逸界之翼也能常驻皇天之暴怒。服务端还可以单独开启手套攻速叠加，或取消召唤跨职业伤害惩罚。
+- **灾劫 1.1.8** - 古圣金源+ 要在同一套里凑齐三件带 + 的盔甲，才能激活强化套装奖励。想把它收进袋里，请用 EVS 的超级盔甲袋。旧版 Armor Pockets 1.0 在装入时可能丢失强化。
+- **换模组前** - 先把旧袋子和旧栏位里的装备取出来，再停用原模组。EVS 的盔甲栏和盔甲袋单独存放装备。AccBag 和 TerraPlayerBot 的用法见[模组兼容](docs/compatibility.md#chinese)。
 - **联机** - 服务端和所有玩家都要装相同版本，额外效果由服务端决定。关闭房主保护后，其他在线玩家可以申请修改普通设置，但不能改保护开关。外观同步只传装备显示偏好，不传物品或属性加成。EVS 不提供专用服务器的远程管理员登录功能。
 - **怎么看统计** - 提示和 47 项统计会显示设置、实际生效的栏位、其他模组接管的效果、暂时读不到的数据和游戏里的套装说明。具体加了多少属性、兼容性和性能都要看实际配置。技术细节见[产品契约](docs/product_contract.md)和[A/B 验收契约](docs/ats_parity_acceptance.md)。
 
@@ -259,7 +267,13 @@ Integrations are optional. / 联动功能按需使用。
 
 ## 💬 Feedback & credits / 反馈与致谢
 
-[GitHub Issues](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues). Thanks to the tModLoader community and JavidPack's [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) for the dual-equipment concept. EVS is independently implemented and does not copy or redistribute Antisocial source. Same-author series shared code retains MIT attribution. / 感谢 tModLoader 社区及 JavidPack 的 Antisocial 双装备理念；EVS 独立实现，未复制或再分发 Antisocial 源码。同作者系列共享代码保留 MIT 署名。See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / 详见第三方声明。
+[GitHub Issues / 问题反馈](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues)
+
+Thanks to the tModLoader community and to the authors of [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136), [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) and [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749). I liked being able to wear a second set in vanity, add a column or tuck a whole set into an accessory. EVS lets you mix and match all three.
+
+感谢 tModLoader 社区，也谢谢 Antisocial、More Armor Slots 和 Armor Pockets 的作者。我很喜欢这三种玩法。有人习惯把第二套盔甲穿在时装栏里，有人想多开几列，也有人喜欢把整套盔甲装进一个饰品。现在你可以自己搭配了。
+
+[Third-party notices / 第三方声明](THIRD_PARTY_NOTICES.md)
 
 ## 📜 License / 授权说明
 

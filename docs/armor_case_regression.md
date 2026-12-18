@@ -1,6 +1,19 @@
-# EVS v5.0.0 RC2 | Super Armor Pockets and extra armor columns
+# EVS v5.0.0 | Super Armor Pockets and extra armor columns
 
-2026-12-18. Baseline v4.3.3 at `bd669d7`. Terraria 1.4.4.9, tModLoader 2026.10.3.1 stable. This candidate builds on v4.4.0 RC2 (`c8e5230`), accepted in game on all 20 checks. The new interface and movement settings still need client acceptance.
+2026-12-18. Baseline v4.3.3 at `bd669d7`. Terraria 1.4.4.9, tModLoader 2026.10.3.1 stable. This candidate builds on v4.4.0 RC2 (`c8e5230`), accepted in game on all 20 checks. The maintainer confirmed the following client results on 2026-12-18.
+
+## Release review
+
+| Build | Source | In-game result | Scope |
+| --- | --- | --- | --- |
+| v5.0.0 RC1 | `36064e0` | 12/12 | Interface, active set descriptions, pocket movement and combined gameplay |
+| v5.0.0 RC2 | `7bef81f` | 8/8 | Catalyst armor, class changes, storage, visibility, bot and multiplayer checks |
+
+RC2 is the accepted binary for the v5.0.0 release. The two rows record separate test rounds. The release review reused the RC2 file in all eight dedicated server runs below. The tests passed 403 general and 363 Catalyst assertions, including repeated controls. The automated runs use temporary players. Client acceptance comes from the maintainer.
+
+The archive `EVS_v5.0.0_RC2.zip` has SHA-256 `1d001a29fb33aba0d9595479e0573284d7564a0537d0530849a945bf5ab799fb`. Its only entry is `EquipmentVanitySwitch.tmod` (248,281 bytes). Use the inner file digest below when checking the release attachment. Its metadata identifies EVS 5.0.0. The embedded descriptions, changelog and English and Chinese localization match the reviewed sources. The probes and optional mods are external test inputs.
+
+The review changed only documentation and Workshop copy excluded from the mod. No new build, tag, release or Workshop upload was made during this review.
 
 ## v5.0.0 RC2 | Catalyst Mod 1.1.8
 
@@ -9,7 +22,7 @@ The uploaded Catalyst build had SHA-256 `043cd2656a0873d1b33ff7a3f7bfbd3c10bdc77
 - On RC1 (`36064e0`), a complete melee Auric Tesla+ set granted 158 defense in primary armor and 140 in functional vanity, a column or a 100% pocket. Catalyst reads only the primary slots for the upgrade defense. The original upgrade flags were still present. Each upgraded piece now contributes its own defense from Catalyst's augment table, scaled with the rest of the base defense.
 - A missing server key profile could interrupt Catalyst's set callback. The server now supplies missing key entries, and the EVS set pass runs before Catalyst evaluates its rocks. The 1.2.1 framework could omit the global callback and read the wrong helmet. Under that framework, EVS handles complete upgraded triples in a temporary armor context and skips their separate registration. Ordinary and mixed sets retain the usual processing.
 - Each test compares the upgraded native set with functional vanity, a column and a 100% pocket. Checks include the class of the rocks, buff, damage initialization, column and pocket descriptions, saved and networked item data, equal-type replacements, icon data and removal. Catalyst has one rock state per player. EVS does not create additional rings or infer a missing upgrade from an item type.
-- The draw fixture binds Catalyst's actual method and simulates hidden slots. It checks frame values and retained item references without rendering textures. The equipment tests use a temporary player and real item codecs. A live client, two connected peers, projectile behavior and hotkeys still require in-game acceptance.
+- The draw fixture binds Catalyst's actual method and simulates hidden slots. It checks frame values and retained item references without rendering textures. The equipment tests use a temporary player and real item codecs. A live connection, projectile rendering and hotkey behavior are outside the automated fixture.
 
 | Helmet | Ordinary defense | Upgraded defense |
 | --- | ---: | ---: |
@@ -84,9 +97,9 @@ All eight RC2 runs used EVS binary SHA-256 `f7a0c876b2948d88b0859a7a2295ba818f4f
 
 The fixture tested both recipes, one through four columns, five separate pockets, partial sets, individual toggles, removal, prefix and mode persistence, cloning, AccBag nesting and the EVS packet handler with simulated senders. A test player registered with TerraPlayerBot exercised panel selection, transfer in both directions, stale selections, non-owner rejection, favorite protection and the bot profile save/load calls. The content run verified Empyrean Wrath with Exodus Wings on columns, pockets, nested pockets and vanity armor. It also verified the bot’s Zenith flag through columns, pockets and vanity armor. It did not launch a graphical client or connect two live players.
 
-The content run logged a separate obsolete-hook message from Surge Protector and provider compatibility warnings. Check new client/server logs if those mods change.
+In the final review, the five runs with Surge Protector 1.4.2 logged its hook on an obsolete tile placement method. All five probes completed. Recheck that message when updating the provider.
 
-## RC2 client acceptance
+## Client regression scenarios for future changes
 
 - Move a crafted Auric Tesla+ set between armor, vanity, a column and a 100% pocket. Compare the bonus, defense and orbiting rocks with a different helmet in the primary row. Toggle the visibility of the vanity helmet and breastplate, then check the cape.
 - Swap just the chest piece for the ordinary version, then swap back. Reopen the character and reconnect with an EVS pocket inside AccBag. Verify all three upgrades after unpacking. Avoid the original Armor Pockets 1.0 insertion path for these items.

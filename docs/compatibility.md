@@ -42,7 +42,7 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 - Extra armor columns and Super Armor Pockets work independently. In AccBag, enable accessory effects and check the active slot and duplicate limits. EVS adds no pocket limit. Stored prefixes and item modes follow each armor mod's save and network support.
 - TerraPlayerBot 1.0.11 companions can wear pockets and use extra columns from the mod equipment panel. The panel integration targets this version.
 - The pocket movement slider scales movement, jump and flight speed bonuses applied directly by each piece. It leaves prefixes, set bonuses, flight time and other slots alone. Effects a mod applies later in its own update can still change your speed.
-- EVS follows the original designs of Armor Pockets by cutiemolly (based on ginger’s Armor Bag) and More Armor Slots. When both slot systems are loaded, EVS leaves room for the original column.
+- You can keep [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4 enabled. EVS leaves room for its column. See [credits](../THIRD_PARTY_NOTICES.md) for the original designs.
 - Empty old bags and slots before removing their mods. EVS syncs Armor Pockets 1.0 contents, including pockets inside AccBag. It does not migrate equipment or sync the original More Armor Slots inventory.
 - The two Calamity server options work independently of functional vanity. Glove stacking counts each type once, from Feral Claws through the Elemental Gauntlet. While UnNerfs Calamity is loaded, use its glove setting. Removing the cross-class penalty leaves normal summon damage unchanged.
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions): SBM leaves staff replacement to it when installed.
@@ -78,7 +78,7 @@ LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装�
 - 两个功能都能单独用。EVS 不限制盔甲袋数量。放进 AccBag 时，请开启它的饰品效果，并检查生效栏位和重复饰品限制。装备词缀和模式能否保存、同步，也取决于装备所属模组。
 - TerraPlayerBot 1.0.11 的伙伴也能戴盔甲袋。在这个版本的模组装备面板里，还可以给伙伴穿上和取下额外盔甲。
 - 袋内基础速度加成只调单件盔甲直接增加的移动、跳跃和飞行速度。词缀、套装奖励、飞行时间和其他栏位不受影响。有些模组会在装备生效后另算速度，这部分仍由原模组控制。
-- 这两项功能沿用了 Armor Pockets 和 More Armor Slots 的设计。感谢 cutiemolly、最早做出 Armor Bag 的 ginger 和 More Armor Slots 的作者。两个盔甲栏模组一起开时，EVS 会给原来的栏位留出一列。
+- 可以保留 [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4。EVS 会给它的盔甲栏留出一列。原作和作者见[致谢](../THIRD_PARTY_NOTICES.md)。
 - 打算停用旧模组时，先把原来袋子和栏位里的装备取出来。EVS 会同步 Armor Pockets 1.0 的内容，包括 AccBag 里的袋子。旧装备不会自动转移，原版 More Armor Slots 的存档和同步仍由它自己负责。
 - 服务端的两项灾厄设置都可以单独用，不需要开启时装栏功能化。同款手套的攻速加成只算一次。启用了 UnNerfs Calamity，请在那边设置手套叠加。取消跨职业惩罚不会提高原本的召唤伤害。
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions)：安装后，用召唤杖时由它代替 SBM 决定先移除哪只召唤物。

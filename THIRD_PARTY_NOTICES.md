@@ -4,6 +4,12 @@ The initial package contains no third-party mod runtime source or artwork. The s
 
 VII-E shared presentation source derived from the same-author MIT-licensed MovementSpeedLimiter repository at bcb2b3ad83b8280269d80505e73ac9823341c6b0 (Common/UI statistics window, row, section, tooltip and StepButton; Common/Diagnostics window system; Common/Status lifetime, native Buff and policy). EVS names/palette/data source/index adapted; no external mod runtime or artwork imported. Existing series MIT attribution retained; temporary native Terraria Buff texture is referenced, not copied.
 
+## Extra armor and storage / 额外盔甲栏与收纳
+
+The column layout follows [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4 (SPJ). The equippable pocket follows [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) 1.0 (cutiemolly), inspired by ginger's Armor Bag. These credits use the author names in the mod files. EVS implements its own storage and equipment handling. It uses the EVS dial for the pocket icon and draws the game's slot backgrounds at runtime.
+
+额外盔甲栏的布局参考了 SPJ 的 More Armor Slots 1.4。把一套盔甲装进饰品的玩法参考了 cutiemolly 的 Armor Pockets 1.0，灵感源自 ginger 的 Armor Bag。作者名取自模组文件。EVS 单独实现了装备存取和效果计算。超级盔甲袋沿用 EVS 的表盘图标，栏位背景由游戏绘制。
+
 ## Artwork and third-party rights / 美术与第三方权利
 
 Terraria and tModLoader game code, textures, names and other third-party material retain their respective ownership and applicable license terms. References to third-party mods, artwork, fonts or designs do not assert ownership or a right to relicense them. The AQoL artwork and branding policy covers only rights the author owns. See [Artwork & Branding Rights](ARTWORK_LICENSE.md).
