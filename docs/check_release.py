@@ -384,7 +384,8 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "CalamityEquipment.Apply(this)" in set_player and
             (root / "docs/tests/CalamityEquipmentTests.csproj").is_file(), "Optional Calamity integration and hook cleanup")
     bridge = (root / "Common/Functional/ArmorSetFrameworkBridge.cs").read_text(encoding="utf-8")
-    require(build.get("sortAfter") == "Antisocial, MultipleArmorSetsFramework, CalamityMod" and
+    require(build.get("sortAfter") == "Antisocial, CalamityMod, armor, AccBag" and
+            build.get("sortBefore") == "MultipleArmorSetsFramework" and
             "PostUpdateBuffs()" in set_player and ".Sync(Player)" in set_player and
             'Enum.Parse(mode, "禁用"), Enum.Parse(mode, "启用")' in bridge and
             "api.Register.Invoke" in bridge and "api.Remove.Invoke" in bridge and
@@ -682,7 +683,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "aa1724852bfb0d1894630aa06d5ebcdf021538b2", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "484ed3893732ffd5464bc74917d2fc74a7442d13", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

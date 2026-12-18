@@ -16,7 +16,7 @@ VERSIONS = {
     "LiveModConfig": ("4.2.1", "4.3.1"),
     "OpacityTransparencyController": ("4.3.1", "4.3.2"),
     "SummonBuffManager": ("4.3.0", "4.3.1"),
-    "EquipmentVanitySwitch": ("4.3.2", "4.3.3"),
+    "EquipmentVanitySwitch": ("4.3.3", "4.4.0"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
 
@@ -215,9 +215,14 @@ def audit_publication(root, owner):
             check("character list" in text.lower() and "选角色" in text,
                   "Character selection preview in both languages")
         if owner == "EquipmentVanitySwitch":
-            check(all(word in text for text in (md, plain, notes, read("docs/compatibility.md"))
+            check(all(word in text for text in (current_md_entry(read("CHANGELOG.md"), "4.3.3"),
+                                   current_text_entry(plain_history[plain_history.find("v4.3.3 - "):], "4.3.3"),
+                                   read("docs/releases/v4.3.3.md"), read("docs/compatibility.md"))
                       for word in ("Multiple Armor Sets Framework", "1.2.1", "Antisocial", "1.7", "时装")),
                   "EVS vanity set compatibility and provider versions")
+            check(all(word in text for text in (md, plain, notes, read("docs/compatibility.md"))
+                      for word in ("Armor Case", "盔甲匣", "TerraPlayerBot", "AccBag", "Armor Pockets", "More Armor Slots")),
+                  "EVS armor storage and multiplayer compatibility")
             for text, ordered in ((readme, ("**Armor visibility**", "**Vanity visibility**", "**Vanity armor**", "**See yourself while invisible**")),
                                   (readme, ("**盔甲显示开关**", "**时装显示开关**", "**时装栏里的盔甲**", "**隐身时")),
                                   (workshop, ("Hide your armor.", "Toggle vanity gear too.", "Wear two armor sets.", "See yourself while invisible.")),

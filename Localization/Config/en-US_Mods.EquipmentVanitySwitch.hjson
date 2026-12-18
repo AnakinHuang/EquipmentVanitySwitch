@@ -265,6 +265,16 @@ Configs: {
 				'''
 		}
 
+		EnableArmorCases: {
+			Label: Enable Armor Case effects
+			Tooltip:
+				'''
+				The first Armor Case in your inventory works without an accessory slot.
+				Equip other cases as accessories. You can still store armor when this is off.
+				[c/E3C989:Independent of vanity settings. Includes modded armor and set effects.]
+				'''
+		}
+
 		AllowVanityHead: {
 			Label: Allow head armor effects
 			Tooltip:
@@ -669,4 +679,24 @@ Buffs: {
 		DisplayName: "[c/F29AAE:Equipment & Vanity] [c/E3C989:Switch]"
 		Description: Right-click to open or close equipment statistics.
 	}
+}
+
+Items: {
+	ArmorCase: {
+		DisplayName: Armor Case
+		Tooltip:
+			'''
+			Right-click while holding armor to store or swap it
+			Right-click with an empty cursor to take out one piece at a time
+			'''
+	}
+}
+
+ArmorCases: {
+	Enabled: "[c/E3C989:The first case in your inventory is active. Equip any others as accessories.]"
+	Disabled: "[c/AAAAAA:Storage only. Armor Case effects are off on this server.]"
+	Empty: Empty
+	Slot0: "Helmet   {0}"
+	Slot1: "Chest    {0}"
+	Slot2: "Legs     {0}"
 }

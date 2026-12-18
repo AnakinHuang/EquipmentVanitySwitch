@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v4.3.3-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.4.0-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -34,6 +34,7 @@ The buttons are on by default. I also liked the idea behind [Antisocial](https:/
 - **Armor visibility** - Show or hide your helmet, chest piece and leggings independently. Defense and set bonuses stay the same.
 - **Vanity visibility** - Hide a vanity hat to reveal your helmet, or hide both to see your hair. Toggle vanity accessories in vanilla and supported modded slots. The character list shows each character's current outfit.
 - **Vanity armor** - Choose whether to add defense and life regeneration, apply individual piece effects or check for a second set bonus. The game decides which sets qualify.
+- **Armor Case** - Craft one with 5 silk and 3 iron or lead bars at a work bench. Right-click with a piece of armor to swap it in, or with an empty cursor to take one out. With Armor Case effects enabled, the first case in your inventory grants its bonuses without using an accessory slot. Equip other cases as accessories.
 - **Vanity accessories** - Enable effects and prefix bonuses separately in vanilla and supported modded slots. Wings, multiple wings and footwear have separate switches. Duplicate effects can stack when the game allows it.
 - **See yourself while invisible** - Keep track of your character after drinking an Invisibility Potion, activating Vortex stealth or standing still in Shroomite armor. Other players see you as usual.
 - **Limits and exclusions** - Type separate limits for vanilla and modded vanity accessories or leave either unlimited. Exclude individual armor pieces or accessories. Limits only affect how many slots can grant extra bonuses. Your inventory stays the same size.
@@ -58,6 +59,7 @@ For extra effects, open Server Settings and select **Enable functional vanity sl
 | Head / body / leg piece permission | On | Piece effects only; set pass independent |
 | Accessory effects / prefixes | Both off | Turn on either or both |
 | Extra Mod callbacks / Full Functionality Mode | Both off | Each carries its own compatibility risks |
+| Armor Case effects | Off | Separate from vanity settings. Includes modded armor effects and set bonuses |
 | Native unlimited / finite limit | On / 7 | 0-7, step 1 when unlimited is off |
 | Mod slot effects / unlimited / finite limit | Off / on / 250 | 0-250, step 1 when unlimited is off; requires Mod slot permission |
 | Vanity wings / multiple wings / shoes | All off | Separate eligibility choices |
@@ -78,7 +80,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **Use at your own risk** - Full Functionality Mode and extra mod callbacks both start off. This includes GlobalItem callbacks on vanilla items. Either option can change game balance or conflict with other mods. Item code determines the results. Unsupported individual effects stay off.
 - **Other equipment mods** - EVS skips bonuses it can verify Antisocial already handles through SocialArmor or SocialAccessories. It avoids applying the same equipment effects twice. Tests covered specific setups with [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot). Other versions, items and custom slots may behave differently. EVS uses the game's item data to identify wings and shoes.
 - **Multiple Armor Sets Framework 1.2.1** - If EVS handles vanity armor, enable both vanity set bonuses and extra modded equipment effects, even for vanilla sets. If Antisocial 1.7 handles it, use its vanity armor switch.
-- **Calamity** - Wear Exodus Wings with an active Empyrean set in vanity to keep Empyrean Wrath up. Two optional server settings let different gloves stack melee speed and let minions keep their damage while you hold another class's weapon.
+- **Calamity** - Wear Exodus Wings with an active Empyrean set to keep Empyrean Wrath up. Two optional server settings let different gloves stack melee speed and let minions keep their damage while you hold another class's weapon.
 - **Multiplayer** - Install the same version on clients and server. The server decides which extra effects are allowed. With host protection off, connected guests can request ordinary settings changes but can't change protection itself. Appearance sync covers equipment visibility only. Items and stat bonuses stay out of those messages. EVS provides no remote admin login for dedicated servers.
 - **Reading the stats** - Tooltips and the 47 stats show settings, observed slot activity, effects handled by other mods, unavailable data and the game's set descriptions. Exact stat gains, compatibility and performance depend on your setup. See the [product contract](docs/product_contract.md) and [A/B validation contract](docs/ats_parity_acceptance.md) for details.
 
@@ -100,6 +102,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **盔甲显示开关** - 头、胸、腿可以分别隐藏，防御和套装奖励照常生效。
 - **时装显示开关** - 隐藏帽子就能看到头盔，两件都隐藏就能看到发型。原版时装饰品栏和部分模组栏位也有按钮。每个角色的三套装备配置分别保存，选角色时就能看到当前穿搭。
 - **时装栏里的盔甲** - 可以分别开启防御和生命再生、单件特殊效果、第二套套装奖励。能否凑出套装由游戏判定。
+- **盔甲匣** - 5 个丝绸加 3 个铁锭或铅锭，在工作台做一只。拿着盔甲右键放入或替换，空手右键依次取出头盔、胸甲和护腿。服务端打开「启用盔甲匣效果」后，背包里第一只匣子就能生效，不占饰品栏。其他匣子可以当饰品戴。
 - **时装栏里的饰品** - 原版和受支持的模组栏位都能分别开启饰品效果和词缀加成。翅膀、多翅膀、鞋靴各有开关。游戏允许时，重复饰品的效果可以叠加。
 - **隐身时也能看见自己** - 喝了隐身药水、开启星璇套潜行，或穿蘑菇套站着不动时，自己也能看清角色。其他玩家看到的效果不变。
 - **上限和排除名单** - 原版和模组时装饰品栏可以分别输入上限，也能选不限数量。盔甲和饰品可以按物品排除。上限只管有多少栏位能额外生效，物品栏大小不变。
@@ -120,6 +123,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 | 隐身人物控制 | 开启，65% | 0-200%，步长 5%。描边默认开启，颜色 #F29AAE。与四类装备显示开关相互独立 |
 | 盔甲和时装的显示按钮 | 全部开启 | 四类按钮只改外观，关闭时装栏功能化后也能用 |
 | 时装栏功能化总开关 | 关闭 | 还要选择允许生效的项目 |
+| 盔甲匣效果 | 关闭 | 单独控制，也能触发模组盔甲的单件和套装效果 |
 | 盔甲基础 / 特殊 / 套装效果 | 均关闭 | 防御和生命再生、单件效果、单独判定第二套套装奖励 |
 | 头 / 身 / 腿单件权限 | 开启 | 仅影响单件效果，套装计算独立 |
 | 饰品效果 / 词缀收益 | 均关闭 | 可以只开一项，也可以都开 |
@@ -144,7 +148,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **风险提示** - 额外模组回调和完整功能模式默认关闭。额外回调也包括作用于原版物品的 GlobalItem 回调。两项都可能影响平衡或与其他模组冲突。实际效果取决于物品自身的逻辑，无法单独启用的效果保持关闭。
 - **与其他装备模组一起用** - 能确认已由 Antisocial 的 SocialArmor 或 SocialAccessories 处理的效果，EVS 会跳过，避免重复生效。已经在特定配置下测试过 [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot](https://github.com/stormytuna/ShoeSlot)。版本、物品或自定义栏位不同时，结果可能有差异。翅膀和鞋靴根据游戏里的物品数据识别。
 - **Multiple Armor Sets Framework 1.2.1** - 用 EVS 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。用 Antisocial 1.7 接管时，打开它的「时装栏盔甲」即可。
-- **灾厄模组** - 皇天套装放在时装栏生效时，搭配逸界之翼也能常驻皇天之暴怒。服务端还可以单独开启手套攻速叠加，或取消召唤跨职业伤害惩罚。
+- **灾厄模组** - 皇天套装生效时，搭配逸界之翼也能常驻皇天之暴怒。服务端还可以单独开启手套攻速叠加，或取消召唤跨职业伤害惩罚。
 - **联机** - 服务端和所有玩家都要装相同版本，额外效果由服务端决定。关闭房主保护后，其他在线玩家可以申请修改普通设置，但不能改保护开关。外观同步只传装备显示偏好，不传物品或属性加成。EVS 不提供专用服务器的远程管理员登录功能。
 - **怎么看统计** - 提示和 47 项统计会显示设置、实际生效的栏位、其他模组接管的效果、暂时读不到的数据和游戏里的套装说明。具体加了多少属性、兼容性和性能都要看实际配置。技术细节见[产品契约](docs/product_contract.md)和[A/B 验收契约](docs/ats_parity_acceptance.md)。
 

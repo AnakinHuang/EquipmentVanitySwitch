@@ -84,25 +84,13 @@ internal sealed class CalamityEquipment : ModSystem
         if (gear.ExtraPercent > 0 && StackGloves && (int)gloveLevel.GetValue(cal) > 0)
             player.GetAttackSpeed(DamageClass.Melee) += gear.ExtraPercent / 100f;
 
-        // Run after both owners have finished applying sets. The real armor
-        // slots are already handled by ExodusWings.UpdateAccessory itself.
-        if (!gear.Exodus || player.armor == null || player.armor.Length < 13 ||
-            !Empyrean(player.armor, 10) || Empyrean(player.armor, 0) ||
-            !(bool)empyreanActive.GetValue(cal) || !FunctionalProviderCoverage.TryReadArmor(out bool ats))
+        // Trust the effect Calamity actually granted. PocketArmors, AccBag
+        // and extra armor slots do not put the set in the vanity rows.
+        // ExodusWings itself already handles the primary armor slots.
+        if (!gear.Exodus || player.armor == null || player.armor.Length < 3 ||
+            Empyrean(player.armor, 0) || !(bool)empyreanActive.GetValue(cal))
             return;
 
-        if (ArmorSetFrameworkBridge.Active)
-        {
-            if (string.IsNullOrEmpty(wearer.Framework?.Description(player, ats))) return;
-        }
-        else if (!ats)
-        {
-            var config = ModContent.GetInstance<EVSServerConfig>();
-            if (config == null || !config.ArmorOptions.WantsSets || !config.EnableModEquipmentEffects ||
-                !FunctionalArmorSetRuntime.Ready(config.ArmorOptions) || FunctionalArmorSetRuntime.IsSuspended) return;
-            for (int i = 10; i <= 12; i++)
-                if (FunctionalArmorRuntime.Excluded(config, player.armor[i])) return;
-        }
         player.AddBuff(wrath, 2);
     }
 

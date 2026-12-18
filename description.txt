@@ -4,6 +4,8 @@ More freedom, beyond appearance.
 
 Hide your helmet without losing defense. Toggle vanity gear separately. You can see your outfit in the character list. If the server allows it, vanity armor and accessories can also grant bonuses. While invisible, keep your character in sight or leave just a colored outline. Right-click the Status Buff for 47 stats. LMC and SBM are optional.
 
+Right-click an Armor Case to swap armor. The server can enable its effects.
+
 Visibility buttons are on by default. Extra effects, Full Functionality Mode and extra mod callbacks are off. Check the warnings before enabling them. Install matching versions on clients and server. No other mods required. English and Simplified Chinese.
 
 装备与时装切换器
@@ -11,6 +13,8 @@ Visibility buttons are on by default. Extra effects, Full Functionality Mode and
 超越外观，更多自由。
 
 盔甲和时装各有显示按钮。隐藏帽子露出头盔，两件都隐藏就能看到发型，防御照留。三套装备配置分别保存，选角色时也能看到当前穿搭。服务端允许时，时装栏里的盔甲和饰品还能提供加成。隐身时也能看清自己，或者只留一圈彩色描边。右键状态 Buff 查看 47 项统计。可搭配 LMC 和 SBM。
+
+拿着盔甲右键盔甲匣就能换装，空手右键取出。匣内装备是否生效由服务端决定。
 
 显示按钮默认开启。额外效果、完整功能模式和额外模组回调默认关闭，开启前请看风险提示。联机时客户端和服务端要安装相同版本。无需其他前置模组，支持中英双语。
 

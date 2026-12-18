@@ -267,6 +267,31 @@ internal static class FunctionalArmorSetRuntime
         }
     }
 
+    internal static void ApplyCase(Player player, Item[] pieces)
+    {
+        if (running || player.armor is not { Length: >= 3 } armor) return;
+        var original = (armor[0], armor[1], armor[2]);
+        var appearance = (player.head, player.body, player.legs);
+        string description = player.setBonus;
+        running = extraPassModCallbacks = true;
+        extraPassPlayer = player;
+        try
+        {
+            (armor[0], armor[1], armor[2]) = (pieces[0], pieces[1], pieces[2]);
+            (player.head, player.body, player.legs) = (pieces[0].headSlot, pieces[1].bodySlot, pieces[2].legSlot);
+            player.setBonus = string.Empty;
+            player.UpdateArmorSets(player.whoAmI);
+        }
+        finally
+        {
+            player.armor = armor;
+            (armor[0], armor[1], armor[2]) = original;
+            (player.head, player.body, player.legs) = appearance;
+            player.setBonus = description;
+            ClearExtraPass();
+        }
+    }
+
     private static void ClearExtraPass()
     {
         running = false;

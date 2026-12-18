@@ -5,12 +5,16 @@ namespace EquipmentVanitySwitch.Common.Functional;
 // PostUpdateEquips runs after the ordinary native equipment and set pass.
 // This is the same lifecycle point used by the established dual-equipment
 // approach, while keeping EVS's server config, exclusions and diagnostics.
-internal sealed class FunctionalArmorSetPlayer : ModPlayer
+internal sealed partial class FunctionalArmorSetPlayer : ModPlayer
 {
     internal ArmorSetFrameworkBridge Framework { get; private set; }
     internal CalamityEquipmentState CalamityGear;
 
-    public override void ResetEffects() => CalamityGear = default;
+    public override void ResetEffects()
+    {
+        CalamityGear = default;
+        cases?.Clear();
+    }
 
     // Runs before all UpdateEquips handlers, including the framework's cache rebuild.
     public override void PostUpdateBuffs()
@@ -30,11 +34,13 @@ internal sealed class FunctionalArmorSetPlayer : ModPlayer
             FunctionalArmorRuntime.Commit(Player);
             FunctionalAccessoryRuntime.Commit(Player);
         }
+        ApplyCases(config);
     }
 
     public override void PostUpdateEquips()
     {
         FunctionalArmorSetRuntime.PostUpdateEquips(Player);
+        ApplyCaseSets();
         CalamityEquipment.Apply(this);
     }
 }

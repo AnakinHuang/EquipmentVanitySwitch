@@ -1,0 +1,194 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+
+namespace EVSProbe;
+
+public sealed class Probe : ModSystem
+{
+    private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    private static readonly int[] Iron = { ItemID.IronHelmet, ItemID.IronChainmail, ItemID.IronGreaves };
+    private ModKeybind key;
+    private int passes;
+
+    public override void Load() => key = KeybindLoader.RegisterKeybind(Mod, "ArmorSet", "H");
+    private void Check(bool result, string name)
+    {
+        if (!result) throw new InvalidDataException(name);
+        passes++;
+        Mod.Logger.Info("PASS " + name);
+    }
+
+    private static Item Make(string provider, string item) =>
+        new Item(ModLoader.GetMod(provider).Find<ModItem>(item).Type);
+
+    private static Item[] Read(Item item, string field) =>
+        (Item[])item.ModItem.GetType().GetField(field, Fields).GetValue(item.ModItem);
+
+    private static Item Wire(Item item)
+    {
+        using var stream = new MemoryStream();
+        ItemIO.Send(item, new BinaryWriter(stream), true, true);
+        stream.Position = 0;
+        var copy = ItemIO.Receive(new BinaryReader(stream), true, true);
+        if (stream.Position != stream.Length) throw new InvalidDataException("Unread bytes");
+        return copy;
+    }
+
+    private static Item Bot(Item item)
+    {
+        var type = ModLoader.GetMod("TerraPlayerBot").Code.GetType("TerraPlayerBot.Panel.BotOwnerInventoryState");
+        object Invoke(string name, object data) =>
+            type.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { data, 1 });
+        return ((Item[])Invoke("Decode", Invoke("Encode", new[] { item })))[0];
+    }
+
+    private void VerifyContainer(Item container, string field)
+    {
+        var slots = Read(container, field);
+        for (int i = 0; i < 3; i++) slots[i] = new Item(Iron[i]);
+        slots[0] = new Item(ModContent.ItemType<SwitchableHelmet>());
+        ((SwitchableHelmet)slots[0].ModItem).Mode = 17;
+        Check(slots[0].Prefix(PrefixID.Warding), field + " legal accessory prefix");
+        slots[0].favorited = true;
+        bool HasSet(Item value)
+        {
+            var copy = Read(value, field);
+            return !ReferenceEquals(copy, slots) && !ReferenceEquals(copy[0], slots[0]) &&
+                copy.Select(i => i.type).SequenceEqual(slots.Select(i => i.type)) &&
+                copy[0].prefix == PrefixID.Warding && copy[0].ModItem is SwitchableHelmet { Mode: 17 };
+        }
+        Check(HasSet(container.Clone()), field + " clone");
+        Check(HasSet(ItemIO.Load(ItemIO.Save(container))), field + " disk");
+        var network = Wire(container);
+        Check(HasSet(network) && Read(network, field)[0].favorited, field + " net");
+        Check(HasSet(ItemIO.Load(ItemIO.Save(network))), field + " net to disk");
+        if (ModLoader.HasMod("TerraPlayerBot")) Check(HasSet(Bot(container)), field + " bot");
+        if (ModLoader.HasMod("AccBag"))
+        {
+            var bag = Make("AccBag", "PersonalInventoryItem");
+            var items = Read(bag, "personalInventory");
+            items[0] = container;
+            items[1] = new Item(ItemID.PowerGlove);
+            var nested = Read(Wire(bag), "personalInventory");
+            Check(HasSet(nested[0]) && nested[1].type == ItemID.PowerGlove, field + " nested");
+            if (ModLoader.HasMod("TerraPlayerBot"))
+                Check(HasSet(Read(Bot(bag), "personalInventory")[0]), field + " nested bot");
+        }
+        slots[1] = new Item();
+        var partial = Read(Wire(container), field);
+        Check(partial[1].IsAir && partial[0].type == slots[0].type && partial[2].type == Iron[2], field + " removal");
+    }
+
+    private void VerifyEffects()
+    {
+        const int id = 200;
+        var before = Main.player[id];
+        int mode = Main.netMode;
+        bool menu = Main.gameMenu;
+        var configType = ModLoader.GetMod("EquipmentVanitySwitch").Code.GetType("EquipmentVanitySwitch.Common.EVSServerConfig");
+        var config = typeof(ModContent).GetMethods().Single(m => m.Name == "GetInstance" && m.IsGenericMethod)
+            .MakeGenericMethod(configType).Invoke(null, null);
+        var option = configType.GetField("EnableArmorCases");
+        var initial = option.GetValue(config);
+        try
+        {
+            Check(!(bool)initial, "default off");
+            var player = Main.player[id] = new Player { whoAmI = id, active = true };
+            using var scope = new Main.CurrentPlayerOverride(player);
+            Main.gameMenu = false;
+            Main.netMode = NetmodeID.Server;
+            var holder = Make("EquipmentVanitySwitch", "ArmorCase");
+            var slots = Read(holder, "Pieces");
+            for (int i = 0; i < 3; i++) slots[i] = new Item(Iron[i]);
+
+            int Tick()
+            {
+                var original = player.armor.ToArray();
+                player.ResetEffects();
+                PlayerLoader.PostUpdateBuffs(player);
+                player.UpdateEquips(id);
+                player.head = player.armor[0].headSlot;
+                player.body = player.armor[1].bodySlot;
+                player.legs = player.armor[2].legSlot;
+                player.UpdateArmorSets(id);
+                PlayerLoader.PostUpdateEquips(player);
+                if (!original.SequenceEqual(player.armor)) throw new Exception("Armor not restored");
+                return (int)player.statDefense;
+            }
+            int baseline = Tick();
+            slots.CopyTo(player.armor, 0);
+            int ordinary = Tick();
+            Check(ordinary > baseline, "native iron control");
+            for (int i = 0; i < 3; i++) player.armor[i] = new Item();
+            player.inventory[4] = holder;
+            Check(Tick() == baseline, "disabled");
+            option.SetValue(config, true);
+            Check(Tick() == ordinary && Tick() == ordinary, "equivalent full set on two successive ticks");
+            player.inventory[5] = holder.Clone();
+            Check(Tick() == ordinary, "only first case");
+            player.inventory[4] = player.inventory[5] = new Item();
+            player.armor[3] = holder;
+            Check(Tick() == ordinary, "worn case");
+            slots[1] = new Item();
+            Check(Tick() < ordinary, "break set");
+            player.armor[3] = new Item();
+            Check(Tick() == baseline, "no residual bonus");
+            int health = player.statLifeMax2;
+            var helmet = new Item(ModContent.ItemType<SwitchableHelmet>());
+            ((SwitchableHelmet)helmet.ModItem).Mode = 17;
+            Check(helmet.Prefix(PrefixID.Warding), "test piece accepts Warding");
+            slots[0] = helmet;
+            slots[2] = new Item();
+            player.inventory[4] = Wire(holder);
+            Check(Tick() == baseline + 4 && player.statLifeMax2 == health + 17, "prefix and mode applied once");
+        }
+        finally
+        {
+            Main.player[id] = before;
+            Main.gameMenu = menu;
+            Main.netMode = mode;
+            option.SetValue(config, initial);
+        }
+    }
+
+    public override void PostSetupRecipes()
+    {
+        if (!Main.dedServ) return;
+        try
+        {
+            if (ModLoader.HasMod("TerraPlayerBot"))
+                Check(!key.JustPressed && !key.Current && !key.JustReleased && key.GetAssignedKeys().Count == 0, "server key");
+            VerifyContainer(Make("EquipmentVanitySwitch", "ArmorCase"), "Pieces");
+            if (ModLoader.HasMod("PocketArmors")) VerifyContainer(Make("PocketArmors", "ArmorPocket"), "armor");
+            VerifyEffects();
+            Mod.Logger.Info("EVS_PROBE_PASS " + passes);
+        }
+        catch (Exception ex) { Mod.Logger.Error("EVS_PROBE_FAIL " + ex); }
+    }
+}
+
+// A legal prefix target with a user-selectable mode, independent of content mods.
+public sealed class SwitchableHelmet : ModItem
+{
+    public int Mode;
+    public override string Texture => "Terraria/Images/Item_90";
+
+    public override void SetDefaults()
+    {
+        Item.DefaultToAccessory();
+        Item.headSlot = 1;
+        Item.value = 10000;
+    }
+
+    public override void SaveData(TagCompound tag) => tag["mode"] = Mode;
+    public override void LoadData(TagCompound tag) => Mode = tag.GetInt("mode");
+    public override void NetSend(BinaryWriter writer) => writer.Write(Mode);
+    public override void NetReceive(BinaryReader reader) => Mode = reader.ReadInt32();
+    public override void UpdateEquip(Player player) => player.statLifeMax2 += Mode;
+}

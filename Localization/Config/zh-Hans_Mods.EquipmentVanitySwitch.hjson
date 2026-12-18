@@ -260,6 +260,16 @@ Configs: {
 				'''
 		}
 
+		EnableArmorCases: {
+			Label: 启用盔甲匣效果
+			Tooltip:
+				'''
+				背包里第一只盔甲匣中的装备会生效，不占饰品栏。
+				其余盔甲匣需要当饰品装备。关闭后仍可存取盔甲。
+				[c/E3C989:独立于时装栏设置。会触发模组盔甲的单件和套装效果。]
+				'''
+		}
+
 		AllowVanityHead: {
 			Label: 允许头部时装盔甲生效
 			Tooltip:
@@ -656,4 +666,24 @@ Buffs: {
 		DisplayName: "[c/F29AAE:装备与时装][c/E3C989:切换器]"
 		Description: 右键打开或关闭装备统计窗口。
 	}
+}
+
+Items: {
+	ArmorCase: {
+		DisplayName: 盔甲匣
+		Tooltip:
+			'''
+			拿着盔甲右键放入或替换
+			空手右键依次取出头盔、胸甲和护腿
+			'''
+	}
+}
+
+ArmorCases: {
+	Enabled: "[c/E3C989:背包里第一只生效，其余需当饰品装备]"
+	Disabled: "[c/AAAAAA:服务端未开启盔甲匣效果，仅供收纳]"
+	Empty: 空
+	Slot0: "头盔　{0}"
+	Slot1: "胸甲　{0}"
+	Slot2: "护腿　{0}"
 }

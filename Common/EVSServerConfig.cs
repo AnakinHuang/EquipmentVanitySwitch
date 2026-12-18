@@ -38,6 +38,10 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableArmorSetBonuses;
 
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableArmorCases;
+
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowVanityHead = true;

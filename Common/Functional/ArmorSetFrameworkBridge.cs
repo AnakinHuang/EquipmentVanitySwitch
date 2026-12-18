@@ -13,7 +13,10 @@ namespace EquipmentVanitySwitch.Common.Functional;
 internal sealed class ArmorSetFrameworkBridge
 {
     internal const string ModName = "MultipleArmorSetsFramework";
-    private const string Key = "EquipmentVanitySwitch/VanityArmor";
+    private readonly string Key;
+
+    internal ArmorSetFrameworkBridge(int index = -1) => Key = index < 0
+        ? "EquipmentVanitySwitch/VanityArmor" : "EquipmentVanitySwitch/ArmorCase/" + index;
     private static Api api;
     private static Mod owner;
     internal static bool Active => api != null;
@@ -109,12 +112,17 @@ internal sealed class ArmorSetFrameworkBridge
         return any ? Entry.Capture(p, foreign) : null;
     }
 
-    internal void Sync(Player player)
+    internal void Sync(Player player) => Sync(player, Candidate(player));
+
+    internal void SyncCase(Player player, Item[] pieces) =>
+        Sync(player, pieces == null ? null : new Entry(new(pieces[0]), new(pieces[1]), new(pieces[2]),
+            player.CurrentLoadoutIndex, false));
+
+    private void Sync(Player player, Entry? next)
     {
         if (failed || api == null) return;
         try
         {
-            Entry? next = Candidate(player);
             if (next == registered) return;
             if (next is not Entry e)
             {

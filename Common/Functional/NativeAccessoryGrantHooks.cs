@@ -128,6 +128,29 @@ internal static class NativeAccessoryGrantHooks
             originalArgs[0].ParameterType == typeof(Player) && originalArgs[1].ParameterType == typeof(Item);
     }
 
+    // TerraPlayerBot 1.0.11 redirects local-player checks to the bot,
+    // wraps UpdateEquips in its reach scope, and shares Paladin's Shield
+    // with bot teammates. The latter runs a separate ward-only delegate.
+    private static bool ReviewedBot(MethodInfo target, MethodBase entry, bool detour)
+    {
+        if (entry is not MethodInfo method || method.ReturnType != typeof(void) ||
+            !ModLoader.TryGetMod("TerraPlayerBot", out var mod) || entry.DeclaringType?.Assembly != mod.Code ||
+            mod.Version != new Version(1, 0, 11) ||
+            entry.Module.ModuleVersionId != new Guid("57046482-f1b2-437c-875d-3c9e9a42ef30"))
+            return false;
+
+        const string client = "TerraPlayerBot.BotNativeClientResponsibilities+";
+        const string team = "TerraPlayerBot.BotNativeTeamResponsibilities+";
+        return (target.Name, detour, entry.DeclaringType.FullName, entry.Name) switch
+        {
+            ("GrantArmorBenefits", false, client + "<>c__DisplayClass8_0", "<All>b__0") => true,
+            ("UpdateEquips", false, client + "<>c", "<Load>b__10_8") => true,
+            ("UpdateEquips", true, client + "<>c", "<Load>b__10_11") => true,
+            ("ApplyEquipFunctional", true, team + "<>c__DisplayClass9_0", "<Load>b__0") => true,
+            _ => false
+        };
+    }
+
     private static IEnumerable<MethodBase> Applied(MethodInfo method)
     {
         var info = DetourManager.GetDetourInfo(method);
@@ -141,11 +164,13 @@ internal static class NativeAccessoryGrantHooks
     {
         var info = DetourManager.GetDetourInfo(method);
         foreach (var detour in info.Detours)
-            Require(!detour.IsApplied || ReviewedCalamity(method, detour.Entry, true),
+            Require(!detour.IsApplied || ReviewedCalamity(method, detour.Entry, true) ||
+                ReviewedBot(method, detour.Entry, true),
                 "Unreviewed direct functional detour: " + method.Name +
                 " / " + detour.Entry?.DeclaringType?.FullName + "." + detour.Entry?.Name);
         foreach (var hook in info.ILHooks)
-            Require(!hook.IsApplied || ReviewedCalamity(method, hook.ManipulatorMethod, false),
+            Require(!hook.IsApplied || ReviewedCalamity(method, hook.ManipulatorMethod, false) ||
+                ReviewedBot(method, hook.ManipulatorMethod, false),
                 "Unreviewed direct functional IL hook: " + method.Name +
                 " / " + hook.ManipulatorMethod?.DeclaringType?.FullName + "." + hook.ManipulatorMethod?.Name);
     }
