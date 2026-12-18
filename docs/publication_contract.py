@@ -12,10 +12,10 @@ SIBLINGS = {
 COLLECTION = "3850056975"
 # Releases are independent. Updating one mod never advances its siblings.
 VERSIONS = {
-    "MovementSpeedLimiter": ("4.2.1", "4.3.1"),
-    "LiveModConfig": ("4.2.1", "4.3.1"),
-    "OpacityTransparencyController": ("4.3.1", "4.3.2"),
-    "SummonBuffManager": ("4.3.0", "4.3.1"),
+    "MovementSpeedLimiter": ("4.4.0", "5.0.0"),
+    "LiveModConfig": ("4.3.1", "5.0.0"),
+    "OpacityTransparencyController": ("4.3.2", "5.0.0"),
+    "SummonBuffManager": ("4.3.1", "5.0.0"),
     "EquipmentVanitySwitch": ("4.3.3", "5.0.0"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
@@ -73,6 +73,13 @@ def audit_publication(root, owner):
     build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
     check("version-v" + build.get("version", "") + "-" in readme, "README badge matches tracked build version")
     check("v" + target_version(owner) in readme, "Current release target documented")
+    if target_version(owner) == "5.0.0":
+        catalog = read("docs/api_statistics_v2.md")
+        counts = {"MSL": 81, "LMC": 24, "OTC": 46, "SBM": 15, "EVS": 47}
+        total = sum(counts.values())
+        check(all(catalog.count(f"| {name} | {size} |") == 1 for name, size in counts.items())
+              and f"{total} entries" in catalog and f"{total} 项" in catalog,
+              "v5 bilingual statistics catalog and row counts")
     md = current_md_entry(read("CHANGELOG.md"), target_version(owner))
     plain = current_text_entry(read("changelog.txt"), target_version(owner))
     notes = read("RELEASE_NOTES.md")
@@ -210,7 +217,7 @@ def audit_publication(root, owner):
         plain_history = read("changelog.txt")
         preview_docs = (current_md_entry(read("CHANGELOG.md"), "4.3.2"),
                         current_text_entry(plain_history[plain_history.find("v4.3.2 - "):], "4.3.2"),
-                        read("docs/releases/v4.3.2.md") if owner == "EquipmentVanitySwitch" else notes)
+                        read("docs/releases/v4.3.2.md"))
         for text in (readme, workshop, *preview_docs, read("description.txt")):
             check("character list" in text.lower() and "选角色" in text,
                   "Character selection preview in both languages")
@@ -234,7 +241,13 @@ def audit_publication(root, owner):
         check(all(x in readme for x in ("Use OTC character settings", "优先使用 OTC 的人物设置")),
               "Character source choice in both languages")
         if owner == "OpacityTransparencyController":
-            check(all(x in readme for x in ("55%", "20-100%", "19 values", "19 项", "18 drawing categories", "18 项绘制分类")),
+            check(all("custom" in text.lower() and "自定义弹幕" in text
+                      for text in (readme, workshop, md, plain, notes, read("description.txt"))),
+                  "Custom projectile group in both languages")
+            check(all("46 stats" in text and "46 项统计" in text
+                      for text in (readme, workshop, read("description.txt"))),
+                  "Public statistics counts")
+            check(all(x in readme for x in ("55%", "20-100%", "20 values", "20 项", "19 drawing categories", "19 项绘制分类")),
                   "Portrait defaults and sync scope remain distinct from character opacity")
         halves = readme.split("## 🇨🇳 简体中文")
         expected = (("💡", "✨", "🎮", "🛠️"),) * 2

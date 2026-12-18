@@ -1,8 +1,8 @@
 # Releases / 发行记录
 
-Current release / 当前版本: [v5.0.0](../../RELEASE_NOTES.md)
+[v5.0.0 Release Notes / 发行说明](../../RELEASE_NOTES.md)
 
-| Version | Status | Notes |
+| Version | Title | Notes |
 | --- | --- | --- |
 | 0.1.0 | Historical development scaffold / 历史开发原型 | [Original notes](v0.1.0.md) |
 | v4.1.0 | Accepted Joint III-F core / 核心验收基线 | [Core commit](https://github.com/AnakinHuang/EquipmentVanitySwitch/tree/f73869efdc86f2b4579e091df7d5f5e842e68330) |
@@ -19,4 +19,4 @@ Current release / 当前版本: [v5.0.0](../../RELEASE_NOTES.md)
 
 ## Repository About / 仓库简介
 
-Show or hide armor and vanity gear separately. Let vanity gear grant bonuses if the server allows it. / 盔甲和时装各有显示开关。服务端允许时，时装栏里的装备也能生效。
+Show or hide armor and vanity gear separately. If the server allows it, get bonuses from vanity slots, extra armor columns and Super Armor Pockets. / 盔甲和时装各有显示开关。服务端允许时，时装栏、额外盔甲栏和超级盔甲袋里的装备也能生效。

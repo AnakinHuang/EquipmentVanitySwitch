@@ -34,9 +34,13 @@
 
 Moving from Armor Pockets or More Armor Slots? Empty the old bags and slots before disabling those mods. EVS stores your gear separately. Use an EVS Super Armor Pocket for Auric Tesla+ pieces. The original Armor Pockets 1.0 can lose the upgrade when you put them in.
 
+Vortex stealth and Solar shield charge carry over when EVS checks your other sets. If you use Calamity's armor set key and also want to double-tap, enable double-tapping in Calamity's settings.
+
 Update clients and server together. EVS carries over old character preferences. Hiding gear leaves defense and set bonuses intact. Unsupported slots keep their usual appearance. The server decides whether vanity gear grants extra bonuses. Full Functionality Mode and extra mod callbacks may change balance or conflict with other mods. Read the warnings before enabling either option.
 
 如果准备从 Armor Pockets 或 More Armor Slots 换到 EVS，请先取出旧袋子和旧栏位里的装备，再停用原模组。EVS 不会自动转移装备。古圣金源+ 建议放进 EVS 的超级盔甲袋，旧版 Armor Pockets 1.0 在装入时可能丢失强化。
+
+同时穿多套盔甲时，星璇潜行和日耀护盾充能都能正常保留。绑定了灾厄套装键还想用双击，可以在灾厄设置里开启套装双击。
 
 请把服务端和客户端一起升级。EVS 会保留角色原来的外观选择。隐藏装备不会扣掉防御或套装奖励，不支持的栏位保持原样。时装能否提供额外加成由服务端决定。完整功能模式和额外模组回调可能改变平衡或与其他模组冲突。开启前请先阅读风险提示。
 

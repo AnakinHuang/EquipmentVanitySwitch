@@ -8,23 +8,33 @@
 | --- | --- | --- | --- |
 | v5.0.0 RC1 | `36064e0` | 12/12 | Interface, active set descriptions, pocket movement and combined gameplay |
 | v5.0.0 RC2 | `7bef81f` | 8/8 | Catalyst armor, class changes, storage, visibility, bot and multiplayer checks |
+| v5.0.0 RC3 | `29afa0b` | 10/10 | Catalyst Shift pages, helmet changes and asteroid visibility |
+| v5.0.0 RC4 | `7fa2d25` | 5/5 | Vortex activation and cancellation, removal, Solar recharge and Auric Tesla+ regression |
 
-The two rows record earlier in-game checks. A later report reopened the Shift details and asteroid visibility. RC3 is pending client acceptance. The RC2 review reused the same file in all eight dedicated server runs. The tests passed 403 general and 363 Catalyst assertions, including repeated controls. The automated runs use temporary players. Client acceptance comes from the maintainer.
+The RC3 acceptance closes the follow-up on Shift details and asteroid visibility. The RC2 review reused the same file in all eight dedicated server runs. The tests passed 403 general and 363 Catalyst assertions, including repeated controls. The automated runs use temporary players. Client acceptance comes from the maintainer.
 
 The archive `EVS_v5.0.0_RC2.zip` has SHA-256 `1d001a29fb33aba0d9595479e0573284d7564a0537d0530849a945bf5ab799fb`. Its only entry is `EquipmentVanitySwitch.tmod` (248,281 bytes). The digest below identifies this earlier build only. Its metadata identifies EVS 5.0.0. The embedded descriptions, changelog and English and Chinese localization match the reviewed sources. The probes and optional mods are external test inputs.
 
 The initial RC2 review changed only documentation and Workshop copy excluded from the mod. No new build, tag, release or Workshop upload was made during this review.
 
+## v5.0.0 RC4 | Persistent armor set effects
+
+The maintainer confirmed all five in-game checks on 2026-12-18. The archive `EVS_v5.0.0_RC4.zip` has SHA-256 `4180c7fc9144f2b760f1448675a24a3ab4a13cad6f8cf63bd5d11c8224be02b6`. Its single entry, `EquipmentVanitySwitch.tmod`, is 252,938 bytes with SHA-256 `377c936094260017d139a1d2787292fc3789c407b3c0a7cb77e1fb812ad075c0`.
+
+- The original 42 checks passed 25/42 on RC3 and 42/42 after the fix. The expanded RC4 test passed 71/71. The two provider runs passed 57/57 each and the framework run passed 28/28.
+- A local copy of the armor slots and an AccBag containing 22 Super Armor Pockets was replayed for 130 player updates in a temporary world. Both the native double-tap entry point and Calamity's armor key toggled Vortex on and off. Solar charge advanced once per update.
+- The EVS pocket probe passed 86/86 alone and 118/118 with other mods, including a repeat with Multiple Armor Sets Framework. Catalyst passed 378/378. Dedicated probes use simulated input. Only the maintainer's 5/5 above describes the final client session.
+
 ## v5.0.0 RC3 | Auric Tesla+ pages and asteroids
 
-The candidate `EquipmentVanitySwitch.tmod` is 251,514 bytes. SHA-256 `dcc3be5e021f05183fb54f601557cd02fa46e074eb3cf7c7a1cdd80e0ba5aa1e`. The MSL binary on the last run matches the existing RC1 package.
+The accepted archive `EVS_v5.0.0_RC3.zip` has SHA-256 `0f61f402f11fdd87d1a29564444180a09add72491d6f7efb8be015a660656350`. Its only entry, `EquipmentVanitySwitch.tmod`, is 251,514 bytes. SHA-256 `dcc3be5e021f05183fb54f601557cd02fa46e074eb3cf7c7a1cdd80e0ba5aa1e`. The assembly and portable PDB match. All 93 source checksums match after accounting for the compiler’s UTF-8 preamble. The final joint runs used the accepted MSL RC1 binary.
 
 - Calamity forwards chest and leg details to the primary helmet and hardcodes Tarragon on page one. EVS uses the complete, active triple under the cursor. Page one describes Intergelactic effects for that class. Calamity still formats pages two and three. Releasing Shift restores the overview. Ordinary and incomplete sets do not acquire a + page.
 - Each owner simulation checks the source item, damage, buff, one live projectile after two equipment updates, draw data and absence of the unmodified Tarragon flags for a single upgraded set. The missing-callback test clears the ring source, runs the repair twice and checks that the second pass leaves it alone.
 - A second set can set Calamity’s rogue armor flag. At full stealth the original Catalyst draw pass then produced transparent asteroids with a faint purple outline. With summon Auric Tesla+ in the primary slots or a Super Armor Pocket and a regular rogue set in an extra column, the body alpha changed from 0 to 255 and the blue component of the glow from 24 to 120. For a rogue + helmet, EVS keeps a 30% local visibility floor at full stealth and restores the original alpha after drawing.
 - In both the native slots and the pocket, the same live projectile follows seven helmet changes across all five classes. A stale 16-entry list cannot supply the 48 entries a melee frame needs. EVS skips a mismatched frame while Catalyst updates its data.
 - The original Catalyst key toggles its own saved visibility flag. For Auric Tesla+, both passes of the character ring and the separate minion orbit honor it. The probe calls the original trigger handler, checks visibility across equipment ticks and checks that an imp's satellites remain active and damaging while hidden. It does not bind or poll a physical key.
-- The dedicated probe uses temporary players, simulated keys and a dimension-only texture placeholder for the front and back draw commands. It does not render pixels or reproduce the reporting player's exact mod list. Confirm the primary slots and pocket on the client before publishing.
+- The dedicated probe uses temporary players, simulated keys and a dimension-only texture placeholder for the front and back draw commands. It does not render pixels or reproduce the reporting player's exact mod list. The maintainer reported the in-game result separately above.
 
 | Mods enabled alongside EVS and CatalystProbe | Result |
 | --- | --- |
@@ -34,6 +44,13 @@ The candidate `EquipmentVanitySwitch.tmod` is 251,514 bytes. SHA-256 `dcc3be5e02
 | Previous row plus Multiple Armor Sets Framework 1.2.1 and MSL 5.0.0 RC1 | CAT_PROBE_PASS 378 |
 
 The four general server runs without Catalyst passed 79, 102, 111 and 111 checks. The offline suites passed 624 C# assertions and 16 Python tests. The build reported 30 CS1701 reference warnings and no errors. Optional mod logs included the known Surge Protector obsolete hook and a network ping failure from ForOneAdvertisementSystem. The probe instructions below also apply to RC3. Use the current test file for these counts.
+
+### Final joint review and ring visibility
+
+- Repeated the EVS-only run (79/79) and the combined armor run (111/111) with MSL RC1, Calamity, Catalyst, Antisocial, AccBag, Armor Pockets, More Armor Slots, Multiple Armor Sets Framework, TerraPlayerBot, Zenith Armor, Surge Protector and a test build of LMC. The LMC build enables its client code on the test host.
+- A separate headless run (401/401, including repeated controls) loaded saved ranged Auric Tesla+ pieces and the Catalyst visibility flag from a copy. With MSL RC1 and a test build of OTC 4.3.2, the supplied OTC settings preserved all 32 nonzero-alpha draws for the 16 asteroids. Hiding them skipped both render passes while the projectile stayed active. AccBag was absent in this run.
+- Enabling CatalystPartialFix 1.0.3.1 instead left the buff active but no live `AstralRocksProj` on all five sampled updates, even with visibility enabled. Its `CatalystRingKiller` suppresses that projectile on spawn and before AI. Minion orbits use their own projectile. The maintainer confirmed normal behavior after disabling the mod. See [compatibility](compatibility.md#english).
+- The logs include third-party warnings about optional TerraPlayerBot integrations, an obsolete Surge Protector hook and a failed network ping. No EVS or MSL failures appeared in the test runs. No release archive, tag or Workshop upload was created during review.
 
 ## v5.0.0 RC2 | Catalyst Mod 1.1.8
 
