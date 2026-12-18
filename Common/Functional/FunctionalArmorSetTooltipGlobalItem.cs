@@ -11,7 +11,7 @@ namespace EquipmentVanitySwitch.Common.Functional;
 
 internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
 {
-    private static Item hoveredVanityItem;
+    private static Item hoveredClone;
     private static Item hoveredOriginal;
     private static Item[] hoveredInventory;
     private static Player hoveredOwner;
@@ -19,6 +19,8 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
     private static ArmorItem<Item> hoveredStamp;
     private static ulong hoveredTick;
     private static bool hookInstalled;
+    private static int hoveredColumn = -1;
+    private static bool primary;
 
     private static string L(string key) =>
         Language.GetTextValue("Mods.EquipmentVanitySwitch.SetTooltip." + key);
@@ -40,12 +42,32 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
 
     internal static void ClearHover()
     {
-        hoveredVanityItem = hoveredOriginal = null;
+        hoveredClone = hoveredOriginal = null;
         hoveredInventory = null;
         hoveredOwner = null;
-        hoveredSlot = hoveredLoadout = -1;
+        hoveredSlot = hoveredLoadout = hoveredColumn = -1;
+        primary = false;
         hoveredStamp = default;
         hoveredTick = 0;
+    }
+
+    internal static void TrackColumn(ExtraArmorPlayer rack, int column, int row)
+    {
+        ClearHover();
+        hoveredColumn = column;
+        Track(rack.Player, rack.Columns[column], row);
+    }
+
+    private static void Track(Player player, Item[] inventory, int slot)
+    {
+        hoveredClone = Main.HoverItem;
+        hoveredOriginal = inventory[slot];
+        hoveredInventory = inventory;
+        hoveredOwner = player;
+        hoveredSlot = slot;
+        hoveredLoadout = player.CurrentLoadoutIndex;
+        hoveredStamp = FunctionalArmorRuntime.Describe(hoveredOriginal);
+        hoveredTick = Main.GameUpdateCount;
     }
 
     private static void MouseHover(On_ItemSlot.orig_MouseHover_ItemArray_int_int orig,
@@ -56,27 +78,20 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
         orig(inventory, context, slot);
         try
         {
-            if (Main.dedServ || Main.gameMenu || context != ItemSlot.Context.EquipArmorVanity ||
+            primary = context == ItemSlot.Context.EquipArmor && slot is >= 0 and <= 2;
+            bool vanity = context == ItemSlot.Context.EquipArmorVanity && slot is >= 10 and <= 12;
+            if (Main.dedServ || Main.gameMenu || !(primary || vanity) ||
                 !EquipmentDiagnostics.TryLocalPlayer(out var player) || player.armor == null ||
-                !ReferenceEquals(inventory, player.armor) || slot < 10 || slot > 12 ||
+                !ReferenceEquals(inventory, player.armor) ||
                 slot >= inventory.Length || ReferenceEquals(prior, Main.HoverItem) ||
                 !SameItem(inventory[slot], Main.HoverItem))
                 return;
 
-            var stamp = FunctionalArmorRuntime.Describe(inventory[slot]);
-            if (!stamp.Present) return;
-
-            hoveredVanityItem = Main.HoverItem;
-            hoveredOriginal = inventory[slot];
-            hoveredInventory = inventory;
-            hoveredOwner = player;
-            hoveredSlot = slot;
-            hoveredLoadout = player.CurrentLoadoutIndex;
-            hoveredStamp = stamp;
-            hoveredTick = Main.GameUpdateCount;
+            Track(player, inventory, slot);
+            if (primary || !hoveredStamp.Present) return;
             // Preserve the established native hover-clone behavior only.
             if (FunctionalArmorSetRuntime.TryGetTooltip(player, out var sample) &&
-                ArmorSetTooltipPolicy.SameStamp(slot switch { 10 => sample.Head, 11 => sample.Body, _ => sample.Legs }, stamp))
+                ArmorSetTooltipPolicy.SameStamp(slot switch { 10 => sample.Head, 11 => sample.Body, _ => sample.Legs }, hoveredStamp))
                 Main.HoverItem.social = false;
         }
         catch (Exception) { ClearHover(); }
@@ -91,79 +106,110 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
         try
         {
             if (item == null || Main.dedServ || Main.gameMenu ||
-                !ReferenceEquals(item, hoveredVanityItem) || !ReferenceEquals(Main.HoverItem, hoveredVanityItem) ||
+                !ReferenceEquals(item, hoveredClone) || !ReferenceEquals(Main.HoverItem, hoveredClone) ||
                 !EquipmentDiagnostics.TryLocalPlayer(out var player) || hoveredInventory == null ||
-                hoveredSlot < 10 || hoveredSlot > 12 || hoveredSlot >= hoveredInventory.Length ||
-                !ArmorSetTooltipPolicy.ExactHover(hoveredOwner, player, hoveredLoadout, player.CurrentLoadoutIndex,
-                    hoveredTick, Main.GameUpdateCount, ReferenceEquals(hoveredInventory, player.armor),
+                hoveredSlot < 0 || hoveredSlot >= hoveredInventory.Length)
+                return;
+
+            bool column = hoveredColumn >= 0;
+            var rack = column ? player.GetModPlayer<ExtraArmorPlayer>() : null;
+            var inventory = column ? rack.Columns[hoveredColumn] : player.armor;
+            int part = column || primary ? hoveredSlot : hoveredSlot - 10;
+            if (!ArmorSetTooltipPolicy.ExactHover(hoveredOwner, player, hoveredLoadout, player.CurrentLoadoutIndex,
+                    hoveredTick, Main.GameUpdateCount, ReferenceEquals(hoveredInventory, inventory),
                     hoveredSlot, ReferenceEquals(hoveredInventory[hoveredSlot], hoveredOriginal),
-                    ReferenceEquals(item, hoveredVanityItem), SameItem(hoveredOriginal, item) &&
-                    ArmorSetTooltipPolicy.SameStamp(hoveredStamp, FunctionalArmorRuntime.Describe(hoveredOriginal))))
+                    ReferenceEquals(item, hoveredClone), SameItem(hoveredOriginal, item) &&
+                    ArmorSetTooltipPolicy.SameStamp(hoveredStamp, FunctionalArmorRuntime.Describe(hoveredOriginal)),
+                    firstSlot: column || primary ? 0 : 10))
                 return;
 
-            CorrectSetLines(player, tooltips);
-            var state = FunctionalArmorRuntime.TooltipState(player, hoveredSlot - 10, hoveredOriginal);
-            string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.ArmorTooltip." +
-                ArmorSlotTooltipPolicy.Label(state));
-            tooltips.Insert(0, new TooltipLine(Mod, "ArmorSlotState",
-                "[c/" + ArmorSlotTooltipPolicy.Color(state) + ":［" + label + "］]"));
+            var extra = new List<TooltipLine>(4);
+            string text;
+            FunctionalArmorSetRuntime.TooltipSnapshot sample = default;
+            ArmorSlotTooltipState state = default;
+            if (primary)
+            {
+                var native = tooltips.Find(line => line.Mod == "Terraria" && line.Name == "SetBonus");
+                text = native == null ? player.setBonus : WithoutTitle(native.Text);
+            }
+            else if (column)
+            {
+                state = rack.Tooltip(hoveredColumn, part, out text);
+                if (!string.IsNullOrWhiteSpace(text))
+                    sample = new(FunctionalArmorRuntime.Describe(inventory[0]),
+                        FunctionalArmorRuntime.Describe(inventory[1]),
+                        FunctionalArmorRuntime.Describe(inventory[2]), text, true);
+            }
+            else
+            {
+                state = FunctionalArmorRuntime.TooltipState(player, part, hoveredOriginal);
+                text = VanityDescription(player, state, tooltips, out sample);
+            }
 
-            // Status is independent of the optional set-description block.
-            if (!FunctionalArmorSetRuntime.TryGetTooltip(player, out var sample) ||
-                !ArmorSetTooltipPolicy.ShouldShowBonus(true, sample.Description))
-                return;
+            ArmorBonusText.Append(Mod, extra, text);
+            if (!string.IsNullOrWhiteSpace(sample.Description) && !string.IsNullOrWhiteSpace(text))
+                AppendDetails(sample, extra, column);
+            // Only replace a proven armor hover. Keep ATS's separate stats message.
+            tooltips.RemoveAll(t => t.Name == "SetBonus" && (t.Mod == "Terraria" ||
+                t.Mod == ArmorSetFrameworkBridge.ModName) || AtsBonus(t));
+            if (!primary)
+            {
+                string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.ArmorTooltip." +
+                    ArmorSlotTooltipPolicy.Label(state));
+                tooltips.Insert(0, new TooltipLine(Mod, "ArmorSlotState",
+                    "[c/" + ArmorSlotTooltipPolicy.Color(state) + ":［" + label + "］]"));
+            }
+            tooltips.AddRange(extra);
+        }
+        catch (Exception) { ClearHover(); }
+    }
 
-            var captured = hoveredSlot switch { 10 => sample.Head, 11 => sample.Body, _ => sample.Legs };
-            if (!ArmorSetTooltipPolicy.SameStamp(captured, hoveredStamp)) return;
+    private static bool AtsBonus(TooltipLine line) =>
+        line.Mod == "Antisocial" && line.Name == "SocialArmorSetCheat";
 
-            // Build atomically; a presentation error cannot leave a partial EVS block.
-            var extra = new List<TooltipLine>();
-            extra.Add(new TooltipLine(Mod, "VanitySetBonus", "[c/F29AAE:" + L("VanitySetBonus") + "]"));
-            HudTooltipText.AppendNativeLines(Mod, extra, "VanitySetDescription", sample.Description, full: true);
+    private static string WithoutTitle(string text)
+    {
+        string title = Lang.tip[48].Value;
+        return text != null && text.StartsWith(title, StringComparison.Ordinal)
+            ? text.Substring(title.Length).TrimStart() : text;
+    }
+
+    private string VanityDescription(Player player, ArmorSlotTooltipState state,
+        List<TooltipLine> lines, out FunctionalArmorSetRuntime.TooltipSnapshot sample)
+    {
+        sample = default;
+        if (state == ArmorSlotTooltipState.ExternalOwner)
+        {
+            if (FunctionalArmorSetRuntime.StaleExternalSet(player)) return null;
+            return ArmorSetFrameworkBridge.Active
+                ? player.GetModPlayer<FunctionalArmorSetPlayer>().Framework?.Description(player, true)
+                : WithoutTitle(lines.Find(AtsBonus)?.Text);
+        }
+        if (!FunctionalArmorSetRuntime.TryGetTooltip(player, out sample) ||
+            !ArmorSetTooltipPolicy.ShouldShowBonus(true, sample.Description)) return null;
+        var captured = hoveredSlot switch { 10 => sample.Head, 11 => sample.Body, _ => sample.Legs };
+        if (!ArmorSetTooltipPolicy.SameStamp(captured, hoveredStamp)) return null;
+
+        return sample.Description;
+    }
+
+    private void AppendDetails(FunctionalArmorSetRuntime.TooltipSnapshot sample, List<TooltipLine> extra, bool column)
+    {
+        var client = ModContent.GetInstance<EVSClientConfig>();
+        if (!column && client.DebugMode)
+        {
             extra.Add(new TooltipLine(Mod, "VanitySetModCallbacks",
                 "[c/AAAAAA:" + L(sample.ModCallbacksAllowed ? "ModCallbacksAllowed" : "ModCallbacksDisabled") + "]"));
             if (!sample.ModCallbacksAllowed)
                 HudTooltipText.AppendNativeLines(Mod, extra, "VanitySetModCallbacksHint",
                     L("ModCallbacksHint"), full: true, color: "AAAAAA");
-
-            var client = ModContent.GetInstance<EVSClientConfig>();
-            if (client != null && client.ShowSourceMod)
-            {
-                string sources = SourceMods(sample);
-                if (ArmorSetTooltipPolicy.ShouldShowSourceMod(true, sources))
-                    SourceModTooltip.AppendLines(Mod, extra, "VanitySetSourceMod", sources);
-            }
-            tooltips.AddRange(extra);
         }
-        catch (Exception) { ClearHover(); } // Preserve the native tooltip on failure.
-    }
-
-    // sortAfter ensures both providers have supplied their lines. Only the
-    // exact vanity hover reaches here. Keep ATS's separate stats message.
-    private void CorrectSetLines(Player player, List<TooltipLine> lines)
-    {
-        static bool AtsBonus(TooltipLine line) =>
-            line.Mod == "Antisocial" && line.Name == "SocialArmorSetCheat";
-
-        if (!ArmorSetFrameworkBridge.Active)
+        if (client.ShowSourceMod)
         {
-            if (FunctionalArmorSetRuntime.StaleExternalSet(player)) lines.RemoveAll(AtsBonus);
-            return;
+            string sources = SourceMods(sample);
+            if (ArmorSetTooltipPolicy.ShouldShowSourceMod(true, sources))
+                SourceModTooltip.AppendLines(Mod, extra, "VanitySetSourceMod", sources);
         }
-
-        // MASF leaves the primary text in player.setBonus, so ATS 1.7 can
-        // cache that string even when the vanity set is incomplete.
-        if (!FunctionalProviderCoverage.TryReadArmor(out bool foreign)) return;
-        lines.RemoveAll(t => t.Mod == ArmorSetFrameworkBridge.ModName && t.Name == "SetBonus");
-        int index = lines.FindIndex(AtsBonus);
-        lines.RemoveAll(AtsBonus);
-        if (!foreign) return;
-
-        string text = player.GetModPlayer<FunctionalArmorSetPlayer>().Framework?.Description(player, true);
-        if (string.IsNullOrWhiteSpace(text)) return;
-        if (index < 0) index = lines.FindIndex(t => t.Mod == "Antisocial" && t.Name == "SocialCheat");
-        lines.Insert(index < 0 ? lines.Count : index,
-            new TooltipLine(Mod, "AntisocialVanitySetBonus", Lang.tip[48].Value + " " + text));
     }
 
     private string SourceMods(FunctionalArmorSetRuntime.TooltipSnapshot sample)

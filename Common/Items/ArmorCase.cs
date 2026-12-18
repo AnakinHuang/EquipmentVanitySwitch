@@ -119,11 +119,16 @@ internal sealed class ArmorCase : ModItem
         var pieces = new Item[3];
         for (int i = 0; i < 3; i++)
             pieces[i] = tag.TryGet("piece" + i, out Item item) ? item : new Item();
+        activeBonus = null;
         Pieces = pieces;
     }
 
     public override void NetSend(BinaryWriter writer) => ArmorTriple.Write(Pieces, writer);
-    public override void NetReceive(BinaryReader reader) => Pieces = ArmorTriple.Read(reader);
+    public override void NetReceive(BinaryReader reader)
+    {
+        Pieces = ArmorTriple.Read(reader);
+        activeBonus = null;
+    }
 
     public override void UpdateAccessory(Player player, bool hideVisual)
     {
@@ -136,10 +141,13 @@ internal sealed class ArmorCase : ModItem
         const string root = "Mods.EquipmentVanitySwitch.ArmorCases.";
         var client = ModContent.GetInstance<EVSClientConfig>();
         var settings = ModContent.GetInstance<EVSServerConfig>();
-        bool enabled = settings.EnableArmorCases;
+        int defense = settings.PocketBaseDefense ? settings.PocketDefense : 0;
+        bool enabled = settings.EnableArmorCases && (settings.PocketStats || settings.PocketSets || defense > 0);
+        string mode = !enabled ? "Disabled" : !settings.PocketStats && defense == 0 ? "SetsOnly" : "Enabled";
         if (!client.CompactPockets)
             tooltips.Add(new TooltipLine(Mod, "Instructions", Language.GetTextValue(root + "Instructions")));
-        tooltips.Add(new TooltipLine(Mod, "CaseMode", Language.GetTextValue(root + (enabled ? "Enabled" : "Disabled"), settings.PocketDefense)));
+        tooltips.Add(new TooltipLine(Mod, "CaseMode", Language.GetTextValue(root + mode,
+            defense, settings.PocketStats ? settings.PocketMobility : 0)));
         for (int i = 0; i < 3; i++)
         {
             var piece = Pieces[i];
@@ -148,7 +156,7 @@ internal sealed class ArmorCase : ModItem
         }
         // Use the real equipment pass. Simulating a player inside a tooltip
         // can spawn projectiles or invoke hotkeys on an invalid player index.
-        if (enabled && Main.GameUpdateCount - observedAt <= 1 && !string.IsNullOrWhiteSpace(activeBonus))
-            tooltips.Add(new TooltipLine(Mod, "PocketSet", Language.GetTextValue("LegacyTooltip.48") + " " + activeBonus));
+        ArmorBonusText.Append(Mod, tooltips, enabled && settings.PocketSets &&
+            Main.GameUpdateCount - observedAt <= 1 ? activeBonus : null);
     }
 }

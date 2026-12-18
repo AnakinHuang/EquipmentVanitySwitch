@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Terraria;
+using Terraria.ModLoader.Config;
+using Newtonsoft.Json;
 using Terraria.ID;
 using Terraria.UI;
 using Terraria.ModLoader;
@@ -100,12 +102,46 @@ public sealed class Probe : ModSystem
         var option = configType.GetField("EnableArmorCases");
         var initial = option.GetValue(config);
         var evs = ModLoader.GetMod("EquipmentVanitySwitch");
-        var names = new[] { "PocketDefense","ExtraArmorColumns","ColumnStats","ColumnSets","ColumnDefense","PocketSetsOnly" };
+        var names = new[] { "PocketDefense","ExtraArmorColumns","ColumnStats","ColumnSets","ColumnDefense","PocketStats","PocketBaseDefense","PocketSets","PocketMobility" };
         var restore = names.ToDictionary(n => n, n => configType.GetField(n).GetValue(config));
         void Set(string name, object value) => configType.GetField(name).SetValue(config, value);
         try
         {
             Check(!(bool)initial && (int)restore["ExtraArmorColumns"] == 0 && (int)restore["PocketDefense"] == 50, "independent defaults");
+            Check((int)restore["PocketMobility"] == 100 && new[]{"PocketStats","PocketBaseDefense","PocketSets"}.All(x => (bool)restore[x]), "independent pocket switches, full mobility by default");
+            object ReadConfig(Type type, string json)
+            {
+                var result = Activator.CreateInstance(type);
+                JsonConvert.PopulateObject(json, result, ConfigManager.serializerSettings);
+                return result;
+            }
+            var old = ReadConfig(configType, "{PocketSetsOnly:true,PocketDefense:30}");
+            Check(!(bool)configType.GetField("PocketStats").GetValue(old) && (int)configType.GetField("PocketDefense").GetValue(old)==30 &&
+                (bool)configType.GetField("PocketBaseDefense").GetValue(old), "RC2 sets-only keeps its separate defense setting");
+            var clientType = evs.Code.GetType("EquipmentVanitySwitch.Common.EVSClientConfig");
+            var oldUI = ReadConfig(clientType, "{ArmorOffsetX:-233,ArmorOffsetY:430}");
+            bool Offsets(object cfg,int x,int y) => (int)clientType.GetProperty("ArmorColumnOffsetX").GetValue(cfg)==x &&
+                (int)clientType.GetProperty("ArmorColumnOffsetY").GetValue(cfg)==y;
+            Check(Offsets(oldUI,0,0) && Offsets(ReadConfig(clientType,"{ArmorOffsetX:-265,ArmorOffsetY:456}"),0,0) &&
+                Offsets(ReadConfig(clientType,"{ArmorOffsetX:-250,ArmorOffsetY:445}"),-17,15), "offset migration");
+            var serverNames = ConfigManager.GetFieldsAndProperties(configType).Select(m => m.Name).ToList();
+            Check(serverNames.IndexOf("ColumnSets")<serverNames.IndexOf("EnableArmorCases") &&
+                serverNames.Skip(serverNames.IndexOf("EnableArmorCases")).Take(6).SequenceEqual(new[]{
+                "EnableArmorCases","PocketStats","PocketBaseDefense","PocketSets","PocketDefense","PocketMobility"}),
+                "server columns, pockets and matching switch order");
+            var list = ConfigManager.GetFieldsAndProperties(clientType).Select(m => m.Name).ToList();
+            Check(list.IndexOf("ArmorColumnOffsetX")>list.IndexOf("InvisibleOutlineColor") &&
+                list.IndexOf("CompactPockets")>list.IndexOf("ArmorColumnOffsetY") &&
+                list.IndexOf("ShowStatusBuff")>list.IndexOf("HidePocketIcons"), "native client config order");
+            var ui = evs.Code.GetType("EquipmentVanitySwitch.Common.UI.ExtraArmorUI");
+            var flags = BindingFlags.Static|BindingFlags.NonPublic;
+            Microsoft.Xna.Framework.Point Origin(int height,int map,int slots,int? reserved) =>
+                (Microsoft.Xna.Framework.Point)ui.GetMethod("Origin",flags).Invoke(null,new object[]{1920,height,map,slots,4,0,0,reserved});
+            int Y(int i)=>(int)ui.GetMethod("RowY",flags).Invoke(null,new object[]{i});
+            Check(Origin(1080,256,0,null)==new Microsoft.Xna.Framework.Point(1687,430) && Y(0)==0 && Y(1)==47 && Y(2)==95 &&
+                Origin(900,0,2,null).Y==127 && Origin(1080,0,0,null).Y==174, "native pitch, minimap and extra accessory shift");
+            Check(Origin(1080,256,0,-265)==new Microsoft.Xna.Framework.Point(1608,430) &&
+                Origin(1080,256,0,-233).X==1640, "legacy column avoidance");
             var player = Main.player[id] = new Player { whoAmI = id, active = true };
             using var scope = new Main.CurrentPlayerOverride(player);
             Main.gameMenu = false;
@@ -118,6 +154,11 @@ public sealed class Probe : ModSystem
             {
                 var original = player.armor.ToArray();
                 player.ResetEffects();
+                player.wingAccRunSpeed = -1f;
+                player.wingRunAccelerationMult = 1f;
+                player.accRunSpeed = 5f;
+                player.runAcceleration = .1f;
+                player.maxRunSpeed = 4f;
                 PlayerLoader.PostUpdateBuffs(player);
                 player.UpdateEquips(id);
                 player.head = player.armor[0].headSlot;
@@ -128,6 +169,16 @@ public sealed class Probe : ModSystem
                 if (!original.SequenceEqual(player.armor)) throw new Exception("Armor not restored");
                 return (int)player.statDefense;
             }
+            string Bonus(Item item)
+            {
+                var lines = new System.Collections.Generic.List<TooltipLine>();
+                item.Clone().ModItem.ModifyTooltips(lines);
+                int where=lines.FindIndex(line=>line.Name=="VanitySetBonus");
+                if (where<0 || !lines[where].Text.StartsWith("[c/F29AAE:") || lines.Count<=where+1)
+                    throw new InvalidDataException("missing title");
+                return string.Join("\n",lines.Skip(where+1).Select(x=>x.Text));
+            }
+            bool None(Item item) => Bonus(item).StartsWith("[c/AAAAAA:");
             int baseline = Tick();
             slots.CopyTo(player.armor, 0);
             int ordinary = Tick();
@@ -137,6 +188,7 @@ public sealed class Probe : ModSystem
             Check(Tick() == baseline, "disabled");
             option.SetValue(config, true);
             Check(Tick() == baseline, "inventory pocket is inert");
+            Check(None(holder), "loose pocket has a gray empty bonus");
             var recipes = Main.recipe.Take(Recipe.numRecipes).Where(x => x.createItem.type == holder.type).ToArray();
             Check(recipes.Length == 2 && new[]{ItemID.GoldChainmail,ItemID.PlatinumChainmail}.All(chest =>
                 recipes.Any(recipe => recipe.requiredTile.Contains((int)TileID.Loom) &&
@@ -153,6 +205,17 @@ public sealed class Probe : ModSystem
             Check(Tick() == ordinary && Tick() == ordinary, "full set on two successive ticks");
             Check(!string.IsNullOrWhiteSpace((string)holder.ModItem.GetType().GetField("activeBonus",Fields).GetValue(holder.ModItem)),
                 "real iron set description captured without replay");
+            Check(!None(holder),"worn pocket tooltip uses the observed set");
+            Set("PocketSets",false);
+            Check(Tick()==baseline+pieces && None(holder),"pocket set disabled, no stale description");
+            Set("PocketBaseDefense",false);
+            Check(Tick()==baseline, "pocket defense disabled independently");
+            Set("PocketSets",true);
+            Check(Tick()==ordinary-pieces && !None(holder),"set without base defense");
+            Set("PocketStats",false);
+            Check(Tick()==ordinary-pieces && !None(holder),"sets only");
+            Set("PocketStats",true);
+            Set("PocketBaseDefense",true);
             var blocked = (System.Collections.Generic.List<Terraria.ModLoader.Config.ItemDefinition>)configType.GetField("ExcludedArmor").GetValue(config);
             var exception = new Terraria.ModLoader.Config.ItemDefinition(Iron[0]);
             blocked.Add(exception);
@@ -185,11 +248,54 @@ public sealed class Probe : ModSystem
             }
             option.SetValue(config, false);
             Check(Tick() == baseline + 4*bonus, "four independent columns without pocket");
+            string ColumnText(int column, int row)
+            {
+                var args = new object[]{column,row,null};
+                rack.GetType().GetMethod("Tooltip",Fields).Invoke(rack,args);
+                return args[2] as string;
+            }
+            // Use a local hover clone for this isolated call, without starting a graphical client.
+            void CheckHover()
+            {
+                var previousHover = Main.HoverItem;
+                int local = Main.myPlayer;
+                int net = Main.netMode;
+                bool dedicated = Main.dedServ;
+                var hook = evs.Find<GlobalItem>("FunctionalArmorSetTooltipGlobalItem");
+                try
+                {
+                    Main.dedServ = false;
+                    Main.netMode = NetmodeID.SinglePlayer;
+                    Main.myPlayer = id;
+                    Main.HoverItem = columns[0][1].Clone();
+                    hook.GetType().GetMethod("TrackColumn",flags).Invoke(null,new object[]{rack,0,1});
+                    var lines = new System.Collections.Generic.List<TooltipLine>();
+                    hook.ModifyTooltips(Main.HoverItem,lines);
+                    Check(lines.Count>=3 && lines[0].Name=="ArmorSlotState" && lines[0].Text.Contains("7DDC9B") &&
+                        lines[1].Name=="VanitySetBonus" && lines[1].Text.Contains("F29AAE") &&
+                        !lines[2].Text.Contains("AAAAAA"),"local clone has status, title and native bonus");
+                    lines.Clear();
+                    Main.HoverItem = columns[1][1].Clone();
+                    hook.ModifyTooltips(Main.HoverItem,lines);
+                    Check(lines.Count==0,"untracked same-type clone ignored");
+                }
+                finally
+                {
+                    hook.GetType().GetMethod("ClearHover",flags).Invoke(null,null);
+                    Main.HoverItem=previousHover;
+                    Main.myPlayer=local;
+                    Main.netMode=net;
+                    Main.dedServ=dedicated;
+                }
+            }
+            CheckHover();
+            Check(Enumerable.Range(0,3).All(i=>!string.IsNullOrEmpty(ColumnText(0,i))),"all rows show the current column bonus");
             var selected = columns[1][2];
             var selected2 = columns[2][1];
             columns[1][2]=new Item();
             columns[2][1]=new Item();
             Check(Tick()==baseline+2*bonus+2*pieces-selected.defense-selected2.defense, "incomplete columns never form a mixed set");
+            Check(string.IsNullOrEmpty(ColumnText(1,0)) && !string.IsNullOrEmpty(ColumnText(0,0)), "identical neighboring gear keeps distinct text");
             columns[1][2]=selected;columns[2][1]=selected2;
             Set("ColumnSets", false);
             Check(Tick() == baseline + 4*pieces, "four independent piece grants");
@@ -226,10 +332,53 @@ public sealed class Probe : ModSystem
             slots[2] = new Item();
             player.armor[3] = Wire(holder);
             Check(Tick() == baseline + 4 && player.statLifeMax2 == health + 17, "prefix and mode applied once");
-            Set("PocketSetsOnly",true);
+            Set("PocketStats",false);
             Check(Tick() == baseline && player.statLifeMax2 == health, "pocket effects off leaves only base defense");
-            Set("PocketSetsOnly",false);
+            Set("PocketStats",true);
             player.armor[3] = new Item();
+            Tick();
+            Check(None(holder), "unequipped pocket is immediately inactive");
+            float start = player.moveSpeed, jump = player.jumpSpeedBoost;
+            var trial = Make("EquipmentVanitySwitch","ArmorCase");
+            var stored = Read(trial,"Pieces");
+            stored[0] = new Item(ModContent.ItemType<SwitchableHelmet>());
+            ((SwitchableHelmet)stored[0].ModItem).Mode=19;
+            stored[0].prefix=76; // Quick accessory, +4%
+            stored[1] = new Item(Iron[1]);
+            stored[2] = new Item(Iron[2]);
+            player.armor[3]=trial;
+            bool Close(float left,float right)=>Math.Abs(left-right)<0.0001f;
+            foreach(int percent in new[]{100,90,80,70,60,50,40,30,20,10,0})
+            {
+                Set("PocketMobility",percent);
+                Tick();
+                float m=percent/100f;
+                Mod.Logger.Info($"Movement {percent}: {start} {player.moveSpeed} {jump} {player.jumpSpeedBoost} {player.accRunSpeed} {player.wingAccRunSpeed} {Bonus(trial)}");
+                Check(Close(player.moveSpeed,start+.04f+.2f+.4f*m) && Close(player.jumpSpeedBoost,jump+2*m) &&
+                    Close(player.accRunSpeed,5+3*m) && Close(player.maxRunSpeed,4+2*m) && Close(player.runAcceleration,.1f+.04f*m) &&
+                    Close(player.wingAccRunSpeed,percent==0?-1:5+6*m) && Close(player.wingRunAccelerationMult,1+.5f*m) &&
+                    player.statLifeMax2==health+19, $"only piece mobility scaled at {percent} percent");
+            }
+            Check(Bonus(trial).Contains("[c/31AAEE:Test]") && Bonus(trial).Contains("[i:90]"), "native rich text retained");
+            player.armor[4]=trial.Clone();
+            Tick();
+            Check(Close(player.moveSpeed,start+.48f),"two pockets retain both Quick prefixes and both set bonuses at zero");
+            player.armor[4]=new Item();
+            Set("PocketSets",false);
+            Tick();
+            Check(Close(player.moveSpeed,start+.04f) && None(trial),"zero mobility retains prefix without set");
+            Set("PocketSets",true);
+            player.armor[3]=new Item();
+            columns[0][0]=stored[0];
+            Set("ExtraArmorColumns",1);
+            Tick();
+            Check(Close(player.moveSpeed,start+.64f) && ColumnText(0,0).Contains("[i:90]"), "column keeps full piece and set mobility");
+            columns[0][1]=new Item();
+            Check(ColumnText(0,0)==null, "same-frame column removal invalidates text");
+            Tick();
+            Check(Close(player.moveSpeed,start+.44f),"pocket multiplier never scales column stats");
+            Set("PocketMobility",100);
+            Set("ExtraArmorColumns",0);
             for (int c = 0; c < 4; c++) for (int r = 0; r < 3; r++) columns[c][r] = new Item();
             columns[3][0] = helmet;
             var tag = new TagCompound();
@@ -426,5 +575,25 @@ public sealed class SwitchableHelmet : ModItem
     public override void LoadData(TagCompound tag) => Mode = tag.GetInt("mode");
     public override void NetSend(BinaryWriter writer) => writer.Write(Mode);
     public override void NetReceive(BinaryReader reader) => Mode = reader.ReadInt32();
-    public override void UpdateEquip(Player player) => player.statLifeMax2 += Mode;
+    public override void UpdateEquip(Player player)
+    {
+        player.statLifeMax2 += Mode;
+        if (Mode!=19) return;
+        player.moveSpeed+=.4f;
+        player.jumpSpeedBoost+=2f;
+        player.accRunSpeed+=3f;
+        player.maxRunSpeed+=2f;
+        player.runAcceleration+=.04f;
+        player.wingAccRunSpeed=11;
+        player.wingRunAccelerationMult+=.5f;
+    }
+
+    public override bool IsArmorSet(Item head,Item body,Item legs) =>
+        Mode==19 && body.type==ItemID.IronChainmail && legs.type==ItemID.IronGreaves;
+
+    public override void UpdateArmorSet(Player player)
+    {
+        player.moveSpeed+=.2f;
+        player.setBonus="[c/31AAEE:Test]\n[i:90]";
+    }
 }

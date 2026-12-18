@@ -8,7 +8,7 @@ namespace EquipmentVanitySwitch.Common.Functional;
 internal sealed partial class FunctionalArmorSetPlayer
 {
     private List<ArmorCase> cases;
-    private List<(Item[] Pieces, ArmorCase Pocket)> extraSets;
+    private List<(Item[] Pieces, ArmorCase Pocket, int Column)> extraSets;
     private List<ArmorSetFrameworkBridge> registrations;
 
     internal void ObserveCase(ArmorCase item)
@@ -27,13 +27,13 @@ internal sealed partial class FunctionalArmorSetPlayer
         {
             var columns = Player.GetModPlayer<ExtraArmorPlayer>().Columns;
             for (int i = 0; i < count; i++)
-                ApplyTriple(columns[i], config, config.ColumnStats, config.ColumnDefense ? 100 : 0, config.ColumnSets);
+                ApplyTriple(columns[i], config, config.ColumnStats, config.ColumnDefense ? 100 : 0, config.ColumnSets, column: i);
         }
         if (config.EnableArmorCases && cases != null)
         {
-            int percent = Math.Clamp(config.PocketDefense, 0, 100);
+            int percent = config.PocketBaseDefense ? Math.Clamp(config.PocketDefense, 0, 100) : 0;
             foreach (var pocket in cases)
-                ApplyTriple(pocket.Pieces, config, !config.PocketSetsOnly, percent, true, pocket);
+                ApplyTriple(pocket.Pieces, config, config.PocketStats, percent, config.PocketSets, pocket);
         }
 
         int active = ArmorSetFrameworkBridge.Active ? extraSets?.Count ?? 0 : 0;
@@ -51,9 +51,12 @@ internal sealed partial class FunctionalArmorSetPlayer
         }
     }
 
-    private void ApplyTriple(Item[] pieces, EVSServerConfig config, bool stats, int percent, bool set, ArmorCase pocket = null)
+    private void ApplyTriple(Item[] pieces, EVSServerConfig config, bool stats, int percent,
+        bool set, ArmorCase pocket = null, int column = -1)
     {
+        int mobility = pocket == null ? 100 : Math.Clamp(config.PocketMobility, 0, 100);
         int defense = 0;
+        int observed = 0;
         for (int slot = 0; slot < 3; slot++)
         {
             var piece = pieces[slot];
@@ -63,15 +66,19 @@ internal sealed partial class FunctionalArmorSetPlayer
                 set = false;
                 continue;
             }
+            if (stats || percent != 0) observed |= 1 << slot;
             defense += piece.defense;
             if (!stats) continue;
             if (piece.prefix > 0) Player.GrantPrefixBenefits(piece);
+            var before = mobility == 100 ? default : new PocketMobility(Player);
             Player.GrantArmorBenefits(piece);
+            if (mobility != 100) before.Retain(Player, mobility);
         }
         // GrantArmorBenefits includes base defense. Scale the sum once, leaving
         // prefix, special effect and set defense under their own controls.
         Player.statDefense += (int)((long)defense * percent / 100) - (stats ? defense : 0);
-        if (set) (extraSets ??= new()).Add((pieces, pocket));
+        if (column >= 0) Player.GetModPlayer<ExtraArmorPlayer>().ObservePieces(column, observed);
+        if (set) (extraSets ??= new()).Add((pieces, pocket, column));
     }
 
     private void ApplyCaseSets()
@@ -79,11 +86,12 @@ internal sealed partial class FunctionalArmorSetPlayer
         if (extraSets == null) return;
         for (int i = 0; i < extraSets.Count; ++i)
         {
-            var (pieces, pocket) = extraSets[i];
+            var (pieces, pocket, column) = extraSets[i];
             string description = ArmorSetFrameworkBridge.Active
                 ? registrations[i].ExtraDescription(pieces[0])
                 : FunctionalArmorSetRuntime.ApplyCase(Player, pieces);
-            pocket?.ObserveSet(description);
+            if (pocket != null) pocket.ObserveSet(description);
+            else Player.GetModPlayer<ExtraArmorPlayer>().ObserveColumn(column, description);
         }
     }
 }

@@ -19,10 +19,11 @@ internal static class ArmorSetTooltipPolicy
 
     internal static bool ExactHover<T>(T capturedPlayer, T currentPlayer, int capturedLoadout,
         int currentLoadout, ulong capturedTick, ulong currentTick, bool exactArray,
-        int slot, bool originalReference, bool cloneReference, bool sameMetadata) where T : class =>
+        int slot, bool originalReference, bool cloneReference, bool sameMetadata, int firstSlot = 10) where T : class =>
         capturedPlayer != null && System.Object.ReferenceEquals(capturedPlayer, currentPlayer) &&
         capturedLoadout == currentLoadout && capturedTick == currentTick && exactArray &&
-        slot >= 10 && slot <= 12 && originalReference && cloneReference && sameMetadata;
+        firstSlot is 0 or 10 && slot >= firstSlot && slot < firstSlot + 3 &&
+        originalReference && cloneReference && sameMetadata;
 
     internal static bool ShouldShowSourceMod(bool enabled, string source) =>
         enabled && !string.IsNullOrWhiteSpace(source);

@@ -137,18 +137,22 @@ Configs: {
 				'''
 		}
 
-		ArmorOffsetX: {
-			Label: 盔甲栏水平位置
+		ArmorColumnOffsetX: {
+			Label: 盔甲栏水平偏移
 			Tooltip:
 				'''
-				从屏幕右边缘起算。默认 -265，数值越小越靠左。
-				同时启用 More Armor Slots 时，会给它留出一列。
+				默认紧靠染料栏左侧，自动给 More Armor Slots 留出位置。
+				负数左移，正数右移。设为 0 恢复默认位置。
 				'''
 		}
 
-		ArmorOffsetY: {
-			Label: 盔甲栏垂直位置
-			Tooltip: 从屏幕上边缘起算。默认 456，数值越大越靠下。
+		ArmorColumnOffsetY: {
+			Label: 盔甲栏垂直偏移
+			Tooltip:
+				'''
+				默认与原版盔甲栏对齐，随小地图一起移动。
+				负数上移，正数下移。设为 0 重新对齐。
+				'''
 		}
 
 		CompactPockets: {
@@ -176,7 +180,7 @@ Configs: {
 			Label: 显示所属模组
 			Tooltip:
 				'''
-				默认开启。在已装备的饰品和时装套装提示底部显示所属模组。
+				默认开启。显示已装备饰品、时装套装和额外盔甲套装的所属模组。
 				原版物品显示「泰拉瑞亚」。
 				关闭后仍会显示生效状态、套装说明和模组效果提示。
 				'''
@@ -219,8 +223,8 @@ Configs: {
 			ServerSettings: "[i:327] 服务端设置"
 			General: "[i:509] 常规设置"
 			ArmorEffects: "[i:90] 盔甲效果"
-			ArmorPockets: "[i:3093] 超级盔甲袋"
 			ArmorColumns: "[i:81] 额外盔甲栏"
+			ArmorPockets: "[i:3093] 超级盔甲袋"
 			AccessoryEffects: "[i:536] 饰品效果"
 			ModCompatibility: "[i:1344] 模组装备回调"
 			EffectiveSlots: "[i:3335] 原版时装饰品栏"
@@ -247,8 +251,8 @@ Configs: {
 			Tooltip:
 				'''
 				默认关闭。开启后，时装栏可以提供下方已启用的装备效果和词缀。
-				关闭后暂停额外效果，保留原来的设置。
-				不影响原版装备及其他模组。
+				关闭后保留时装栏设置。
+				额外盔甲栏和超级盔甲袋有各自的开关。
 				'''
 		}
 
@@ -321,30 +325,6 @@ Configs: {
 				'''
 		}
 
-		EnableArmorCases: {
-			Label: 启用超级盔甲袋效果
-			Tooltip:
-				'''
-				默认关闭。开启后，把盔甲袋当饰品装备，袋内盔甲就会生效。
-				可以同时装备多个，放在普通背包里只供收纳。
-				放进 AccBag 时，需开启它的饰品效果。
-				'''
-		}
-
-		PocketDefense: {
-			Label: 袋内盔甲防御力
-			Tooltip:
-				'''
-				默认保留 50% 基础防御力，每次调整 10%。
-				每个袋子单独计算，不影响套装奖励。
-				'''
-		}
-
-		PocketSetsOnly: {
-			Label: 袋内仅启用套装奖励
-			Tooltip: 关闭单件属性、特殊效果和词缀。防御力仍按上方比例计算。
-		}
-
 		ExtraArmorColumns: {
 			Label: 额外盔甲栏数量
 			Tooltip:
@@ -368,6 +348,50 @@ Configs: {
 		ColumnSets: {
 			Label: 启用套装奖励
 			Tooltip: 每列的头盔、胸甲和护腿单独成套，不和其他栏位混搭。
+		}
+
+		EnableArmorCases: {
+			Label: 启用超级盔甲袋效果
+			Tooltip:
+				'''
+				默认关闭。开启后，把盔甲袋当饰品装备，袋内盔甲就会生效。
+				可以同时装备多个，放在普通背包里只供收纳。
+				放进 AccBag 时，需开启它的饰品效果。
+				'''
+		}
+
+		PocketStats: {
+			Label: 启用单件属性和词缀
+			Tooltip: 启用袋内每件盔甲的属性、特殊效果和词缀。
+		}
+
+		PocketBaseDefense: {
+			Label: 启用基础防御力
+			Tooltip: 按下方比例计算袋内盔甲的基础防御力。关闭后仍保留设置的比例。
+		}
+
+		PocketSets: {
+			Label: 启用套装奖励
+			Tooltip: 每个袋子单独成套。只想要套装奖励，关掉前两项即可。
+		}
+
+		PocketDefense: {
+			Label: 袋内盔甲基础防御力
+			Tooltip:
+				'''
+				默认保留 50%，每次调整 10%。
+				每个袋子单独计算，不影响词缀和套装奖励。
+				'''
+		}
+
+		PocketMobility: {
+			Label: 袋内盔甲基础速度加成
+			Tooltip:
+				'''
+				默认保留 100%，每次调整 10%。
+				只调整袋内单件盔甲直接增加的移动、跳跃和飞行速度。
+				不影响词缀、套装奖励、飞行时间或其他栏位。
+				'''
 		}
 
 		EnableAccessoryEffects: {
@@ -562,7 +586,7 @@ Welcome: {
 
 Authority: {
 	HostOnly: 仅房主可以修改服务端设置。
-	InvalidArmorSettings: 额外盔甲栏可选 0 到 4 列，袋内防御力可选 0% 到 100%，每次调整 10%。
+	InvalidArmorSettings: 额外盔甲栏可选 0 到 4 列。袋内防御力和速度加成可选 0% 到 100%，每次调整 10%。
 	InvalidSlotLimits: 生效饰品数量无效。原版：0–7；模组：0–250。
 }
 
@@ -719,7 +743,7 @@ AccessoryTooltip: {
 }
 
 SetTooltip: {
-	VanitySetBonus: 时装套装奖励
+	VanitySetBonus: 套装奖励：
 	ModCallbacksAllowed: 模组套装回调：EVS 已允许。
 	ModCallbacksDisabled: 模组套装回调：EVS 已关闭。
 	ModCallbacksHint: 在 EVS 服务端设置中开启「允许模组装备特殊效果」。
@@ -744,8 +768,9 @@ Items: {
 }
 
 ArmorCases: {
-	Enabled: "[c/E3C989:作为饰品装备时生效，保留 {0}% 基础防御力]"
-	Disabled: "[c/AAAAAA:服务端未开启盔甲袋效果，仅供收纳]"
+	SetsOnly: "[c/E3C989:作为饰品装备时，仅套装奖励生效]"
+	Enabled: "[c/E3C989:装备后保留 {0}% 基础防御力和 {1}% 基础速度加成]"
+	Disabled: "[c/AAAAAA:盔甲袋效果已关闭，仅供收纳]"
 	Instructions:
 		'''
 		拿着盔甲右键放入或替换

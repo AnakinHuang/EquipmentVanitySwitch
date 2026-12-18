@@ -13,7 +13,9 @@ internal sealed partial class FunctionalArmorSetPlayer : ModPlayer
     public override void ResetEffects()
     {
         CalamityGear = default;
-        cases?.Clear();
+        if (cases == null) return;
+        foreach (var pocket in cases) pocket.ObserveSet(null);
+        cases.Clear();
     }
 
     // Runs before all UpdateEquips handlers, including the framework's cache rebuild.

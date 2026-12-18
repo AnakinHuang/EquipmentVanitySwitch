@@ -346,6 +346,11 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "ExcludedArmor:")), "VII-D1 bilingual settings " + lang)
     set_runtime = (root / "Common/Functional/FunctionalArmorSetRuntime.cs").read_text(encoding="utf-8")
     set_hooks = (root / "Common/Functional/NativeArmorSetHooks.cs").read_text(encoding="utf-8")
+    def read(rel):
+        p = root / rel
+        return p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+
+    bonus_text = (root / "Common/Functional/ArmorBonusText.cs").read_text(encoding="utf-8")
     set_tooltip = (root / "Common/Functional/FunctionalArmorSetTooltipGlobalItem.cs").read_text(encoding="utf-8")
     tooltip_policy = (root / "Common/Functional/ArmorSetTooltipPolicy.cs").read_text(encoding="utf-8")
     client = (root / "Common/EVSClientConfig.cs").read_text(encoding="utf-8")
@@ -361,10 +366,10 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "public bool ShowSourceMod { get; set; } = true;" in client and "TryGetTooltip" in set_runtime and
             "Main.GameUpdateCount - sample.Tick > 6" in set_runtime and
             "CurrentLoadoutIndex == sample.Loadout" in set_runtime and "!SameArmor(player, sample)" in set_runtime and
-            "VanitySetBonus" in set_tooltip and "VanitySetSourceMod" in set_tooltip and
+            "VanitySetBonus" in bonus_text and "VanitySetSourceMod" in set_tooltip and
             "ModCallbacksHint" in set_tooltip and 'SourceModTooltip.Format(Mod, source, L("SourceMod"), L("VanillaSource"))' in set_tooltip and
             "ModifyTooltips" in set_tooltip and "On_ItemSlot.MouseHover_ItemArray_int_int" in set_tooltip and
-            "ReferenceEquals(item, hoveredVanityItem)" in set_tooltip and
+            "ReferenceEquals(item, hoveredClone)" in set_tooltip and
             "Main.HoverItem.social = false" in set_tooltip and "item.wornArmor" not in set_tooltip and
             "ShouldShowSourceMod" in tooltip_policy and
             "EnableArmorSetBonuses" in server and
@@ -402,7 +407,10 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "ArmorSetTooltipPolicy.SameStamp" in set_runtime and
             "ArmorSetTooltipPolicy.ExactHover" in set_tooltip and
             "ReferenceEquals(hoveredInventory[hoveredSlot], hoveredOriginal)" in set_tooltip and
-            'HudTooltipText.AppendNativeLines(Mod, extra, "VanitySetDescription", sample.Description, full: true)' in set_tooltip and
+            'HudTooltipText.AppendNativeLines(mod, lines, "VanitySetDescription", description, full: true)' in bonus_text and
+            'ArmorBonusText.Append(Mod, extra, text)' in set_tooltip and
+            'ArmorBonusText.Append(Mod, tooltips,' in read("Common/Items/ArmorCase.cs") and
+            all(s in bonus_text for s in ("[c/F29AAE:", "[c/AAAAAA:", "Statistics.None")) and
             "tooltips.AddRange(extra)" in set_tooltip and
             "UpdateArmorSets(" not in set_tooltip and "ItemLoader.UpdateArmorSet(" not in set_tooltip,
             "VII-F r4 Phase 3 isolated set text, exact hover and read-only presentation")
@@ -545,13 +553,23 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require((root / "Common/Items/ArmorCase.png").read_bytes() ==
             (root / "docs/assets/equipment_vanity_switch/icon/small/body.png").read_bytes(),
             "Super Armor Pocket uses the unmodified 30px EVS dial")
-    require(server.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 4 and
+    require(server.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 5 and
             client.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 3 and
             all("nameof(" + field + ")" in limit_editor for field in (
                 "EVSServerConfig.ExtraArmorColumns", "EVSServerConfig.PocketDefense",
-                "EVSClientConfig.ArmorOffsetX", "EVSClientConfig.ArmorOffsetY")) and
+                "EVSServerConfig.PocketMobility", "EVSClientConfig.ArmorColumnOffsetX", "EVSClientConfig.ArmorColumnOffsetY")) and
             'lmc.Call("RegisterScalarEditor",Mod,typeof(global::EquipmentVanitySwitch.Common.UI.IntegerPrecisionElement),typeof(int))' in diagnostics,
             "Slot, defense and position precision settings and optional scalar compatibility")
+    case_effects = read("Common/Functional/ArmorCaseEffects.cs")
+    require(all(key in server for key in ("PocketStats", "PocketBaseDefense", "PocketSets", "PocketMobility = 100")) and
+            case_effects.index("Player.GrantPrefixBenefits") < case_effects.index("new PocketMobility(Player)") <
+            case_effects.index("Player.GrantArmorBenefits") < case_effects.index("before.Retain(Player, mobility)") <
+            case_effects.index("private void ApplyCaseSets()") and
+            "pocket == null ? 100" in case_effects and "pending.PocketMobility % 10" in server,
+            "Pocket movement scales direct piece grants only")
+    require(all(f"public int ArmorColumnOffset{axis} {{ get; set; }}" in client for axis in "XY") and
+            all('public bool ' + flag + ' { get; set; }' in client for flag in ("CompactPockets", "HidePocketIcons")),
+            "Client armor settings follow Appearance in the tML fields-first member list")
     for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png", 512), ("Common/Status/EquipmentStatusBuff.png", 30)):
         data = (root / name).read_bytes() if (root / name).is_file() else b""
         require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and
@@ -569,10 +587,6 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "EquipmentObservationPolicy.ValidRows(StatisticsRows.V1(rows))" in diagnostics,
             "EVS provider validation accepts only legal multiline tooltip controls")
     # IV.2 first-public-release documentation; no package/publication claim.
-    def read(rel):
-        p = root / rel
-        return p.read_text(encoding="utf-8-sig") if p.is_file() else ""
-
     readme = read("README.md")
     require("version-v" + build.get("version", "") + "-" in readme and "id=3854015368" in readme,
             "README tracked version badge and real Workshop identity")
@@ -690,7 +704,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "a1f5107d09b496482e69ec1a3024365635f6e355", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "129ad8f74029ded65b89c2ac828f1f3d8c0635fb", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

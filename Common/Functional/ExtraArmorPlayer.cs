@@ -15,12 +15,54 @@ internal sealed class ExtraArmorPlayer : ModPlayer
     internal const byte Message = 0xE4;
     internal Item[][] Columns { get; private set; }
     private int[] revisions;
+    private struct Observation
+    {
+        public ulong Tick;
+        public int Observed;
+        public string Bonus;
+        public ArmorItem<Item> Head, Body, Legs;
+    }
+
+    private Observation[] observations;
+
+    internal void ObservePieces(int column, int observed)
+    {
+        var pieces = Columns[column];
+        observations[column] = new Observation {
+            Tick = Main.GameUpdateCount, Observed = observed,
+            Head = FunctionalArmorRuntime.Describe(pieces[0]),
+            Body = FunctionalArmorRuntime.Describe(pieces[1]),
+            Legs = FunctionalArmorRuntime.Describe(pieces[2])
+        };
+    }
+
+    internal void ObserveColumn(int column, string text) => observations[column].Bonus = text;
+
+    internal ArmorSlotTooltipState Tooltip(int column, int row, out string text)
+    {
+        text = null;
+        var cfg = ModContent.GetInstance<EVSServerConfig>();
+        if (column >= Count || !(cfg.ColumnSets || cfg.ColumnStats || cfg.ColumnDefense))
+            return ArmorSlotTooltipState.Disabled;
+        ref var sample = ref observations[column];
+        var pieces = Columns[column];
+        if (Main.GameUpdateCount - sample.Tick > 1 ||
+            !ArmorSetTooltipPolicy.SameStamp(sample.Head, FunctionalArmorRuntime.Describe(pieces[0])) ||
+            !ArmorSetTooltipPolicy.SameStamp(sample.Body, FunctionalArmorRuntime.Describe(pieces[1])) ||
+            !ArmorSetTooltipPolicy.SameStamp(sample.Legs, FunctionalArmorRuntime.Describe(pieces[2])))
+            return ArmorSlotTooltipState.NotEffective;
+        if (cfg.ColumnSets) text = sample.Bonus;
+        return ((cfg.ColumnStats || cfg.ColumnDefense) && (sample.Observed & (1 << row)) != 0) ||
+            !string.IsNullOrWhiteSpace(text) ? ArmorSlotTooltipState.Effective : ArmorSlotTooltipState.NotEffective;
+    }
+
     private bool pendingProfile;
     internal static int Count => Math.Clamp(ModContent.GetInstance<EVSServerConfig>().ExtraArmorColumns, 0, Maximum);
 
     public override void Initialize()
     {
         revisions = new int[Maximum];
+        observations = new Observation[Maximum];
         Columns = new Item[Maximum][];
         for (int i = 0; i < Maximum; ++i)
             Columns[i] = new Item[] { new(), new(), new() };
@@ -32,6 +74,7 @@ internal sealed class ExtraArmorPlayer : ModPlayer
         ref var current = ref Columns[column][row];
         if (cursor.IsAir ? current.IsAir : column >= Count || !ArmorTriple.Accepts(cursor, row)) return false;
         Utils.Swap(ref cursor, ref current);
+        observations[column] = default;
         // A same-type swap can have an equal Item.NetStateVersion on both
         // items even when a mod's selected modes are different.
         unchecked { ++revisions[column]; }

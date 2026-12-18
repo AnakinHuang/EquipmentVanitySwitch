@@ -139,18 +139,22 @@ Configs: {
 				'''
 		}
 
-		ArmorOffsetX: {
-			Label: Armor column X offset
+		ArmorColumnOffsetX: {
+			Label: Horizontal offset
 			Tooltip:
 				'''
-				Measured from the right edge. Lower values move the columns left. Default -265.
-				With More Armor Slots enabled, EVS leaves one column for it.
+				Starts to the left of the dye slots and makes room for More Armor Slots.
+				Use negative values to move left, positive to move right, or 0 to reset.
 				'''
 		}
 
-		ArmorOffsetY: {
-			Label: Armor column Y offset
-			Tooltip: Measured from the top edge. Higher values move the columns down. Default 456.
+		ArmorColumnOffsetY: {
+			Label: Vertical offset
+			Tooltip:
+				'''
+				Follows the vanilla armor rows when the minimap changes.
+				Use negative values to move up, positive to move down, or 0 to realign.
+				'''
 		}
 
 		CompactPockets: {
@@ -179,7 +183,7 @@ Configs: {
 			Label: Show source mod
 			Tooltip:
 				'''
-				Default on. Shows the source mod for equipped accessories and vanity sets.
+				Default on. Shows the source mod for equipped accessories, vanity sets and extra armor sets.
 				Vanilla items show Terraria.
 				Turn off to hide only the source. Other hints stay visible.
 				'''
@@ -222,8 +226,8 @@ Configs: {
 			ServerSettings: "[i:327] Server settings"
 			General: "[i:509] General"
 			ArmorEffects: "[i:90] Armor effects"
-			ArmorPockets: "[i:3093] Super Armor Pockets"
 			ArmorColumns: "[i:81] Super More Armor Slots"
+			ArmorPockets: "[i:3093] Super Armor Pockets"
 			AccessoryEffects: "[i:536] Accessory effects"
 			ModCompatibility: "[i:1344] Mod equipment callbacks"
 			EffectiveSlots: "[i:3335] Native vanity accessory slots"
@@ -251,8 +255,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Vanity slots can grant the effects and prefixes enabled below.
-				Turn off to pause extra effects without losing your settings.
-				Ordinary equipment and other mods are unchanged.
+				Turning this off keeps your vanity settings.
+				Extra columns and Super Armor Pockets have their own switches.
 				'''
 		}
 
@@ -326,30 +330,6 @@ Configs: {
 				'''
 		}
 
-		EnableArmorCases: {
-			Label: Enable Super Armor Pocket effects
-			Tooltip:
-				'''
-				Off by default. Equip a pocket as an accessory to use the armor inside.
-				You can wear several. Pockets in your inventory are for storage only.
-				In AccBag, turn on accessory effects for the bag.
-				'''
-		}
-
-		PocketDefense: {
-			Label: Pocket armor defense
-			Tooltip:
-				'''
-				Keep 50% of base defense by default. Adjust in steps of 10%.
-				Each pocket is calculated separately. Set bonuses are unaffected.
-				'''
-		}
-
-		PocketSetsOnly: {
-			Label: Pocket set bonuses only
-			Tooltip: Skip individual stats, effects and prefixes. The defense slider still applies.
-		}
-
 		ExtraArmorColumns: {
 			Label: Extra armor columns
 			Tooltip:
@@ -373,6 +353,50 @@ Configs: {
 		ColumnSets: {
 			Label: Apply set bonuses
 			Tooltip: Check the helmet, chest piece and leggings in each column as a separate set.
+		}
+
+		EnableArmorCases: {
+			Label: Enable Super Armor Pocket effects
+			Tooltip:
+				'''
+				Off by default. Equip a pocket as an accessory to use the armor inside.
+				You can wear several. Pockets in your inventory are for storage only.
+				In AccBag, turn on accessory effects for the bag.
+				'''
+		}
+
+		PocketStats: {
+			Label: Apply individual stats and prefixes
+			Tooltip: Apply the stats, special effects and prefix of each stored piece.
+		}
+
+		PocketBaseDefense: {
+			Label: Apply base defense
+			Tooltip: Use the base defense percentage below. Turning this off keeps your setting.
+		}
+
+		PocketSets: {
+			Label: Apply set bonuses
+			Tooltip: Each pocket forms its own set. For set bonuses alone, turn off both options above.
+		}
+
+		PocketDefense: {
+			Label: Pocket base defense
+			Tooltip:
+				'''
+				Keep 50% by default. Adjust in steps of 10%.
+				Each pocket is calculated separately. Prefixes and set bonuses are unchanged.
+				'''
+		}
+
+		PocketMobility: {
+			Label: Pocket movement bonuses
+			Tooltip:
+				'''
+				Keep 100% by default. Adjust in steps of 10%.
+				Scales direct movement, jump and flight speed bonuses from individual pieces.
+				Leaves prefixes, set bonuses, flight time and other slots unchanged.
+				'''
 		}
 
 		EnableAccessoryEffects: {
@@ -570,7 +594,7 @@ Welcome: {
 
 Authority: {
 	HostOnly: Only the host can modify server-side settings.
-	InvalidArmorSettings: Choose 0 to 4 columns and 0% to 100% pocket defense in steps of 10%.
+	InvalidArmorSettings: Choose 0 to 4 armor columns. Pocket defense and movement bonuses range from 0% to 100% in steps of 10%.
 	InvalidSlotLimits: Invalid effective accessory limits. Native: 0–7; Mod: 0–250.
 }
 
@@ -732,7 +756,7 @@ AccessoryTooltip: {
 }
 
 SetTooltip: {
-	VanitySetBonus: Vanity set bonus
+	VanitySetBonus: Set bonus:
 	ModCallbacksAllowed: Mod set callbacks: Allowed by EVS.
 	ModCallbacksDisabled: Mod set callbacks: Disabled by EVS.
 	ModCallbacksHint: Turn on “Allow extra modded equipment effects” in EVS Server Settings.
@@ -757,8 +781,9 @@ Items: {
 }
 
 ArmorCases: {
-	Enabled: "[c/E3C989:Equip as an accessory to use the armor with {0}% base defense]"
-	Disabled: "[c/AAAAAA:Storage only. Pocket effects are off on this server.]"
+	SetsOnly: "[c/E3C989:Only the set bonus applies when worn]"
+	Enabled: "[c/E3C989:When worn, keeps {0}% base defense and {1}% movement bonuses]"
+	Disabled: "[c/AAAAAA:Pocket effects are off. Storage only.]"
 	Instructions:
 		'''
 		Right-click with armor to store or swap it

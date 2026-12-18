@@ -263,12 +263,12 @@ PAGES = {
           90
         ],
         [
-          "ArmorPockets",
-          3093
-        ],
-        [
           "ArmorColumns",
           81
+        ],
+        [
+          "ArmorPockets",
+          3093
         ],
         [
           "AccessoryEffects",

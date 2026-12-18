@@ -16,7 +16,7 @@ VERSIONS = {
     "LiveModConfig": ("4.2.1", "4.3.1"),
     "OpacityTransparencyController": ("4.3.1", "4.3.2"),
     "SummonBuffManager": ("4.3.0", "4.3.1"),
-    "EquipmentVanitySwitch": ("4.3.3", "4.4.0"),
+    "EquipmentVanitySwitch": ("4.3.3", "5.0.0"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
 

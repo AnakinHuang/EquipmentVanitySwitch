@@ -1,5 +1,7 @@
 using EquipmentVanitySwitch.Common.UI;
 using System.ComponentModel;
+using System.Runtime.Serialization;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using EquipmentVanitySwitch.Common.Functional;
 using Terraria;
@@ -50,21 +52,6 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowVanityLegs = true;
 
-    [Header("ArmorPockets")]
-    [DefaultValue(false)]
-    [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableArmorCases;
-
-    [DefaultValue(50)]
-    [BackgroundColor(102, 59, 75, 224)]
-    [Range(0, 100), Increment(10)]
-    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
-    public int PocketDefense = 50;
-
-    [DefaultValue(false)]
-    [BackgroundColor(102, 59, 75, 224)]
-    public bool PocketSetsOnly;
-
     [Header("ArmorColumns")]
     [DefaultValue(0)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -83,6 +70,46 @@ public sealed class EVSServerConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool ColumnSets = true;
+
+    [Header("ArmorPockets")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableArmorCases;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool PocketStats = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool PocketBaseDefense = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool PocketSets = true;
+
+    [DefaultValue(50)]
+    [BackgroundColor(102, 59, 75, 224)]
+    [Range(0, 100), Increment(10)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int PocketDefense = 50;
+
+    [DefaultValue(100)]
+    [BackgroundColor(102, 59, 75, 224)]
+    [Range(0, 100), Increment(10)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int PocketMobility = 100;
+
+    private bool? legacySetsOnly;
+    [JsonProperty("PocketSetsOnly", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool LegacySetsOnly { set => legacySetsOnly = value; }
+
+    [OnDeserialized]
+    private void MigratePocketOptions(StreamingContext context)
+    {
+        if (legacySetsOnly is bool only) PocketStats = !only;
+        legacySetsOnly = null;
+    }
 
     [Header("AccessoryEffects")]
     [DefaultValue(false)]
@@ -187,7 +214,8 @@ public sealed class EVSServerConfig : ModConfig
                     return false;
                 }
                 if (pending.ExtraArmorColumns is < 0 or > 4 ||
-                    pending.PocketDefense is < 0 or > 100 || pending.PocketDefense % 10 != 0)
+                    pending.PocketDefense is < 0 or > 100 || pending.PocketDefense % 10 != 0 ||
+                    pending.PocketMobility is < 0 or > 100 || pending.PocketMobility % 10 != 0)
                 {
                     message = NetworkText.FromKey("Mods.EquipmentVanitySwitch.Authority.InvalidArmorSettings");
                     return false;

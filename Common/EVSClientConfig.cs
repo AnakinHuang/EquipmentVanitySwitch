@@ -92,6 +92,13 @@ public sealed class EVSClientConfig : ModConfig
     // Keep old explicit master-off behavior, independent of JSON field order.
     // New saves contain only the four real settings, not the legacy master.
     private bool? legacyMaster;
+    // RC2 used absolute positions. Treat both its defaults and the native
+    // large-map coordinates as zero, preserving deliberate displacements.
+    private int? legacyX, legacyY;
+    [JsonProperty("ArmorOffsetX", DefaultValueHandling = DefaultValueHandling.Include)]
+    private int LegacyColumnX { set => legacyX = value; }
+    [JsonProperty("ArmorOffsetY", DefaultValueHandling = DefaultValueHandling.Include)]
+    private int LegacyColumnY { set => legacyY = value; }
     [JsonProperty("EnableVanityVisibility", DefaultValueHandling = DefaultValueHandling.Include)]
     private bool? LegacyMaster { set => legacyMaster = value; }
     [OnDeserializing]
@@ -99,6 +106,9 @@ public sealed class EVSClientConfig : ModConfig
     [OnDeserialized]
     private void CompleteMigration(StreamingContext context)
     {
+        if (legacyX is int x) ArmorColumnOffsetX = x == -265 ? 0 : System.Math.Clamp(x, -2000, 1767) + 233;
+        if (legacyY is int y) ArmorColumnOffsetY = y == 456 ? 0 : System.Math.Clamp(y, 0, 2000) - 430;
+        legacyX = legacyY = null;
         if (legacyMaster == false) VisibilityControls = VisibilityControlState.AllOff;
         legacyMaster = null;
     }
@@ -106,26 +116,26 @@ public sealed class EVSClientConfig : ModConfig
     internal bool EnableVanityVisibility => VisibilityControls != VisibilityControlState.AllOff;
 
     [Header("ArmorColumns")]
-    [DefaultValue(-265)]
+    [DefaultValue(0)]
     [BackgroundColor(102, 59, 75, 224)]
     [Range(-2000, 2000), Increment(1)]
     [CustomModConfigItem(typeof(IntegerPrecisionElement))]
-    public int ArmorOffsetX = -265;
+    public int ArmorColumnOffsetX { get; set; }
 
-    [DefaultValue(456)]
+    [DefaultValue(0)]
     [BackgroundColor(102, 59, 75, 224)]
-    [Range(0, 2000), Increment(1)]
+    [Range(-2000, 2000), Increment(1)]
     [CustomModConfigItem(typeof(IntegerPrecisionElement))]
-    public int ArmorOffsetY = 456;
+    public int ArmorColumnOffsetY { get; set; }
 
     [Header("ArmorPockets")]
     [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool CompactPockets;
+    public bool CompactPockets { get; set; }
 
     [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool HidePocketIcons;
+    public bool HidePocketIcons { get; set; }
 
     [Header("StatusDisplay")]
     [DefaultValue(true)]
