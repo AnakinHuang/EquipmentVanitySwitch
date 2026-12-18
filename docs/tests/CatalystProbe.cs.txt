@@ -1,3 +1,10 @@
+using Terraria.GameInput;
+using Terraria.DataStructures;
+using Terraria.GameContent;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
+using Auric = CalamityMod.Items.Armor.Auric.AuricTeslaBodyArmor;
+using Microsoft.Xna.Framework.Input;
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -52,6 +59,7 @@ public sealed class Probe : ModSystem
         const int id=202;
         var orig=Main.player[id];
         bool menu=Main.gameMenu;
+        var keyboard=Main.keyState;
         int mode=Main.netMode;
         var config=ModContent.GetInstance<EVSServerConfig>();
         var opts=typeof(EVSServerConfig).GetFields().Where(x=>x.FieldType==typeof(bool)||x.FieldType==typeof(int)).ToDictionary(x=>x,x=>x.GetValue(config));
@@ -85,6 +93,12 @@ public sealed class Probe : ModSystem
                 player.CurrentRockDamage=0;
                 p.ClearBuff(buff);
                 p.ResetEffects();
+                // ResetEffects clears the count. Restore the active projectile tally for the owner tick.
+                if(Main.myPlayer==id)
+                {
+                    int type=ModLoader.GetMod("CatalystMod").Find<ModProjectile>("AstralRocksProj").Type;
+                    p.ownedProjectileCounts[type]=Main.projectile.Count(x=>x!=null && x.active && x.owner==id && x.type==type);
+                }
                 PlayerLoader.PostUpdateBuffs(p);
                 p.UpdateEquips(id);
                 p.head=p.armor[0].headSlot;p.body=p.armor[1].bodySlot;p.legs=p.armor[2].legSlot;
@@ -202,6 +216,329 @@ public sealed class Probe : ModSystem
                     hook.SetValue(null,null);
                 }
             }
+            // Simulate the local owner's projectile path without a graphics device.
+            Lighting.Initialize();
+            const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Static;
+            var catalystBridge=evs.Code.GetType("EquipmentVanitySwitch.Common.Functional.CatalystArmor");
+            catalystBridge.GetMethod("BindRingVisibility",hidden).Invoke(null,null);
+            void Recover() => catalystBridge.GetMethod("EnsureSet",hidden).Invoke(null,new object[]{p});
+            string Page(Item[] armor,string text) => (string)catalystBridge.GetMethod("Describe",hidden)
+                .Invoke(null,new object[]{armor,0,text});
+            var shift=new KeyboardState(Keys.LeftShift);
+            void Pages(string job, Item[] items, Item[] plain, string text)
+            {
+                var old=Main.keyState;
+                int before=Auric.setBonusTooltipNumber;
+                bool held=Auric.holdingShift;
+                try
+                {
+                    Auric.setBonusTooltipNumber=0;
+                    Auric.holdingShift=false;
+                    for(int i=1;i<=3;i++)
+                    {
+                        Main.keyState=shift;
+                        var lines=new List<TooltipLine>{new(Mod,"SetBonus",text)};
+                        items[i-1].ModItem.ModifyTooltips(lines);
+                        string result=Page(items,text);
+                        items[0].ModItem.ModifyTooltips(lines);
+                        Check(Auric.setBonusTooltipNumber==i && result==Page(items,text) &&
+                            (i==1 ? result.Contains("Intergelactic") && !result.Contains("Tarragon") :
+                                result==lines[0].Text && result!=text),job+" Shift page "+i+" "+result.Split('\n')[0]);
+                        Main.keyState=default;
+                        Check(Page(items,text)==text && !Auric.holdingShift,job+" release "+i);
+                    }
+                    Main.keyState=shift;
+                    Check(Page(plain,"ordinary")=="ordinary" && Page(new[]{items[0],plain[1],items[2]},"mixed")=="mixed" &&
+                        Page(items,null)==null,job+" do not manufacture inactive rewards");
+                }
+                finally
+                {
+                    Main.keyState=old;
+                    Auric.setBonusTooltipNumber=before;
+                    Auric.holdingShift=held;
+                }
+            }
+            void Hover(string job, string path, Item[] items, int start)
+            {
+                int local=Main.myPlayer;
+                var old=Main.keyState;
+                var cursor=Main.HoverItem;
+                var tip=evs.Find<GlobalItem>("FunctionalArmorSetTooltipGlobalItem");
+                var t=tip.GetType();
+                int before=Auric.setBonusTooltipNumber;
+                bool held=Auric.holdingShift;
+                try
+                {
+                    Main.myPlayer=id;
+                    Main.netMode=NetmodeID.SinglePlayer;
+                    Main.dedServ=false;
+                    // Client-only sample is normally captured at the end of equipment updates.
+                    if(path=="vanity")
+                    {
+                        p.TryGetModPlayer(evs.Find<ModPlayer>("FunctionalArmorSetPlayer"),out var sets);
+                        sets.PostUpdateEquips();
+                    }
+                    for(int row=0;row<3;row++)
+                    {
+                        Auric.setBonusTooltipNumber=0;
+                        Auric.holdingShift=false;
+                        Main.keyState=shift;
+                        t.GetMethod("ClearHover",hidden).Invoke(null,null);
+                        Main.HoverItem=items[start+row].Clone();
+                        if(path=="extra")
+                            t.GetMethod("TrackColumn",hidden).Invoke(null,new object[]{rack,0,row});
+                        else
+                        {
+                            t.GetField("primary",hidden).SetValue(null,path=="native");
+                            t.GetMethod("Track",hidden).Invoke(null,new object[]{p,items,start+row});
+                        }
+                        var lines=new List<TooltipLine>();
+                        Main.HoverItem.ModItem.ModifyTooltips(lines);
+                        tip.ModifyTooltips(Main.HoverItem,lines);
+                        var description=string.Join(" ",lines.Where(l=>l.Name.StartsWith("VanitySetDescription")).Select(l=>l.Text));
+                        Check(lines.Count(l=>l.Name=="VanitySetBonus")==1 && description.Contains("Intergelactic") &&
+                            !description.Contains("Tarragon"),job+" "+path+" Shift hover row "+row+" "+description.Split('\n')[0]);
+                    }
+                }
+                finally
+                {
+                    t.GetMethod("ClearHover",hidden).Invoke(null,null);
+                    Main.keyState=old;
+                    Main.HoverItem=cursor;
+                    Main.dedServ=true;
+                    Main.netMode=NetmodeID.Server;
+                    Main.myPlayer=local;
+                    Auric.setBonusTooltipNumber=before;
+                    Auric.holdingShift=held;
+                }
+            }
+            // Use texture dimensions only. No graphics device, readback or mod art is needed
+            // to inspect the real front/back layers' commands before GPU submission.
+            void DrawRocks(ModPlayer render, PlayerDrawSet view, int type, string path, int expected)
+            {
+                var texture=TextureAssets.Projectile[type];
+                var placeholder=Asset<Texture2D>.DefaultValue;
+                var dummy=(Texture2D)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Texture2D));
+                GC.SuppressFinalize(dummy);
+                try
+                {
+                    typeof(Texture2D).GetProperty("Width").SetValue(dummy,24);
+                    typeof(Texture2D).GetProperty("Height").SetValue(dummy,13*24);
+                    Asset<Texture2D>.DefaultValue=dummy;
+                    TextureAssets.Projectile[type]=(Asset<Texture2D>)Activator.CreateInstance(typeof(Asset<Texture2D>),
+                        Fields,null,new object[]{"QA"},null);
+                    view.DrawDataCache=new List<DrawData>();
+                    var draw=render.GetType().GetMethod("RenderIntergelacticRocks",Fields);
+                    foreach(bool front in new[]{false,true}) draw.Invoke(render,new object[]{player,view,front});
+                    var commands=view.DrawDataCache;
+                    int n=player.intergelacticSet.DamageType.CountsAsClass(DamageClass.Melee)?48:16;
+                    if(expected<0) Check(commands.Count==0,path+" skipped both layers");
+                    else Check(commands.Count==n*6 && commands[0].color.B>0 && commands[0].color.A==0 &&
+                        Enumerable.Range(0,n).All(i=>commands[i*6+4].color.A==expected &&
+                            commands[i*6+5].color.A==expected),path+" body alpha "+commands[4].color.A+
+                        " purple glow "+commands[0].color.B);
+                }
+                finally
+                {
+                    TextureAssets.Projectile[type]=texture;
+                    Asset<Texture2D>.DefaultValue=placeholder;
+                }
+            }
+            void Toggle()
+            {
+                const string key="CatalystMod/ToggleIntergelacticSetbonusVisibility";
+                var keys=PlayerInput.Triggers.JustPressed.KeyStatus;
+                bool prior=keys[key];
+                try
+                {
+                    keys[key]=true;
+                    player.ProcessTriggers(PlayerInput.Triggers.Current);
+                }
+                finally {keys[key]=prior;}
+            }
+            var ringHook=catalystBridge.GetField("ringHook",hidden).GetValue(null);
+            var orbitHook=catalystBridge.GetField("orbitHook",hidden).GetValue(null);
+            Check(ringHook!=null && orbitHook!=null,"ring and satellite draw hooks");
+            void SwitchHook(bool enabled) => ringHook.GetType().GetMethod(enabled?"Apply":"Undo").Invoke(ringHook,null);
+            void OwnerTest(string path,Item[] set)
+            {
+                int local=Main.myPlayer;
+                var type=ModLoader.GetMod("CatalystMod").Find<ModProjectile>("AstralRocksProj").Type;
+                var live=ModLoader.GetMod("CatalystMod").Find<ModPlayer>("RenderPlayer");
+                p.TryGetModPlayer(live,out var render);
+                try
+                {
+                    Main.myPlayer=id;
+                    Main.netMode=NetmodeID.SinglePlayer;
+                    p.name="Owner";
+                    p.ownedProjectileCounts[type]=0;
+                    Tick();
+                    var rocks=Main.projectile.Where(x=>x!=null && x.active && x.owner==id && x.type==type).ToList();
+                    Check(rocks.Count==1 && p.HasBuff(buff) && player.CurrentRockDamage>0 &&
+                        Plus(player.intergelacticSet) && player.intergelacticSet.type==set[0].type,
+                        path+" exactly one owned projectile");
+                    var rock=rocks.Single();
+                    rock.ModProjectile.AI();
+                    var list=(System.Collections.IList)render.GetType().GetField("astralRockRenderData",Fields).GetValue(render);
+                    Check(rock.active && rock.damage==player.CurrentRockDamage && rock.timeLeft==2 &&
+                        list?.Count==(player.intergelacticSet.DamageType==DamageClass.Melee ? 48 : 16),path+" damage and draw data");
+                    if(path.EndsWith(" native") || path.EndsWith(" vanity") || path.EndsWith(" extra") || path.EndsWith(" case"))
+                        Check(!cal.tarraSet && !cal.tarraRanged && !cal.tarraMage && !cal.tarraThrowing &&
+                            !cal.tarraMelee && !cal.tarraSummon,path+" no ordinary Tarragon reward");
+                    if(path=="P+columnOther" || path=="case+columnOther" || path=="Summon native" || path=="Rogue native")
+                    {
+                        float current=cal.rogueStealth,cap=cal.rogueStealthMax;
+                        bool hide=player.HideAsteroids;
+                        try
+                        {
+                            cal.rogueStealthMax=1f;
+                            cal.rogueStealth=1f;
+                            var view=new PlayerDrawSet{drawPlayer=p};
+                            float r=1,g=1,b=1,a=1;
+                            bool full=false;
+                            float Alpha() => (float)render.GetType().GetField("intergelacticRenderAlpha",Fields).GetValue(render);
+                            player.HideAsteroids=false;
+                            render.DrawEffects(view,ref r,ref g,ref b,ref a,ref full);
+                            float control=Alpha();
+                            SwitchHook(false);
+                            try {DrawRocks(render,view,type,path+" control",path=="Summon native"?255:0);}
+                            finally {SwitchHook(true);}
+                            DrawRocks(render,view,type,path+" EVS",path=="Rogue native"?76:255);
+                            Check(Alpha()==control && cal.rogueStealth==1f,path+" native alpha and stealth preserved");
+                            Toggle();
+                            DrawRocks(render,view,type,path+" hidden",-1);
+                            Toggle();
+                            Check(!player.HideAsteroids && rock.active && rock.damage>0,path+" toggled back, damage unaffected");
+                        }
+                        finally
+                        {
+                            cal.rogueStealthMax=cap;
+                            cal.rogueStealth=current;
+                            player.HideAsteroids=hide;
+                        }
+                    }
+                    Tick();
+                    rock.ModProjectile.AI();
+                    Check(rock.active && rock.timeLeft==2 && rock.damage==player.CurrentRockDamage &&
+                        Main.projectile.Count(x=>x!=null && x.active && x.owner==id && x.type==type)==1,
+                        path+" second tick no duplicates, owned "+p.ownedProjectileCounts[type]);
+                }
+                finally
+                {
+                    foreach(var proj in Main.projectile) if(proj!=null&&proj.active&&proj.owner==id&&proj.type==type)proj.active=false;
+                    p.ownedProjectileCounts[type]=0;
+                    Main.netMode=NetmodeID.Server;Main.myPlayer=local;
+                }
+            }
+            void SwapTest(bool bag)
+            {
+                int local=Main.myPlayer;
+                int type=ModLoader.GetMod("CatalystMod").Find<ModProjectile>("AstralRocksProj").Type;
+                var live=ModLoader.GetMod("CatalystMod").Find<ModPlayer>("RenderPlayer");
+                p.TryGetModPlayer(live,out var render);
+                var view=new PlayerDrawSet{drawPlayer=p};
+                var pocket=Make("EquipmentVanitySwitch","ArmorCase");
+                var slots=bag?Read(pocket):p.armor;
+                string prefix=bag?"pocket":"primary";
+                var equipment=Set("Summon");
+                equipment.CopyTo(slots,0);
+                if(bag) p.armor[3]=pocket;
+                var originalHide=player.HideAsteroids;
+                Projectile rock=null,imp=null,orbit=null;
+                try
+                {
+                    Main.myPlayer=id;
+                    Main.netMode=NetmodeID.SinglePlayer;
+                    player.HideAsteroids=false;
+                    int previous=0;
+                    foreach(var job in new[]{"Summon","Melee","Rogue","Magic","Ranged","Melee","Summon"})
+                    {
+                        string name=prefix+" -> "+job;
+                        slots[0]=Aug("Head"+job);
+                        Tick();
+                        var current=Main.projectile.Single(x=>x!=null && x.active && x.owner==id && x.type==type);
+                        rock??=current;
+                        Check(ReferenceEquals(rock,current) && Plus(player.intergelacticSet) &&
+                            player.intergelacticSet.type==slots[0].type && !cal.tarraSet,name+" retained projectile and new source");
+                        int rows=job=="Melee"?48:16;
+                        if(previous!=0 && previous!=rows)
+                            DrawRocks(render,view,type,name+" previous frame",-1);
+                        previous=rows;
+                        rock.ModProjectile.AI();
+                        float r=1,g=1,b=1,a=1;
+                        bool full=false;
+                        if(cal.wearingRogueArmor) {cal.rogueStealthMax=1f;cal.rogueStealth=1f;}
+                        render.DrawEffects(view,ref r,ref g,ref b,ref a,ref full);
+                        int alpha=job=="Rogue"?76:255;
+                        DrawRocks(render,view,type,name+" visible",alpha);
+                        Toggle();
+                        render.DrawEffects(view,ref r,ref g,ref b,ref a,ref full);
+                        DrawRocks(render,view,type,name+" key off",-1);
+                        if(job=="Summon" && imp==null)
+                        {
+                            imp=Projectile.NewProjectileDirect(p.GetSource_Misc("EVS test"),p.Center,
+                                Microsoft.Xna.Framework.Vector2.Zero,new Item(ItemID.ImpStaff).shoot,20,1f,id);
+                            var effect=imp.GetGlobalProjectile<CatalystProjectile>();
+                            effect.AsteroidUnit(imp);
+                            orbit=Main.projectile[effect.asteroidAssignment];
+                            var layer=orbit.ModProjectile.GetType();
+                            layer.GetField("runOnce",Fields).SetValue(orbit.ModProjectile,false);
+                            foreach(bool front in new[]{false,true})
+                                layer.GetMethod("DrawRocks").Invoke(orbit.ModProjectile,new object[]{null,cal,front});
+                            Check(orbit.active && orbit.damage==40 && orbit.friendly,name+" hide orbit without cancelling minion damage");
+                        }
+                        Tick();
+                        rock.ModProjectile.AI();
+                        Check(player.HideAsteroids && rock.active && rock.damage>0 && player.CurrentRockDamage>0,
+                            name+" visibility key survives equipment update");
+                        Toggle();
+                        render.DrawEffects(view,ref r,ref g,ref b,ref a,ref full);
+                        DrawRocks(render,view,type,name+" key on",alpha);
+                    }
+                }
+                finally
+                {
+                    if(orbit!=null) orbit.active=false;
+                    if(imp!=null) imp.active=false;
+                    if(rock!=null) rock.active=false;
+                    p.ownedProjectileCounts[type]=0;
+                    p.armor[3]=new Item();
+                    empty.CopyTo(p.armor,0);
+                    Main.myPlayer=local;
+                    Main.netMode=NetmodeID.Server;
+                    player.HideAsteroids=originalHide;
+                    Tick();
+                }
+            }
+            SwapTest(false);
+            SwapTest(true);
+            {
+                // One ordinary set may independently grant its own Tarragon flags.
+                var upper=Set("Summon");
+                var normal=upper.Select(i=>new Item(i.type)).ToArray();
+                var other=Set("Rogue").Select(i=>new Item(i.type)).ToArray();
+                upper.CopyTo(p.armor,0);normal.CopyTo(p.armor,10);
+                OwnerTest("P+vanityNormal",upper);
+                empty.CopyTo(p.armor,10);
+                other.CopyTo(columns[0],0);
+                OwnerTest("P+columnOther",upper);
+                empty.CopyTo(p.armor,0);
+                var pocket=Make("EquipmentVanitySwitch","ArmorCase");
+                upper.CopyTo(Read(pocket),0);
+                p.armor[3]=pocket;
+                OwnerTest("case+columnOther",upper);
+                p.armor[3]=new Item();
+                empty.CopyTo(columns[0],0);
+                normal.CopyTo(p.armor,0);upper.CopyTo(columns[0],0);
+                OwnerTest("PnormalColumn+",upper);
+                empty.CopyTo(columns[0],0);empty.CopyTo(p.armor,0);
+                upper.CopyTo(p.armor,0);
+                foreach (var x in upper) Data(x).augmented=false;
+                Tick();
+                foreach (var x in upper) Data(x).augmented=true;
+                OwnerTest("mutate",upper);
+                empty.CopyTo(p.armor,0);Tick();
+            }
             Check(CatalystPlayer.AsteroidVisToggleKey.GetAssignedKeys()!=null,"dedicated key profile");
             foreach(var job in new[]{"Melee","Ranged","Magic","Summon","Rogue"})
             {
@@ -213,16 +550,31 @@ public sealed class Probe : ModSystem
                 Check(Off() && !plain.Any(Plus),job+" ordinary control");
                 set.CopyTo(p.armor,0);
                 int def=Tick();
+                OwnerTest(job+" native",set);
                 var damage=player.intergelacticSet?.DamageType;
                 string text=p.setBonus;
                 Check(def==ordinary+18 && Active(set[0],damage) && !string.IsNullOrWhiteSpace(text),job+" native +18 and rocks");
+                Hover(job,"native",p.armor,0);
+                Pages(job,set,plain,text);
+                int minions=p.maxMinions;
+                player.intergelacticSet=null;
+                cal.tarraSet=true;
+                Recover();
+                var restored=player.intergelacticSet;
+                Recover();
+                Check(Active(set[0],damage) && !cal.tarraSet && p.maxMinions==minions && ReferenceEquals(restored,player.intergelacticSet),
+                    job+" recover missing callback once");
                 Mod.Logger.Info($"CONTROL {job} {ordinary} -> {def} {damage?.Name}");
                 empty.CopyTo(p.armor,0);
                 set.CopyTo(p.armor,10);
+                OwnerTest(job+" vanity",set);
                 Check(Tick()==def && Active(set[0],damage),job+" vanity");
+                Hover(job,"vanity",p.armor,10);
                 empty.CopyTo(p.armor,10);
                 set.CopyTo(columns[0],0);
+                OwnerTest(job+" extra",set);
                 Check(Tick()==def && Active(set[0],damage) && ColumnText(0,1)==text,job+" column and text");
+                Hover(job,"extra",columns[0],0);
                 var tag=new TagCompound();
                 rack.SaveData(tag);
                 empty.CopyTo(columns[0],0);
@@ -243,6 +595,7 @@ public sealed class Probe : ModSystem
                 empty.CopyTo(columns[0],0);
                 set.CopyTo(Read(bag),0);
                 p.armor[3]=bag;
+                OwnerTest(job+" case",set);
                 Check(Tick()==def && Active(set[0],damage) && !aug.AugAuricBody && !aug.AugAuricLegs,job+" pocket grants once");
                 var lines=new List<TooltipLine>();
                 bag.Clone().ModItem.ModifyTooltips(lines);
@@ -253,6 +606,15 @@ public sealed class Probe : ModSystem
                     int start=l.Text.IndexOf("[i/d",StringComparison.Ordinal)+4;
                     return start>=4 && Plus(ItemIO.FromBase64(l.Text[start..l.Text.IndexOf(':',start)]));
                 }),job+" upgraded item tags");
+                Auric.setBonusTooltipNumber=0;
+                Auric.holdingShift=false;
+                Main.keyState=shift;
+                lines.Clear();
+                bag.Clone().ModItem.ModifyTooltips(lines);
+                Check(lines.Any(l=>l.Text.Contains("Intergelactic")) && !lines.Any(l=>l.Text.Contains("Tarragon")),
+                    job+" pocket Shift first page");
+                Main.keyState=default;
+                bag.Clone().ModItem.ModifyTooltips(lines);
                 Check(Same(Read(bag.Clone()),set) && Same(Read(ItemIO.Load(Save(ItemIO.Save(bag)))),set),job+" clone and tag IO");
                 p.armor[3]=Wire(bag);
                 Check(Same(Read(p.armor[3]),set) && Tick()==def && Active(set[0],damage),job+" pocket wire");
@@ -345,6 +707,7 @@ public sealed class Probe : ModSystem
         catch(Exception e){Mod.Logger.Error("CAT_PROBE_FAIL "+e);}
         finally
         {
+            Main.keyState=keyboard;
             Main.gameMenu=menu;Main.netMode=mode;Main.player[id]=orig;
             foreach(var pair in opts)pair.Key.SetValue(config,pair.Value);
         }

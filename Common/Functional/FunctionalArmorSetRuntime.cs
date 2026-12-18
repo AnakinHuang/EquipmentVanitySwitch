@@ -218,6 +218,7 @@ internal static class FunctionalArmorSetRuntime
                 // reference cannot distinguish an identical write from no write.
                 if (!options.FullFunctionality) player.setBonus = string.Empty;
                 player.UpdateArmorSets(player.whoAmI);
+                if (options.ModCallbacks) CatalystArmor.EnsureSet(player);
                 vanitySetBonus = options.FullFunctionality && ReferenceEquals(player.setBonus, originalSetBonus)
                     ? null : player.setBonus ?? string.Empty;
                 completed = true;
@@ -285,6 +286,7 @@ internal static class FunctionalArmorSetRuntime
             player.setBonus = string.Empty;
             if (modSetOnly) ItemLoader.UpdateArmorSet(player, head, body, legs);
             else player.UpdateArmorSets(player.whoAmI);
+            CatalystArmor.EnsureSet(player);
             return player.setBonus;
         }
         finally

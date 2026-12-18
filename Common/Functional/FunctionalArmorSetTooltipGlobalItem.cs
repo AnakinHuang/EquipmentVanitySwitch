@@ -146,6 +146,7 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
                 text = VanityDescription(player, state, tooltips, out sample);
             }
 
+            text = CatalystArmor.Describe(inventory, column || primary ? 0 : 10, text);
             ArmorBonusText.Append(Mod, extra, text);
             if (!string.IsNullOrWhiteSpace(sample.Description) && !string.IsNullOrWhiteSpace(text))
                 AppendDetails(sample, extra, column);

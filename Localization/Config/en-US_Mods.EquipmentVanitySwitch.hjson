@@ -756,6 +756,13 @@ AccessoryTooltip: {
 }
 
 SetTooltip: {
+	Intergelactic: Inherited from Intergelactic armor:
+	MeleeRings: Several rings of asteroids damage enemies on contact
+	Rings: Two rings of asteroids damage enemies on contact
+	Ranged: Ranged weapons that use ammo fire stars
+	Magic: Magic projectile critical hits create stars
+	Summon: Asteroids also orbit your minions and launch at enemies
+	Rogue: Stealth strikes launch the asteroids at enemies
 	VanitySetBonus: Set bonus:
 	ModCallbacksAllowed: Mod set callbacks: Allowed by EVS.
 	ModCallbacksDisabled: Mod set callbacks: Disabled by EVS.

@@ -743,6 +743,13 @@ AccessoryTooltip: {
 }
 
 SetTooltip: {
+	Intergelactic: 继承自异宇星凝套装的套装奖励：
+	MeleeRings: 召唤多重小行星环绕你，对碰到的敌人造成伤害
+	Rings: 召唤两圈小行星环绕你，对碰到的敌人造成伤害
+	Ranged: 使用消耗弹药的远程武器时会发射辉星
+	Magic: 魔法弹幕暴击时会生成辉星
+	Summon: 仆从周围也会出现小行星并射向敌人
+	Rogue: 潜伏攻击会将小行星射向敌人
 	VanitySetBonus: 套装奖励：
 	ModCallbacksAllowed: 模组套装回调：EVS 已允许。
 	ModCallbacksDisabled: 模组套装回调：EVS 已关闭。

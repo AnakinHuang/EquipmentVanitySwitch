@@ -9,11 +9,31 @@
 | v5.0.0 RC1 | `36064e0` | 12/12 | Interface, active set descriptions, pocket movement and combined gameplay |
 | v5.0.0 RC2 | `7bef81f` | 8/8 | Catalyst armor, class changes, storage, visibility, bot and multiplayer checks |
 
-RC2 is the accepted binary for the v5.0.0 release. The two rows record separate test rounds. The release review reused the RC2 file in all eight dedicated server runs below. The tests passed 403 general and 363 Catalyst assertions, including repeated controls. The automated runs use temporary players. Client acceptance comes from the maintainer.
+The two rows record earlier in-game checks. A later report reopened the Shift details and asteroid visibility. RC3 is pending client acceptance. The RC2 review reused the same file in all eight dedicated server runs. The tests passed 403 general and 363 Catalyst assertions, including repeated controls. The automated runs use temporary players. Client acceptance comes from the maintainer.
 
-The archive `EVS_v5.0.0_RC2.zip` has SHA-256 `1d001a29fb33aba0d9595479e0573284d7564a0537d0530849a945bf5ab799fb`. Its only entry is `EquipmentVanitySwitch.tmod` (248,281 bytes). Use the inner file digest below when checking the release attachment. Its metadata identifies EVS 5.0.0. The embedded descriptions, changelog and English and Chinese localization match the reviewed sources. The probes and optional mods are external test inputs.
+The archive `EVS_v5.0.0_RC2.zip` has SHA-256 `1d001a29fb33aba0d9595479e0573284d7564a0537d0530849a945bf5ab799fb`. Its only entry is `EquipmentVanitySwitch.tmod` (248,281 bytes). The digest below identifies this earlier build only. Its metadata identifies EVS 5.0.0. The embedded descriptions, changelog and English and Chinese localization match the reviewed sources. The probes and optional mods are external test inputs.
 
-The review changed only documentation and Workshop copy excluded from the mod. No new build, tag, release or Workshop upload was made during this review.
+The initial RC2 review changed only documentation and Workshop copy excluded from the mod. No new build, tag, release or Workshop upload was made during this review.
+
+## v5.0.0 RC3 | Auric Tesla+ pages and asteroids
+
+The candidate `EquipmentVanitySwitch.tmod` is 251,514 bytes. SHA-256 `dcc3be5e021f05183fb54f601557cd02fa46e074eb3cf7c7a1cdd80e0ba5aa1e`. The MSL binary on the last run matches the existing RC1 package.
+
+- Calamity forwards chest and leg details to the primary helmet and hardcodes Tarragon on page one. EVS uses the complete, active triple under the cursor. Page one describes Intergelactic effects for that class. Calamity still formats pages two and three. Releasing Shift restores the overview. Ordinary and incomplete sets do not acquire a + page.
+- Each owner simulation checks the source item, damage, buff, one live projectile after two equipment updates, draw data and absence of the unmodified Tarragon flags for a single upgraded set. The missing-callback test clears the ring source, runs the repair twice and checks that the second pass leaves it alone.
+- A second set can set Calamity’s rogue armor flag. At full stealth the original Catalyst draw pass then produced transparent asteroids with a faint purple outline. With summon Auric Tesla+ in the primary slots or a Super Armor Pocket and a regular rogue set in an extra column, the body alpha changed from 0 to 255 and the blue component of the glow from 24 to 120. For a rogue + helmet, EVS keeps a 30% local visibility floor at full stealth and restores the original alpha after drawing.
+- In both the native slots and the pocket, the same live projectile follows seven helmet changes across all five classes. A stale 16-entry list cannot supply the 48 entries a melee frame needs. EVS skips a mismatched frame while Catalyst updates its data.
+- The original Catalyst key toggles its own saved visibility flag. For Auric Tesla+, both passes of the character ring and the separate minion orbit honor it. The probe calls the original trigger handler, checks visibility across equipment ticks and checks that an imp's satellites remain active and damaging while hidden. It does not bind or poll a physical key.
+- The dedicated probe uses temporary players, simulated keys and a dimension-only texture placeholder for the front and back draw commands. It does not render pixels or reproduce the reporting player's exact mod list. Confirm the primary slots and pocket on the client before publishing.
+
+| Mods enabled alongside EVS and CatalystProbe | Result |
+| --- | --- |
+| Calamity 2.2.4, Calamity Mod Music 2.1, Catalyst 1.1.8 | CAT_PROBE_PASS 374 |
+| Previous row plus TerraPlayerBot, AccBag, Armor Pockets, More Armor Slots, Surge Protector and Zenith Armor | CAT_PROBE_PASS 377 |
+| Previous row plus Antisocial 1.7 | CAT_PROBE_PASS 378 |
+| Previous row plus Multiple Armor Sets Framework 1.2.1 and MSL 5.0.0 RC1 | CAT_PROBE_PASS 378 |
+
+The four general server runs without Catalyst passed 79, 102, 111 and 111 checks. The offline suites passed 624 C# assertions and 16 Python tests. The build reported 30 CS1701 reference warnings and no errors. Optional mod logs included the known Surge Protector obsolete hook and a network ping failure from ForOneAdvertisementSystem. The probe instructions below also apply to RC3. Use the current test file for these counts.
 
 ## v5.0.0 RC2 | Catalyst Mod 1.1.8
 
@@ -100,6 +120,8 @@ The fixture tested both recipes, one through four columns, five separate pockets
 In the final review, the five runs with Surge Protector 1.4.2 logged its hook on an obsolete tile placement method. All five probes completed. Recheck that message when updating the provider.
 
 ## Client regression scenarios for future changes
+
+- Cycle all five + helmets without taking off the chest and legs. Repeat in a Super Armor Pocket. Use the bound Catalyst key twice with a minion out. Check both the orbit and damage. Try a second rogue set at full stealth, and check Shift on all three pieces.
 
 - Move a crafted Auric Tesla+ set between armor, vanity, a column and a 100% pocket. Compare the bonus, defense and orbiting rocks with a different helmet in the primary row. Toggle the visibility of the vanity helmet and breastplate, then check the cape.
 - Swap just the chest piece for the ordinary version, then swap back. Reopen the character and reconnect with an EVS pocket inside AccBag. Verify all three upgrades after unpacking. Avoid the original Armor Pockets 1.0 insertion path for these items.

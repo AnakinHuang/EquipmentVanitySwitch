@@ -571,6 +571,12 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             'Framework?.ApplyScoped(Player)' in set_player and 'registrations[i].ApplyScoped(Player)' in case_effects and
             (root / "docs/tests/CatalystProbe.cs.txt").is_file(),
             "Optional Catalyst piece state, scoped sets, visibility cleanup and regression probe")
+    require("CatalystArmor.Describe(" in read("Common/Functional/FunctionalArmorSetTooltipGlobalItem.cs") and
+            "CatalystArmor.Describe(" in read("Common/Items/ArmorCase.cs") and
+            "CatalystArmor.EnsureSet(player)" in read("Common/Functional/FunctionalArmorSetRuntime.cs") and
+            "(RingHook)DrawRing" in catalyst and "(OrbitHook)DrawOrbit" in catalyst and
+            "RenderIntergelacticRocks" in read("docs/tests/CatalystProbe.cs.txt"),
+            "Auric Tesla+ Shift details and owner-side ring checks")
     require(all(key in server for key in ("PocketStats", "PocketBaseDefense", "PocketSets", "PocketMobility = 100")) and
             case_effects.index("Player.GrantPrefixBenefits") < case_effects.index("new PocketMobility(Player)") <
             case_effects.index("CatalystArmor.GrantExtra(Player, piece)") < case_effects.index("before.Retain(Player, mobility)") <

@@ -162,6 +162,6 @@ internal sealed class ArmorCase : ModItem
         // Use the real equipment pass. Simulating a player inside a tooltip
         // can spawn projectiles or invoke hotkeys on an invalid player index.
         ArmorBonusText.Append(Mod, tooltips, enabled && settings.PocketSets &&
-            Main.GameUpdateCount - observedAt <= 1 ? activeBonus : null);
+            Main.GameUpdateCount - observedAt <= 1 ? CatalystArmor.Describe(Pieces, 0, activeBonus) : null);
     }
 }
