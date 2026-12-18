@@ -9,6 +9,7 @@
 - Too fast with several pockets? Turn down the movement bonuses from individual armor pieces. Prefixes and set bonuses still apply in full.
 - Give TerraPlayerBot companions extra armor through the mod equipment panel. Pockets keep prefixes and saved item data.
 - Exodus Wings work with active Empyrean sets in extra columns, pockets and AccBag, including sets provided by Armor Pockets or More Armor Slots.
+- Auric Tesla+ from Catalyst keeps its extra defense and class-specific set bonus in functional vanity slots, extra armor columns and Super Armor Pockets.
 - Armor Pockets 1.0 now sends its three slots in multiplayer. This also covers pockets inside AccBag. It cannot recover items already missing from a save.
 - Fixed missing keybind errors during TerraPlayerBot equipment updates on dedicated servers. Zenith Armor's shield crystals now skip drawing when their animation data is out of range.
 
@@ -21,6 +22,7 @@
 - 盔甲袋戴多了，跑得太快？可以单独调低袋内盔甲的基础速度加成。词缀和套装奖励照常生效。
 - 在 TerraPlayerBot 的模组装备面板里也能给伙伴穿额外盔甲。袋内装备保留词缀和物品本身保存的状态。
 - 额外盔甲栏、盔甲袋和 AccBag 里生效的皇天套装，配上逸界之翼也能常驻皇天之暴怒。原来的 Armor Pockets 和 More Armor Slots 也支持。
+- 灾劫的古圣金源+ 放在生效的时装栏、额外盔甲栏或超级盔甲袋里，也能获得强化防御和对应职业的套装奖励。
 - 补上了 Armor Pockets 1.0 的联机同步，放进 AccBag 的盔甲袋也会同步里面的三件装备。存档里已经丢失的装备无法找回。
 - 修复了 TerraPlayerBot 在独立服务端触发装备效果时找不到按键的问题。天顶套护盾的动画数据异常时，会跳过这一帧的水晶绘制。
 

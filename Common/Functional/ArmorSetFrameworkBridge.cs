@@ -84,7 +84,8 @@ internal sealed class ArmorSetFrameworkBridge
 
     private object manager;
     private Dictionary<Item, string> texts;
-    private Entry? registered;
+    private Entry? registered, scoped;
+    private string scopedText;
     private bool failed;
 
     private static Entry? Candidate(Player p)
@@ -123,6 +124,12 @@ internal sealed class ArmorSetFrameworkBridge
         if (failed || api == null) return;
         try
         {
+            // Catalyst reads player.armor[0] inside its GlobalItem callback.
+            // Do not also register these sets in the framework's unscoped cache.
+            scoped = next is Entry row && CatalystArmor.Complete(row.Head.Reference,
+                row.Body.Reference, row.Legs.Reference) ? row : null;
+            scopedText = null;
+            if (scoped.HasValue) next = null;
             if (next == registered) return;
             if (next is not Entry e)
             {
@@ -155,15 +162,25 @@ internal sealed class ArmorSetFrameworkBridge
         texts = null;
     }
 
+    internal void ApplyScoped(Player player)
+    {
+        if (!failed && scoped is Entry e && CatalystArmor.Complete(e.Head.Reference,
+            e.Body.Reference, e.Legs.Reference))
+            scopedText = FunctionalArmorSetRuntime.ApplyTriple(player, e.Head.Reference,
+                e.Body.Reference, e.Legs.Reference, true);
+    }
+
     internal string ExtraDescription(Item head) =>
+        scoped is Entry direct && ReferenceEquals(direct.Head.Reference, head) ? scopedText :
         !failed && registered is Entry e && ReferenceEquals(e.Head.Reference, head) &&
         texts != null && texts.TryGetValue(head, out var text) ? text : null;
 
     internal string Description(Player player, bool foreign)
     {
-        if (failed || registered is not Entry e || player.armor == null || player.armor.Length < 13 ||
+        if (failed || (scoped ?? registered) is not Entry e || player.armor == null || player.armor.Length < 13 ||
             e != Entry.Capture(player, foreign)) return null;
 
+        if (scoped.HasValue) return scopedText;
         // The mapping uses original items, not Main.HoverItem (a clone).
         Item part = e.Head.Stamp.Present ? e.Head.Reference :
             e.Body.Stamp.Present ? e.Body.Reference : e.Legs.Reference;

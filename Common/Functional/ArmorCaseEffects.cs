@@ -55,7 +55,7 @@ internal sealed partial class FunctionalArmorSetPlayer
         bool set, ArmorCase pocket = null, int column = -1)
     {
         int mobility = pocket == null ? 100 : Math.Clamp(config.PocketMobility, 0, 100);
-        int defense = 0;
+        int defense = 0, augmentedDefense = 0;
         int observed = 0;
         for (int slot = 0; slot < 3; slot++)
         {
@@ -68,15 +68,17 @@ internal sealed partial class FunctionalArmorSetPlayer
             }
             if (stats || percent != 0) observed |= 1 << slot;
             defense += piece.defense;
+            if (percent != 0) augmentedDefense += CatalystArmor.Defense(piece);
             if (!stats) continue;
             if (piece.prefix > 0) Player.GrantPrefixBenefits(piece);
             var before = mobility == 100 ? default : new PocketMobility(Player);
-            Player.GrantArmorBenefits(piece);
+            CatalystArmor.GrantExtra(Player, piece);
             if (mobility != 100) before.Retain(Player, mobility);
         }
         // GrantArmorBenefits includes base defense. Scale the sum once, leaving
         // prefix, special effect and set defense under their own controls.
-        Player.statDefense += (int)((long)defense * percent / 100) - (stats ? defense : 0);
+        // Catalyst grants its extra defense later, only for primary armor.
+        Player.statDefense += (int)(((long)defense + augmentedDefense) * percent / 100) - (stats ? defense : 0);
         if (column >= 0) Player.GetModPlayer<ExtraArmorPlayer>().ObservePieces(column, observed);
         if (set) (extraSets ??= new()).Add((pieces, pocket, column));
     }
@@ -87,6 +89,7 @@ internal sealed partial class FunctionalArmorSetPlayer
         for (int i = 0; i < extraSets.Count; ++i)
         {
             var (pieces, pocket, column) = extraSets[i];
+            if (ArmorSetFrameworkBridge.Active) registrations[i].ApplyScoped(Player);
             string description = ArmorSetFrameworkBridge.Active
                 ? registrations[i].ExtraDescription(pieces[0])
                 : FunctionalArmorSetRuntime.ApplyCase(Player, pieces);

@@ -1,6 +1,40 @@
-# EVS v5.0.0 RC1 | Super Armor Pockets and extra armor columns
+# EVS v5.0.0 RC2 | Super Armor Pockets and extra armor columns
 
 2026-12-18. Baseline v4.3.3 at `bd669d7`. Terraria 1.4.4.9, tModLoader 2026.10.3.1 stable. This candidate builds on v4.4.0 RC2 (`c8e5230`), accepted in game on all 20 checks. The new interface and movement settings still need client acceptance.
+
+## v5.0.0 RC2 | Catalyst Mod 1.1.8
+
+The uploaded Catalyst build had SHA-256 `043cd2656a0873d1b33ff7a3f7bfbd3c10bdc77a7d1e48832d61f373bbb97aaa`. The probe takes the upgraded armor from the actual recipe results. A fresh item of the same type is the ordinary control.
+
+- On RC1 (`36064e0`), a complete melee Auric Tesla+ set granted 158 defense in primary armor and 140 in functional vanity, a column or a 100% pocket. Catalyst reads only the primary slots for the upgrade defense. The original upgrade flags were still present. Each upgraded piece now contributes its own defense from Catalyst's augment table, scaled with the rest of the base defense.
+- A missing server key profile could interrupt Catalyst's set callback. The server now supplies missing key entries, and the EVS set pass runs before Catalyst evaluates its rocks. The 1.2.1 framework could omit the global callback and read the wrong helmet. Under that framework, EVS handles complete upgraded triples in a temporary armor context and skips their separate registration. Ordinary and mixed sets retain the usual processing.
+- Each test compares the upgraded native set with functional vanity, a column and a 100% pocket. Checks include the class of the rocks, buff, damage initialization, column and pocket descriptions, saved and networked item data, equal-type replacements, icon data and removal. Catalyst has one rock state per player. EVS does not create additional rings or infer a missing upgrade from an item type.
+- The draw fixture binds Catalyst's actual method and simulates hidden slots. It checks frame values and retained item references without rendering textures. The equipment tests use a temporary player and real item codecs. A live client, two connected peers, projectile behavior and hotkeys still require in-game acceptance.
+
+| Helmet | Ordinary defense | Upgraded defense |
+| --- | ---: | ---: |
+| Melee | 140 | 158 |
+| Ranged | 125 | 143 |
+| Magic | 110 | 128 |
+| Summon | 104 | 122 |
+| Rogue | 120 | 138 |
+
+Use the dedicated test procedure below with [CatalystProbe](tests/CatalystProbe.cs.txt) in `ModSources/CatalystProbe/Probe.cs` in place of EVSProbe. Use this build.txt.
+
+```ini
+displayName = EVS Catalyst tests
+author = QA
+version = 1.0
+modReferences = EquipmentVanitySwitch, CalamityMod, CatalystMod
+sortAfter = MultipleArmorSetsFramework, Antisocial, TerraPlayerBot, AccBag
+```
+
+| Mods enabled alongside CatalystProbe | Result |
+| --- | --- |
+| EVS, Calamity 2.2.4, Calamity Mod Music 2.1, Catalyst 1.1.8 | CAT_PROBE_PASS 88 |
+| Previous row plus TerraPlayerBot, AccBag, Armor Pockets, More Armor Slots, Surge Protector and Zenith Armor | CAT_PROBE_PASS 91 |
+| Previous row plus Antisocial 1.7 | CAT_PROBE_PASS 92 |
+| Previous row plus Multiple Armor Sets Framework 1.2.1 | CAT_PROBE_PASS 92 |
 
 ## v5.0.0 RC1 review
 
@@ -46,13 +80,16 @@ Build the probe separately. Start the dedicated server, read the EVSProbe lines 
 | Previous row plus Calamity 2.2.4, Calamity Mod Music 2.1, Zenith Armor 0.8.7.6 and Surge Protector 1.4.2 | EVS_PROBE_PASS 111 |
 | Previous row plus Antisocial 1.7 and Multiple Armor Sets Framework 1.2.1 | EVS_PROBE_PASS 111 |
 
-All four runs used EVS binary SHA-256 `aa58b8d98f05ca9d68a2bd8e0515b0917bf8a56643420196d3e72018eb916500`. The earlier v4.4.0 RC2 binary had SHA-256 `5ef09bfe0703705c91569646aad79fed5b391906b760b3a8cc251dae8a4b9afa`. The counts include repeated controls. The eleven .NET test projects also passed 621 checks. All 16 Python tests passed. tML reported 30 CS1701 warnings for the Newtonsoft.Json runtime reference and no compilation errors.
+All eight RC2 runs used EVS binary SHA-256 `f7a0c876b2948d88b0859a7a2295ba818f4f35a4c1d6fa63f322f383e5c82f47`. The preceding v5.0.0 RC1 used `aa58b8d98f05ca9d68a2bd8e0515b0917bf8a56643420196d3e72018eb916500`. The earlier v4.4.0 RC2 binary had SHA-256 `5ef09bfe0703705c91569646aad79fed5b391906b760b3a8cc251dae8a4b9afa`. The counts include repeated controls. The eleven .NET test projects also passed 624 checks. All 16 Python tests passed. tML reported 30 CS1701 warnings for the Newtonsoft.Json runtime reference and no compilation errors.
 
 The fixture tested both recipes, one through four columns, five separate pockets, partial sets, individual toggles, removal, prefix and mode persistence, cloning, AccBag nesting and the EVS packet handler with simulated senders. A test player registered with TerraPlayerBot exercised panel selection, transfer in both directions, stale selections, non-owner rejection, favorite protection and the bot profile save/load calls. The content run verified Empyrean Wrath with Exodus Wings on columns, pockets, nested pockets and vanity armor. It also verified the bot’s Zenith flag through columns, pockets and vanity armor. It did not launch a graphical client or connect two live players.
 
 The content run logged a separate obsolete-hook message from Surge Protector and provider compatibility warnings. Check new client/server logs if those mods change.
 
-## RC1 client acceptance
+## RC2 client acceptance
+
+- Move a crafted Auric Tesla+ set between armor, vanity, a column and a 100% pocket. Compare the bonus, defense and orbiting rocks with a different helmet in the primary row. Toggle the visibility of the vanity helmet and breastplate, then check the cape.
+- Swap just the chest piece for the ordinary version, then swap back. Reopen the character and reconnect with an EVS pocket inside AccBag. Verify all three upgrades after unpacking. Avoid the original Armor Pockets 1.0 insertion path for these items.
 
 - Toggle the minimap and compare all three rows with vanilla, with and without More Armor Slots. Check the new section order and precision controls in LMC and native settings.
 - Check primary, vanity, extra armor and pocket text in both languages. Break the set, swap equal pieces, then disable and re-enable the set switch.

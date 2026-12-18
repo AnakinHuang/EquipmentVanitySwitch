@@ -41,6 +41,8 @@ internal sealed partial class FunctionalArmorSetPlayer : ModPlayer
 
     public override void PostUpdateEquips()
     {
+        CatalystArmor.CompleteNativeGrants(Player);
+        Framework?.ApplyScoped(Player);
         FunctionalArmorSetRuntime.PostUpdateEquips(Player);
         ApplyCaseSets();
         CalamityEquipment.Apply(this);

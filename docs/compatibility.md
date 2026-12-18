@@ -38,6 +38,7 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 - With [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1, turn on both vanity set bonuses and extra modded equipment effects in EVS, even for vanilla sets. If Antisocial 1.7 handles vanity armor, its own switch is enough. Armor bags keep their stacking rules.
 - Exodus Wings keep Empyrean Wrath active with a full Empyrean set in either armor or functional vanity slots. Hiding the wings is fine as long as their accessory effect is active.
 - EVS checks for an active Empyrean set in its own columns and Super Armor Pockets as well as Armor Pockets 1.0, AccBag 1.161 and More Armor Slots 1.4. The mod providing each slot decides what it grants.
+- Catalyst 1.1.8 keeps the upgrade on each Auric Tesla+ piece. Use functional vanity, EVS extra columns or Super Armor Pockets. All three pieces need the + for the upgraded set bonus. Catalyst tracks one set of orbiting rocks per player. Armor Pockets 1.0 can strip the upgrade when you put a piece in the original pocket.
 - Extra armor columns and Super Armor Pockets work independently. In AccBag, enable accessory effects and check the active slot and duplicate limits. EVS adds no pocket limit. Stored prefixes and item modes follow each armor mod's save and network support.
 - TerraPlayerBot 1.0.11 companions can wear pockets and use extra columns from the mod equipment panel. The panel integration targets this version.
 - The pocket movement slider scales movement, jump and flight speed bonuses applied directly by each piece. It leaves prefixes, set bonuses, flight time and other slots alone. Effects a mod applies later in its own update can still change your speed.
@@ -73,6 +74,7 @@ LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装�
 - 装了 [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1 后，用 EVS 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。交给 Antisocial 1.7 时，只需打开它的「时装栏盔甲」。盔甲包仍按自己的设置叠加。
 - 灾厄的皇天套装穿在盔甲栏或放在生效的时装栏里，配上逸界之翼就能常驻皇天之暴怒。翅膀可以隐藏，只要它的饰品效果生效就行。
 - EVS 的额外盔甲栏和超级盔甲袋里生效的皇天套装也能搭配逸界之翼。Armor Pockets 1.0、AccBag 1.161 和 More Armor Slots 1.4 仍由各自的模组决定装备能否生效。
+- 灾劫 1.1.8 的古圣金源+ 可以放在生效的时装栏、EVS 额外盔甲栏或超级盔甲袋里。三件都带 + 才能激活强化套装奖励。穿多套也只会有一组星环。请留意，旧模组 Armor Pockets 1.0 的盔甲袋在装入时可能丢失强化。
 - 两个功能都能单独用。EVS 不限制盔甲袋数量。放进 AccBag 时，请开启它的饰品效果，并检查生效栏位和重复饰品限制。装备词缀和模式能否保存、同步，也取决于装备所属模组。
 - TerraPlayerBot 1.0.11 的伙伴也能戴盔甲袋。在这个版本的模组装备面板里，还可以给伙伴穿上和取下额外盔甲。
 - 袋内基础速度加成只调单件盔甲直接增加的移动、跳跃和飞行速度。词缀、套装奖励、飞行时间和其他栏位不受影响。有些模组会在装备生效后另算速度，这部分仍由原模组控制。

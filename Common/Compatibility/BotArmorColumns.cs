@@ -54,7 +54,7 @@ internal sealed class BotArmorColumns : ModSystem
 
     private static object[] Describe(Item item) => item == null || item.IsAir
         ? new object[5] { 0, 0, 0, false, string.Empty }
-        : new object[5] { item.type, item.stack, item.prefix, item.favorited, item.Name };
+        : new object[5] { item.type, item.stack, item.prefix, item.favorited, CatalystArmor.IsPlus(item) ? item.Name + "+" : item.Name };
 
     private object[] Append(Snapshot original, Player bot, Player owner)
     {

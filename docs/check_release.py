@@ -390,7 +390,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             (root / "docs/tests/CalamityEquipmentTests.csproj").is_file(), "Optional Calamity integration and hook cleanup")
     bridge = (root / "Common/Functional/ArmorSetFrameworkBridge.cs").read_text(encoding="utf-8")
     require(build.get("sortAfter") == "Antisocial, CalamityMod, armor, AccBag" and
-            build.get("sortBefore") == "MultipleArmorSetsFramework" and
+            build.get("sortBefore") == "MultipleArmorSetsFramework, CatalystMod" and
             "PostUpdateBuffs()" in set_player and ".Sync(Player)" in set_player and
             'Enum.Parse(mode, "禁用"), Enum.Parse(mode, "启用")' in bridge and
             "api.Register.Invoke" in bridge and "api.Remove.Invoke" in bridge and
@@ -537,9 +537,12 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     for case in manifest["csharp"]:
         project_path = root / case["project"]
         fixture = project_path.with_suffix(".cs")
-        # The E.4 manifest records historical evidence, not the v4.2 fixture count.
-        # The new cosmetic tests extend the original fixture; do not rewrite history.
-        current_expected = {"VanitySlotPolicyTests": 86, "ArmorSetPolicyTests": 86}.get(project_path.stem, case["expected"])
+        # Keep the historical E.4 evidence and check expanded fixtures separately.
+        current_expected = {
+            "VanitySlotPolicyTests": 86,
+            "ArmorSetPolicyTests": 86,
+            "FullFunctionalityRuntimeTests": 21,
+        }.get(project_path.stem, case["expected"])
         require(project_path.is_file() and fixture.is_file() and
                 len(re.findall(r"\bCheck\s*\(", fixture.read_text(encoding="utf-8"))) - 1 == current_expected,
                 "Current C# fixture count " + project_path.stem)
@@ -561,9 +564,16 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             'lmc.Call("RegisterScalarEditor",Mod,typeof(global::EquipmentVanitySwitch.Common.UI.IntegerPrecisionElement),typeof(int))' in diagnostics,
             "Slot, defense and position precision settings and optional scalar compatibility")
     case_effects = read("Common/Functional/ArmorCaseEffects.cs")
+    catalyst = read("Common/Functional/CatalystArmor.cs")
+    require('ModLoader.HasMod("CatalystMod")' in catalyst and 'TryGetGlobalItem(instance' in catalyst and
+            'drawHook?.Dispose()' in catalyst and 'p.GrantArmorBenefits(item)' in catalyst and
+            'CatalystArmor.Defense(piece)' in case_effects and 'CatalystArmor.Complete(' in bridge and
+            'Framework?.ApplyScoped(Player)' in set_player and 'registrations[i].ApplyScoped(Player)' in case_effects and
+            (root / "docs/tests/CatalystProbe.cs.txt").is_file(),
+            "Optional Catalyst piece state, scoped sets, visibility cleanup and regression probe")
     require(all(key in server for key in ("PocketStats", "PocketBaseDefense", "PocketSets", "PocketMobility = 100")) and
             case_effects.index("Player.GrantPrefixBenefits") < case_effects.index("new PocketMobility(Player)") <
-            case_effects.index("Player.GrantArmorBenefits") < case_effects.index("before.Retain(Player, mobility)") <
+            case_effects.index("CatalystArmor.GrantExtra(Player, piece)") < case_effects.index("before.Retain(Player, mobility)") <
             case_effects.index("private void ApplyCaseSets()") and
             "pocket == null ? 100" in case_effects and "pending.PocketMobility % 10" in server,
             "Pocket movement scales direct piece grants only")

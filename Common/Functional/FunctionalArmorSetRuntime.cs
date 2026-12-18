@@ -267,7 +267,10 @@ internal static class FunctionalArmorSetRuntime
         }
     }
 
-    internal static string ApplyCase(Player player, Item[] pieces)
+    internal static string ApplyCase(Player player, Item[] pieces) =>
+        ApplyTriple(player, pieces[0], pieces[1], pieces[2], false);
+
+    internal static string ApplyTriple(Player player, Item head, Item body, Item legs, bool modSetOnly)
     {
         if (running || player.armor is not { Length: >= 3 } armor) return null;
         var original = (armor[0], armor[1], armor[2]);
@@ -277,10 +280,11 @@ internal static class FunctionalArmorSetRuntime
         extraPassPlayer = player;
         try
         {
-            (armor[0], armor[1], armor[2]) = (pieces[0], pieces[1], pieces[2]);
-            (player.head, player.body, player.legs) = (pieces[0].headSlot, pieces[1].bodySlot, pieces[2].legSlot);
+            (armor[0], armor[1], armor[2]) = (head, body, legs);
+            (player.head, player.body, player.legs) = (head.headSlot, body.bodySlot, legs.legSlot);
             player.setBonus = string.Empty;
-            player.UpdateArmorSets(player.whoAmI);
+            if (modSetOnly) ItemLoader.UpdateArmorSet(player, head, body, legs);
+            else player.UpdateArmorSets(player.whoAmI);
             return player.setBonus;
         }
         finally

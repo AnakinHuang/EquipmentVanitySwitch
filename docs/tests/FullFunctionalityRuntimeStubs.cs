@@ -14,6 +14,7 @@ namespace Terraria
         public string Name;
         public int type,netID,prefix,wingSlot,shoeSlot,headSlot=-1,bodySlot=-1,legSlot=-1;
         public bool accessory,expertOnly;
+        public int UpgradeDefense;
         public bool IsAir => type==0;
         public Item(string name,int id=0,bool accessory=false)
         { Name=name;type=netID=id;this.accessory=accessory; }
@@ -23,7 +24,7 @@ namespace Terraria
     {
         public Item[] armor=Enumerable.Range(0,20).Select(i=>new Item("air"+i)).ToArray();
         public bool[] hideVisibleAccessory=new bool[10],Unlocked=Enumerable.Repeat(true,20).ToArray();
-        public int CurrentLoadoutIndex,wingsLogic;
+        public int CurrentLoadoutIndex,wingsLogic,statDefense;
         public readonly ModAccessorySlotPlayer Slots=new();
         public readonly List<string> Calls=new(), ModCallbacks=new(), Tails=new();
         public string ThrowOn;
@@ -150,6 +151,10 @@ namespace EquipmentVanitySwitch.Common.Functional
     {
         internal static AccessoryItem<Item> Describe(Item i)=>i==null||i.IsAir?default:new(i,i.type,i.netID,i.wingSlot,false,i.shoeSlot>0);
         internal static bool DifficultyAllowed(Item i)=>i!=null&&(!i.expertOnly||Terraria.Main.expertMode);
+    }
+    internal static class CatalystArmor
+    {
+        internal static int Defense(Item item) => item.UpgradeDefense;
     }
     internal static class FunctionalArmorRuntime
     {

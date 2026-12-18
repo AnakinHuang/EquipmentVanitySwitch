@@ -86,6 +86,19 @@ internal static class FullFunctionalityRuntimeTests
         Check(!FullFunctionalityRuntime.AccessoryFailed&&p.Calls.SequenceEqual(new[]{"P:Bad","E:Bad","F:Bad:False"}),"Next native lifecycle not permanently vetoed");
         (p,c)=Setup();c.ArmorOptions=default;c.Options=All with{Master=false};Put(p,13,"N1",103);Run(p,c);
         Check(p.Calls.Count==0,"Master off grants nothing");
+        (p,c)=Setup();
+        Put(p,10,"Plus",100,false).UpgradeDefense=6;
+        Put(p,11,"Ordinary",101,false);
+        Put(p,12,"Locked",102,false).UpgradeDefense=6;
+        p.Unlocked[12]=false;Run(p,c);
+        Check(p.statDefense==6,"Only accepted upgraded vanity pieces add defense");
+        (p,c)=Setup();c.ArmorOptions=Whole with{BaseStats=false};
+        NativeAccessoryGrantHooks.Ready=true;
+        Put(p,10,"Plus",100,false).UpgradeDefense=6;Run(p,c);
+        Check(p.statDefense==0&&p.Calls.Contains("E:Plus"),"Special effects alone leave upgrade defense off");
+        (p,c)=Setup();FunctionalProviderCoverage.ArmorOwned=true;
+        Put(p,10,"Plus",100,false).UpgradeDefense=6;Run(p,c);
+        Check(p.statDefense==0,"External vanity ownership skips the EVS piece grant");
         Console.WriteLine($"Full Functionality runtime: {total-failed}/{total} PASS");
         return failed==0?0:1;
     }

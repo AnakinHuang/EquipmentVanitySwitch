@@ -1,0 +1,352 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+using CalamityMod.CalPlayer;
+using CatalystMod;
+using CatalystMod.Items;
+using EquipmentVanitySwitch.Common;
+namespace CatalystProbe;
+public sealed class Probe : ModSystem
+{
+    const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    static Item Make(string name,string id) => new Item(ModLoader.GetMod(name).Find<ModItem>(id).Type);
+    static Item[] Read(Item item,string field="Pieces") => (Item[])item.ModItem.GetType().GetField(field,Fields).GetValue(item.ModItem);
+    private static Item Wire(Item item)
+    {
+        using var stream = new MemoryStream();
+        ItemIO.Send(item, new BinaryWriter(stream), true, true);
+        stream.Position = 0;
+        var copy = ItemIO.Receive(new BinaryReader(stream), true, true);
+        if (stream.Position != stream.Length) throw new InvalidDataException("Unread bytes");
+        return copy;
+    }
+
+    private static Item Bot(Item item)
+    {
+        var type = ModLoader.GetMod("TerraPlayerBot").Code.GetType("TerraPlayerBot.Panel.BotOwnerInventoryState");
+        object Invoke(string name, object data) =>
+            type.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { data, 1 });
+        return ((Item[])Invoke("Decode", Invoke("Encode", new[] { item })))[0];
+    }
+
+    static CatalystItem Data(Item i) => i.GetGlobalItem<CatalystItem>();
+    static bool Plus(Item i) => i!=null && !i.IsAir && Data(i).augmented;
+    static Item Aug(string part)
+    {
+        int id=ModLoader.GetMod("CalamityMod").Find<ModItem>("AuricTesla"+part).Type;
+        var piece=Main.recipe.Take(Recipe.numRecipes).Select(r=>r.createItem).First(x=>x.type==id && Plus(x));
+        var i=piece.Clone();
+        if(!Plus(i)) throw new Exception("recipe clone");
+        return i;
+    }
+    static Item[] Set(string job="Melee") => new[]{Aug("Head"+job),Aug("BodyArmor"),Aug("Cuisses")};
+    public override void PostSetupRecipes()
+    {
+        if(!Main.dedServ) return;
+        const int id=202;
+        var orig=Main.player[id];
+        bool menu=Main.gameMenu;
+        int mode=Main.netMode;
+        var config=ModContent.GetInstance<EVSServerConfig>();
+        var opts=typeof(EVSServerConfig).GetFields().Where(x=>x.FieldType==typeof(bool)||x.FieldType==typeof(int)).ToDictionary(x=>x,x=>x.GetValue(config));
+        try
+        {
+            var p=Main.player[id]=new Player{active=true,whoAmI=id};
+            using var scope=new Main.CurrentPlayerOverride(p);
+            Main.gameMenu=false;
+            Main.netMode=NetmodeID.Server;
+            config.EnableFunctionalVanity=config.EnableFullFunctionalityMode=config.EnableArmorBaseStats=config.EnableArmorSpecialEffects=config.EnableArmorSetBonuses=config.EnableModEquipmentEffects=config.EnableArmorCases=true;
+            config.PocketDefense=100;
+            config.ExtraArmorColumns=4;
+            var evs=ModLoader.GetMod("EquipmentVanitySwitch");
+            p.TryGetModPlayer(evs.Find<ModPlayer>("ExtraArmorPlayer"),out var rack);
+            var columns=(Item[][])rack.GetType().GetProperty("Columns",Fields).GetValue(rack);
+            var player=p.GetModPlayer<CatalystPlayer>();
+            var aug=p.GetModPlayer<AugmentPlayer>();
+            var cal=p.GetModPlayer<CalamityPlayer>();
+            int n=0;
+            void Check(bool ok,string msg)
+            {
+                if(!ok) throw new InvalidDataException(msg);
+                Mod.Logger.Info("PASS "+msg);
+                n++;
+            }
+            int buff=ModLoader.GetMod("CatalystMod").Find<ModBuff>("AstrageldonRocksSetbonus").Type;
+            var empty=new[]{new Item(),new Item(),new Item()};
+            int Tick()
+            {
+                var original=p.armor.ToArray();
+                player.CurrentRockDamage=0;
+                p.ClearBuff(buff);
+                p.ResetEffects();
+                PlayerLoader.PostUpdateBuffs(p);
+                p.UpdateEquips(id);
+                p.head=p.armor[0].headSlot;p.body=p.armor[1].bodySlot;p.legs=p.armor[2].legSlot;
+                p.UpdateArmorSets(id);
+                PlayerLoader.PostUpdateEquips(p);
+                if(!original.SequenceEqual(p.armor)) throw new InvalidDataException("Armor not restored");
+                return (int)p.statDefense;
+            }
+            bool Active(Item head,DamageClass job) => cal.auricSet && Plus(player.intergelacticSet) &&
+                player.intergelacticSet.type==head.type && player.intergelacticSet.DamageType==job &&
+                player.CurrentRockDamage>0 && p.HasBuff(buff);
+            bool Off() => player.intergelacticSet==null && player.CurrentRockDamage==0 && !p.HasBuff(buff);
+            bool Same(Item[] items,Item[] source) => items.Length==3 && Enumerable.Range(0,3).All(i=>
+                Plus(items[i]) && items[i].type==source[i].type &&
+                Data(items[i]).itemUsedWhenCraftedWithSpecialRecipe==Data(source[i]).itemUsedWhenCraftedWithSpecialRecipe);
+            TagCompound Save(TagCompound tag)
+            {
+                using var stream=new MemoryStream();
+                TagIO.ToStream(tag,stream);
+                stream.Position=0;
+                return TagIO.FromStream(stream);
+            }
+            string ColumnText(int column, int row)
+            {
+                var args = new object[]{column,row,null};
+                rack.GetType().GetMethod("Tooltip",Fields).Invoke(rack,args);
+                return args[2] as string;
+            }
+            byte[] Frame(int column)
+            {
+                using var data = new MemoryStream();
+                using var w = new BinaryWriter(data);
+                w.Write((ushort)0);
+                w.Write((byte)MessageID.ModPacket);
+                w.Write(new byte[ModNet.NetModCount < 256 ? 1 : 2]);
+                w.Write((byte)0xE4); w.Write((byte)id); w.Write((byte)column);
+                evs.Code.GetType("EquipmentVanitySwitch.Common.Functional.ArmorTriple")
+                    .GetMethod("Write",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{columns[column],w});
+                data.Position = 0;
+                w.Write((ushort)data.Length);
+                return data.ToArray();
+            }
+            void Deliver(byte[] data,int sender = 256)
+            {
+                using var input = new BinaryReader(new MemoryStream(data));
+                input.BaseStream.Position = 3+(ModNet.NetModCount < 256 ? 1 : 2);
+                evs.HandlePacket(input,sender);
+            }
+
+            // Bind the real Catalyst callback on this test server. Simulate
+            // client flags and preselected frame IDs without a graphics device.
+            void DrawTest()
+            {
+                const BindingFlags stat=BindingFlags.Static|BindingFlags.NonPublic;
+                var integration=evs.Code.GetType("EquipmentVanitySwitch.Common.Functional.CatalystArmor");
+                var visibility=evs.Code.GetType("EquipmentVanitySwitch.Common.Vanity.ArmorVanityHooks");
+                var key=evs.Code.GetType("EquipmentVanitySwitch.Common.Vanity.VanitySlotKey");
+                p.TryGetModPlayer(evs.Find<ModPlayer>("VanityPreferencePlayer"),out var prefs);
+                int local=Main.myPlayer;
+                var gates=new[]{"<Active>k__BackingField","functionalInstalled","functionalDyesReady"}
+                    .Select(name=>visibility.GetField(name,stat)).ToDictionary(f=>f,f=>f.GetValue(null));
+                var hook=integration.GetField("drawHook",stat);
+                try
+                {
+                    integration.GetMethod("InstallDrawHook",stat).Invoke(null,null);
+                    Check(hook.GetValue(null)!=null,"draw binding");
+                    Main.myPlayer=id;
+                    Main.netMode=NetmodeID.SinglePlayer;
+                    Main.dedServ=false;
+                    var cursor=Main.mouseItem;
+                    try
+                    {
+                        var test=Make("EquipmentVanitySwitch","ArmorCase");
+                        var plus=Set();
+                        foreach(var piece in plus)
+                        {
+                            Main.mouseItem=piece;
+                            test.ModItem.RightClick(p);
+                        }
+                        Check(Main.mouseItem.IsAir && Same(Read(test),plus),"insert actual items into pocket");
+                        Main.mouseItem=new Item(plus[1].type);
+                        test.ModItem.RightClick(p);
+                        Check(!Plus(Read(test)[1]) && p.inventory.Any(i=>ReferenceEquals(i,plus[1]) && Plus(i)),
+                            "same-type pocket replacement returns upgrade");
+                        test.ModItem.GetType().GetMethod("Unpack",Fields).Invoke(test.ModItem,new object[]{p.inventory});
+                        Check(Read(test).All(i=>i.IsAir) && plus.All(x=>p.inventory.Any(i=>ReferenceEquals(i,x) && Plus(i))),
+                            "unpack retains upgrade");
+                    }
+                    finally {Main.mouseItem=cursor;}
+                    foreach(var gate in gates.Keys) gate.SetValue(null,true);
+                    foreach(bool social in new[]{false,true})
+                    {
+                        var frame=new Terraria.DataStructures.PlayerDrawSet { drawPlayer=p };
+                        var pieces=Set();
+                        pieces.CopyTo(p.armor,social?10:0);
+                        for(int i=0;i<3;i++)
+                        {
+                            object[] args={p.CurrentLoadoutIndex,i,null};
+                            key.GetMethod(social?"TryNativeRow":"TryFunctionalArmor",stat).Invoke(null,args);
+                            prefs.GetType().GetMethod("TrySetHidden",Fields).Invoke(prefs,new[]{args[2],(object)true});
+                        }
+                        p.head=81;p.body=82;p.legs=83;p.cBack=84;
+                        aug.ModifyDrawInfo(ref frame);
+                        Check(p.head==81 && p.body==82 && p.legs==83 && p.cBack==84 &&
+                            Same(p.armor.Skip(social?10:0).Take(3).ToArray(),pieces),
+                            social?"hidden vanity and cape":"hidden primary and cape");
+                        empty.CopyTo(p.armor,social?10:0);
+                    }
+                }
+                finally
+                {
+                    Main.dedServ=true;Main.netMode=NetmodeID.Server;Main.myPlayer=local;
+                    foreach(var kv in gates) kv.Key.SetValue(null,kv.Value);
+                    (hook.GetValue(null) as IDisposable)?.Dispose();
+                    hook.SetValue(null,null);
+                }
+            }
+            Check(CatalystPlayer.AsteroidVisToggleKey.GetAssignedKeys()!=null,"dedicated key profile");
+            foreach(var job in new[]{"Melee","Ranged","Magic","Summon","Rogue"})
+            {
+                var set=Set(job);
+                var plain=set.Select(i=>new Item(i.type)).ToArray();
+                var bag=Make("EquipmentVanitySwitch","ArmorCase");
+                plain.CopyTo(p.armor,0);
+                int ordinary=Tick();
+                Check(Off() && !plain.Any(Plus),job+" ordinary control");
+                set.CopyTo(p.armor,0);
+                int def=Tick();
+                var damage=player.intergelacticSet?.DamageType;
+                string text=p.setBonus;
+                Check(def==ordinary+18 && Active(set[0],damage) && !string.IsNullOrWhiteSpace(text),job+" native +18 and rocks");
+                Mod.Logger.Info($"CONTROL {job} {ordinary} -> {def} {damage?.Name}");
+                empty.CopyTo(p.armor,0);
+                set.CopyTo(p.armor,10);
+                Check(Tick()==def && Active(set[0],damage),job+" vanity");
+                empty.CopyTo(p.armor,10);
+                set.CopyTo(columns[0],0);
+                Check(Tick()==def && Active(set[0],damage) && ColumnText(0,1)==text,job+" column and text");
+                var tag=new TagCompound();
+                rack.SaveData(tag);
+                empty.CopyTo(columns[0],0);
+                rack.LoadData(Save(tag));
+                Check(Same(columns[0],set) && !ReferenceEquals(columns[0][0],set[0]) &&
+                    Tick()==def && Active(set[0],damage),job+" column save and load");
+                var payload=Frame(0);
+                empty.CopyTo(columns[0],0);
+                Main.netMode=NetmodeID.MultiplayerClient;
+                try {Deliver(payload);}
+                finally {Main.netMode=NetmodeID.Server;}
+                Check(Same(columns[0],set) && Tick()==def && Active(set[0],damage),job+" column packet");
+                object[] swap={0,1,plain[1]};
+                Check((bool)rack.GetType().GetMethod("Exchange",Fields).Invoke(rack,swap) &&
+                    Plus((Item)swap[2]) && !Plus(columns[0][1]) && Tick()==def-6 && Off(),job+" same ID column exchange");
+                plain.CopyTo(columns[0],0);
+                Check(Tick()==ordinary && Off() && ColumnText(0,0)!=text,job+" ordinary swap");
+                empty.CopyTo(columns[0],0);
+                set.CopyTo(Read(bag),0);
+                p.armor[3]=bag;
+                Check(Tick()==def && Active(set[0],damage) && !aug.AugAuricBody && !aug.AugAuricLegs,job+" pocket grants once");
+                var lines=new List<TooltipLine>();
+                bag.Clone().ModItem.ModifyTooltips(lines);
+                int title=lines.FindIndex(l=>l.Name=="VanitySetBonus");
+                Check(lines.Count(l=>l.Name.StartsWith("Piece") && l.Text.EndsWith("+"))==3 &&
+                    title>=0 && string.Join("\n",lines.Skip(title+1).Select(l=>l.Text))==text,job+" pocket labels and text");
+                Check(lines.Where(l=>l.Name.StartsWith("Piece")).All(l=>{
+                    int start=l.Text.IndexOf("[i/d",StringComparison.Ordinal)+4;
+                    return start>=4 && Plus(ItemIO.FromBase64(l.Text[start..l.Text.IndexOf(':',start)]));
+                }),job+" upgraded item tags");
+                Check(Same(Read(bag.Clone()),set) && Same(Read(ItemIO.Load(Save(ItemIO.Save(bag)))),set),job+" clone and tag IO");
+                p.armor[3]=Wire(bag);
+                Check(Same(Read(p.armor[3]),set) && Tick()==def && Active(set[0],damage),job+" pocket wire");
+                p.armor[3]=new Item();
+                Check(Tick()==0 && Off(),job+" clear");
+            }
+            var helm=Set();
+            var holder=Make("EquipmentVanitySwitch","ArmorCase");
+            helm.CopyTo(Read(holder),0);
+            p.armor[3]=holder;
+            p.armor[0]=new Item(Aug("HeadRanged").type);
+            Tick();
+            Check(Active(helm[0],DamageClass.Melee) && !aug.AugAuricHeadMelee,"pocket under a different helmet");
+            p.armor[0]=new Item();
+            config.PocketDefense=50;
+            Check(Tick()==79 && Active(helm[0],DamageClass.Melee),"pocket 50 percent");
+            config.PocketBaseDefense=false;
+            Check(Tick()==0 && Active(helm[0],DamageClass.Melee),"base defense off");
+            config.PocketBaseDefense=true;
+            config.PocketDefense=100;
+            config.PocketStats=false;
+            Check(Tick()==158 && Active(helm[0],DamageClass.Melee),"piece stats off");
+            config.PocketStats=true;
+            config.PocketSets=false;
+            Check(Tick()==158 && Off(),"set off");
+            config.PocketSets=true;
+            Read(holder)[1]=new Item(helm[1].type);
+            Check(Tick()==152 && Off(),"mixed pieces skip enhanced set");
+            Read(holder)[1]=helm[1];
+            Check(Tick()==158 && Active(helm[0],DamageClass.Melee),"same ID upgrade restored");
+            p.armor[3]=new Item();
+            if(ModLoader.HasMod("AccBag"))
+            {
+                var pack=Make("AccBag","PersonalInventoryItem");
+                Read(pack,"personalInventory")[0]=holder;
+                p.inventory[4]=Wire(pack);
+                Check(Tick()==158 && Active(helm[0],DamageClass.Melee) &&
+                    Same(Read(Read(p.inventory[4],"personalInventory")[0]),helm),"AccBag pocket");
+                if(ModLoader.HasMod("TerraPlayerBot"))
+                {
+                    Check(Same(Read(Bot(holder)),helm) && Same(Read(Read(Bot(pack),"personalInventory")[0]),helm),"bot owner codecs");
+                    var api=ModLoader.GetMod("TerraPlayerBot").Code.GetType("TerraPlayerBot.BotModEquipment");
+                    object Call(string name,params object[] args) =>
+                        api.GetMethod(name,BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,args);
+                    helm.CopyTo(columns[2],0);
+                    var profile=Call("Save",p);
+                    empty.CopyTo(columns[2],0);
+                    Call("Load",p,profile);
+                    Check(Same(columns[2],helm),"bot equipment profile");
+                    empty.CopyTo(columns[2],0);
+                }
+                p.inventory[4]=new Item();
+            }
+            helm.CopyTo(p.armor,10);
+            if(ModLoader.TryGetMod("Antisocial",out var atsMod))
+            {
+                var type=atsMod.Code.GetType("Antisocial.ServerConfig");
+                var ats=typeof(ModContent).GetMethods().Single(m=>m.Name=="GetInstance" && m.IsGenericMethod)
+                    .MakeGenericMethod(type).Invoke(null,null);
+                var social=type.GetProperty("SocialArmor");
+                var old=social.GetValue(ats);
+                try
+                {
+                    social.SetValue(ats,true);
+                    Check(Tick()==158 && Active(helm[0],DamageClass.Melee),"Antisocial owns vanity");
+                }
+                finally {social.SetValue(ats,old);}
+            }
+            config.EnableFullFunctionalityMode=false;
+            Check(Tick()==158 && Active(helm[0],DamageClass.Melee),"selective vanity");
+            empty.CopyTo(p.armor,10);
+            config.EnableFullFunctionalityMode=true;
+            helm.CopyTo(columns[1],0);
+            helm.Select(i=>new Item(i.type)).ToArray().CopyTo(p.armor,0);
+            Check(Tick()==298 && Active(helm[0],DamageClass.Melee) &&
+                !aug.AugAuricHeadMelee && !aug.AugAuricBody && !aug.AugAuricLegs,
+                "ordinary primary with upgraded column");
+            config.ColumnDefense=false;
+            Check(Tick()==140 && Active(helm[0],DamageClass.Melee),"column defense off");
+            config.ColumnDefense=true;
+            config.ColumnSets=false;
+            Check(Tick()==298 && Off(),"column set off");
+            config.ColumnSets=true;
+            empty.CopyTo(p.armor,0);
+            empty.CopyTo(columns[1],0);
+            Tick();
+            DrawTest();
+            Mod.Logger.Info("CAT_PROBE_PASS "+n);
+        }
+        catch(Exception e){Mod.Logger.Error("CAT_PROBE_FAIL "+e);}
+        finally
+        {
+            Main.gameMenu=menu;Main.netMode=mode;Main.player[id]=orig;
+            foreach(var pair in opts)pair.Key.SetValue(config,pair.Value);
+        }
+    }
+}

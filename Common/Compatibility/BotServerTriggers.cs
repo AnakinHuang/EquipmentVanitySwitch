@@ -10,7 +10,7 @@ internal sealed class BotServerTriggers : ModSystem
 {
     public override bool IsLoadingEnabled(Mod mod) => Main.dedServ &&
         (ModLoader.HasMod("TerraPlayerBot") || ModLoader.HasMod("ZenithArmor") ||
-         ModLoader.HasMod("AccBag") || ModLoader.HasMod("PocketArmors"));
+         ModLoader.HasMod("AccBag") || ModLoader.HasMod("PocketArmors") || ModLoader.HasMod("CatalystMod"));
 
     public override void PostSetupContent() => AddMissingKeys();
     public override void OnWorldLoad() => AddMissingKeys();

@@ -5,6 +5,7 @@ using EquipmentVanitySwitch.Common.Functional;
 using Terraria;
 using Microsoft.Xna.Framework.Input;
 using Terraria.ID;
+using Terraria.GameContent.UI.Chat;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
@@ -151,7 +152,11 @@ internal sealed class ArmorCase : ModItem
         for (int i = 0; i < 3; i++)
         {
             var piece = Pieces[i];
-            string name = piece.IsAir ? Language.GetTextValue(root + "Empty") : (client.HidePocketIcons ? "" : $"[i:{piece.type}] ") + piece.AffixName();
+            bool plus = CatalystArmor.IsPlus(piece);
+            string icon = client.HidePocketIcons || piece.IsAir ? "" :
+                (plus ? ItemTagHandler.GenerateTag(piece) : $"[i:{piece.type}]") + " ";
+            string name = piece.IsAir ? Language.GetTextValue(root + "Empty") :
+                icon + piece.AffixName() + (plus ? "+" : "");
             tooltips.Add(new TooltipLine(Mod, "Piece" + i, Language.GetTextValue(root + "Slot" + i, name)));
         }
         // Use the real equipment pass. Simulating a player inside a tooltip

@@ -4,5 +4,5 @@ version = 5.0.0
 homepage = https://github.com/AnakinHuang/EquipmentVanitySwitch
 side = Both
 sortAfter = Antisocial, CalamityMod, armor, AccBag
-sortBefore = MultipleArmorSetsFramework
+sortBefore = MultipleArmorSetsFramework, CatalystMod
 buildIgnore = .git/*, .idea/*, .vs/*, bin/*, obj/*, *.csproj, *.md, Properties/*, .gitignore, .editorconfig, .gitattributes, docs/*, .vscode/*, *.user, *.suo, *.tmod, *.sln.DotSettings.user, .DS_Store, Thumbs.db, description_workshop.txt
