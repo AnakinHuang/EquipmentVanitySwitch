@@ -38,10 +38,6 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableArmorSetBonuses;
 
-    [DefaultValue(false)]
-    [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableArmorCases;
-
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowVanityHead = true;
@@ -53,6 +49,40 @@ public sealed class EVSServerConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowVanityLegs = true;
+
+    [Header("ArmorPockets")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool EnableArmorCases;
+
+    [DefaultValue(50)]
+    [BackgroundColor(102, 59, 75, 224)]
+    [Range(0, 100), Increment(10)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int PocketDefense = 50;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool PocketSetsOnly;
+
+    [Header("ArmorColumns")]
+    [DefaultValue(0)]
+    [BackgroundColor(102, 59, 75, 224)]
+    [Range(0, 4), Increment(1)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int ExtraArmorColumns;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ColumnStats = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ColumnDefense = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool ColumnSets = true;
 
     [Header("AccessoryEffects")]
     [DefaultValue(false)]
@@ -154,6 +184,12 @@ public sealed class EVSServerConfig : ModConfig
                 if (!pending.Options.LimitsValid)
                 {
                     message = NetworkText.FromKey("Mods.EquipmentVanitySwitch.Authority.InvalidSlotLimits");
+                    return false;
+                }
+                if (pending.ExtraArmorColumns is < 0 or > 4 ||
+                    pending.PocketDefense is < 0 or > 100 || pending.PocketDefense % 10 != 0)
+                {
+                    message = NetworkText.FromKey("Mods.EquipmentVanitySwitch.Authority.InvalidArmorSettings");
                     return false;
                 }
                 return base.AcceptClientChanges(pendingConfig, whoAmI, ref message);

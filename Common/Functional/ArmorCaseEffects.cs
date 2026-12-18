@@ -1,76 +1,89 @@
+using System;
 using System.Collections.Generic;
 using EquipmentVanitySwitch.Common.Items;
 using Terraria;
-using Terraria.ModLoader;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
 internal sealed partial class FunctionalArmorSetPlayer
 {
     private List<ArmorCase> cases;
+    private List<(Item[] Pieces, ArmorCase Pocket)> extraSets;
     private List<ArmorSetFrameworkBridge> registrations;
 
     internal void ObserveCase(ArmorCase item)
     {
         cases ??= new();
+        // A bag provider may forward the same accessory more than once.
+        // Two separately equipped pockets with identical contents still count.
         if (!cases.Contains(item)) cases.Add(item);
     }
 
     private void ApplyCases(EVSServerConfig config)
     {
-        if (config.EnableArmorCases)
+        extraSets?.Clear();
+        int count = Math.Clamp(config.ExtraArmorColumns, 0, ExtraArmorPlayer.Maximum);
+        if (count != 0)
         {
-            // One free set from the main backpack. Additional cases must
-            // actually receive an accessory callback, including inside AccBag.
-            for (int i = 0; i < 58 && i < Player.inventory.Length; i++)
-            {
-                if (Player.inventory[i]?.ModItem is not ArmorCase carried || Player.inventory[i].IsAir) continue;
-                ObserveCase(carried);
-                break;
-            }
+            var columns = Player.GetModPlayer<ExtraArmorPlayer>().Columns;
+            for (int i = 0; i < count; i++)
+                ApplyTriple(columns[i], config, config.ColumnStats, config.ColumnDefense ? 100 : 0, config.ColumnSets);
         }
-        else cases?.Clear();
-
-        int count = cases?.Count ?? 0;
-        for (int i = 0; i < count; i++)
+        if (config.EnableArmorCases && cases != null)
         {
-            var pieces = cases[i].Pieces;
-            bool complete = true;
-            for (int slot = 0; slot < 3; slot++)
-            {
-                var piece = pieces[slot];
-                if (piece.IsAir || !ArmorTriple.Fits(piece, slot) ||
-                    !NativeAccessoryEligibility.DifficultyAllowed(piece) || FunctionalArmorRuntime.Excluded(config, piece))
-                {
-                    complete = false;
-                    continue;
-                }
-                if (piece.prefix > 0) Player.GrantPrefixBenefits(piece);
-                Player.GrantArmorBenefits(piece);
-            }
+            int percent = Math.Clamp(config.PocketDefense, 0, 100);
+            foreach (var pocket in cases)
+                ApplyTriple(pocket.Pieces, config, !config.PocketSetsOnly, percent, true, pocket);
+        }
 
-            if (ArmorSetFrameworkBridge.Active)
-            {
-                registrations ??= new();
-                if (i == registrations.Count) registrations.Add(new ArmorSetFrameworkBridge(i));
-                registrations[i].SyncCase(Player, complete ? pieces : null);
-            }
-            // Keep bookkeeping local to this equipment pass. Only complete
-            // triples are eligible for a later native set callback.
-            if (!complete) cases[i] = null;
+        int active = ArmorSetFrameworkBridge.Active ? extraSets?.Count ?? 0 : 0;
+        if (active > 0) registrations ??= new();
+        for (int i = 0; i < active; i++)
+        {
+            if (i == registrations.Count) registrations.Add(new ArmorSetFrameworkBridge(i));
+            registrations[i].SyncCase(Player, extraSets[i].Pieces);
         }
         if (registrations == null) return;
-        for (int i = registrations.Count - 1; i >= count; i--)
+        for (int i = registrations.Count - 1; i >= active; i--)
         {
             registrations[i].SyncCase(Player, null);
             registrations.RemoveAt(i);
         }
     }
 
+    private void ApplyTriple(Item[] pieces, EVSServerConfig config, bool stats, int percent, bool set, ArmorCase pocket = null)
+    {
+        int defense = 0;
+        for (int slot = 0; slot < 3; slot++)
+        {
+            var piece = pieces[slot];
+            if (piece == null || piece.IsAir || piece.stack != 1 || !ArmorTriple.Fits(piece, slot) ||
+                !NativeAccessoryEligibility.DifficultyAllowed(piece) || FunctionalArmorRuntime.Excluded(config, piece))
+            {
+                set = false;
+                continue;
+            }
+            defense += piece.defense;
+            if (!stats) continue;
+            if (piece.prefix > 0) Player.GrantPrefixBenefits(piece);
+            Player.GrantArmorBenefits(piece);
+        }
+        // GrantArmorBenefits includes base defense. Scale the sum once, leaving
+        // prefix, special effect and set defense under their own controls.
+        Player.statDefense += (int)((long)defense * percent / 100) - (stats ? defense : 0);
+        if (set) (extraSets ??= new()).Add((pieces, pocket));
+    }
+
     private void ApplyCaseSets()
     {
-        if (cases == null || ArmorSetFrameworkBridge.Active) return;
-        foreach (var item in cases)
-            if (item != null) FunctionalArmorSetRuntime.ApplyCase(Player, item.Pieces);
+        if (extraSets == null) return;
+        for (int i = 0; i < extraSets.Count; ++i)
+        {
+            var (pieces, pocket) = extraSets[i];
+            string description = ArmorSetFrameworkBridge.Active
+                ? registrations[i].ExtraDescription(pieces[0])
+                : FunctionalArmorSetRuntime.ApplyCase(Player, pieces);
+            pocket?.ObserveSet(description);
+        }
     }
 }

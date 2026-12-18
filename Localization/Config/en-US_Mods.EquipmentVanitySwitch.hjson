@@ -7,6 +7,8 @@ Configs: {
 		Headers: {
 			General: "[i:509] General"
 			Appearance: "[i:289] Appearance"
+			ArmorColumns: "[i:81] Super More Armor Slots"
+			ArmorPockets: "[i:3093] Super Armor Pockets"
 			StatusDisplay: "[i:395] Status display"
 			Diagnostics: "[i:3123] Debug Mode"
 		}
@@ -137,6 +139,30 @@ Configs: {
 				'''
 		}
 
+		ArmorOffsetX: {
+			Label: Armor column X offset
+			Tooltip:
+				'''
+				Measured from the right edge. Lower values move the columns left. Default -265.
+				With More Armor Slots enabled, EVS leaves one column for it.
+				'''
+		}
+
+		ArmorOffsetY: {
+			Label: Armor column Y offset
+			Tooltip: Measured from the top edge. Higher values move the columns down. Default 456.
+		}
+
+		CompactPockets: {
+			Label: Compact pocket tooltips
+			Tooltip: Hide the instructions on Super Armor Pockets.
+		}
+
+		HidePocketIcons: {
+			Label: Hide armor icons
+			Tooltip: Show only names and prefixes for stored armor.
+		}
+
 		ShowStatusBuff: {
 			Label: Show status Buff
 			Tooltip:
@@ -196,6 +222,8 @@ Configs: {
 			ServerSettings: "[i:327] Server settings"
 			General: "[i:509] General"
 			ArmorEffects: "[i:90] Armor effects"
+			ArmorPockets: "[i:3093] Super Armor Pockets"
+			ArmorColumns: "[i:81] Super More Armor Slots"
 			AccessoryEffects: "[i:536] Accessory effects"
 			ModCompatibility: "[i:1344] Mod equipment callbacks"
 			EffectiveSlots: "[i:3335] Native vanity accessory slots"
@@ -265,16 +293,6 @@ Configs: {
 				'''
 		}
 
-		EnableArmorCases: {
-			Label: Enable Armor Case effects
-			Tooltip:
-				'''
-				The first Armor Case in your inventory works without an accessory slot.
-				Equip other cases as accessories. You can still store armor when this is off.
-				[c/E3C989:Independent of vanity settings. Includes modded armor and set effects.]
-				'''
-		}
-
 		AllowVanityHead: {
 			Label: Allow head armor effects
 			Tooltip:
@@ -306,6 +324,55 @@ Configs: {
 				The independent vanity set-bonus pass is unaffected.
 				Appearance and ordinary equipment are unchanged.
 				'''
+		}
+
+		EnableArmorCases: {
+			Label: Enable Super Armor Pocket effects
+			Tooltip:
+				'''
+				Off by default. Equip a pocket as an accessory to use the armor inside.
+				You can wear several. Pockets in your inventory are for storage only.
+				In AccBag, turn on accessory effects for the bag.
+				'''
+		}
+
+		PocketDefense: {
+			Label: Pocket armor defense
+			Tooltip:
+				'''
+				Keep 50% of base defense by default. Adjust in steps of 10%.
+				Each pocket is calculated separately. Set bonuses are unaffected.
+				'''
+		}
+
+		PocketSetsOnly: {
+			Label: Pocket set bonuses only
+			Tooltip: Skip individual stats, effects and prefixes. The defense slider still applies.
+		}
+
+		ExtraArmorColumns: {
+			Label: Extra armor columns
+			Tooltip:
+				'''
+				Choose 0 to 4 columns. Open your inventory and left-click to equip or swap.
+				Right-click with an empty cursor to remove armor. Each column forms its own set.
+				Disabled columns allow removal only. Adjust the position in client settings.
+				'''
+		}
+
+		ColumnStats: {
+			Label: Apply individual stats and prefixes
+			Tooltip: Apply individual armor effects and prefixes in extra columns.
+		}
+
+		ColumnDefense: {
+			Label: Apply base defense
+			Tooltip: Count defense from extra armor. Prefixes and set bonuses are separate.
+		}
+
+		ColumnSets: {
+			Label: Apply set bonuses
+			Tooltip: Check the helmet, chest piece and leggings in each column as a separate set.
 		}
 
 		EnableAccessoryEffects: {
@@ -503,6 +570,7 @@ Welcome: {
 
 Authority: {
 	HostOnly: Only the host can modify server-side settings.
+	InvalidArmorSettings: Choose 0 to 4 columns and 0% to 100% pocket defense in steps of 10%.
 	InvalidSlotLimits: Invalid effective accessory limits. Native: 0–7; Mod: 0–250.
 }
 
@@ -683,20 +751,27 @@ Buffs: {
 
 Items: {
 	ArmorCase: {
-		DisplayName: Armor Case
-		Tooltip:
-			'''
-			Right-click while holding armor to store or swap it
-			Right-click with an empty cursor to take out one piece at a time
-			'''
+		DisplayName: Super Armor Pocket
+		Tooltip: ""
 	}
 }
 
 ArmorCases: {
-	Enabled: "[c/E3C989:The first case in your inventory is active. Equip any others as accessories.]"
-	Disabled: "[c/AAAAAA:Storage only. Armor Case effects are off on this server.]"
+	Enabled: "[c/E3C989:Equip as an accessory to use the armor with {0}% base defense]"
+	Disabled: "[c/AAAAAA:Storage only. Pocket effects are off on this server.]"
+	Instructions:
+		'''
+		Right-click with armor to store or swap it
+		Shift + right-click to unpack as much as your inventory can hold
+		'''
+	Withdraw: Inactive, remove only
+	Bot0: Set {0} · Helmet
+	Bot1: Set {0} · Chest
+	Bot2: Set {0} · Legs
+	Retry: Equipment or slots changed. Select the item again.
+	Updated: Extra armor updated.
 	Empty: Empty
-	Slot0: "Helmet   {0}"
-	Slot1: "Chest    {0}"
-	Slot2: "Legs     {0}"
+	Slot0: Helmet   {0}
+	Slot1: Chest    {0}
+	Slot2: Legs     {0}
 }

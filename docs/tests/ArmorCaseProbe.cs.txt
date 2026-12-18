@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Terraria;
 using Terraria.ID;
+using Terraria.UI;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
@@ -89,6 +90,8 @@ public sealed class Probe : ModSystem
     {
         const int id = 200;
         var before = Main.player[id];
+        var previousOwner = Main.player[201];
+        Action clearBot = null;
         int mode = Main.netMode;
         bool menu = Main.gameMenu;
         var configType = ModLoader.GetMod("EquipmentVanitySwitch").Code.GetType("EquipmentVanitySwitch.Common.EVSServerConfig");
@@ -96,9 +99,13 @@ public sealed class Probe : ModSystem
             .MakeGenericMethod(configType).Invoke(null, null);
         var option = configType.GetField("EnableArmorCases");
         var initial = option.GetValue(config);
+        var evs = ModLoader.GetMod("EquipmentVanitySwitch");
+        var names = new[] { "PocketDefense","ExtraArmorColumns","ColumnStats","ColumnSets","ColumnDefense","PocketSetsOnly" };
+        var restore = names.ToDictionary(n => n, n => configType.GetField(n).GetValue(config));
+        void Set(string name, object value) => configType.GetField(name).SetValue(config, value);
         try
         {
-            Check(!(bool)initial, "default off");
+            Check(!(bool)initial && (int)restore["ExtraArmorColumns"] == 0 && (int)restore["PocketDefense"] == 50, "independent defaults");
             var player = Main.player[id] = new Player { whoAmI = id, active = true };
             using var scope = new Main.CurrentPlayerOverride(player);
             Main.gameMenu = false;
@@ -129,12 +136,84 @@ public sealed class Probe : ModSystem
             player.inventory[4] = holder;
             Check(Tick() == baseline, "disabled");
             option.SetValue(config, true);
-            Check(Tick() == ordinary && Tick() == ordinary, "equivalent full set on two successive ticks");
-            player.inventory[5] = holder.Clone();
-            Check(Tick() == ordinary, "only first case");
-            player.inventory[4] = player.inventory[5] = new Item();
+            Check(Tick() == baseline, "inventory pocket is inert");
+            var recipes = Main.recipe.Take(Recipe.numRecipes).Where(x => x.createItem.type == holder.type).ToArray();
+            Check(recipes.Length == 2 && new[]{ItemID.GoldChainmail,ItemID.PlatinumChainmail}.All(chest =>
+                recipes.Any(recipe => recipe.requiredTile.Contains((int)TileID.Loom) &&
+                    recipe.requiredItem.Any(i => i.type == chest && i.stack == 1) &&
+                    recipe.requiredItem.Any(i => i.type == ItemID.FallenStar && i.stack == 5) &&
+                    recipe.requiredItem.Any(i => i.type == ItemID.Silk && i.stack == 12) &&
+                    recipe.requiredItem.Any(i => i.type == ItemID.IronBar && i.stack == 2) &&
+                    recipe.acceptedGroups.Contains(RecipeGroupID.IronBar))), "original gold and platinum recipes");
+            player.inventory[4] = new Item();
             player.armor[3] = holder;
-            Check(Tick() == ordinary, "worn case");
+            int pieces = slots.Sum(x => x.defense);
+            Check(Tick() == ordinary - pieces + pieces/2, "default half defense with complete set");
+            Set("PocketDefense", 100);
+            Check(Tick() == ordinary && Tick() == ordinary, "full set on two successive ticks");
+            Check(!string.IsNullOrWhiteSpace((string)holder.ModItem.GetType().GetField("activeBonus",Fields).GetValue(holder.ModItem)),
+                "real iron set description captured without replay");
+            var blocked = (System.Collections.Generic.List<Terraria.ModLoader.Config.ItemDefinition>)configType.GetField("ExcludedArmor").GetValue(config);
+            var exception = new Terraria.ModLoader.Config.ItemDefinition(Iron[0]);
+            blocked.Add(exception);
+            try { Check(Tick()==baseline+pieces-slots[0].defense,"excluded pocket piece also breaks its set"); }
+            finally { blocked.Remove(exception); }
+            Item second = holder.Clone();
+            var items = player.armor.Concat(Enumerable.Range(0,player.GetModPlayer<Terraria.ModLoader.Default.ModAccessorySlotPlayer>().SlotCount*2).Select(_ => new Item())).ToArray();
+            var check = typeof(ItemSlot).GetMethod("AccCheck_ForPlayer", BindingFlags.NonPublic|BindingFlags.Static);
+            Check(!(bool)check.Invoke(null, new object[]{player,items,second,4}) && items[3] == holder, "second native pocket allowed");
+            items[3] = new Item(ItemID.PowerGlove);
+            Check((bool)check.Invoke(null, new object[]{player,items,items[3].Clone(),4}), "normal accessory duplicate still blocked");
+            player.armor[4] = second;
+            int bonus = ordinary-baseline;
+            Check(Tick() == ordinary + bonus, "two pockets stack");
+            for (int a=5;a<=7;a++) player.armor[a]=holder.Clone();
+            Check(Tick()==baseline+5*bonus,"five separate pockets exceed the column limit");
+            for (int a=5;a<=7;a++) player.armor[a]=new Item();
+            player.armor[4] = new Item();
+            var template = evs.Find<ModPlayer>("ExtraArmorPlayer");
+            player.TryGetModPlayer(template, out var rack);
+            var property = rack.GetType().GetProperty("Columns",Fields);
+            var columns = (Item[][])property.GetValue(rack);
+            for (int i = 0; i < 4; i++)
+                for (int r = 0; r < 3; r++) columns[i][r] = slots[r].Clone();
+            Check(Tick() == ordinary, "disabled columns never grant");
+            for (int n = 1; n <= 4; n++)
+            {
+                Set("ExtraArmorColumns", n);
+                Check(Tick() == ordinary+n*bonus, "pocket plus " + n + " column(s)");
+            }
+            option.SetValue(config, false);
+            Check(Tick() == baseline + 4*bonus, "four independent columns without pocket");
+            var selected = columns[1][2];
+            var selected2 = columns[2][1];
+            columns[1][2]=new Item();
+            columns[2][1]=new Item();
+            Check(Tick()==baseline+2*bonus+2*pieces-selected.defense-selected2.defense, "incomplete columns never form a mixed set");
+            columns[1][2]=selected;columns[2][1]=selected2;
+            Set("ColumnSets", false);
+            Check(Tick() == baseline + 4*pieces, "four independent piece grants");
+            Set("ColumnDefense", false);
+            Check(Tick() == baseline, "no defense leakage");
+            Set("ColumnSets", true);
+            Set("ColumnStats", false);
+            Check(Tick() == baseline+4*(bonus-pieces), "sets only");
+            Set("ColumnDefense", true);
+            Set("ColumnStats", true);
+            Set("ExtraArmorColumns", 0);
+            Check(Tick() == baseline && columns[3][2].type == Iron[2], "shrinking preserves inactive gear");
+            var exchange = rack.GetType().GetMethod("Exchange", Fields);
+            bool Swap(int c,int r,Item item) => (bool)exchange.Invoke(rack,new object[]{c,r,item});
+            Check(!Swap(3,1,new Item(Iron[1])) && Swap(3,1,new Item()) && columns[3][1].IsAir, "disabled column withdraw only");
+            Set("ExtraArmorColumns", 4);
+            Check(!Swap(3,1,new Item(Iron[2])) && !Swap(3,1,holder) && Swap(3,1,new Item(Iron[1])), "typed armor slots");
+            Set("ExtraArmorColumns", 0);
+            option.SetValue(config,true);
+            var unpack = holder.ModItem.GetType().GetMethod("Unpack", Fields);
+            var full = Enumerable.Range(0,58).Select(_=>new Item(ItemID.StoneBlock)).ToArray();
+            Check(!(bool)unpack.Invoke(second.ModItem,new object[]{full}) && Read(second,"Pieces").All(i=>!i.IsAir),"full backpack retains contents");
+            full[40] = new Item();
+            Check((bool)unpack.Invoke(second.ModItem,new object[]{full}) && full[40].type==Iron[0] && Read(second,"Pieces")[1].type==Iron[1],"partial unpack");
             slots[1] = new Item();
             Check(Tick() < ordinary, "break set");
             player.armor[3] = new Item();
@@ -145,15 +224,172 @@ public sealed class Probe : ModSystem
             Check(helmet.Prefix(PrefixID.Warding), "test piece accepts Warding");
             slots[0] = helmet;
             slots[2] = new Item();
-            player.inventory[4] = Wire(holder);
+            player.armor[3] = Wire(holder);
             Check(Tick() == baseline + 4 && player.statLifeMax2 == health + 17, "prefix and mode applied once");
+            Set("PocketSetsOnly",true);
+            Check(Tick() == baseline && player.statLifeMax2 == health, "pocket effects off leaves only base defense");
+            Set("PocketSetsOnly",false);
+            player.armor[3] = new Item();
+            for (int c = 0; c < 4; c++) for (int r = 0; r < 3; r++) columns[c][r] = new Item();
+            columns[3][0] = helmet;
+            var tag = new TagCompound();
+            rack.SaveData(tag);
+            using var stream = new MemoryStream();
+            TagIO.ToStream(tag,stream);
+            stream.Position = 0;
+            rack.LoadData(TagIO.FromStream(stream));
+            Set("ExtraArmorColumns",4);
+            Check(!ReferenceEquals(columns[3][0],helmet) && Tick() == baseline+4 && player.statLifeMax2 == health+17,"fourth column disk, mode and prefix");
+            // Send the actual EVS message through HandlePacket, with the
+            // same NetMessage framing and network mod ID width as tML.
+            byte[] Frame(int column)
+            {
+                using var data = new MemoryStream();
+                using var w = new BinaryWriter(data);
+                w.Write((ushort)0);
+                w.Write((byte)MessageID.ModPacket);
+                w.Write(new byte[ModNet.NetModCount < 256 ? 1 : 2]);
+                w.Write((byte)0xE4); w.Write((byte)id); w.Write((byte)column);
+                evs.Code.GetType("EquipmentVanitySwitch.Common.Functional.ArmorTriple")
+                    .GetMethod("Write",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{columns[3],w});
+                data.Position = 0;
+                w.Write((ushort)data.Length);
+                return data.ToArray();
+            }
+            void Deliver(byte[] data,int sender = 256)
+            {
+                using var input = new BinaryReader(new MemoryStream(data));
+                input.BaseStream.Position = 3+(ModNet.NetModCount < 256 ? 1 : 2);
+                evs.HandlePacket(input,sender);
+            }
+            var payload = Frame(3);
+            var invalid = Frame(4);
+            columns[3][0] = new Item();
+            Deliver(payload, 202);
+            Check(columns[3][0].IsAir,"server ignores another player's update");
+            Main.netMode = NetmodeID.MultiplayerClient;
+            try
+            {
+                Deliver(invalid);
+                Deliver(payload[..^1]);
+                Deliver(payload,201);
+                Check(columns[3][0].IsAir,"invalid column, truncated frame and wrong relay ignored");
+                Deliver(payload);
+                Check(columns[3][0].ModItem is SwitchableHelmet { Mode:17 } && columns[3][0].prefix==PrefixID.Warding,
+                    "column packet round trip with prefix and mode");
+                columns[3][0] = new Item();
+                var empty = Frame(3);
+                Deliver(payload);
+                Deliver(empty);
+                Check(columns[3].All(piece=>piece.IsAir),"explicit empty slot packet");
+            }
+            finally { Main.netMode=NetmodeID.Server; }
+            columns[3][0] = new Item();
+            if (ModLoader.HasMod("AccBag"))
+            {
+                var bag = Make("AccBag","PersonalInventoryItem");
+                Read(bag,"personalInventory")[0] = holder;
+                player.inventory[4] = Wire(bag);
+                Check(Tick() == baseline+4 && player.statLifeMax2 == health+17, "AccBag actually grants pocket once");
+                player.inventory[4] = new Item();
+            }
+            if (ModLoader.HasMod("TerraPlayerBot"))
+            {
+                var tpb = ModLoader.GetMod("TerraPlayerBot");
+                var system = tpb.Find<ModSystem>("TerraPlayerBotSystem");
+                void Put(string name,object value) => ((Array)system.GetType().GetField(name,Fields).GetValue(system)).SetValue(value,id);
+                var owner = Main.player[201] = new Player { whoAmI = 201, active = true };
+                clearBot = () =>
+                {
+                    Put("bots",false); Put("botReferences",null); Put("owners",-1);
+                    Put("ownerReferences",null); Put("ownerSocketReferences",null);
+                };
+                Put("bots",true); Put("botReferences",player);Put("owners",201);Put("ownerReferences",owner);
+                Put("ownerSocketReferences",Netplay.Clients[201]?.Socket);
+                var api = tpb.Code.GetType("TerraPlayerBot.BotModEquipment");
+                const BindingFlags methods = BindingFlags.NonPublic|BindingFlags.Static;
+                object Call(string name,params object[] args) => api.GetMethod(name,methods).Invoke(null,args);
+                player.inventory[8] = new Item(Iron[0]);
+                object[] panel = (object[])Call("Snapshot", player,owner);
+                var rows = ((object[])panel[1]).Cast<object[]>().Where(x=>((string)x[0]).StartsWith("EquipmentVanitySwitch/ExtraArmor/")).ToArray();
+                Check(rows.Length==12 && ((ulong[])rows[0][8])[0]==256 && ((ulong[])rows[1][8])[0]==0,"TPB panel masks for four armor columns");
+                bool Move(int kind,int item,int old) => (bool)((object[])Call("Execute",player,owner,
+                    new object[]{id,201,rows[0][0],kind,0,8,item,item==0?0:1,0,old,old==0?0:1,0,0,0,0}))[0];
+                Put("owners",-1);
+                Check(!Move(0,Iron[0],0) && columns[0][0].IsAir,"TPB non-owner rejected");
+                Put("owners",201);
+                Check(Move(0,Iron[0],0) && columns[0][0].type == Iron[0] && player.inventory[8].IsAir,"TPB equip from bot");
+                Check(!Move(0,Iron[0],0) && columns[0][0].type == Iron[0],"TPB stale request");
+                var profile = Call("Save",player);
+                columns[0][0]=new Item();
+                Call("Load",player,profile);
+                Check(columns[0][0].type == Iron[0],"TPB native profile round trip");
+                Set("ExtraArmorColumns",0);
+                Check(Move(3,0,Iron[0]) && owner.inventory[8].type == Iron[0] && columns[0][0].IsAir,"TPB withdraw disabled armor to owner");
+                Set("ExtraArmorColumns",4);
+                owner.inventory[8].favorited=true;
+                Check(!Move(2,Iron[0],0) && owner.inventory[8].favorited && columns[0][0].IsAir,"TPB owner favorite protected");
+                owner.inventory[8].favorited=false;
+                Check(Move(2,Iron[0],0) && columns[0][0].type == Iron[0] && owner.inventory[8].IsAir, "TPB equip from owner");
+                Check(Move(1,0,Iron[0]) && columns[0][0].IsAir && player.inventory[8].type == Iron[0], "TPB withdraw to bot");
+                if (ModLoader.HasMod("CalamityMod"))
+                {
+                    var cal = ModLoader.GetMod("CalamityMod");
+                    int wrath = cal.Find<ModBuff>("EmpyreanWrath").Type;
+                    var emp = new[]{"EmpyreanMask","EmpyreanCloak","EmpyreanCuisses"}.Select(n=>Make("CalamityMod",n)).ToArray();
+                    var wings = Make("CalamityMod","ExodusWings");
+                    bool Link() { player.ClearBuff(wrath); Tick(); return player.HasBuff(wrath); }
+                    emp.CopyTo(columns[3],0);
+                    Check(!Link(),"no Exodus, no link");
+                    player.armor[4]=wings;
+                    Check(Link(),"bot column Empyrean + Exodus");
+                    columns[3][1]=new Item();
+                    Check(!Link(),"broken column loses link");
+                    columns[3][0]=new Item(); columns[3][2]=new Item();
+                    emp.CopyTo(slots,0);
+                    player.armor[3]=holder;
+                    Check(Link(),"bot pocket Empyrean + Exodus");
+                    var nested = Make("AccBag","PersonalInventoryItem");
+                    Read(nested,"personalInventory")[0] = holder;
+                    player.armor[3]=new Item();
+                    player.inventory[5] = Wire(nested);
+                    Check(Link(),"bot nested pocket Empyrean + Exodus");
+                    player.inventory[5]=new Item();
+                    player.armor[4]=new Item();
+                    var zen = new[]{"ZenithHelmet","ZenithBreastplate","ZenithGreaves"}.Select(n=>Make("ZenithArmor",n)).ToArray();
+                    player.TryGetModPlayer(ModLoader.GetMod("ZenithArmor").Find<ModPlayer>("ArmorPlayer"),out var state);
+                    bool Zenith() { Tick();return (bool)state.GetType().GetField("Zenith",Fields).GetValue(state); }
+                    zen.CopyTo(columns[0],0);
+                    Check(Zenith(),"bot column Zenith");
+                    columns[0]=new[]{new Item(),new Item(),new Item()};
+                    zen.CopyTo(slots,0);
+                    player.armor[3]=holder;
+                    Check(Zenith(),"bot pocket Zenith");
+                    player.armor[3] = new Item();
+                    zen.CopyTo(player.armor,10);
+                    var fields = new[] {"EnableFunctionalVanity","EnableArmorSetBonuses","EnableModEquipmentEffects","EnableFullFunctionalityMode"};
+                    var saved = fields.Select(f=>configType.GetField(f).GetValue(config)).ToArray();
+                    try
+                    {
+                        foreach(var f in fields) Set(f,true);
+                        Check(Zenith(),"bot vanity Zenith regression");
+                        emp.CopyTo(player.armor,10);
+                        player.armor[4]=wings;
+                        Check(Link(),"bot vanity Empyrean + Exodus regression");
+                    }
+                    finally { for(int i=0;i<fields.Length;i++) Set(fields[i],saved[i]); }
+                }
+            }
         }
         finally
         {
+            clearBot?.Invoke();
+            Main.player[201] = previousOwner;
             Main.player[id] = before;
             Main.gameMenu = menu;
             Main.netMode = mode;
             option.SetValue(config, initial);
+            foreach (var pair in restore) Set(pair.Key, pair.Value);
         }
     }
 

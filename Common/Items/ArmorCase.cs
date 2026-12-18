@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using EquipmentVanitySwitch.Common.Functional;
 using Terraria;
+using Microsoft.Xna.Framework.Input;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -14,42 +15,89 @@ namespace EquipmentVanitySwitch.Common.Items;
 internal sealed class ArmorCase : ModItem
 {
     internal Item[] Pieces = { new(), new(), new() };
-    public override string Texture => "Terraria/Images/Item_" + ItemID.HerbBag;
+    private string activeBonus;
+    private ulong observedAt;
+    internal void ObserveSet(string text)
+    {
+        activeBonus = text;
+        observedAt = Main.GameUpdateCount;
+    }
+
     private bool Empty => Pieces[0].IsAir && Pieces[1].IsAir && Pieces[2].IsAir;
 
     public override void SetDefaults()
     {
         Item.DefaultToAccessory();
-        Item.rare = ItemRarityID.Blue;
+        Item.rare = ItemRarityID.Gray;
+        Item.value = Item.sellPrice(0, 16, 42);
         Item.maxStack = 1;
     }
 
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient(ItemID.Silk, 5).AddRecipeGroup(RecipeGroupID.IronBar, 3)
-        .AddTile(TileID.WorkBenches).DisableDecraft().Register();
+    public override void AddRecipes()
+    {
+        foreach (int chest in new[] { ItemID.GoldChainmail, ItemID.PlatinumChainmail })
+            CreateRecipe().AddIngredient(chest).AddIngredient(ItemID.Silk, 12)
+                .AddIngredient(ItemID.FallenStar, 5).AddRecipeGroup(RecipeGroupID.IronBar, 2)
+                .AddTile(TileID.Loom).DisableDecraft().Register();
+    }
 
     public override bool CanReforge() => Empty;
     public override bool CanResearch() => Empty;
     public override bool ConsumeItem(Player player) => false;
 
-    private int Destination(Item cursor)
+    private static bool Unpacking => Main.keyState.IsKeyDown(Keys.LeftShift) || Main.keyState.IsKeyDown(Keys.RightShift);
+
+    private static int Destination(Item cursor)
     {
-        if (cursor == null) return -1;
-        if (!cursor.IsAir && (cursor.stack != 1 || cursor.ModItem is ArmorCase)) return -1;
         for (int i = 0; i < 3; i++)
-            if (cursor.IsAir ? !Pieces[i].IsAir : ArmorTriple.Fits(cursor, i)) return i;
+            if (ArmorTriple.Accepts(cursor, i)) return i;
         return -1;
     }
 
-    public override bool CanRightClick() => Destination(Main.mouseItem) >= 0;
+    public override bool CanRightClick() => Unpacking ? !Empty : Destination(Main.mouseItem) >= 0;
+
+    internal bool Unpack(Item[] inventory)
+    {
+        int at = 0;
+        bool changed = false;
+        for (int i = 0; i < Pieces.Length; i++)
+        {
+            if (Pieces[i].IsAir) continue;
+            while (at < 50 && !inventory[at].IsAir) at++;
+            if (at == 50) break;
+            Utils.Swap(ref inventory[at], ref Pieces[i]);
+            inventory[at++].NetStateChanged();
+            changed = true;
+        }
+        return changed;
+    }
 
     public override void RightClick(Player player)
     {
-        if (Main.dedServ || player.whoAmI != Main.myPlayer) return;
-        int index = Destination(Main.mouseItem);
-        if (index < 0) return;
-        // Exchange the real item, including its prefix and mod state.
-        Utils.Swap(ref Main.mouseItem, ref Pieces[index]);
+        if (Main.dedServ || player.whoAmI != Main.myPlayer || player.HasLockedInventory()) return;
+        if (Unpacking)
+        {
+            if (!Unpack(player.inventory)) return;
+        }
+        else
+        {
+            int index = Destination(Main.mouseItem);
+            if (index < 0) return;
+            Utils.Swap(ref Main.mouseItem, ref Pieces[index]);
+            // As in Armor Pockets, return the replaced piece to inventory.
+            // If full, leave it on the cursor instead of dropping or cloning it.
+            if (!Main.mouseItem.IsAir)
+            {
+                for (int i = 0; i < 50; ++i)
+                {
+                    if (!player.inventory[i].IsAir) continue;
+                    Utils.Swap(ref player.inventory[i], ref Main.mouseItem);
+                    player.inventory[i].NetStateChanged();
+                    break;
+                }
+            }
+        }
+        activeBonus = null;
         Item.NetStateChanged();
     }
 
@@ -86,13 +134,21 @@ internal sealed class ArmorCase : ModItem
     public override void ModifyTooltips(List<TooltipLine> tooltips)
     {
         const string root = "Mods.EquipmentVanitySwitch.ArmorCases.";
-        bool enabled = ModContent.GetInstance<EVSServerConfig>().EnableArmorCases;
-        tooltips.Add(new TooltipLine(Mod, "CaseMode", Language.GetTextValue(root + (enabled ? "Enabled" : "Disabled"))));
+        var client = ModContent.GetInstance<EVSClientConfig>();
+        var settings = ModContent.GetInstance<EVSServerConfig>();
+        bool enabled = settings.EnableArmorCases;
+        if (!client.CompactPockets)
+            tooltips.Add(new TooltipLine(Mod, "Instructions", Language.GetTextValue(root + "Instructions")));
+        tooltips.Add(new TooltipLine(Mod, "CaseMode", Language.GetTextValue(root + (enabled ? "Enabled" : "Disabled"), settings.PocketDefense)));
         for (int i = 0; i < 3; i++)
         {
             var piece = Pieces[i];
-            string name = piece.IsAir ? Language.GetTextValue(root + "Empty") : $"[i:{piece.type}] {piece.AffixName()}";
+            string name = piece.IsAir ? Language.GetTextValue(root + "Empty") : (client.HidePocketIcons ? "" : $"[i:{piece.type}] ") + piece.AffixName();
             tooltips.Add(new TooltipLine(Mod, "Piece" + i, Language.GetTextValue(root + "Slot" + i, name)));
         }
+        // Use the real equipment pass. Simulating a player inside a tooltip
+        // can spawn projectiles or invoke hotkeys on an invalid player index.
+        if (enabled && Main.GameUpdateCount - observedAt <= 1 && !string.IsNullOrWhiteSpace(activeBonus))
+            tooltips.Add(new TooltipLine(Mod, "PocketSet", Language.GetTextValue("LegacyTooltip.48") + " " + activeBonus));
     }
 }

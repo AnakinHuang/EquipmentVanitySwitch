@@ -34,7 +34,8 @@ The buttons are on by default. I also liked the idea behind [Antisocial](https:/
 - **Armor visibility** - Show or hide your helmet, chest piece and leggings independently. Defense and set bonuses stay the same.
 - **Vanity visibility** - Hide a vanity hat to reveal your helmet, or hide both to see your hair. Toggle vanity accessories in vanilla and supported modded slots. The character list shows each character's current outfit.
 - **Vanity armor** - Choose whether to add defense and life regeneration, apply individual piece effects or check for a second set bonus. The game decides which sets qualify.
-- **Armor Case** - Craft one with 5 silk and 3 iron or lead bars at a work bench. Right-click with a piece of armor to swap it in, or with an empty cursor to take one out. With Armor Case effects enabled, the first case in your inventory grants its bonuses without using an accessory slot. Equip other cases as accessories.
+- **Extra armor columns** - Open your inventory to wear up to four more sets. Left-click to equip or swap a piece. Right-click with an empty cursor to take it back. Each column checks its own set bonus.
+- **Super Armor Pockets** - Prefer to use accessory slots? At a loom, combine a Gold or Platinum Chainmail with 12 Silk, 5 Fallen Stars and 2 Iron or Lead Bars. Right-click a pocket with armor to store it. Shift + right-click to unpack it. Wear several pockets, with or without extra columns. A loose pocket in your inventory is just storage.
 - **Vanity accessories** - Enable effects and prefix bonuses separately in vanilla and supported modded slots. Wings, multiple wings and footwear have separate switches. Duplicate effects can stack when the game allows it.
 - **See yourself while invisible** - Keep track of your character after drinking an Invisibility Potion, activating Vortex stealth or standing still in Shroomite armor. Other players see you as usual.
 - **Limits and exclusions** - Type separate limits for vanilla and modded vanity accessories or leave either unlimited. Exclude individual armor pieces or accessories. Limits only affect how many slots can grant extra bonuses. Your inventory stays the same size.
@@ -59,7 +60,8 @@ For extra effects, open Server Settings and select **Enable functional vanity sl
 | Head / body / leg piece permission | On | Piece effects only; set pass independent |
 | Accessory effects / prefixes | Both off | Turn on either or both |
 | Extra Mod callbacks / Full Functionality Mode | Both off | Each carries its own compatibility risks |
-| Armor Case effects | Off | Separate from vanity settings. Includes modded armor effects and set bonuses |
+| Extra armor columns | 0 | Up to 4 shared across loadouts. Choose stats, defense and set bonuses separately |
+| Super Armor Pocket effects | Off | Each equipped pocket grants 50% base defense by default, plus individual effects and set bonuses |
 | Native unlimited / finite limit | On / 7 | 0-7, step 1 when unlimited is off |
 | Mod slot effects / unlimited / finite limit | Off / on / 250 | 0-250, step 1 when unlimited is off; requires Mod slot permission |
 | Vanity wings / multiple wings / shoes | All off | Separate eligibility choices |
@@ -102,7 +104,8 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **盔甲显示开关** - 头、胸、腿可以分别隐藏，防御和套装奖励照常生效。
 - **时装显示开关** - 隐藏帽子就能看到头盔，两件都隐藏就能看到发型。原版时装饰品栏和部分模组栏位也有按钮。每个角色的三套装备配置分别保存，选角色时就能看到当前穿搭。
 - **时装栏里的盔甲** - 可以分别开启防御和生命再生、单件特殊效果、第二套套装奖励。能否凑出套装由游戏判定。
-- **盔甲匣** - 5 个丝绸加 3 个铁锭或铅锭，在工作台做一只。拿着盔甲右键放入或替换，空手右键依次取出头盔、胸甲和护腿。服务端打开「启用盔甲匣效果」后，背包里第一只匣子就能生效，不占饰品栏。其他匣子可以当饰品戴。
+- **额外盔甲栏** - 打开背包，最多还能穿 4 套盔甲。每列从上往下是头盔、胸甲和护腿，左键穿上或替换，空手右键取下。每列单独算套装奖励。
+- **超级盔甲袋** - 想用饰品栏穿盔甲也行。在织布机旁，用金链甲或铂金链甲、12 个丝绸、5 颗坠落之星和 2 个铁锭或铅锭做一个。拿着盔甲右键装进去，Shift + 右键取出。可以同时戴多个，也能和额外盔甲栏一起用。只放在背包里就用来收纳。
 - **时装栏里的饰品** - 原版和受支持的模组栏位都能分别开启饰品效果和词缀加成。翅膀、多翅膀、鞋靴各有开关。游戏允许时，重复饰品的效果可以叠加。
 - **隐身时也能看见自己** - 喝了隐身药水、开启星璇套潜行，或穿蘑菇套站着不动时，自己也能看清角色。其他玩家看到的效果不变。
 - **上限和排除名单** - 原版和模组时装饰品栏可以分别输入上限，也能选不限数量。盔甲和饰品可以按物品排除。上限只管有多少栏位能额外生效，物品栏大小不变。
@@ -123,7 +126,8 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 | 隐身人物控制 | 开启，65% | 0-200%，步长 5%。描边默认开启，颜色 #F29AAE。与四类装备显示开关相互独立 |
 | 盔甲和时装的显示按钮 | 全部开启 | 四类按钮只改外观，关闭时装栏功能化后也能用 |
 | 时装栏功能化总开关 | 关闭 | 还要选择允许生效的项目 |
-| 盔甲匣效果 | 关闭 | 单独控制，也能触发模组盔甲的单件和套装效果 |
+| 额外盔甲栏 | 0 列 | 最多 4 列，三套装备配置共用。单件效果、基础防御和套装奖励可以分开设置 |
+| 超级盔甲袋效果 | 关闭 | 作为饰品装备后，默认保留 50% 基础防御力，单件效果和套装奖励照常生效 |
 | 盔甲基础 / 特殊 / 套装效果 | 均关闭 | 防御和生命再生、单件效果、单独判定第二套套装奖励 |
 | 头 / 身 / 腿单件权限 | 开启 | 仅影响单件效果，套装计算独立 |
 | 饰品效果 / 词缀收益 | 均关闭 | 可以只开一项，也可以都开 |

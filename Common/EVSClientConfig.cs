@@ -105,6 +105,28 @@ public sealed class EVSClientConfig : ModConfig
     [JsonIgnore]
     internal bool EnableVanityVisibility => VisibilityControls != VisibilityControlState.AllOff;
 
+    [Header("ArmorColumns")]
+    [DefaultValue(-265)]
+    [BackgroundColor(102, 59, 75, 224)]
+    [Range(-2000, 2000), Increment(1)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int ArmorOffsetX = -265;
+
+    [DefaultValue(456)]
+    [BackgroundColor(102, 59, 75, 224)]
+    [Range(0, 2000), Increment(1)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int ArmorOffsetY = 456;
+
+    [Header("ArmorPockets")]
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool CompactPockets;
+
+    [DefaultValue(false)]
+    [BackgroundColor(102, 59, 75, 224)]
+    public bool HidePocketIcons;
+
     [Header("StatusDisplay")]
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]

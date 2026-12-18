@@ -542,9 +542,16 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     typed_raw = (root / "Common/UI/StatisticsRows.cs").read_bytes()
     require(hashlib.sha1(b"blob " + str(len(typed_raw)).encode() + b"\0" + typed_raw).hexdigest() == "ad5ac30f1b7da341b78a1c86550a9796f988ac37", "Shared V2 statistics source")
     require("GetStatisticsApiVersionV2" in cs and "GetStatisticsRowsV2" in cs, "Additive V2 statistics")
-    require(server.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 2 and
+    require((root / "Common/Items/ArmorCase.png").read_bytes() ==
+            (root / "docs/assets/equipment_vanity_switch/icon/small/body.png").read_bytes(),
+            "Super Armor Pocket uses the unmodified 30px EVS dial")
+    require(server.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 4 and
+            client.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 3 and
+            all("nameof(" + field + ")" in limit_editor for field in (
+                "EVSServerConfig.ExtraArmorColumns", "EVSServerConfig.PocketDefense",
+                "EVSClientConfig.ArmorOffsetX", "EVSClientConfig.ArmorOffsetY")) and
             'lmc.Call("RegisterScalarEditor",Mod,typeof(global::EquipmentVanitySwitch.Common.UI.IntegerPrecisionElement),typeof(int))' in diagnostics,
-            "Both slot precision settings and optional scalar compatibility")
+            "Slot, defense and position precision settings and optional scalar compatibility")
     for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png", 512), ("Common/Status/EquipmentStatusBuff.png", 30)):
         data = (root / name).read_bytes() if (root / name).is_file() else b""
         require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and
@@ -683,7 +690,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "484ed3893732ffd5464bc74917d2fc74a7442d13", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "a1f5107d09b496482e69ec1a3024365635f6e355", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

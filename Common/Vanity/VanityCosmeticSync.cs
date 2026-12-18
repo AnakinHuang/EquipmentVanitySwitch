@@ -228,6 +228,14 @@ internal static class VanityCosmeticSync
         if (type != MessageID.ModPacket || remaining < 0 ||
             !VanityCosmeticSnapshot.TryFrameLength(frame, idBytes, (int)Math.Min(int.MaxValue, remaining), out int length))
             return null;
+        // Share tML frame validation only. Armor data has its own message
+        // and owner validation and does not require the cosmetic registry.
+        if (length > 0)
+        {
+            bool armor = reader.ReadByte() == Functional.ExtraArmorPlayer.Message;
+            stream.Position = start;
+            if (armor) return reader.ReadBytes(length);
+        }
         if (length > VanityCosmeticSnapshot.MaxPayload || !Ready)
         {
             stream.Position = start + length;
@@ -244,7 +252,15 @@ internal static class VanityCosmeticSync
     internal static void Receive(BinaryReader reader, int who)
     {
         byte[] data;
-        try { data = ReadFrame(reader); }
+        try
+        {
+            data = ReadFrame(reader);
+            if (data is { Length: > 0 } && data[0] == Functional.ExtraArmorPlayer.Message)
+            {
+                Functional.ExtraArmorPlayer.Receive(data, who);
+                return;
+            }
+        }
         catch (Exception) { return; }
         if (data == null)
             return;

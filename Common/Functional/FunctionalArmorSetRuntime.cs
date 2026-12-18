@@ -267,9 +267,9 @@ internal static class FunctionalArmorSetRuntime
         }
     }
 
-    internal static void ApplyCase(Player player, Item[] pieces)
+    internal static string ApplyCase(Player player, Item[] pieces)
     {
-        if (running || player.armor is not { Length: >= 3 } armor) return;
+        if (running || player.armor is not { Length: >= 3 } armor) return null;
         var original = (armor[0], armor[1], armor[2]);
         var appearance = (player.head, player.body, player.legs);
         string description = player.setBonus;
@@ -281,6 +281,7 @@ internal static class FunctionalArmorSetRuntime
             (player.head, player.body, player.legs) = (pieces[0].headSlot, pieces[1].bodySlot, pieces[2].legSlot);
             player.setBonus = string.Empty;
             player.UpdateArmorSets(player.whoAmI);
+            return player.setBonus;
         }
         finally
         {

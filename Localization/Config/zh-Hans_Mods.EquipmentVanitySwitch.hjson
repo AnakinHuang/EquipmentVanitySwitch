@@ -7,6 +7,8 @@ Configs: {
 		Headers: {
 			General: "[i:509] 常规设置"
 			Appearance: "[i:289] 外观"
+			ArmorColumns: "[i:81] 额外盔甲栏"
+			ArmorPockets: "[i:3093] 超级盔甲袋"
 			StatusDisplay: "[i:395] 状态显示"
 			Diagnostics: "[i:3123] 调试模式"
 		}
@@ -135,6 +137,30 @@ Configs: {
 				'''
 		}
 
+		ArmorOffsetX: {
+			Label: 盔甲栏水平位置
+			Tooltip:
+				'''
+				从屏幕右边缘起算。默认 -265，数值越小越靠左。
+				同时启用 More Armor Slots 时，会给它留出一列。
+				'''
+		}
+
+		ArmorOffsetY: {
+			Label: 盔甲栏垂直位置
+			Tooltip: 从屏幕上边缘起算。默认 456，数值越大越靠下。
+		}
+
+		CompactPockets: {
+			Label: 精简盔甲袋提示
+			Tooltip: 隐藏超级盔甲袋的操作说明。
+		}
+
+		HidePocketIcons: {
+			Label: 隐藏袋内盔甲图标
+			Tooltip: 只显示盔甲名称和词缀。
+		}
+
 		ShowStatusBuff: {
 			Label: 显示状态 Buff
 			Tooltip:
@@ -193,6 +219,8 @@ Configs: {
 			ServerSettings: "[i:327] 服务端设置"
 			General: "[i:509] 常规设置"
 			ArmorEffects: "[i:90] 盔甲效果"
+			ArmorPockets: "[i:3093] 超级盔甲袋"
+			ArmorColumns: "[i:81] 额外盔甲栏"
 			AccessoryEffects: "[i:536] 饰品效果"
 			ModCompatibility: "[i:1344] 模组装备回调"
 			EffectiveSlots: "[i:3335] 原版时装饰品栏"
@@ -260,16 +288,6 @@ Configs: {
 				'''
 		}
 
-		EnableArmorCases: {
-			Label: 启用盔甲匣效果
-			Tooltip:
-				'''
-				背包里第一只盔甲匣中的装备会生效，不占饰品栏。
-				其余盔甲匣需要当饰品装备。关闭后仍可存取盔甲。
-				[c/E3C989:独立于时装栏设置。会触发模组盔甲的单件和套装效果。]
-				'''
-		}
-
 		AllowVanityHead: {
 			Label: 允许头部时装盔甲生效
 			Tooltip:
@@ -301,6 +319,55 @@ Configs: {
 				不影响独立的时装套装奖励计算。
 				不影响外观或普通功能装备。
 				'''
+		}
+
+		EnableArmorCases: {
+			Label: 启用超级盔甲袋效果
+			Tooltip:
+				'''
+				默认关闭。开启后，把盔甲袋当饰品装备，袋内盔甲就会生效。
+				可以同时装备多个，放在普通背包里只供收纳。
+				放进 AccBag 时，需开启它的饰品效果。
+				'''
+		}
+
+		PocketDefense: {
+			Label: 袋内盔甲防御力
+			Tooltip:
+				'''
+				默认保留 50% 基础防御力，每次调整 10%。
+				每个袋子单独计算，不影响套装奖励。
+				'''
+		}
+
+		PocketSetsOnly: {
+			Label: 袋内仅启用套装奖励
+			Tooltip: 关闭单件属性、特殊效果和词缀。防御力仍按上方比例计算。
+		}
+
+		ExtraArmorColumns: {
+			Label: 额外盔甲栏数量
+			Tooltip:
+				'''
+				默认 0 列，最多 4 列。打开背包，左键放入或替换，空手右键取出。
+				每列独立计算套装奖励。停用列的盔甲只能取出，不再生效。
+				在本地设置里调整位置。
+				'''
+		}
+
+		ColumnStats: {
+			Label: 启用单件属性和词缀
+			Tooltip: 额外盔甲栏里的单件属性、特殊效果和词缀生效。
+		}
+
+		ColumnDefense: {
+			Label: 启用基础防御力
+			Tooltip: 计算额外盔甲栏的基础防御力，不影响词缀或套装奖励。
+		}
+
+		ColumnSets: {
+			Label: 启用套装奖励
+			Tooltip: 每列的头盔、胸甲和护腿单独成套，不和其他栏位混搭。
 		}
 
 		EnableAccessoryEffects: {
@@ -495,6 +562,7 @@ Welcome: {
 
 Authority: {
 	HostOnly: 仅房主可以修改服务端设置。
+	InvalidArmorSettings: 额外盔甲栏可选 0 到 4 列，袋内防御力可选 0% 到 100%，每次调整 10%。
 	InvalidSlotLimits: 生效饰品数量无效。原版：0–7；模组：0–250。
 }
 
@@ -670,20 +738,27 @@ Buffs: {
 
 Items: {
 	ArmorCase: {
-		DisplayName: 盔甲匣
-		Tooltip:
-			'''
-			拿着盔甲右键放入或替换
-			空手右键依次取出头盔、胸甲和护腿
-			'''
+		DisplayName: 超级盔甲袋
+		Tooltip: ""
 	}
 }
 
 ArmorCases: {
-	Enabled: "[c/E3C989:背包里第一只生效，其余需当饰品装备]"
-	Disabled: "[c/AAAAAA:服务端未开启盔甲匣效果，仅供收纳]"
+	Enabled: "[c/E3C989:作为饰品装备时生效，保留 {0}% 基础防御力]"
+	Disabled: "[c/AAAAAA:服务端未开启盔甲袋效果，仅供收纳]"
+	Instructions:
+		'''
+		拿着盔甲右键放入或替换
+		Shift + 右键取出全部，背包放不下的留在袋里
+		'''
+	Withdraw: 已停用，只可取出
+	Bot0: 第 {0} 套 · 头盔
+	Bot1: 第 {0} 套 · 胸甲
+	Bot2: 第 {0} 套 · 护腿
+	Retry: 装备或栏位已变化，请重新选择。
+	Updated: 已更新额外盔甲。
 	Empty: 空
-	Slot0: "头盔　{0}"
-	Slot1: "胸甲　{0}"
-	Slot2: "护腿　{0}"
+	Slot0: 头盔　{0}
+	Slot1: 胸甲　{0}
+	Slot2: 护腿　{0}
 }

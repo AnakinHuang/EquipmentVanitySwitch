@@ -221,7 +221,7 @@ def audit_publication(root, owner):
                       for word in ("Multiple Armor Sets Framework", "1.2.1", "Antisocial", "1.7", "时装")),
                   "EVS vanity set compatibility and provider versions")
             check(all(word in text for text in (md, plain, notes, read("docs/compatibility.md"))
-                      for word in ("Armor Case", "盔甲匣", "TerraPlayerBot", "AccBag", "Armor Pockets", "More Armor Slots")),
+                      for word in ("Super Armor Pocket", "超级盔甲袋", "额外盔甲栏", "TerraPlayerBot", "AccBag", "Armor Pockets", "More Armor Slots")),
                   "EVS armor storage and multiplayer compatibility")
             for text, ordered in ((readme, ("**Armor visibility**", "**Vanity visibility**", "**Vanity armor**", "**See yourself while invisible**")),
                                   (readme, ("**盔甲显示开关**", "**时装显示开关**", "**时装栏里的盔甲**", "**隐身时")),

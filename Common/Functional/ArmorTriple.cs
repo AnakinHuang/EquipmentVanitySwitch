@@ -17,6 +17,9 @@ internal static class ArmorTriple
         _ => false
     }));
 
+    internal static bool Accepts(Item piece, int index) => piece != null && !piece.IsAir &&
+        piece.stack == 1 && piece.ModItem is not Items.ArmorCase && Fits(piece, index);
+
     // Temporarily missing armor mods leave tML placeholders. These can be
     // saved or retrieved, but they are never eligible for an equipment grant.
     internal static bool CanSync(Item piece, int index) => piece?.ModItem is UnloadedItem || Fits(piece, index);

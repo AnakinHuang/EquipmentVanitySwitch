@@ -37,8 +37,11 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136): EVS avoids double-applying bonuses it can verify Antisocial already handles.
 - With [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1, turn on both vanity set bonuses and extra modded equipment effects in EVS, even for vanilla sets. If Antisocial 1.7 handles vanity armor, its own switch is enough. Armor bags keep their stacking rules.
 - Exodus Wings keep Empyrean Wrath active with a full Empyrean set in either armor or functional vanity slots. Hiding the wings is fine as long as their accessory effect is active.
-- EVS also recognizes an active Empyrean set in an Armor Case, Armor Pockets 1.0, AccBag 1.161 or More Armor Slots 1.4. Each mod still decides which pieces and sets work in its own slots.
-- TerraPlayerBot 1.0.11 can use an Armor Case from inventory or as an accessory. EVS also syncs Armor Pockets 1.0 contents, including pockets in AccBag. Empty old pockets before removing that mod. EVS does not migrate equipment or sync More Armor Slots' separate inventory.
+- EVS checks for an active Empyrean set in its own columns and Super Armor Pockets as well as Armor Pockets 1.0, AccBag 1.161 and More Armor Slots 1.4. The mod providing each slot decides what it grants.
+- Extra armor columns and Super Armor Pockets work independently. In AccBag, enable accessory effects and check the active slot and duplicate limits. EVS adds no pocket limit. Stored prefixes and item modes follow each armor mod's save and network support.
+- TerraPlayerBot 1.0.11 companions can wear pockets and use extra columns from the mod equipment panel. The panel integration targets this version.
+- EVS follows the original designs of Armor Pockets by cutiemolly (based on ginger’s Armor Bag) and More Armor Slots. When both slot systems are loaded, EVS leaves room for the original column.
+- Empty old bags and slots before removing their mods. EVS syncs Armor Pockets 1.0 contents, including pockets inside AccBag. It does not migrate equipment or sync the original More Armor Slots inventory.
 - The two Calamity server options work independently of functional vanity. Glove stacking counts each type once, from Feral Claws through the Elemental Gauntlet. While UnNerfs Calamity is loaded, use its glove setting. Removing the cross-class penalty leaves normal summon damage unchanged.
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions): SBM leaves staff replacement to it when installed.
 - Right-click the MSL, OTC or EVS Status Buff to see stats in SBM. Right-click LMC's to open its editor.
@@ -68,8 +71,11 @@ LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装�
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)：EVS 会避开已确认由它处理的加成，不重复计算。
 - 装了 [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1 后，用 EVS 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。交给 Antisocial 1.7 时，只需打开它的「时装栏盔甲」。盔甲包仍按自己的设置叠加。
 - 灾厄的皇天套装穿在盔甲栏或放在生效的时装栏里，配上逸界之翼就能常驻皇天之暴怒。翅膀可以隐藏，只要它的饰品效果生效就行。
-- 放在盔甲匣、Armor Pockets 1.0、AccBag 1.161 或 More Armor Slots 1.4 里生效的皇天套装也能联动。哪些装备和套装能生效，仍由提供栏位的模组决定。
-- TerraPlayerBot 1.0.11 的 AI 可以把盔甲匣放进背包或当饰品戴。EVS 也会同步 Armor Pockets 1.0 里面的盔甲，包括放进 AccBag 的袋子。换用盔甲匣前请先手动取出旧装备。EVS 不会自动搬家，也不接管 More Armor Slots 的独立存档和同步。
+- EVS 的额外盔甲栏和超级盔甲袋里生效的皇天套装也能搭配逸界之翼。Armor Pockets 1.0、AccBag 1.161 和 More Armor Slots 1.4 仍由各自的模组决定装备能否生效。
+- 两个功能都能单独用。EVS 不限制盔甲袋数量。放进 AccBag 时，请开启它的饰品效果，并检查生效栏位和重复饰品限制。装备词缀和模式能否保存、同步，也取决于装备所属模组。
+- TerraPlayerBot 1.0.11 的伙伴也能戴盔甲袋。在这个版本的模组装备面板里，还可以给伙伴穿上和取下额外盔甲。
+- 这两项功能沿用了 Armor Pockets 和 More Armor Slots 的设计。感谢 cutiemolly、最早做出 Armor Bag 的 ginger 和 More Armor Slots 的作者。两个盔甲栏模组一起开时，EVS 会给原来的栏位留出一列。
+- 打算停用旧模组时，先把原来袋子和栏位里的装备取出来。EVS 会同步 Armor Pockets 1.0 的内容，包括 AccBag 里的袋子。旧装备不会自动转移，原版 More Armor Slots 的存档和同步仍由它自己负责。
 - 服务端的两项灾厄设置都可以单独用，不需要开启时装栏功能化。同款手套的攻速加成只算一次。启用了 UnNerfs Calamity，请在那边设置手套叠加。取消跨职业惩罚不会提高原本的召唤伤害。
 - [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions)：安装后，用召唤杖时由它代替 SBM 决定先移除哪只召唤物。
 - 装了 SBM，右键 MSL、OTC 或 EVS 的状态 Buff 可以查看统计，右键 LMC 的状态 Buff 仍会打开实时配置。

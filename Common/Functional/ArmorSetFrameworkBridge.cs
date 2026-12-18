@@ -155,6 +155,10 @@ internal sealed class ArmorSetFrameworkBridge
         texts = null;
     }
 
+    internal string ExtraDescription(Item head) =>
+        !failed && registered is Entry e && ReferenceEquals(e.Head.Reference, head) &&
+        texts != null && texts.TryGetValue(head, out var text) ? text : null;
+
     internal string Description(Player player, bool foreign)
     {
         if (failed || registered is not Entry e || player.armor == null || player.armor.Length < 13 ||

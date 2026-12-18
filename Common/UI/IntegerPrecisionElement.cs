@@ -15,7 +15,10 @@ public sealed class IntegerPrecisionElement : ConfigElement
 {
     private readonly Dictionary<UIElement, bool> originalMouse = new();
     private bool Editable => MemberInfo.CanWrite && (
-        Item is EVSClientConfig && MemberInfo.Name == nameof(EVSClientConfig.InvisiblePlayerOpacity) ||
+        Item is EVSClientConfig && MemberInfo.Name is nameof(EVSClientConfig.InvisiblePlayerOpacity)
+            or nameof(EVSClientConfig.ArmorOffsetX) or nameof(EVSClientConfig.ArmorOffsetY) ||
+        Item is EVSServerConfig && MemberInfo.Name is nameof(EVSServerConfig.ExtraArmorColumns)
+            or nameof(EVSServerConfig.PocketDefense) ||
         Item is EVSServerConfig config &&
         (MemberInfo.Name == nameof(EVSServerConfig.NativeAccessoryLimit)
             ? !config.UnlimitedNativeAccessorySlots

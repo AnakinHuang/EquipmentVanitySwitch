@@ -12,7 +12,7 @@ I wanted to hide my helmet and keep its defense. Then I wanted to take off my va
 [*][b]Hide your armor.[/b] Toggle your helmet, chest piece and leggings separately. Keep their bonuses.
 [*][b]Toggle vanity gear too.[/b] Hide a hat to reveal your helmet, or hide both to see your hair. Works with supported vanity accessories. Your choices carry over to the character list.
 [*][b]Wear two armor sets.[/b] Choose whether vanity armor adds base stats, individual effects or a second set bonus.
-[*][b]Armor Case.[/b] Right-click to swap armor. Your first case can count as an extra set.
+[*][b]More armor?[/b] Wear up to four extra sets, equip Super Armor Pockets as accessories, or use both.
 [*][b]Use vanity accessories[/b] for their effects, their prefixes or both. Some duplicate items can stack.
 [*][b]See yourself while invisible.[/b] Try 65% or 0% with a colored outline. Works with Vortex and Shroomite stealth. Only you see it.
 [*][b]Limit vanilla and modded slots[/b] separately or leave them unlimited. Allow wings, multiple wings or shoes, and exclude specific items.
@@ -43,7 +43,7 @@ Use matching versions on clients and server. No dependencies. The server control
 [*][b]盔甲分开显示。[/b]头、胸、腿各有开关，隐藏不影响属性。
 [*][b]时装也有开关。[/b]隐藏帽子露出头盔，两件都藏就能看到发型。支持原版和部分模组的时装饰品栏。每个角色按配装保存，选角色时也看得到。
 [*][b]两套盔甲都能生效。[/b]时装栏里盔甲的基础属性、单件特殊效果和套装奖励可以分别开启。
-[*][b]盔甲匣。[/b]拿着盔甲右键换装。服务端可以让背包里第一只匣子生效。
+[*][b]还想多穿几套？[/b]最多再开 4 列盔甲栏，还能把超级盔甲袋当饰品戴。两种可以一起用。
 [*][b]时装饰品的效果和词缀可以分开选。[/b]部分重复饰品的效果可以叠加。
 [*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留彩色描边。星璇套和蘑菇套潜行也能用，只影响自己的画面。
 [*][b]原版和模组饰品栏可以分别设上限[/b]，也能不限数量。翅膀、多翅膀和鞋靴各有开关，还能排除指定物品。

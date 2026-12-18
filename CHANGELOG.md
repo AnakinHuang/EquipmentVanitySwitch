@@ -1,18 +1,22 @@
 # 📋 Changelog
 
-## 4.4.0 - Armor Cases and Multiplayer Fixes
+## 4.4.0 - Extra Armor Slots, Super Armor Pockets and Multiplayer Fixes
 
-- Craft an Armor Case at a work bench with 5 silk and 3 iron or lead bars. Right-click it with armor to swap a piece. Right-click with an empty cursor to take one out.
-- Turn on Armor Case effects in server settings to wear the first case in your inventory. Equip other cases as accessories. The setting starts off.
-- Exodus Wings now work with active Empyrean sets in an Armor Case, Armor Pockets or More Armor Slots, including pockets in AccBag.
+- Add up to four extra armor columns. Each column checks its own set bonus. Turn off a column and you can still take your armor out.
+- Craft Super Armor Pockets at a loom with a Gold or Platinum Chainmail, 12 Silk, 5 Fallen Stars and 2 Iron or Lead Bars. Equip as many as your accessory slots allow.
+- Enable either feature or both in server settings. Both start off. Right-click a pocket with armor to swap it in. Shift + right-click to unpack it.
+- Give TerraPlayerBot companions extra armor through the mod equipment panel. Pockets keep prefixes and saved item data.
+- Exodus Wings work with active Empyrean sets in extra columns, pockets and AccBag, including sets provided by Armor Pockets or More Armor Slots.
 - Armor Pockets 1.0 now sends its three slots in multiplayer. This also covers pockets inside AccBag. It cannot recover items already missing from a save.
 - Fixed missing keybind errors during TerraPlayerBot equipment updates on dedicated servers. Zenith Armor's shield crystals now skip drawing when their animation data is out of range.
 
 ### 🇨🇳 中文更新日志
 
-- 新增盔甲匣。在工作台用 5 个丝绸和 3 个铁锭或铅锭制作。拿着盔甲右键放入或替换，空手右键一次取出一件。
-- 在服务端设置里打开「启用盔甲匣效果」，背包里第一只匣子的装备就能生效，其他匣子可以当饰品戴。默认关闭。
-- 皇天套装放在盔甲匣、Armor Pockets 或 More Armor Slots 里生效时，配上逸界之翼也能常驻皇天之暴怒。把盔甲袋放进 AccBag 也行。
+- 最多可以再穿 4 套盔甲。每列单独算套装奖励，关掉的栏位也能把装备取回来。
+- 在织布机旁，用金链甲或铂金链甲、12 个丝绸、5 颗坠落之星和 2 个铁锭或铅锭制作超级盔甲袋。有多少饰品栏就能戴多少个。
+- 额外盔甲栏和盔甲袋效果默认关闭，可以在服务端设置里分开开启，也能一起用。拿着盔甲右键装入或替换，Shift + 右键取出。
+- 在 TerraPlayerBot 的模组装备面板里也能给伙伴穿额外盔甲。袋内装备保留词缀和物品本身保存的状态。
+- 额外盔甲栏、盔甲袋和 AccBag 里生效的皇天套装，配上逸界之翼也能常驻皇天之暴怒。原来的 Armor Pockets 和 More Armor Slots 也支持。
 - 补上了 Armor Pockets 1.0 的联机同步，放进 AccBag 的盔甲袋也会同步里面的三件装备。存档里已经丢失的装备无法找回。
 - 修复了 TerraPlayerBot 在独立服务端触发装备效果时找不到按键的问题。天顶套护盾的动画数据异常时，会跳过这一帧的水晶绘制。
 
