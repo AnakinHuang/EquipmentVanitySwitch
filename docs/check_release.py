@@ -380,6 +380,15 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "PostUpdateEquips" in set_player and "FunctionalArmorSetRuntime.PostUpdateEquips(Player)" in set_player and
             "Conflicts(" not in armor_policy and ".Conflicts(" not in piece_execution,
             "VII-D2 Antisocial-style native second pass and independent armor rows")
+    progress = read("Common/Functional/NativeSetProgress.cs")
+    require(set_runtime.count("RunExtraSet(player);") == 2 and
+            set_runtime.count("player.UpdateArmorSets(player.whoAmI)") == 1 and
+            "new NativeSetProgress(Player)" in set_player and "SetProgress.Finish(Player)" in set_player and
+            "player.setVortex && vortex && !player.mount.Active" in progress and
+            "player.setVortex = " not in progress and "player.stealth =" not in progress and
+            "socialHook?.Dispose()" in set_hooks and "ArmorSetFrameworkBridge.Active" in set_hooks and
+            "player.KeyDoubleTap(key)" in read("docs/tests/ArmorCaseProbe.cs.txt"),
+            "Supplemental sets preserve native abilities without granting or toggling inputs")
     calamity = (root / "Common/Functional/CalamityEquipment.cs").read_text(encoding="utf-8")
     for key in ("StackCalamityGloves", "RemoveCalamitySummonPenalty"):
         require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^)]*\)\]\s*public bool ' + key + ';', server) and
@@ -399,7 +408,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             all(x not in bridge for x in ("GrantArmorBenefits(", "GrantPrefixBenefits(", "UpdateArmorSets(")),
             "Optional framework registration grants sets only and keeps hover text separate")
     require("player.setBonus = string.Empty;" in set_runtime and
-            set_runtime.index("player.setBonus = string.Empty;") < set_runtime.index("player.UpdateArmorSets(player.whoAmI)") <
+            set_runtime.index("player.setBonus = string.Empty;") < set_runtime.index("RunExtraSet(player);") <
             set_runtime.index("player.setBonus = originalSetBonus;") and
             "ArmorSetTooltipPolicy.MatchesSample" in set_runtime and
             "ArmorSetTooltipPolicy.CurrentPartAllowed" in set_runtime and

@@ -9,9 +9,11 @@ internal sealed partial class FunctionalArmorSetPlayer : ModPlayer
 {
     internal ArmorSetFrameworkBridge Framework { get; private set; }
     internal CalamityEquipmentState CalamityGear;
+    internal NativeSetProgress SetProgress;
 
     public override void ResetEffects()
     {
+        SetProgress = default;
         CalamityGear = default;
         if (cases == null) return;
         foreach (var pocket in cases) pocket.ObserveSet(null);
@@ -37,6 +39,7 @@ internal sealed partial class FunctionalArmorSetPlayer : ModPlayer
             FunctionalAccessoryRuntime.Commit(Player);
         }
         ApplyCases(config);
+        if (!ArmorSetFrameworkBridge.Active) SetProgress = new NativeSetProgress(Player);
     }
 
     public override void PostUpdateEquips()
@@ -45,6 +48,7 @@ internal sealed partial class FunctionalArmorSetPlayer : ModPlayer
         Framework?.ApplyScoped(Player);
         FunctionalArmorSetRuntime.PostUpdateEquips(Player);
         ApplyCaseSets();
+        SetProgress.Finish(Player);
         CalamityEquipment.Apply(this);
     }
 }

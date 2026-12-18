@@ -160,6 +160,11 @@ public sealed class Probe : ModSystem
                 player.runAcceleration = .1f;
                 player.maxRunSpeed = 4f;
                 PlayerLoader.PostUpdateBuffs(player);
+                // Player.Update resets these just before UpdateEquips, outside ResetEffects.
+                player.setSolar = player.beetleDefense = player.beetleOffense = false;
+                player.head = player.armor[0].headSlot;
+                player.body = player.armor[1].bodySlot;
+                player.legs = player.armor[2].legSlot;
                 player.UpdateEquips(id);
                 player.head = player.armor[0].headSlot;
                 player.body = player.armor[1].bodySlot;
@@ -199,6 +204,45 @@ public sealed class Probe : ModSystem
                     recipe.acceptedGroups.Contains(RecipeGroupID.IronBar))), "original gold and platinum recipes");
             player.inventory[4] = new Item();
             player.armor[3] = holder;
+            void Fill(Item[] target, int head, int body, int legs)
+            {
+                target[0] = new Item(head);
+                target[1] = new Item(body);
+                target[2] = new Item(legs);
+            }
+            var iron = slots.ToArray();
+            var nebulaPocket = player.armor[4] = Make("EquipmentVanitySwitch", "ArmorCase");
+            Fill(Read(nebulaPocket,"Pieces"), ItemID.NebulaHelmet, ItemID.NebulaBreastplate, ItemID.NebulaLeggings);
+            Fill(slots, ItemID.VortexHelmet, ItemID.VortexBreastplate, ItemID.VortexLeggings);
+            Fill(player.armor, ItemID.SolarFlareHelmet, ItemID.SolarFlareBreastplate, ItemID.SolarFlareLeggings);
+            Tick();
+            int key = Main.ReversedUpDownArmorSetBonuses ? 1 : 0;
+            player.KeyDoubleTap(key);
+            Tick();
+            Tick();
+            Check(player.setVortex && player.vortexStealthActive && player.setNebula,
+                "pocket Vortex toggle survives a later non-matching pocket");
+            Check(player.setSolar && player.solarCounter == 3, "ordinary Solar counter advances once per tick");
+            player.KeyDoubleTap(key);
+            Tick();
+            Check(!player.vortexStealthActive, "manual Vortex cancellation survives replay");
+            for (int i = 0; i < 3; i++) (slots[i], player.armor[i]) = (player.armor[i], slots[i]);
+            Tick();
+            player.KeyDoubleTap(key);
+            Tick();
+            Check(player.vortexStealthActive && player.solarCounter == 6, "ordinary Vortex with pocket Solar");
+            for (int i = 0; i < 3; i++) player.armor[i] = new Item();
+            Fill(slots, ItemID.BeetleHelmet, ItemID.BeetleShell, ItemID.BeetleLeggings);
+            Tick();
+            Tick();
+            Check(!player.vortexStealthActive && !player.setVortex && player.solarCounter == 0,
+                "no toggle or shield progress after removal");
+            Check(player.beetleDefense && player.beetleCounter == 2, "pocket Beetle charge across ticks");
+            iron.CopyTo(slots, 0);
+            player.armor[4] = new Item();
+            Tick();
+            Check(player.beetleCounter == 0, "Beetle charge clears without a matching set");
+
             int pieces = slots.Sum(x => x.defense);
             Check(Tick() == ordinary - pieces + pieces/2, "default half defense with complete set");
             Set("PocketDefense", 100);

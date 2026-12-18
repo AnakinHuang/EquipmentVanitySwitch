@@ -48,6 +48,9 @@ internal static class FunctionalArmorSetRuntime
     {
         if (running && ReferenceEquals(extraPassPlayer, player))
         {
+            // The native checks have finished. Restore before callbacks so
+            // later changes by another mod remain authoritative.
+            player.GetModPlayer<FunctionalArmorSetPlayer>().SetProgress.EndExtra(player);
             if (!extraPassModCallbacks) return;
             modLoaderPasses++;
         }
@@ -217,7 +220,7 @@ internal static class FunctionalArmorSetRuntime
                 // exact initial setBonus for native/foreign callbacks. An unchanged
                 // reference cannot distinguish an identical write from no write.
                 if (!options.FullFunctionality) player.setBonus = string.Empty;
-                player.UpdateArmorSets(player.whoAmI);
+                RunExtraSet(player);
                 if (options.ModCallbacks) CatalystArmor.EnsureSet(player);
                 vanitySetBonus = options.FullFunctionality && ReferenceEquals(player.setBonus, originalSetBonus)
                     ? null : player.setBonus ?? string.Empty;
@@ -268,6 +271,21 @@ internal static class FunctionalArmorSetRuntime
         }
     }
 
+    private static void RunExtraSet(Player player)
+    {
+        ref var progress = ref player.GetModPlayer<FunctionalArmorSetPlayer>().SetProgress;
+        progress.BeginExtra(player);
+        try
+        {
+            player.UpdateArmorSets(player.whoAmI);
+        }
+        finally
+        {
+            // Full mode may run without the optional ItemLoader gate.
+            progress.EndExtra(player);
+        }
+    }
+
     internal static string ApplyCase(Player player, Item[] pieces) =>
         ApplyTriple(player, pieces[0], pieces[1], pieces[2], false);
 
@@ -285,7 +303,7 @@ internal static class FunctionalArmorSetRuntime
             (player.head, player.body, player.legs) = (head.headSlot, body.bodySlot, legs.legSlot);
             player.setBonus = string.Empty;
             if (modSetOnly) ItemLoader.UpdateArmorSet(player, head, body, legs);
-            else player.UpdateArmorSets(player.whoAmI);
+            else RunExtraSet(player);
             CatalystArmor.EnsureSet(player);
             return player.setBonus;
         }
