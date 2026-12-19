@@ -1,3 +1,16 @@
+v5.0.1 - Armor and Vanity in Pictures
+
+- Compare the visibility buttons, four extra armor columns and a Super Armor Pocket with its set bonus.
+- Find the notes for TerraPlayerBot, AccBag, Armor Pockets and More Armor Slots in the compatibility guide. Equipment effects and stored items are unchanged.
+
+v5.0.1 - 盔甲与时装实机图解
+
+- 新图展示了盔甲和时装开关、四列额外盔甲栏，以及超级盔甲袋里的套装奖励。
+- 兼容页补上了 TerraPlayerBot、AccBag、Armor Pockets 和 More Armor Slots 的链接。装备效果和已保存的物品保持不变。
+
+Compatibility / 模组兼容: https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md
+Artwork / 美术设计: https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md
+
 v5.0.0 - Extra Armor Slots, Super Armor Pockets and Multiplayer Fixes
 
 - Add up to four extra armor columns. Each column checks its own set bonus. Turn off a column and you can still take your armor out.

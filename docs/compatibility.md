@@ -18,39 +18,45 @@
 
 ### 🎮 Playing with other mods
 
-I've tested all five AQoL mods with [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), and community players have tried them too. You don't need the whole collection; install whichever mods you want. The SBM HUD whitelist below is separate. It only covers how SBM handles the Buff bar, not every feature of the listed mods or every possible AQoL combination.
+I've tested all five AQoL mods with [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), and community players have tried them too. Each mod works on its own. The whitelist below covers changes to the Buff bar. It makes no guarantees about other features.
 
 | Mod | What works together |
 | --- | --- |
-| [MSL](https://github.com/AnakinHuang/MovementSpeedLimiter) | Switch between five presets for movement, attack speed, mining and building. Use LMC to fine-tune settings or SBM to view stats. |
+| [MSL](https://github.com/AnakinHuang/MovementSpeedLimiter) | Switch between five presets for movement, attack speed, mining and building. Use [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) to fine-tune settings or [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) to view stats. |
 | [LMC](https://github.com/AnakinHuang/LiveModConfig) | Star a mod to pin its pages or star individual settings. Hide the list to give sliders more room. |
-| [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) | Fade a custom list of projectiles together. Pick them in tModLoader's Mod Configuration, then adjust the slider in LMC. |
-| [EVS](https://github.com/AnakinHuang/EquipmentVanitySwitch) | Show or hide armor and vanity gear separately, even with vanity bonuses off. Add up to four armor columns or wear a Super Armor Pocket. EVS skips bonuses it can tell Antisocial already applies. |
-| [SBM](https://github.com/AnakinHuang/SummonBuffManager) | Choose which minions go first and group your buffs. SBM works with Quality of Terraria's Hide option. If you install FIFO Minions, it handles replacements when you use a summon staff. |
+| [OTC](https://github.com/AnakinHuang/OpacityTransparencyController) | Fade a custom list of projectiles together. Pick them in tModLoader's Mod Configuration, then adjust the slider in [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384). |
+| [EVS](https://github.com/AnakinHuang/EquipmentVanitySwitch) | Show or hide armor and vanity gear separately, even with vanity bonuses off. Add up to four armor columns or wear a Super Armor Pocket. EVS skips bonuses it can tell [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) already applies. |
+| [SBM](https://github.com/AnakinHuang/SummonBuffManager) | Check timers in a group, right-click to manage individual buffs and choose which minions go first. SBM supports the Hide option in [Quality of Terraria](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634). If you install [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions), it handles replacements when you use a summon staff. |
 
-LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients and server. Experimental settings retain their own warnings in the mod README.
+[LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) and [OTC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) are client-only. [MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589), [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) and [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) need matching versions on clients and server. Experimental settings retain their own warnings in the mod README.
 
 ### 🛠️ Specific integrations
 
-- [Quality of Terraria](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634): SBM supports the Hide option and automatic switching between the regular and equipment Buff pages.
-- [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot). Both work with EVS visibility controls. With Wing Slot Extra 1.4.9, EVS may skip vanity accessory bonuses in Standard Mode. The combination of **Enable full functionality mode** and **Allow extra modded equipment effects** uses a different path. Read the warnings before changing either setting.
-- **Vortex stealth** works in a complete set, including a Super Armor Pocket. If you bind the Calamity armor set key and want to keep double-tapping, enable the double-tap option in Calamity instead of leaving it on Auto. Your own character can stay visible while stealthed.
-- [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136): EVS avoids double-applying bonuses it can verify Antisocial already handles.
-- With [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1, turn on both vanity set bonuses and extra modded equipment effects in EVS, even for vanilla sets. If Antisocial 1.7 handles vanity armor, its own switch is enough. Armor bags keep their stacking rules.
+- **Which preset is active?** Check the Status Buff. [MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) counts recyclers in your inventory, Void Vault (even when closed) and enabled accessory and vanity accessory slots on your current loadout. A spare in any of those slots brings you back to Default. Items inside [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282), in other loadouts or on your cursor don't count.
+- **Editing in [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)** - Choose the preset to edit, then carry its recycler to try it. Resetting in LMC resets the visible controls for the selected preset. The native reset clears all five presets on that page.
+- **[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) and boots** - Use Sprint speed for running and Rocket boot boost time for jet bursts. If your boots switch to wing mode, use Wing duration. With wings equipped, leftover rocket time can extend your flight.
+- **[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) and combat** - Use Summon speed for casting and Whip speed for swings. Minions keep their own timing. Modded weapons that inherit throwing speed can use the throwing slider. Weapons with custom timers may ignore it.
+- **[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) and water** - Water settings apply while in ordinary water. Walking on the surface, honey, lava and Shimmer use different rules.
+
+- [Quality of Terraria](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634): [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) supports the Hide option and automatic switching between the regular and equipment Buff pages.
+- [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot). Both work with [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) visibility controls. With Wing Slot Extra 1.4.9, EVS may skip vanity accessory bonuses in Standard Mode. The combination of **Enable full functionality mode** and **Allow extra modded equipment effects** uses a different path. Read the warnings before changing either setting.
+- **Vortex stealth** works in a complete set, including a Super Armor Pocket. If you bind the [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) armor set key and want to keep double-tapping, enable the double-tap option in Calamity instead of leaving it on Auto. Your own character can stay visible while stealthed.
+- [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136): [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) avoids double-applying bonuses it can verify Antisocial already handles.
+- With [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1, turn on both vanity set bonuses and extra modded equipment effects in [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368), even for vanilla sets. If [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 1.7 handles vanity armor, its own switch is enough. Armor bags keep their stacking rules.
 - Exodus Wings keep Empyrean Wrath active with a full Empyrean set in either armor or functional vanity slots. Hiding the wings is fine as long as their accessory effect is active.
-- EVS checks for an active Empyrean set in its own columns and Super Armor Pockets as well as Armor Pockets 1.0, AccBag 1.161 and More Armor Slots 1.4. The mod providing each slot decides what it grants.
-- Catalyst 1.1.8 keeps the upgrade on each Auric Tesla+ piece. Use functional vanity, EVS extra columns or Super Armor Pockets. All three pieces need the + for the upgraded set bonus. Armor Pockets 1.0 can strip the upgrade when you put a piece in the original pocket.
+- [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) checks for an active Empyrean set in its own columns and Super Armor Pockets as well as [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) 1.0, [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282) 1.161 and [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4. The mod providing each slot decides what it grants.
+- [Catalyst](https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851) 1.1.8 keeps the upgrade on each Auric Tesla+ piece. Use functional vanity, [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) extra columns or Super Armor Pockets. All three pieces need the + for the upgraded set bonus. [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) 1.0 can strip the upgrade when you put a piece in the original pocket.
   - Press Shift to see the Intergelactic bonus. You get one ring effect even with multiple sets.
-  - Use Catalyst's **Toggle Intergelactic Setbonus Visibility** key to show or hide the asteroids around you and your minions. With the rogue helmet, stealth dims the ring to a minimum of 30% opacity.
+  - Use [Catalyst](https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851)'s **Toggle Intergelactic Setbonus Visibility** key to show or hide the asteroids around you and your minions. With the rogue helmet, stealth dims the ring to a minimum of 30% opacity.
   - **No asteroids around your character?** [Calamity & Catalyst Optimization Tweaks](https://steamcommunity.com/sharedfiles/filedetails/?id=3848570356) 1.0.3.1 removes the player rings, including those from Auric Tesla+. The key can still toggle the rocks around minions. Disable that mod to bring the player rings back.
-- Extra armor columns and Super Armor Pockets work independently. In AccBag, enable accessory effects and check the active slot and duplicate limits. EVS adds no pocket limit. Stored prefixes and item modes follow each armor mod's save and network support.
-- TerraPlayerBot 1.0.11 companions can wear pockets and use extra columns from the mod equipment panel. The panel integration targets this version.
+- Extra armor columns and Super Armor Pockets work independently. In [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282), enable accessory effects and check the active slot and duplicate limits. [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) adds no pocket limit. Stored prefixes and item modes follow each armor mod's save and network support.
+- [TerraPlayerBot](https://steamcommunity.com/sharedfiles/filedetails/?id=3817076614) 1.0.11 companions can wear pockets and use extra columns from the mod equipment panel. The panel integration targets this version.
 - The pocket movement slider scales movement, jump and flight speed bonuses applied directly by each piece. It leaves prefixes, set bonuses, flight time and other slots alone. Effects a mod applies later in its own update can still change your speed.
-- You can keep [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4 enabled. EVS leaves room for its column. See [credits](../THIRD_PARTY_NOTICES.md) for the original designs.
-- Empty old bags and slots before removing their mods. EVS syncs Armor Pockets 1.0 contents, including pockets inside AccBag. It does not migrate equipment or sync the original More Armor Slots inventory.
-- The two Calamity server options work independently of functional vanity. Glove stacking counts each type once, from Feral Claws through the Elemental Gauntlet. While UnNerfs Calamity is loaded, use its glove setting. Removing the cross-class penalty leaves normal summon damage unchanged.
-- [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions): SBM leaves staff replacement to it when installed.
-- Right-click the MSL, OTC or EVS Status Buff to see stats in SBM. Right-click LMC's to open its editor.
+- You can keep [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4 enabled. [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) leaves room for its column. See [credits](../THIRD_PARTY_NOTICES.md) for the original designs.
+- Empty old bags and slots before removing their mods. [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) syncs [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) 1.0 contents, including pockets inside [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282). It does not migrate equipment or sync the original [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) inventory.
+- The two [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) server options work independently of functional vanity. Glove stacking counts each type once, from Feral Claws through the Elemental Gauntlet. While [UnNerfs Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2828997816) is loaded, use its glove setting. Removing the cross-class penalty leaves normal summon damage unchanged.
+- [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions): [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) leaves staff replacement to it when installed.
+- Right-click the [MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589), [OTC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) or [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) Status Buff to see stats in [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157). Right-click [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)'s to open its editor.
 
 <a id="chinese"></a>
 
@@ -58,39 +64,45 @@ LMC and OTC are client-only. MSL, EVS and SBM need matching versions on clients 
 
 ### 🎮 和其他模组一起玩
 
-我把五个模组分别和 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 搭配测试过，社区玩家也帮忙实机体验了这些组合。五个模组都能单独用，挑喜欢的装就好。下面的 SBM HUD 白名单只涉及它自己的 Buff 栏，不代表名单中模组的所有功能或所有 AQoL 组合都经过适配。
+我把五个模组分别和 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 搭配测试过，社区玩家也帮忙实机体验了这些组合。五个模组都能单独用，挑喜欢的装就好。下面的 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) HUD 白名单只涉及它自己的 Buff 栏，不代表名单中模组的所有功能或所有 AQoL 组合都经过适配。
 
 | 模组 | 目前支持的内容 |
 | --- | --- |
-| [MSL 移动速度限制器](https://github.com/AnakinHuang/MovementSpeedLimiter) | 跑、跳、飞、攻速、挖掘和放置速度都能调，还能用回收器切换五套预设。可以用 LMC 边玩边调，用 SBM 查看统计。 |
+| [MSL 移动速度限制器](https://github.com/AnakinHuang/MovementSpeedLimiter) | 跑、跳、飞、攻速、挖掘和放置速度都能调，还能用回收器切换五套预设。可以用 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 边玩边调，用 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 查看统计。 |
 | [LMC 模组实时配置器](https://github.com/AnakinHuang/LiveModConfig) | 点模组旁的星标置顶整组配置页，也可以只收藏单项设置。窗口小时可以收起模组列表。 |
-| [OTC 透明度控制器](https://github.com/AnakinHuang/OpacityTransparencyController) | 在游戏自带的模组配置里把弹幕加入自定义列表，再用 LMC 的滑块一起调淡。 |
-| [EVS 装备与时装切换器](https://github.com/AnakinHuang/EquipmentVanitySwitch) | 盔甲和时装各有显示开关，只改外观就不用开时装栏功能化。还可以加最多四列盔甲栏，或戴上超级盔甲袋。能确认由 Antisocial 提供的加成，EVS 会跳过。 |
-| [SBM 召唤与Buff管理器](https://github.com/AnakinHuang/SummonBuffManager) | 选择先换掉哪只召唤物，给 Buff 分组。可以配合「更好的体验」的隐藏选项使用。装了 FIFO Minions 后，用召唤杖时由它决定换掉哪只。 |
+| [OTC 透明度控制器](https://github.com/AnakinHuang/OpacityTransparencyController) | 在游戏自带的模组配置里把弹幕加入自定义列表，再用 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 的滑块一起调淡。 |
+| [EVS 装备与时装切换器](https://github.com/AnakinHuang/EquipmentVanitySwitch) | 盔甲和时装各有显示开关，只改外观就不用开时装栏功能化。还可以加最多四列盔甲栏，或戴上超级盔甲袋。能确认由 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 提供的加成，[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 会跳过。 |
+| [SBM 召唤与Buff管理器](https://github.com/AnakinHuang/SummonBuffManager) | 选择先换掉哪只召唤物。悬停合集看倒计时，右键打开后可以单独管理 Buff。可以配合「[更好的体验](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634)」的隐藏选项使用。装了 [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) 后，用召唤杖时由它决定换掉哪只。 |
 
-LMC 和 OTC 只需自己安装，MSL、EVS 和 SBM 联机时要和服务端装同一版本。实验性设置的说明见各模组介绍。
+[LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 和 [OTC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) 只需自己安装，[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)、[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 和 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 联机时要和服务端装同一版本。实验性设置的说明见各模组介绍。
 
 ### 🛠️ 已有的适配
 
-- [Quality of Terraria（更好的体验）](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634)：SBM 支持它的隐藏选项，并可在常规页和装备页之间自动切换。
-- [Wing Slot Extra（翅膀栏）](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot（鞋靴栏）](https://github.com/stormytuna/ShoeSlot) 均可配合 EVS 控制外观。安装翅膀栏 1.4.9 时，EVS 标准模式下的时装饰品加成可能不生效。同时开启「启用完整功能模式」和「允许模组装备特殊效果」时不受这项检查限制。更改前请先看两项设置的风险提示。
-- **星璇潜行**也能在超级盔甲袋里生效，三件要放在同一个袋里。已绑定灾厄套装键，还想用双击？把灾厄的套装双击选项从自动改为开启。潜行时能看见自己，可能是因为设了隐身时的自身不透明度。
-- [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)：EVS 会避开已确认由它处理的加成，不重复计算。
-- 装了 [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1 后，用 EVS 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。交给 Antisocial 1.7 时，只需打开它的「时装栏盔甲」。盔甲包仍按自己的设置叠加。
-- 灾厄的皇天套装穿在盔甲栏或放在生效的时装栏里，配上逸界之翼就能常驻皇天之暴怒。翅膀可以隐藏，只要它的饰品效果生效就行。
-- EVS 的额外盔甲栏和超级盔甲袋里生效的皇天套装也能搭配逸界之翼。Armor Pockets 1.0、AccBag 1.161 和 More Armor Slots 1.4 仍由各自的模组决定装备能否生效。
-- 灾劫 1.1.8 的古圣金源+ 可以放在生效的时装栏、EVS 额外盔甲栏或超级盔甲袋里。三件都带 + 才能激活强化套装奖励。请留意，旧模组 Armor Pockets 1.0 的盔甲袋在装入时可能丢失强化。
+- **怎么又回到默认预设了？** 先看状态 Buff，再检查背包、虚空袋和当前配装里可用的饰品栏、时装饰品栏。回收器只留一个，关着的虚空袋也算。放在 [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282) 里、其他配装上或拿在鼠标上的都不算。
+- **用 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 调预设** - 先选要编辑的预设，带上对应的回收器就能试手感。LMC 恢复默认值时会重置可见选项，预设只重置正在编辑的那套。原生配置整页重置会把这一页的五套预设一起还原。
+- **[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) 和鞋子** - 跑起来有多快，调「跑鞋冲刺速度」。能喷多久，调「火箭靴喷射时间」。鞋子切到翅膀模式后，调「翅膀续航」。同时装备翅膀时，剩余喷射时间还能转成飞行时间。
+- **[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) 和攻速** - 想更快召出随从就调「召唤施放速度」，想加快挥鞭就调「鞭子攻击速度」。随从自己的攻击频率不变。继承投掷攻速的模组武器可以用「投掷攻击速度」，自行计时的武器可能不受影响。
+- **[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) 和水中移动** - 水中设置只在角色浸入普通水时生效。水面行走、蜂蜜、熔岩和微光不在这个范围内。
+
+- [Quality of Terraria（更好的体验）](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634)：[SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 支持它的隐藏选项，并可在常规页和装备页之间自动切换。
+- [Wing Slot Extra（翅膀栏）](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot（鞋靴栏）](https://github.com/stormytuna/ShoeSlot) 均可配合 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 控制外观。安装翅膀栏 1.4.9 时，EVS 标准模式下的时装饰品加成可能不生效。同时开启「启用完整功能模式」和「允许模组装备特殊效果」时不受这项检查限制。更改前请先看两项设置的风险提示。
+- **星璇潜行**也能在超级盔甲袋里生效，三件要放在同一个袋里。已绑定[灾厄](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)套装键，还想用双击？把灾厄的套装双击选项从自动改为开启。潜行时能看见自己，可能是因为设了隐身时的自身不透明度。
+- [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)：[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 会避开已确认由它处理的加成，不重复计算。
+- 装了 [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1 后，用 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。交给 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 1.7 时，只需打开它的「时装栏盔甲」。盔甲包仍按自己的设置叠加。
+- [灾厄](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)的皇天套装穿在盔甲栏或放在生效的时装栏里，配上逸界之翼就能常驻皇天之暴怒。翅膀可以隐藏，只要它的饰品效果生效就行。
+- [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 的额外盔甲栏和超级盔甲袋里生效的皇天套装也能搭配逸界之翼。[Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) 1.0、[AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282) 1.161 和 [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4 仍由各自的模组决定装备能否生效。
+- [灾劫](https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851) 1.1.8 的古圣金源+ 可以放在生效的时装栏、[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 额外盔甲栏或超级盔甲袋里。三件都带 + 才能激活强化套装奖励。请留意，旧模组 [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) 1.0 的盔甲袋在装入时可能丢失强化。
   - 按 Shift 可以查看继承自异宇星凝套装的奖励。穿多套也只有一组星环。
-  - 用灾劫的「开关异宇星凝套装星环可见性」可以一起隐藏或显示自己和仆从身边的小行星。戴盗贼金源+头盔时，星环会随潜行值升高而变淡，最低保留 30% 不透明度。
+  - 用[灾劫](https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851)的「开关异宇星凝套装星环可见性」可以一起隐藏或显示自己和仆从身边的小行星。戴盗贼金源+头盔时，星环会随潜行值升高而变淡，最低保留 30% 不透明度。
   - **仆从身边有小行星，自己身边却没有？** [Calamity & Catalyst Optimization Tweaks](https://steamcommunity.com/sharedfiles/filedetails/?id=3848570356) 1.0.3.1 会移除人物星环，古圣金源+ 也受影响。快捷键仍能控制仆从身边的小行星。想恢复人物星环，停用这个模组即可。
-- 两个功能都能单独用。EVS 不限制盔甲袋数量。放进 AccBag 时，请开启它的饰品效果，并检查生效栏位和重复饰品限制。装备词缀和模式能否保存、同步，也取决于装备所属模组。
-- TerraPlayerBot 1.0.11 的伙伴也能戴盔甲袋。在这个版本的模组装备面板里，还可以给伙伴穿上和取下额外盔甲。
+- 两个功能都能单独用。[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 不限制盔甲袋数量。放进 [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282) 时，请开启它的饰品效果，并检查生效栏位和重复饰品限制。装备词缀和模式能否保存、同步，也取决于装备所属模组。
+- [TerraPlayerBot](https://steamcommunity.com/sharedfiles/filedetails/?id=3817076614) 1.0.11 的伙伴也能戴盔甲袋。在这个版本的模组装备面板里，还可以给伙伴穿上和取下额外盔甲。
 - 袋内基础速度加成只调单件盔甲直接增加的移动、跳跃和飞行速度。词缀、套装奖励、飞行时间和其他栏位不受影响。有些模组会在装备生效后另算速度，这部分仍由原模组控制。
-- 可以保留 [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4。EVS 会给它的盔甲栏留出一列。原作和作者见[致谢](../THIRD_PARTY_NOTICES.md)。
-- 打算停用旧模组时，先把原来袋子和栏位里的装备取出来。EVS 会同步 Armor Pockets 1.0 的内容，包括 AccBag 里的袋子。旧装备不会自动转移，原版 More Armor Slots 的存档和同步仍由它自己负责。
-- 服务端的两项灾厄设置都可以单独用，不需要开启时装栏功能化。同款手套的攻速加成只算一次。启用了 UnNerfs Calamity，请在那边设置手套叠加。取消跨职业惩罚不会提高原本的召唤伤害。
-- [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions)：安装后，用召唤杖时由它代替 SBM 决定先移除哪只召唤物。
-- 装了 SBM，右键 MSL、OTC 或 EVS 的状态 Buff 可以查看统计，右键 LMC 的状态 Buff 仍会打开实时配置。
+- 可以保留 [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 1.4。[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 会给它的盔甲栏留出一列。原作和作者见[致谢](../THIRD_PARTY_NOTICES.md)。
+- 打算停用旧模组时，先把原来袋子和栏位里的装备取出来。[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 会同步 [Armor Pockets](https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749) 1.0 的内容，包括 [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282) 里的袋子。旧装备不会自动转移，原版 [More Armor Slots](https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845) 的存档和同步仍由它自己负责。
+- 服务端的两项[灾厄](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)设置都可以单独用，不需要开启时装栏功能化。同款手套的攻速加成只算一次。启用了 [UnNerfs Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2828997816)，请在那边设置手套叠加。取消跨职业惩罚不会提高原本的召唤伤害。
+- [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions)：安装后，用召唤杖时由它代替 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 决定先移除哪只召唤物。
+- 装了 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157)，右键 [MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)、[OTC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) 或 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 的状态 Buff 可以查看统计，右键 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 的状态 Buff 仍会打开实时配置。
 
 <a id="hud-whitelist"></a>
 

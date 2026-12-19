@@ -12,11 +12,11 @@ SIBLINGS = {
 COLLECTION = "3850056975"
 # Releases are independent. Updating one mod never advances its siblings.
 VERSIONS = {
-    "MovementSpeedLimiter": ("4.4.0", "5.0.0"),
-    "LiveModConfig": ("4.3.1", "5.0.0"),
-    "OpacityTransparencyController": ("4.3.2", "5.0.0"),
-    "SummonBuffManager": ("4.3.1", "5.0.0"),
-    "EquipmentVanitySwitch": ("4.3.3", "5.0.0"),
+    "MovementSpeedLimiter": ("5.0.0", "5.0.1"),
+    "LiveModConfig": ("5.0.0", "5.0.1"),
+    "OpacityTransparencyController": ("5.0.0", "5.0.1"),
+    "SummonBuffManager": ("5.0.0", "5.0.1"),
+    "EquipmentVanitySwitch": ("5.0.0", "5.0.1"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
 
@@ -73,7 +73,7 @@ def audit_publication(root, owner):
     build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
     check("version-v" + build.get("version", "") + "-" in readme, "README badge matches tracked build version")
     check("v" + target_version(owner) in readme, "Current release target documented")
-    if target_version(owner) == "5.0.0":
+    if target_version(owner).startswith("5."):
         catalog = read("docs/api_statistics_v2.md")
         counts = {"MSL": 81, "LMC": 24, "OTC": 46, "SBM": 15, "EVS": 47}
         total = sum(counts.values())
@@ -99,9 +99,38 @@ def audit_publication(root, owner):
     previous = PREVIOUS_VERSION[owner]
     check("[Archived notes](v" + previous + ".md)" in index and (root / ("docs/releases/v" + previous + ".md")).is_file(), "Previous release archive")
     check(any(line.startswith("| v" + target_version(owner) + " |") and "../../RELEASE_NOTES.md" in line for line in index.splitlines()), "Current release index")
-    gallery = re.findall(r'src="docs/screenshots/(screenshot_[^"]+\.png)"', readme)
-    selected = re.findall(r'\]\((screenshot_[^)]+\.png)\)', read("docs/screenshots/README.md"))
-    check(bool(gallery) and gallery == selected, "Selected screenshot index matches README order")
+    screenshots = root / "docs/screenshots"
+    gallery = re.findall(r'src="docs/screenshots/v5/(screenshot_[^"]+[.]png)"', readme)
+    selected = re.findall(r'\]\(v5/(screenshot_[^)]+[.]png)\)', read("docs/screenshots/README.md"))
+    check("HUGE UPDATE!" in readme and "docs/screenshots/v4/README.md" in readme,
+          "Versioned gallery and archive links")
+    check("[Archived notes](v5.0.0.md)" in index, "Archive the preceding release")
+    try:
+        import json
+        import hashlib
+        import xml.etree.ElementTree as ET
+        manifest = json.loads(read("docs/screenshots/manifest.json"))
+        check(gallery and gallery == manifest["selected"] and selected == manifest["order"],
+              "Featured images and gallery order")
+        check(len(set(selected)) == len(selected) and set(gallery) <= set(selected) and
+              selected == [stem + lang + ".png" for stem in
+                           [n[:-6] for n in selected[::2]] for lang in ("en", "zh")],
+              "Unique English and Chinese screenshot pairs")
+        found = {p.relative_to(screenshots).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in screenshots.rglob("*") if p.suffix in {".png", ".jpg", ".svg"}}
+        check(found == manifest["sha256"], "Original archive and v5 image hashes")
+        check({"v5/" + f for f in selected} == {p for p in found if p.startswith("v5/") and p.endswith(".png")},
+              "Gallery lists every v5 capture")
+        check(len({found["v5/" + f] for f in selected}) == len(selected), "No duplicate v5 crops")
+        for f in selected:
+            with (screenshots / "v5" / f).open("rb") as image:
+                check(image.read(8) == bytes.fromhex("89504e470d0a1a0a"), "PNG format " + f)
+        for mode in ("light", "dark"):
+            banner = ET.parse(screenshots / "v5/update" / (mode + ".svg")).getroot()
+            check("v" + target_version(owner) in banner.get("aria-label", ""), "Bilingual gallery banner")
+        check((screenshots / "v4/README.md").is_file(), "Historical screenshot index")
+    except (KeyError, ValueError, TypeError, OSError, ET.ParseError) as exc:
+        check(False, "Invalid gallery or manifest: " + str(exc))
     check(readme.count('src="docs/assets/collection/background.png"') == 1, "Collection background reference")
     check((root / "docs/assets/README.md").is_file(), "Shared artwork index")
     for rel in ("description.txt", "CHANGELOG.md", "changelog.txt", "RELEASE_NOTES.md"):

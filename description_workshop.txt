@@ -5,28 +5,26 @@
 Terraria / tModLoader 1.4.4 Stable / English / 简体中文
 
 [h2]💡 Why I Made This Mod[/h2]
-I wanted to hide my helmet and keep its defense. Then I wanted to take off my vanity hat without finding room for it in my inventory. With EVS, each has its own button.
+I wanted to see my hair without taking off my helmet or finding space for my vanity hat. Now each has its own button.
 
 [h2]✨ Features[/h2]
 [list]
-[*][b]Hide your armor.[/b] Toggle your helmet, chest piece and leggings separately. Keep their bonuses.
-[*][b]Toggle vanity gear too.[/b] Hide a hat to reveal your helmet, or hide both to see your hair. Works with supported vanity accessories. Your choices carry over to the character list.
-[*][b]Wear two armor sets.[/b] Choose whether vanity armor adds base stats, individual effects or a second set bonus.
-[*][b]More armor?[/b] Add up to four columns. You can also craft Super Armor Pockets at a loom and wear them as accessories.
-[*][b]Use vanity accessories[/b] for their effects, their prefixes or both. Some duplicate items can stack.
-[*][b]See yourself while invisible.[/b] Try 65% or 0% with a colored outline. Works with Vortex and Shroomite stealth. Only you see it.
-[*][b]Set vanity accessory limits[/b] (0-7 vanilla, 0-250 modded) or go unlimited. Wings, multiple wings and shoes have separate switches. You can exclude items too.
-[*][b]Choose effects[/b] in Standard mode or try Antisocial-style Full Functionality Mode. Modded effects have their own switch.
-[*][b]Calamity[/b] - Pair Exodus Wings with Empyrean armor for constant Empyrean Wrath. Stack glove speed or remove the cross-class summon penalty. Both start off.
-[*][b]Catalyst[/b] - Keep your Auric Tesla+ set bonus in vanity, extra columns or Super Armor Pockets.
-[*][b]Check your set bonus[/b] on hover or view 47 stats. The Status Buff starts on. LMC and SBM are optional.
+[*][b]Hide your armor.[/b] Toggle head, chest and legs separately. Keep your stats.
+[*][b]Toggle vanity gear too.[/b] Hide the hat to see your helmet. Hide both to see your hair. Each loadout remembers. Check your outfit in the character list.
+[*][b]Wear two armor sets.[/b] Enable base stats, individual effects and set bonuses separately.
+[*][b]Add up to four columns.[/b] Each set gets its own bonus check. Or craft a Super Armor Pocket at a loom and wear it as an accessory.
+[*][b]Vanity accessories[/b] can grant effects, prefixes or both. Set limits for vanilla (0-7) and modded slots (0-250) or go unlimited. Wings, shoes and exclusions have separate controls.
+[*][b]See yourself while invisible.[/b] Try 65% or just an outline at 0%. Works with Vortex and Shroomite stealth. Only you see it.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity[/url][/b] - Wear Exodus Wings with Empyrean armor to keep Empyrean Wrath active. Glove speed stacking and removing the cross-class summon penalty are opt-in.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]Catalyst[/url][/b] - Keep the Auric Tesla+ set bonus in vanity slots, extra columns or a Super Armor Pocket.
+[*][b]Check your set bonus[/b] on hover. Right-click the Status Buff for 47 stats. You can also use [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url].
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Visibility buttons start on. In Server Settings, choose [b]Enable functional vanity slots[/b], extra armor columns or pocket effects independently. All three start off. Right-click the Status Buff for stats.
+Visibility buttons start on. In Server Settings, [b]Enable functional vanity slots[/b], extra columns and pocket effects start off. Right-click a pocket with armor to store or swap it. Shift + right-click to unpack.
 
 [h2]🛠️ Stability & Compatibility[/h2]
-Use the same version on clients and server. No dependencies. Host protection is on by default. EVS skips excluded gear and bonuses it can verify Antisocial handles. With Multiple Armor Sets Framework 1.2.1, enable extra modded effects for EVS vanity set bonuses, even vanilla ones.
+Match versions on clients and server. Host protection starts on. EVS skips bonuses it can verify [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] handles. With [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166]Multiple Armor Sets Framework[/url] 1.2.1, allow extra modded effects for vanity set bonuses, even vanilla ones.
 [b]Use at your own risk.[/b] Extra mod callbacks and Full Functionality Mode start off. Both can affect balance or conflict with other mods. Some effects can't be toggled separately.
 
 [hr][/hr]
@@ -37,38 +35,32 @@ Use the same version on clients and server. No dependencies. Host protection is 
 适用于泰拉瑞亚及 tModLoader 1.4.4 Stable，中英双语。
 
 [h2]💡 开发初衷[/h2]
-我想露出发型，又舍不得头盔的防御。想看看头盔，还得把时装栏里的帽子放回背包。干脆给盔甲和时装各加一个开关，想看哪件就点一下。
+想露出发型，又懒得给头盔和时装帽腾背包格子。现在两件都能留在原位，各有一个显示开关。
 
 [h2]✨ 主要功能[/h2]
 [list]
 [*][b]盔甲分开显示。[/b]头、胸、腿各有开关，隐藏不影响属性。
-[*][b]时装也有开关。[/b]隐藏帽子露出头盔，两件都藏就能看到发型。支持原版和部分模组的时装饰品栏。每个角色按配装保存，选角色时也看得到。
-[*][b]两套盔甲都能生效。[/b]时装栏里盔甲的基础属性、单件特殊效果和套装奖励可以分别开启。
-[*][b]还想多穿几套？[/b]最多再开 4 列盔甲栏，还能在织布机做个超级盔甲袋，当饰品戴。
-[*][b]时装饰品的效果和词缀可以分开选。[/b]部分重复饰品的效果可以叠加。
-[*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留彩色描边。星璇套和蘑菇套潜行也能用，只影响自己的画面。
-[*][b]时装饰品可设生效上限[/b]（原版 0-7、模组 0-250），也能不限数量。翅膀、多翅膀和鞋靴各有开关，还能排除指定物品。
-[*][b]标准模式可以逐项选效果[/b]，也可以试试类似 Antisocial 的完整功能模式。模组装备的额外效果另有开关。
-[*][b]灾厄[/b] - 皇天套配逸界之翼，常驻皇天之暴怒。还可叠加手套攻速或取消召唤跨职业伤害惩罚，默认都关。
-[*][b]灾劫[/b] - 古圣金源+ 在时装栏、额外盔甲栏和超级盔甲袋里也能触发强化套装奖励。
-[*][b]查看当前加成。[/b]鼠标移到装备上看套装奖励，或打开窗口看 47 项统计。状态 Buff 默认开启，可搭配 LMC 和 SBM。
+[*][b]时装也有开关。[/b]隐藏帽子露出头盔，两件都藏就能看到发型。每套配装单独保存，选角色时也看得到。
+[*][b]两套盔甲都能生效。[/b]时装盔甲的基础属性、单件效果和套装奖励可以分开选。
+[*][b]最多再开四列盔甲栏。[/b]每列单独算套装奖励。也能在织布机做个超级盔甲袋，当饰品戴。
+[*][b]时装饰品[/b]的效果和词缀分开选。原版可限 0-7 格，模组 0-250 格，也可不限。翅膀、鞋靴和排除名单另设。
+[*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留描边。支持星璇套和蘑菇套潜行，只改自己的画面。
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]灾厄[/url][/b]的皇天套配逸界之翼可常驻皇天之暴怒。手套攻速叠加和取消召唤跨职业惩罚默认都关。
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]灾劫[/url][/b]的古圣金源+ 三件都带 +，在时装栏、额外盔甲栏或袋子里也能触发强化套装奖励。
+[*][b]当前加成[/b]悬停看套装奖励，右键状态 Buff 看 47 项统计。还可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url]。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-显示按钮默认开。想让时装生效，到服务端设置勾选「启用时装栏功能化」。额外盔甲栏和超级盔甲袋可以单独开，也能一起用。三项默认都关。右键状态 Buff 查看统计。
+显示开关默认可用。服务端的「启用时装栏功能化」、额外盔甲栏和盔甲袋效果默认都关。拿着盔甲右键袋子装入或替换，Shift + 右键取出。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
-联机双方要装相同版本，无需前置。加成由服务端决定，房主保护默认开启。排除名单优先，能确认已由 Antisocial 处理的效果会跳过。装了 Multiple Armor Sets Framework 1.2.1，用 EVS 管时装套装时，原版套装也要开启「允许模组装备特殊效果」。
+联机双方要装相同版本，无需前置。加成由服务端决定，房主保护默认开启。排除名单优先，能确认已由 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] 处理的效果会跳过。装了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166]Multiple Armor Sets Framework[/url] 1.2.1，用 EVS 管时装套装时，原版套装也要开启「允许模组装备特殊效果」。
 [b]开启前请注意风险。[/b]额外模组回调和完整功能模式默认关闭，都可能影响平衡或与其他模组冲突。部分装备的效果无法分开设置。
 
 [hr][/hr]
 [h2]💬 Project Links / 项目链接[/h2]
 💻 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch]GitHub / 源码[/url]
-📦 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/releases]Releases / 正式版本[/url]
-💬 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/issues]Issues / 问题反馈[/url]
-📋 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/CHANGELOG.md]Changelog / 更新日志[/url]
 🧩 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md]Compatibility / 兼容[/url] / 🎨 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md]Artwork / 美术[/url]
-📜 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/LICENSE]MIT License / 开源协议[/url] / [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/THIRD_PARTY_NOTICES.md]Third-party notices / 第三方声明[/url]
 
 [h2]🧩 Anakin's QoL Collection / 同系列模组[/h2]
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975]Collection / 完整合集[/url]
@@ -77,10 +69,6 @@ Use the same version on clients and server. No dependencies. Host protection is 
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669]Opacity & Transparency Controller 透明度控制器[/url] / 💻 [url=https://github.com/AnakinHuang/OpacityTransparencyController]GitHub[/url]
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]Summon & Buff Manager 召唤与Buff管理器[/url] / 💻 [url=https://github.com/AnakinHuang/SummonBuffManager]GitHub[/url]
 
-Each works on its own. / 都能单独使用。
+Thanks / 致谢 - [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845]More Armor Slots[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749]Armor Pockets[/url]
 
-Thanks to the tModLoader community and the authors of [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url], More Armor Slots and Armor Pockets for the inspiration.
-感谢 tModLoader 社区，也谢谢 Antisocial、More Armor Slots 和 Armor Pockets 的作者给了我灵感。
-
-[b]Made for players who want more freedom in their Terraria equipment.[/b]
-[b]献给每一位希望自由搭配泰拉瑞亚装备的玩家。[/b]
+[b]Your game. Your control. / 你的游戏，由你掌控。[/b]

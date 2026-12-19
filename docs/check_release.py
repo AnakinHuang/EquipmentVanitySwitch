@@ -673,31 +673,9 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         collection_raw = collection_path.read_bytes() if collection_path.is_file() else b""
         require(hashlib.sha1(b"blob " + str(len(collection_raw)).encode() + b"\0" + collection_raw).hexdigest() == collection_blob, "Collection artwork bytes: " + collection_rel)
     require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
-    expected = {
-        "screenshot_accessory_visibility_en.png": "2ef56bb600024566d45f1a53fc24d04004bbf52f62bb1e5238dc0f08007b26fb",
-        "screenshot_accessory_visibility_zh.png": "321a417932b7c1b2fd6b6af30523cf821018e7025a15532b3806fea81b0ebe58",
-        "screenshot_armor_effective_en.png": "44b77690fca731006d34c746f25dc6b91e363b48854b40939adf44071b066519",
-        "screenshot_armor_effective_zh.png": "f0d4fff3571765048f278913050e31014630590d2a3fdc29a2890fb383e8faaf",
-        "screenshot_accessory_effective_en.png": "d090b3c70165bfe0b408004bfc1991f1f6decfb37782c20e4e7f8c3caa56dbea",
-        "screenshot_accessory_effective_zh.png": "ddc930c15a689f27513e061c1e83701403b4e3fc41c2f8c64c11eb976ab0b31f",
-        "screenshot_native_server_en.png": "bd5f3b0afb690070747e02364ddb1479221dd970756c067084bef996e959a502",
-        "screenshot_native_server_zh.png": "6be7ab4f070256dd3bfd57c09eeb91c4a06d467ebf2631b1e4151b30cd009345",
-    }
-    positions = []
-    seen = set()
-    for name, expected_digest in expected.items():
-        rel = "docs/screenshots/" + name
-        p = root / rel
-        raw = p.read_bytes() if p.is_file() else b""
-        digest = hashlib.sha256(raw).hexdigest()
-        require(raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24 and
-                digest == expected_digest and digest not in seen and readme.count(rel) == 1,
-                "Selected screenshot bytes/reference " + rel)
-        seen.add(digest)
-        if rel in readme:
-            positions.append(readme.index(rel))
-    require(len(positions) == len(expected) and positions == sorted(positions),
-            "Selected screenshot order (EN then ZH)")
+    # Pin the gallery index, archive and both languages to the reviewed crops.
+    require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
+            "7b00f68136c22c2891d0bb99cb5f2b1a816ef06f989ed5ea955a0cea7071bb13", "Reviewed screenshot manifest")
     # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
     for rel, expected_blob in {
         "docs/assets/movement_speed_limiter/icon.png": "fc3133c99785fbc09cc1e164ff7826844c9aff05",
@@ -729,7 +707,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "0a730527cc6a37a6e429e17a05bf723da05a134b", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "f3d8a41a26397fab9aaba490d71470d6d5102aa8", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"
