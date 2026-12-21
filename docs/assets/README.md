@@ -64,7 +64,7 @@ The six mods use light and dark SVG pairs for titles and slogans. The lettering 
 | OpacityTransparencyController | [Dark](opacity_transparency_controller/title/dark.svg) / [Light](opacity_transparency_controller/title/light.svg) | [Dark](opacity_transparency_controller/slogan/dark.svg) / [Light](opacity_transparency_controller/slogan/light.svg) |
 | SummonBuffManager | [Dark](summon_buff_manager/title/dark.svg) / [Light](summon_buff_manager/title/light.svg) | [Dark](summon_buff_manager/slogan/dark.svg) / [Light](summon_buff_manager/slogan/light.svg) |
 | EquipmentVanitySwitch | [Dark](equipment_vanity_switch/title/dark.svg) / [Light](equipment_vanity_switch/title/light.svg) | [Dark](equipment_vanity_switch/slogan/dark.svg) / [Light](equipment_vanity_switch/slogan/light.svg) |
-| ProjectZenith | [Dark](project_zenith/title/dark.svg) / [Light](project_zenith/title/light.svg) <br> List / 列表 [Dark](project_zenith/title/compact/dark.svg) / [Light](project_zenith/title/compact/light.svg) | [Dark](project_zenith/slogan/dark.svg) / [Light](project_zenith/slogan/light.svg) |
+| ProjectZenith | [Dark](project_zenith/title/dark.svg) / [Light](project_zenith/title/light.svg) | [Dark](project_zenith/slogan/dark.svg) / [Light](project_zenith/slogan/light.svg) |
 
 ## Collection title assets / 合集标题素材
 
