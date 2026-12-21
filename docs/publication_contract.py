@@ -208,10 +208,13 @@ def audit_publication(root, owner):
                       "https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/actions.md" in links,
                       "Optional source and gameplay links: " + sibling)
                 check('media="(prefers-reduced-motion: reduce)" srcset="docs/assets/project_zenith/icon/small.png"' in line
-                      and all(f'srcset="docs/assets/project_zenith/title/compact/{mode}.svg"' in line
+                      and all(f'srcset="docs/assets/project_zenith/title/{mode}.svg"' in line
                               for mode in ("light", "dark"))
-                      and 'src="docs/assets/project_zenith/title/compact/light.svg" width="182"' in line,
+                      and 'src="docs/assets/project_zenith/title/light.svg" width="182"' in line,
                       "PZ static fallback and native-size series title")
+                for theme in ("light", "dark"):
+                    path = root / "docs/assets/project_zenith/slogan" / (theme + ".svg")
+                    check(audit_pixel_slogan(path, "Your journey. Your control."), "PZ series slogan: " + theme)
             positions.append(readme.index(line))
         check("https://github.com/AnakinHuang/" + sibling in workshop, "Workshop sibling GitHub link: " + sibling)
         if workshop_id is not None:
@@ -336,6 +339,7 @@ PIXEL_GLYPHS = {
     "E": "#####/#..../#..../####./#..../#..../#####",
     "F": "#####/#..../#..../####./#..../#..../#....",
     "G": ".###./#...#/#..../#.###/#...#/#...#/.###.",
+    "J": "..###/....#/....#/....#/....#/#...#/.###.",
     "L": "#..../#..../#..../#..../#..../#..../#####",
     "M": "#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#",
     "N": "#...#/##..#/#.#.#/#..##/#...#/#...#/#...#",
@@ -561,7 +565,7 @@ def check_collection_links(collection, check):
 
 
 # The approved artwork inventory is independent of game/package assets.
-ARTWORK_MANIFEST_SHA256 = "0e8ea6e3e7f489ac2ca26992da7b855d609d58b6b5c442db51f76f7c341253d7"
+ARTWORK_MANIFEST_SHA256 = "204a691e99c350819ed0fe8c986e06c30d021cd5f4e8acefbed73689bab72f78"
 
 def audit_artwork_inventory(root):
     import hashlib
