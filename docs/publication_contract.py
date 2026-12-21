@@ -211,8 +211,10 @@ def audit_publication(root, owner):
                       "Optional source and gameplay links: " + sibling)
             if sibling == "ProjectZenith":
                 check('media="(prefers-reduced-motion: reduce)" srcset="docs/assets/project_zenith/icon/small.png"' in line
-                      and all("project_zenith/title/" + mode + ".svg" in line for mode in ("light", "dark")),
-                      "PZ static fallback and themed title")
+                      and all(f'srcset="docs/assets/project_zenith/title/compact/{mode}.svg"' in line
+                              for mode in ("light", "dark"))
+                      and 'src="docs/assets/project_zenith/title/compact/light.svg" width="182"' in line,
+                      "PZ static fallback and native-size series title")
             positions.append(readme.index(line))
         check("https://github.com/AnakinHuang/" + sibling in workshop, "Workshop sibling GitHub link: " + sibling)
         if workshop_id is not None:
@@ -561,7 +563,7 @@ def check_collection_links(collection, check):
 
 
 # The approved artwork inventory is independent of game/package assets.
-ARTWORK_MANIFEST_SHA256 = "3898765c1dd64952e5feede498ae07ad291e35739ef978f6684922e168b73d33"
+ARTWORK_MANIFEST_SHA256 = "0e8ea6e3e7f489ac2ca26992da7b855d609d58b6b5c442db51f76f7c341253d7"
 
 def audit_artwork_inventory(root):
     import hashlib
