@@ -2,6 +2,8 @@
 
 # 🎨 Artwork / 美术设计
 
+[Series guide / 系列指南](collection.md) / [Project Zenith gallery / 天顶计划画廊](https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/showcase.md)
+
 <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="assets/collection/background.png" width="720" alt="Anakin's QoL Collection / Anakin的自制模组合集"></a>
 
 **Your game. Your control. / 你的游戏，由你掌控。**
@@ -18,17 +20,18 @@
 
 </div>
 
-Each mod has its own color and a little pixel dashboard. I kept the gold frames across the set and adjusted each icon for where it appears, from small in-game buttons to the Workshop. The README titles switch between light and dark themes and respect your reduced-motion setting.
+The five tools share a gold frame, each with its own dashboard and accent. The sixth icon puts the Zenith Helm inside the same frame. Watch the visor and the chest gem change color together. The large cover shows all six blades in flight.
 
-五个模组各有一块像素表盘，颜色不同，金色边框一样。从游戏里的小按钮到创意工坊封面，三种尺寸都单独调过。README 标题会跟随明暗主题。开启系统的减少动态效果选项后，标题会静止显示。
+五款工具的像素表盘各有主题色，金色边框一脉相承。第六枚图标把表盘换成天顶战盔。十字镜片和胸前晶石一起变色，打开大图还能看到六剑升空。系统开启减少动态效果后，仓库头像会切换到静态版。
 
 | Mod / 模组 | 30x30 | 80x80 | 512x512 |
 | --- | --- | --- | --- |
 | MSL | <img src="assets/movement_speed_limiter/icon/small.png" width="30" height="30" alt="MSL"> | <img src="assets/movement_speed_limiter/icon.png" width="80" height="80" alt="MSL"> | [Workshop artwork](assets/movement_speed_limiter/icon/workshop.png) |
 | LMC | <img src="assets/live_mod_config/icon/small.png" width="30" height="30" alt="LMC"> | <img src="assets/live_mod_config/icon.png" width="80" height="80" alt="LMC"> | [Workshop artwork](assets/live_mod_config/icon/workshop.png) |
 | OTC | <img src="assets/opacity_transparency_controller/icon/small.png" width="30" height="30" alt="OTC"> | <img src="assets/opacity_transparency_controller/icon.png" width="80" height="80" alt="OTC"> | [Workshop artwork](assets/opacity_transparency_controller/icon/workshop.png) |
-| EVS | <img src="assets/equipment_vanity_switch/icon/small.png" width="30" height="30" alt="EVS"> | <img src="assets/equipment_vanity_switch/icon.png" width="80" height="80" alt="EVS"> | [Workshop artwork](assets/equipment_vanity_switch/icon/workshop.png) |
 | SBM | <img src="assets/summon_buff_manager/icon/small.png" width="30" height="30" alt="SBM"> | <img src="assets/summon_buff_manager/icon.png" width="80" height="80" alt="SBM"> | [Workshop artwork](assets/summon_buff_manager/icon/workshop.png) |
+| EVS | <img src="assets/equipment_vanity_switch/icon/small.png" width="30" height="30" alt="EVS"> | <img src="assets/equipment_vanity_switch/icon.png" width="80" height="80" alt="EVS"> | [Workshop artwork](assets/equipment_vanity_switch/icon/workshop.png) |
+| [PZ](https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/artwork.md) | <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/project_zenith/icon/small.png"><img src="assets/project_zenith/icon/small.gif" width="30" height="30" alt="Project Zenith"></picture> | <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/project_zenith/icon.png"><img src="assets/project_zenith/icon.gif" width="80" height="80" alt="Project Zenith"></picture> | [GIF](assets/project_zenith/icon/workshop.gif) / [PNG](assets/project_zenith/icon/workshop.png) |
 
 - [Artwork archive / 美术素材索引](assets/README.md): original icons, frame masters, collection cover, background and layers.
 - [Collection cover / 合集封面](assets/collection/cover.png) / [Collection background / 合集背景](assets/collection/background.png)

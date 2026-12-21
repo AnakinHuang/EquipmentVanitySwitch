@@ -8,6 +8,7 @@ SIBLINGS = {
     "OpacityTransparencyController": ("opacity_transparency_controller", "3850014669"),
     "SummonBuffManager": ("summon_buff_manager", "3854022157"),
     "EquipmentVanitySwitch": ("equipment_vanity_switch", "3854015368"),
+    "ProjectZenith": ("project_zenith", None),
 }
 COLLECTION = "3850056975"
 # Releases are independent. Updating one mod never advances its siblings.
@@ -176,7 +177,7 @@ def audit_publication(root, owner):
     for sibling, (slug, workshop_id) in SIBLINGS.items():
         if sibling == owner:
             continue
-        icon = "docs/assets/" + slug + "/icon/small.png"
+        icon = "docs/assets/" + slug + "/icon/small." + ("gif" if sibling == "ProjectZenith" else "png")
         # The series list now uses multi-line HTML; keep support for the
         # older one-line Markdown list without weakening identity checks.
         items = re.findall(r"(?s)<li\b[^>]*>.*?</li>", readme)
@@ -196,13 +197,26 @@ def audit_publication(root, owner):
                 check("https://steamcommunity.com/sharedfiles/filedetails/?id=" + workshop_id in links,
                       "Sibling Workshop link: " + sibling)
             else:
-                check("pending first publication" in line, "Pending sibling identity: " + sibling)
+                check("Optional endgame" in line and "可选毕业装备" in line and
+                      not any("steamcommunity.com" in u for u in links) and
+                      "https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/actions.md" in links,
+                      "Optional source and gameplay links: " + sibling)
+            if sibling == "ProjectZenith":
+                check('media="(prefers-reduced-motion: reduce)" srcset="docs/assets/project_zenith/icon/small.png"' in line
+                      and all("project_zenith/title/" + mode + ".svg" in line for mode in ("light", "dark")),
+                      "PZ static fallback and themed title")
             positions.append(readme.index(line))
         check("https://github.com/AnakinHuang/" + sibling in workshop, "Workshop sibling GitHub link: " + sibling)
         if workshop_id is not None:
             check("id=" + workshop_id + "]" in workshop, "Workshop sibling ID: " + sibling)
-    check(positions == sorted(positions) and len(positions) == 4, "Canonical sibling order")
+    check(positions == sorted(positions) and len(positions) == len(SIBLINGS) - 1, "Canonical sibling order")
     check("id=" + COLLECTION in readme and "id=" + COLLECTION in workshop, "Collection link")
+    directory = read("docs/collection.md")
+    check("](docs/collection.md)" in readme and "Five QoL tools" in readme and
+          all("https://github.com/AnakinHuang/" + name + ")" in directory for name in SIBLINGS),
+          "Bilingual directory for all six mods")
+    check('src="icon.png" width="80" height="80"' in readme and
+          'src="icon_workshop.png" width="360" height="360"' in readme, "Series header")
     path = root / "description_workshop.txt"
     count = max(path.stat().st_size if path.is_file() else 0, len(workshop.replace("\n", "\r\n").encode("utf-8")) + 3)
     check(count < 8000, f"Workshop UTF-8 budget with CRLF and BOM: {count}/8000")
@@ -466,8 +480,8 @@ def audit_compatibility_artwork(root, owner):
                 tags.append(tag)
         check(balanced and not tags, "Collection BBCode balance")
         counts = [len(re.findall(r"(?m)^\[\*\]", s)) for s in re.findall(r"(?s)\[list\](.*?)\[/list\]", collection)]
-        check(counts == [5, 5] and all("id=" + item[1] + "]" in collection for item in SIBLINGS.values()),
-              "Collection bilingual five-mod list")
+        check(counts == [len(SIBLINGS)] * 2 and all("id=" + wid + "]" in collection
+              for _, wid in SIBLINGS.values() if wid), "Bilingual collection membership")
     return errors
 
 
@@ -488,6 +502,7 @@ MOD_TITLES = {
     "OpacityTransparencyController": ("Opacity & Transparency Controller", "透明度控制器", "OTC"),
     "SummonBuffManager": ("Summon & Buff Manager", "召唤与Buff管理器", "SBM"),
     "EquipmentVanitySwitch": ("Equipment & Vanity Switch", "装备与时装切换器", "EVS"),
+    "ProjectZenith": ("Project Zenith", "天顶计划", "PZ"),
 }
 
 
@@ -510,6 +525,10 @@ def check_player_links(owner, read, readme, workshop, check):
             continue
         rows = [line for line in workshop.splitlines() if f"[url=https://github.com/AnakinHuang/{sibling}]" in line]
         en, zh, _ = MOD_TITLES[sibling]
+        if item is None:
+            check(len(rows) == 1 and not workshop_ids(rows[0]) and f"]{en} {zh}[/url]" in rows[0]
+                  and "可选毕业装备" in rows[0], "Optional source link: " + sibling)
+            continue
         check(len(rows) == 1 and workshop_ids(rows[0]) == [item] and
               f"?id={item}]{en} {zh}[/url]" in rows[0], "Workshop link pair: " + sibling)
 
@@ -526,13 +545,13 @@ def check_collection_links(collection, check):
         check(len(entries) == len(SIBLINGS), "Expected one entry per mod")
         for entry, (mod, (_, item)) in zip(entries, SIBLINGS.items()):
             title, key = MOD_TITLES[mod][language], MOD_TITLES[mod][2]
-            check(entry.startswith(f"[b]{title} ({key})[/b]") and workshop_ids(entry) == [item] and
+            check(entry.startswith(f"[b]{title} ({key})[/b]") and workshop_ids(entry) == ([item] if item else []) and
                   f"[url=https://github.com/AnakinHuang/{mod}]" in entry,
                   "Collection title, Workshop ID and source: " + mod)
 
 
 # The approved artwork inventory is independent of game/package assets.
-ARTWORK_MANIFEST_SHA256 = "be60e5e84207d300b1036cd30ad725afd67d586049f7735f1e237f99ec31cc2f"
+ARTWORK_MANIFEST_SHA256 = "e79f921b08a227cd6f54ef132b98b5efb223dd77285e7b73a63a431016b31e33"
 
 def audit_artwork_inventory(root):
     import hashlib

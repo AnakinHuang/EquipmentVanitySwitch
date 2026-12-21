@@ -2,6 +2,8 @@
 
 [Mod README / 模组首页](../../README.md#screenshots) / [Archive / 历史截图](v4/README.md)
 
+[Series guide / 系列指南](../collection.md) / [Artwork / 美术设计](../artwork.md)
+
 Open either language at the original crop size. Matching numbers share a Workshop image. / 点击语言链接查看原尺寸裁图。编号相同的画面在创意工坊合为一张。
 
 | # | In game / 实机画面 | English | 简体中文 |

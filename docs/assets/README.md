@@ -8,6 +8,8 @@
 
 [Anakin's QoL Collection / Anakin的自制模组合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975) | [Original collection background / 合集原始背景](collection/background.png)
 
+[Series guide / 系列指南](../collection.md) / [Mod artwork / 美术设计](../artwork.md)
+
 ## Approved artwork / 正式美术
 
 | Mod | 30x30 | 80x80 | 512x512 | Layer sources / 分层素材 |
@@ -17,10 +19,13 @@
 | OTC | <img src="opacity_transparency_controller/icon/small.png" width="30" height="30" alt="OTC small icon"> | <img src="opacity_transparency_controller/icon.png" width="80" height="80" alt="OTC icon"> | [Workshop](opacity_transparency_controller/icon/workshop.png) | [Source directory](opacity_transparency_controller/) |
 | SBM | <img src="summon_buff_manager/icon/small.png" width="30" height="30" alt="SBM small icon"> | <img src="summon_buff_manager/icon.png" width="80" height="80" alt="SBM icon"> | [Workshop](summon_buff_manager/icon/workshop.png) | [Source directory](summon_buff_manager/) |
 | EVS | <img src="equipment_vanity_switch/icon/small.png" width="30" height="30" alt="EVS small icon"> | <img src="equipment_vanity_switch/icon.png" width="80" height="80" alt="EVS icon"> | [Workshop](equipment_vanity_switch/icon/workshop.png) | [Source directory](equipment_vanity_switch/) |
+| PZ | <picture><source media="(prefers-reduced-motion: reduce)" srcset="project_zenith/icon/small.png"><img src="project_zenith/icon/small.gif" width="30" height="30" alt="PZ"></picture> | <picture><source media="(prefers-reduced-motion: reduce)" srcset="project_zenith/icon.png"><img src="project_zenith/icon.gif" width="80" height="80" alt="PZ"></picture> | [GIF](project_zenith/icon/workshop.gif) / [PNG](project_zenith/icon/workshop.png) | [Layers / 分层素材](https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/assets/README.md) |
 
-The collection cover is 512x512. The original background is 1920x1008. Steam may crop it differently. The 131 shared PNG files include all five mods' icons, the collection cover and background with their layers, the dividers, and three frame masters. The icons use Icon v3. The finished cover and background are unchanged. Earlier artwork remains in the v4.2.1 source tag.
+The five tools keep their original dashboard artwork. Project Zenith uses a cross-shaped visor at 30 and 80 pixels and six sword wings at 512. On GitHub, the visor and chest gem change together. In the game, the icon stays teal and gold.
 
-Anakin的自制模组合集封面为 512x512，背景原图为 1920x1008。Steam 实际显示的裁剪范围可能不同。五个模组的图标、合集封面和背景及其分层素材、分隔线和 3 张边框母版，共 131 张共享 PNG。模组图标沿用 Icon v3，合集封面和背景成品不变。旧版素材可在 v4.2.1 的源码 Tag 中查阅。
+五款工具沿用各自的表盘设计。天顶计划的 30 和 80 像素头像以十字镜片为中心，512 像素封面展示六剑升空。仓库头像的镜片和胸前晶石同步变色，游戏内沿用静态青金配色。
+
+[Shared inventory / 共享清单](manifest.json) - 134 PNG, 3 GIF, 24 SVG and 5 data files. Collection cover 512x512, background 1920x1008. Earlier artwork is in the v4.2.1 source tag. / 合集封面 512x512，背景 1920x1008。旧版美术保留在 v4.2.1 源码标签中。
 
 ## Source structure / 素材结构
 
@@ -32,23 +37,24 @@ Anakin的自制模组合集封面为 512x512，背景原图为 1920x1008。Steam
 - LMC keeps its classic launcher references and composition tools in the [HUD archive / 快捷按钮素材](https://github.com/AnakinHuang/LiveModConfig/tree/main/docs/assets/hud).
 - See [in-game screenshots / 实机截图](../screenshots/README.md) for examples of the controls in use.
 
-Use the icons in each mod's repository root as the originals. The copies here must match them byte for byte. All five repositories share the same paths and files. Preserve the original pixels and attribution when editing a page. This folder stays out of the game package.
+The five tools share this inventory. Keep PNG and GIF copies byte-identical to the owning repository. Project Zenith keeps its small icon under [icon/small.png](project_zenith/icon/small.png). Its gameplay footage and production layers stay in its own repository.
 
-各模组根目录的正式图标是原件，文档里的副本必须与原件逐字节一致。五个仓库的共享文件和路径保持一致。更新文案时保留原始像素和署名，不缩放、改色或重新压缩图片。本目录不会打进模组包。
+五款工具共用这份清单。PNG 与 GIF 均保留对应模组的原始文件。天顶计划的小图标放在文档目录，实录和制作分层保留在天顶计划仓库。
 
 ## README typography / 首页标题与标语
 
-Each mod supplies its light and dark title SVGs to all five repositories. The title respects reduced motion. Each mod's static pixel slogan uses its accent and the collection gold. All five repositories now share the 20 title and slogan SVGs. Its visible letters are pixel paths; changing the SVG title alone does not redraw them. Its English alt text and the Chinese text below it remain readable without a custom font.
+The six mods use light and dark SVG pairs for titles and slogans. The lettering is drawn with paths. Keep the visible text and accessible names in sync. Titles support reduced motion.
 
-每个模组各有一对明暗主题标题 SVG，五个仓库使用同一份文件。主标题动效遵循系统的减少动画设置。各模组的静态像素标语使用主题色和合集金色。五个仓库共用 20 个标题及标语 SVG。文字由像素路径绘制，只改 SVG 的标题不会改变画面。保留英文替代文本和下方可选中的中文标语，无需额外字体。
+六款模组的标题和标语各有明暗两版。字形由像素路径绘制，调整文案时需同时更新图形和替代文字。标题支持减少动态效果。
 
 | Mod | Title / 标题 | Slogan / 标语 |
 | --- | --- | --- |
 | MovementSpeedLimiter | [Dark](movement_speed_limiter/title/dark.svg) / [Light](movement_speed_limiter/title/light.svg) | [Dark](movement_speed_limiter/slogan/dark.svg) / [Light](movement_speed_limiter/slogan/light.svg) |
 | LiveModConfig | [Dark](live_mod_config/title/dark.svg) / [Light](live_mod_config/title/light.svg) | [Dark](live_mod_config/slogan/dark.svg) / [Light](live_mod_config/slogan/light.svg) |
 | OpacityTransparencyController | [Dark](opacity_transparency_controller/title/dark.svg) / [Light](opacity_transparency_controller/title/light.svg) | [Dark](opacity_transparency_controller/slogan/dark.svg) / [Light](opacity_transparency_controller/slogan/light.svg) |
-| EquipmentVanitySwitch | [Dark](equipment_vanity_switch/title/dark.svg) / [Light](equipment_vanity_switch/title/light.svg) | [Dark](equipment_vanity_switch/slogan/dark.svg) / [Light](equipment_vanity_switch/slogan/light.svg) |
 | SummonBuffManager | [Dark](summon_buff_manager/title/dark.svg) / [Light](summon_buff_manager/title/light.svg) | [Dark](summon_buff_manager/slogan/dark.svg) / [Light](summon_buff_manager/slogan/light.svg) |
+| EquipmentVanitySwitch | [Dark](equipment_vanity_switch/title/dark.svg) / [Light](equipment_vanity_switch/title/light.svg) | [Dark](equipment_vanity_switch/slogan/dark.svg) / [Light](equipment_vanity_switch/slogan/light.svg) |
+| ProjectZenith | [Dark](project_zenith/title/dark.svg) / [Light](project_zenith/title/light.svg) | [Dark](project_zenith/slogan/dark.svg) / [Light](project_zenith/slogan/light.svg) |
 
 ## Collection title assets / 合集标题素材
 

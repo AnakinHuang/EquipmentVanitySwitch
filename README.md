@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon.png" width="80" alt="Equipment & Vanity Switch icon">
+<img src="icon.png" width="80" height="80" alt="Equipment & Vanity Switch icon">
 
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/title/dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/title/light.svg"><img src="docs/assets/equipment_vanity_switch/title/light.svg" width="698" alt="Equipment &amp; Vanity Switch 装备与时装切换器"></picture></h1>
 
@@ -11,7 +11,7 @@
 
 ![Source version](https://img.shields.io/badge/version-v5.0.1-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
-<img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
+<img src="icon_workshop.png" width="360" height="360" alt="Equipment & Vanity Switch artwork">
 
 [🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [📦 Releases / 正式版本](https://github.com/AnakinHuang/EquipmentVanitySwitch/releases) / [💬 Issues / 问题反馈](https://github.com/AnakinHuang/EquipmentVanitySwitch/issues) / [🧩 Collection / 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
@@ -239,10 +239,12 @@ Try the visibility buttons first. If the server allows extra gear, compare the a
 
 **Your game. Your control. / 你的游戏，由你掌控。**
 
-*Five standalone Terraria mods. Pick the ones you want.*<br>
-*五个模组都能单独用，挑喜欢的装就好。*
+*Five QoL tools and an optional set of endgame gear. Each mod works on its own.*<br>
+*五款实用工具，一套可选的毕业装备。六个模组都能独立使用。*
 
 [🎮 View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+
+[📚 Compare all six / 六款模组与安装要求](docs/collection.md)
 
 </div>
 
@@ -283,9 +285,17 @@ Try the visibility buttons first. If the server allows extra gear, compare the a
     </picture>
     - <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157">🎮 Workshop</a> / <a href="https://github.com/AnakinHuang/SummonBuffManager">💻 GitHub</a>
   </li>
+  <li>
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/project_zenith/icon/small.png"><img src="docs/assets/project_zenith/icon/small.gif" width="30" height="30" alt="Project Zenith icon"></picture>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/project_zenith/title/dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/project_zenith/title/light.svg">
+      <img src="docs/assets/project_zenith/title/light.svg" width="310" height="30" alt="Project Zenith 天顶计划">
+    </picture>
+    - <a href="https://github.com/AnakinHuang/ProjectZenith">💻 GitHub</a> / <a href="https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/actions.md">🎬 Gameplay / 实录</a>
+    <br>Optional endgame gear, combat abilities and reforging / 可选毕业装备、战斗能力与重铸
+  </li>
 </ul>
-
-Integrations are optional. / 联动功能按需使用。
 
 ## 💬 Feedback & credits / 反馈与致谢
 
