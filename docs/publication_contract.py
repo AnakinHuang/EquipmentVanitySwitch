@@ -215,8 +215,9 @@ def audit_publication(root, owner):
     check("](docs/collection.md)" in readme and "Five QoL tools" in readme and
           all("https://github.com/AnakinHuang/" + name + ")" in directory for name in SIBLINGS),
           "Bilingual directory for all six mods")
-    check('src="icon.png" width="80" height="80"' in readme and
-          'src="icon_workshop.png" width="360" height="360"' in readme, "Series header")
+    cover = re.search(r'<img\b[^>]*src="icon_workshop\.png"[^>]*>', readme)
+    check('src="icon.png" width="80" height="80"' in readme and cover and
+          'width="360"' in cover[0] and 'height=' not in cover[0], "Responsive series header")
     path = root / "description_workshop.txt"
     count = max(path.stat().st_size if path.is_file() else 0, len(workshop.replace("\n", "\r\n").encode("utf-8")) + 3)
     check(count < 8000, f"Workshop UTF-8 budget with CRLF and BOM: {count}/8000")
