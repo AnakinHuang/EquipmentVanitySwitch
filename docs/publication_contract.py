@@ -206,7 +206,7 @@ def audit_publication(root, owner):
                       "Sibling Workshop link: " + sibling)
             else:
                 check("Optional endgame" in line and "可选毕业装备" in line and
-                      not any("steamcommunity.com" in u for u in links) and
+                      "https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726" in links and
                       "https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/actions.md" in links,
                       "Optional source and gameplay links: " + sibling)
             if sibling == "ProjectZenith":
@@ -220,6 +220,7 @@ def audit_publication(root, owner):
     check(positions == sorted(positions) and len(positions) == len(SIBLINGS) - 1, "Canonical sibling order")
     check("id=" + COLLECTION in readme and "id=" + COLLECTION in workshop, "Collection link")
     directory = read("docs/collection.md")
+    check("https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726" in directory, "Project Zenith Workshop in collection guide")
     check("](docs/collection.md)" in readme and "Five QoL tools" in readme and
           all("https://github.com/AnakinHuang/" + name + ")" in directory for name in SIBLINGS),
           "Bilingual directory for all six mods")
