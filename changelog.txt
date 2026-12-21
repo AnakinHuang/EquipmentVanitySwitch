@@ -1,17 +1,20 @@
 v5.0.2 - Super Armor Pocket icons
 
-- Stored modded leggings now keep their toggle state in the pocket preview, including Auric Tesla Cuisses and Zenith Greaves.
+- The Super Armor Pocket preview now shows the actual toggle state of Auric Tesla Cuisses, their Catalyst upgrade and Zenith Greaves.
+- Find Project Zenith in the collection links. In its local settings you can use EVS opacity during Vortex phase. This option starts off.
 
 v5.0.2 - 超级盔甲袋图标
 
-- 袋内模组护腿的图标现在会显示实际开关状态，包括金源腿甲和天顶护胫。
+- 超级盔甲袋现在会正确显示金源、金源+腿甲的飞毯开关和天顶护胫的移动开关。
+- 合集链接现可直达天顶计划。在天顶计划本地设置中，可让星璇虚化沿用 EVS 的隐身透明度，默认关闭。
 
-This update affects Super Armor Pocket icons only. Extra armor columns and compatibility with TerraPlayerBot, AccBag, Armor Pockets and More Armor Slots are unchanged.
+Extra armor columns and compatibility with TerraPlayerBot, AccBag, Armor Pockets and More Armor Slots are unchanged.
 
-本次只修复超级盔甲袋图标。额外盔甲栏的功能以及与 TerraPlayerBot、AccBag、Armor Pockets 和 More Armor Slots 的兼容性保持不变。
+额外盔甲栏的功能以及与 TerraPlayerBot、AccBag、Armor Pockets 和 More Armor Slots 的兼容性保持不变。
 
-Compatibility / 模组兼容 - https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md
-Artwork / 美术设计 - https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md
+Compatibility / 模组兼容 https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md
+Artwork / 美术设计 https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md
+Project Zenith / 天顶计划 https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726
 
 v5.0.1 - Armor and Vanity in Pictures
 

@@ -8,15 +8,15 @@ SIBLINGS = {
     "OpacityTransparencyController": ("opacity_transparency_controller", "3850014669"),
     "SummonBuffManager": ("summon_buff_manager", "3854022157"),
     "EquipmentVanitySwitch": ("equipment_vanity_switch", "3854015368"),
-    "ProjectZenith": ("project_zenith", None),
+    "ProjectZenith": ("project_zenith", "3860534726"),
 }
 COLLECTION = "3850056975"
 # Releases are independent. Updating one mod never advances its siblings.
 VERSIONS = {
-    "MovementSpeedLimiter": ("5.0.0", "5.0.1"),
-    "LiveModConfig": ("5.0.0", "5.0.1"),
-    "OpacityTransparencyController": ("5.0.0", "5.0.1"),
-    "SummonBuffManager": ("5.0.0", "5.0.1"),
+    "MovementSpeedLimiter": ("5.0.1", "5.0.2"),
+    "LiveModConfig": ("5.0.1", "5.0.2"),
+    "OpacityTransparencyController": ("5.0.1", "5.0.2"),
+    "SummonBuffManager": ("5.0.1", "5.0.2"),
     "EquipmentVanitySwitch": ("5.0.1", "5.0.2"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
@@ -105,7 +105,7 @@ def audit_publication(root, owner):
     selected = re.findall(r'\]\(v5/(screenshot_[^)]+[.]png)\)', read("docs/screenshots/README.md"))
     check("HUGE UPDATE!" in readme and "docs/screenshots/v4/README.md" in readme,
           "Versioned gallery and archive links")
-    check("[Archived notes](v5.0.0.md)" in index, "Archive the preceding release")
+    check("[Archived notes](v5.0.1.md)" in index, "Archive the preceding release")
     try:
         import json
         import hashlib
@@ -201,15 +201,12 @@ def audit_publication(root, owner):
             urls = re.findall(r'href="([^"]+)"|\]\(([^)]+)\)', line)
             links = {a or b for a, b in urls}
             check("https://github.com/AnakinHuang/" + sibling in links, "Sibling GitHub link: " + sibling)
-            if workshop_id is not None:
-                check("https://steamcommunity.com/sharedfiles/filedetails/?id=" + workshop_id in links,
-                      "Sibling Workshop link: " + sibling)
-            else:
+            check("https://steamcommunity.com/sharedfiles/filedetails/?id=" + workshop_id in links,
+                  "Sibling Workshop link: " + sibling)
+            if sibling == "ProjectZenith":
                 check("Optional endgame" in line and "可选毕业装备" in line and
-                      "https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726" in links and
                       "https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/actions.md" in links,
                       "Optional source and gameplay links: " + sibling)
-            if sibling == "ProjectZenith":
                 check('media="(prefers-reduced-motion: reduce)" srcset="docs/assets/project_zenith/icon/small.png"' in line
                       and all("project_zenith/title/" + mode + ".svg" in line for mode in ("light", "dark")),
                       "PZ static fallback and themed title")
@@ -220,7 +217,9 @@ def audit_publication(root, owner):
     check(positions == sorted(positions) and len(positions) == len(SIBLINGS) - 1, "Canonical sibling order")
     check("id=" + COLLECTION in readme and "id=" + COLLECTION in workshop, "Collection link")
     directory = read("docs/collection.md")
-    check("https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726" in directory, "Project Zenith Workshop in collection guide")
+    for page, label in ((directory, "collection guide"), (notes, "release notes"),
+                        (read("description.txt"), "mod description"), (workshop, "Workshop description")):
+        check("https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726" in page, "Project Zenith link in " + label)
     check("](docs/collection.md)" in readme and "Five QoL tools" in readme and
           all("https://github.com/AnakinHuang/" + name + ")" in directory for name in SIBLINGS),
           "Bilingual directory for all six mods")
@@ -419,9 +418,12 @@ def audit_compatibility_artwork(root, owner):
     ids = re.findall(r"(?m)^\| \d+ \| \[[^\n]+?\]\(https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\) \| (\d+) \|$", guide)
     new_ids = {"2567580488", "2782337219", "2906451681", "2982372319", "3044249615", "3055383223", "3449149200", "3449158983"}
     ordered_ids = [a for a, b in ids]
-    check(len(ids) == 93 and len(set(ordered_ids)) == 93 and all(a == b for a, b in ids)
+    check(len(ids) == 94 and len(set(ordered_ids)) == 94 and all(a == b for a, b in ids)
           and ordered_ids == sorted(ordered_ids),
-          "Complete linked HUD whitelist (93 unique sorted IDs)")
+          "Complete linked HUD whitelist (94 unique sorted IDs)")
+    check(ordered_ids.count(SIBLINGS["ProjectZenith"][1]) == 1 and
+          "[Project Zenith 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) | 3860534726 |" in guide,
+          "Project Zenith Workshop identity on the HUD list")
     check(new_ids.issubset(set(ordered_ids)), "All eight newly reviewed Workshop IDs are listed")
     if owner == "SummonBuffManager":
         source = read("Common/Hud/NativeCompactPolicy.cs")
@@ -457,7 +459,7 @@ def audit_compatibility_artwork(root, owner):
         else:
             rel = "docs/releases/collection_description.txt"
         collection = read(rel)
-        check(all(word in collection for word in ("93 entries", "93 项", "EVS", "OTC", "outline", "描边")),
+        check(all(word in collection for word in ("94 entries", "94 项", "EVS", "OTC", "outline", "描边")),
               "Collection covers HUD scope and character settings")
         check_collection_links(collection, check)
         # Both mirrors point readers to the same two collection guides.
@@ -535,10 +537,6 @@ def check_player_links(owner, read, readme, workshop, check):
             continue
         rows = [line for line in workshop.splitlines() if f"[url=https://github.com/AnakinHuang/{sibling}]" in line]
         en, zh, _ = MOD_TITLES[sibling]
-        if item is None:
-            check(len(rows) == 1 and not workshop_ids(rows[0]) and f"]{en} {zh}[/url]" in rows[0]
-                  and "可选毕业装备" in rows[0], "Optional source link: " + sibling)
-            continue
         check(len(rows) == 1 and workshop_ids(rows[0]) == [item] and
               f"?id={item}]{en} {zh}[/url]" in rows[0], "Workshop link pair: " + sibling)
 

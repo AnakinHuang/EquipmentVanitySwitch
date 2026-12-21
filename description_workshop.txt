@@ -23,6 +23,8 @@ I wanted to see my hair without taking off my helmet or finding space for my van
 [h2]🎮 Getting Started[/h2]
 Visibility buttons start on. In Server Settings, [b]Enable functional vanity slots[/b], extra columns and pocket effects start off. Right-click a pocket with armor to store or swap it. Shift + right-click to unpack.
 
+Check the Zenith Greaves toggle in the Super Armor Pocket. Vortex phase can also use EVS opacity.
+
 [h2]🛠️ Stability & Compatibility[/h2]
 Match versions on clients and server. Host protection starts on. EVS skips bonuses it can verify [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] handles. With [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166]Multiple Armor Sets Framework[/url] 1.2.1, allow extra modded effects for vanity set bonuses, even vanilla ones.
 [b]Use at your own risk.[/b] Extra mod callbacks and Full Functionality Mode start off. Both can affect balance or conflict with other mods. Some effects can't be toggled separately.
@@ -53,6 +55,8 @@ Match versions on clients and server. Host protection starts on. EVS skips bonus
 [h2]🎮 使用方式[/h2]
 显示开关默认可用。服务端的「启用时装栏功能化」、额外盔甲栏和盔甲袋效果默认都关。拿着盔甲右键袋子装入或替换，Shift + 右键取出。
 
+超级盔甲袋会显示天顶护胫的开关状态。星璇虚化也可以沿用 EVS 的隐身透明度。
+
 [h2]🛠️ 稳定性与兼容性[/h2]
 联机双方要装相同版本，无需前置。加成由服务端决定，房主保护默认开启。排除名单优先，能确认已由 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] 处理的效果会跳过。装了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166]Multiple Armor Sets Framework[/url] 1.2.1，用 EVS 管时装套装时，原版套装也要开启「允许模组装备特殊效果」。
 [b]开启前请注意风险。[/b]额外模组回调和完整功能模式默认关闭，都可能影响平衡或与其他模组冲突。部分装备的效果无法分开设置。
@@ -68,7 +72,7 @@ Match versions on clients and server. Host protection starts on. EVS skips bonus
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]Live Mod Config 模组实时配置器[/url] / 💻 [url=https://github.com/AnakinHuang/LiveModConfig]GitHub[/url]
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669]Opacity & Transparency Controller 透明度控制器[/url] / 💻 [url=https://github.com/AnakinHuang/OpacityTransparencyController]GitHub[/url]
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]Summon & Buff Manager 召唤与Buff管理器[/url] / 💻 [url=https://github.com/AnakinHuang/SummonBuffManager]GitHub[/url]
-💻 [url=https://github.com/AnakinHuang/ProjectZenith]Project Zenith 天顶计划[/url] / Optional gear / 可选毕业装备
+🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726]Project Zenith 天顶计划[/url] / 💻 [url=https://github.com/AnakinHuang/ProjectZenith]GitHub[/url]
 
 Thanks / 致谢 - [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3691270845]More Armor Slots[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3241704749]Armor Pockets[/url]
 

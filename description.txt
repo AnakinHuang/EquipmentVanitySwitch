@@ -18,5 +18,10 @@ Visibility buttons are on by default. Extra effects, Full Functionality Mode and
 
 显示按钮默认开启。额外效果、完整功能模式和额外模组回调默认关闭，开启前请看风险提示。联机时客户端和服务端要安装相同版本。无需其他前置模组，支持中英双语。
 
+Project Zenith / 天顶计划
+Check the Zenith Greaves toggle in the Super Armor Pocket. Vortex phase can also use EVS opacity.
+超级盔甲袋会显示天顶护胫的开关状态。星璇虚化也可以沿用 EVS 的隐身透明度。
+https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726
+
 Anakin's QoL Collection / Anakin的自制模组合集
 https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975

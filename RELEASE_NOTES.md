@@ -6,11 +6,13 @@
 
 ## ✨ What's new
 
-- Stored modded leggings now keep their toggle state in the pocket preview, including Auric Tesla Cuisses and Zenith Greaves.
+- The Super Armor Pocket preview now shows the actual toggle state of Auric Tesla Cuisses, their Catalyst upgrade and Zenith Greaves.
+- Find Project Zenith in the collection links. In its local settings you can use EVS opacity during Vortex phase. This option starts off.
 
 ## 🇨🇳 中文更新日志
 
-- 袋内模组护腿的图标现在会显示实际开关状态，包括金源腿甲和天顶护胫。
+- 超级盔甲袋现在会正确显示金源、金源+腿甲的飞毯开关和天顶护胫的移动开关。
+- 合集链接现可直达天顶计划。在天顶计划本地设置中，可让星璇虚化沿用 EVS 的隐身透明度，默认关闭。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 
@@ -40,4 +42,4 @@ Update clients and server together. EVS carries over old character preferences. 
 
 Install the same version on every client and the server through the Workshop or the released `.tmod`. No other mods are required. / 通过创意工坊或发行版 `.tmod` 安装，所有玩家和服务端都要用相同版本。无需其他前置模组。
 
-[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md)
+[🎮 Project Zenith / 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) / [🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md)
