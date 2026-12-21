@@ -288,9 +288,9 @@ Try the visibility buttons first. If the server allows extra gear, compare the a
   <li>
     <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/project_zenith/icon/small.png"><img src="docs/assets/project_zenith/icon/small.gif" width="30" height="30" alt="Project Zenith icon"></picture>
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/project_zenith/title/dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/project_zenith/title/light.svg">
-      <img src="docs/assets/project_zenith/title/light.svg" width="310" alt="Project Zenith 天顶计划">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/project_zenith/title/compact/dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/project_zenith/title/compact/light.svg">
+      <img src="docs/assets/project_zenith/title/compact/light.svg" width="182" alt="Project Zenith 天顶计划">
     </picture>
     - <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726">🎮 Workshop</a> / <a href="https://github.com/AnakinHuang/ProjectZenith">💻 GitHub</a> / <a href="https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/actions.md">🎬 Gameplay / 实录</a>
     <br>Optional endgame gear, combat abilities and reforging / 可选毕业装备、战斗能力与重铸
