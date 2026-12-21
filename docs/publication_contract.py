@@ -132,7 +132,15 @@ def audit_publication(root, owner):
         check((screenshots / "v4/README.md").is_file(), "Historical screenshot index")
     except (KeyError, ValueError, TypeError, OSError, ET.ParseError) as exc:
         check(False, "Invalid gallery or manifest: " + str(exc))
-    check(readme.count('src="docs/assets/collection/background.png"') == 1, "Collection background reference")
+    for rel, stem in (("README.md", "docs/assets/collection/background"),
+                      ("docs/collection.md", "assets/collection/background"),
+                      ("docs/compatibility.md", "assets/collection/background"),
+                      ("docs/artwork.md", "assets/collection/background"),
+                      ("docs/artwork.md", "assets/collection/cover"),
+                      ("docs/assets/README.md", "collection/cover")):
+        picture = (f'<picture><source media="(prefers-reduced-motion: reduce)" srcset="{stem}.png">'
+                   f'<img src="{stem}.gif"')
+        check(read(rel).count(picture) == 1, "Collection motion and still in " + rel)
     check((root / "docs/assets/README.md").is_file(), "Shared artwork index")
     for rel in ("description.txt", "CHANGELOG.md", "changelog.txt", "RELEASE_NOTES.md"):
         text = read(rel)
@@ -552,7 +560,7 @@ def check_collection_links(collection, check):
 
 
 # The approved artwork inventory is independent of game/package assets.
-ARTWORK_MANIFEST_SHA256 = "e79f921b08a227cd6f54ef132b98b5efb223dd77285e7b73a63a431016b31e33"
+ARTWORK_MANIFEST_SHA256 = "3898765c1dd64952e5feede498ae07ad291e35739ef978f6684922e168b73d33"
 
 def audit_artwork_inventory(root):
     import hashlib

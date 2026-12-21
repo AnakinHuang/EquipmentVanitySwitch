@@ -24,6 +24,10 @@
     "LMC": {
       "accent": "#83B9F5",
       "well": "#14243A"
+    },
+    "PZ": {
+      "accent": "#83E5E5",
+      "well": "#10242B"
     }
   },
   "shadow": "#0D090A",
@@ -55,9 +59,9 @@
     "MSL": {
       "center": [
         64.5,
-        153.0
+        153
       ],
-      "width": 28.0,
+      "width": 28,
       "height": 37.5,
       "top_cut": 9,
       "bottom_cut": 9,
@@ -78,7 +82,7 @@
     "OTC": {
       "center": [
         98.4,
-        147.0
+        147
       ],
       "width": 30.6,
       "height": 38.5,
@@ -104,10 +108,10 @@
         146.6
       ],
       "width": 30.3,
-      "height": 39.0,
+      "height": 39,
       "top_cut": 9,
       "bottom_cut": 10,
-      "lean": 0.0,
+      "lean": 0,
       "angle": 1,
       "shear": 0,
       "height_scale": 1.045,
@@ -126,7 +130,7 @@
         169.5,
         149.7
       ],
-      "width": 29.0,
+      "width": 29,
       "height": 36.8,
       "top_cut": 9,
       "bottom_cut": 9,
@@ -146,6 +150,37 @@
     },
     "LMC": {
       "center": [
+        204.1,
+        196.7
+      ],
+      "width": 26,
+      "height": 36,
+      "top_cut": 9,
+      "bottom_cut": 9,
+      "lean": -0.215,
+      "angle": 12,
+      "shear": -0.025,
+      "perspective": 0.105,
+      "height_scale": 1,
+      "cover_shift": [
+        0.25,
+        1.25
+      ],
+      "cover_projection_px": [
+        20,
+        17
+      ],
+      "background_shift": [
+        0,
+        2
+      ],
+      "background_projection_px": [
+        46,
+        42
+      ]
+    },
+    "PZ": {
+      "center": [
         124.5,
         201.3
       ],
@@ -153,30 +188,37 @@
       "height": 52.8,
       "top_cut": 11,
       "bottom_cut": 11,
-      "lean": -0.022,
+      "lean": 0,
       "angle": 0,
-      "shear": -0.005,
-      "height_scale": 1.01,
+      "shear": 0,
+      "height_scale": 1,
       "perspective": 0,
       "cover_shift": [
-        0.3,
-        0
+        0,
+        -0.5
       ],
       "background_shift": [
         0,
         0
-      ]
-    },
-    "AQoL": {
-      "center": [
-        204.1,
-        196.7
       ],
-      "width": 26.0,
-      "height": 36.0,
-      "top_cut": 9,
-      "bottom_cut": 9,
-      "lean": -0.215
+      "cover_projection_px": [
+        35,
+        33
+      ],
+      "background_projection_px": [
+        78,
+        72
+      ]
     }
+  },
+  "port_masks": "Use body/base/<module>.png for the physical slot masks. Project each portrait in pixels relative to its mask center.",
+  "portrait_source": "ProjectZenith/docs/assets/project_zenith/icon.gif with icon/body.png as its alpha mask",
+  "motion": {
+    "loop_ms": 8750,
+    "frames": 49,
+    "animated": [
+      "visor",
+      "chest crystal"
+    ]
   }
 }

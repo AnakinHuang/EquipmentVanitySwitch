@@ -220,7 +220,6 @@ EVS/title_placement,512,512,frame_divider,76,376,360,22,256.0,387.0
 EVS/title_placement,512,512,frame_divider_gems,80,380,352,14,256.0,387.0
 cover_body,512,512,gold_armor,170,54,172,260,256.0,184.0
 cover_body,512,512,socket_shadows,172,106,160,100,252.0,156.0
-cover_body,512,512,silver_thumb,302,156,28,34,316.0,173.0
 cover_body,512,512,MSL_well,174,114,26,36,187.0,132.0
 cover_body,512,512,MSL_dial,177,122,20,20,187.0,132.0
 cover_body,512,512,OTC_well,204,110,28,36,218.0,128.0
@@ -229,8 +228,10 @@ cover_body,512,512,SBM_well,238,108,28,36,252.0,126.0
 cover_body,512,512,SBM_dial,241,117,22,19,252.0,126.5
 cover_body,512,512,EVS_well,270,112,28,34,284.0,129.0
 cover_body,512,512,EVS_dial,273,120,21,19,283.5,129.5
-cover_body,512,512,LMC_well,224,154,38,50,243.0,179.0
-cover_body,512,512,LMC_dial,227,165,32,28,243.0,179.0
+cover_body,512,512,LMC_well,302,156,28,34,316.0,173.0
+cover_body,512,512,LMC_dial,304,163,23,21,315.5,173.5
+cover_body,512,512,PZ_well,224,154,38,50,243.0,179.0
+cover_body,512,512,PZ_portrait,225,162,35,33,242.5,178.5
 cover_title,512,512,keyline,102,318,308,144,256.0,390.0
 cover_title,512,512,title_en,104,320,304,30,256.0,335.0
 cover_title,512,512,title_zh,118,360,276,28,256.0,374.0
@@ -245,7 +246,6 @@ cover,512,512,cover_title,76,318,360,144,256.0,390.0
 cover_detail,512,512,landscape,0,0,512,512,256.0,256.0
 cover_detail,512,512,gold_armor,170,54,172,260,256.0,184.0
 cover_detail,512,512,socket_shadows,172,106,160,100,252.0,156.0
-cover_detail,512,512,silver_thumb,302,156,28,34,316.0,173.0
 cover_detail,512,512,MSL_well,174,114,26,36,187.0,132.0
 cover_detail,512,512,MSL_dial,177,122,20,20,187.0,132.0
 cover_detail,512,512,OTC_well,204,110,28,36,218.0,128.0
@@ -254,8 +254,10 @@ cover_detail,512,512,SBM_well,238,108,28,36,252.0,126.0
 cover_detail,512,512,SBM_dial,241,117,22,19,252.0,126.5
 cover_detail,512,512,EVS_well,270,112,28,34,284.0,129.0
 cover_detail,512,512,EVS_dial,273,120,21,19,283.5,129.5
-cover_detail,512,512,LMC_well,224,154,38,50,243.0,179.0
-cover_detail,512,512,LMC_dial,227,165,32,28,243.0,179.0
+cover_detail,512,512,LMC_well,302,156,28,34,316.0,173.0
+cover_detail,512,512,LMC_dial,304,163,23,21,315.5,173.5
+cover_detail,512,512,PZ_well,224,154,38,50,243.0,179.0
+cover_detail,512,512,PZ_portrait,225,162,35,33,242.5,178.5
 cover_detail,512,512,frame_workshop,4,0,504,512,256.0,256.0
 cover_detail,512,512,cover_gems,20,14,472,484,256.0,256.0
 cover_detail,512,512,keyline,102,318,308,144,256.0,390.0
@@ -266,7 +268,6 @@ cover_detail,512,512,frame_divider_gems,80,404,352,14,256.0,411.0
 cover_detail,512,512,title_slogan,134,434,242,26,255.0,447.0
 background_body,1920,1008,gold_armor,768,48,384,584,960.0,340.0
 background_body,1920,1008,socket_shadows,770,166,362,220,951.0,276.0
-background_body,1920,1008,silver_thumb,1066,278,62,76,1097.0,316.0
 background_body,1920,1008,MSL_well,774,184,58,78,803.0,223.0
 background_body,1920,1008,MSL_dial,776,198,53,52,802.5,224.0
 background_body,1920,1008,OTC_well,842,172,64,80,874.0,212.0
@@ -275,8 +276,10 @@ background_body,1920,1008,SBM_well,918,170,64,82,950.0,211.0
 background_body,1920,1008,SBM_dial,922,187,56,50,950.0,212.0
 background_body,1920,1008,EVS_well,994,178,62,78,1025.0,217.0
 background_body,1920,1008,EVS_dial,998,193,55,51,1025.5,218.5
-background_body,1920,1008,LMC_well,886,270,86,112,929.0,326.0
-background_body,1920,1008,LMC_dial,888,291,82,70,929.0,326.0
+background_body,1920,1008,LMC_well,1066,278,62,76,1097.0,316.0
+background_body,1920,1008,LMC_dial,1069,292,53,47,1095.5,315.5
+background_body,1920,1008,PZ_well,886,270,86,112,929.0,326.0
+background_body,1920,1008,PZ_portrait,890,290,78,72,929.0,326.0
 background_title,1920,1008,keyline,730,640,460,184,960.0,732.0
 background_title,1920,1008,title_en,732,642,456,44,960.0,664.0
 background_title,1920,1008,title_zh,752,698,414,42,959.0,719.0
@@ -289,7 +292,6 @@ background,1920,1008,background_title,690,640,540,184,960.0,732.0
 background_detail,1920,1008,landscape,0,0,1920,1008,960.0,504.0
 background_detail,1920,1008,gold_armor,768,48,384,584,960.0,340.0
 background_detail,1920,1008,socket_shadows,770,166,362,220,951.0,276.0
-background_detail,1920,1008,silver_thumb,1066,278,62,76,1097.0,316.0
 background_detail,1920,1008,MSL_well,774,184,58,78,803.0,223.0
 background_detail,1920,1008,MSL_dial,776,198,53,52,802.5,224.0
 background_detail,1920,1008,OTC_well,842,172,64,80,874.0,212.0
@@ -298,8 +300,10 @@ background_detail,1920,1008,SBM_well,918,170,64,82,950.0,211.0
 background_detail,1920,1008,SBM_dial,922,187,56,50,950.0,212.0
 background_detail,1920,1008,EVS_well,994,178,62,78,1025.0,217.0
 background_detail,1920,1008,EVS_dial,998,193,55,51,1025.5,218.5
-background_detail,1920,1008,LMC_well,886,270,86,112,929.0,326.0
-background_detail,1920,1008,LMC_dial,888,291,82,70,929.0,326.0
+background_detail,1920,1008,LMC_well,1066,278,62,76,1097.0,316.0
+background_detail,1920,1008,LMC_dial,1069,292,53,47,1095.5,315.5
+background_detail,1920,1008,PZ_well,886,270,86,112,929.0,326.0
+background_detail,1920,1008,PZ_portrait,890,290,78,72,929.0,326.0
 background_detail,1920,1008,keyline,730,640,460,184,960.0,732.0
 background_detail,1920,1008,title_en,732,642,456,44,960.0,664.0
 background_detail,1920,1008,title_zh,752,698,414,42,959.0,719.0

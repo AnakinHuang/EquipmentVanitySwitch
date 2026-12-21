@@ -1,12 +1,12 @@
 # Artwork archive / 美术素材索引
 
 <div align="center">
-<img src="collection/cover.png" width="320" alt="Anakin's QoL Collection cover / 合集封面">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="collection/cover.png"><img src="collection/cover.gif" width="320" alt="Anakin's QoL Collection cover / 合集封面"></picture>
 </div>
 
 **Your game. Your control. / 你的游戏，由你掌控。**
 
-[Anakin's QoL Collection / Anakin的自制模组合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975) | [Original collection background / 合集原始背景](collection/background.png)
+[Anakin's QoL Collection / Anakin的自制模组合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
 [Series guide / 系列指南](../collection.md) / [Mod artwork / 美术设计](../artwork.md)
 
@@ -25,7 +25,17 @@ The five tools keep their original dashboard artwork. Project Zenith uses a cros
 
 五款工具沿用各自的表盘设计。天顶计划的 30 和 80 像素头像以十字镜片为中心，512 像素封面展示六剑升空。仓库头像的镜片和胸前晶石同步变色，游戏内沿用静态青金配色。
 
-[Shared inventory / 共享清单](manifest.json) - 134 PNG, 3 GIF, 24 SVG and 5 data files. Collection cover 512x512, background 1920x1008. Earlier artwork is in the v4.2.1 source tag. / 合集封面 512x512，背景 1920x1008。旧版美术保留在 v4.2.1 源码标签中。
+[Shared inventory / 共享清单](manifest.json) - 139 PNG, 11 GIF, 24 SVG and 5 data files. Collection cover 512x512, background 1920x1008. Earlier artwork is in the v4.2.1 source tag. / 合集封面 512x512，背景 1920x1008。旧版美术保留在 v4.2.1 源码标签中。
+
+## Collection layers / 合集分层
+
+[Cover GIF / 动态封面](collection/cover.gif) / [PNG / 静态封面](collection/cover.png) / [Background GIF / 动态背景](collection/background.gif) / [PNG / 静态背景](collection/background.png)
+
+The Live Mod Config panel follows the angle of the thumb. The Zenith Helm sits on the back of the hand. Only the visor and chest crystal change color. Each silver_thumb_source.png preserves the original shape of the thumb socket for future edits.
+
+拇指上的实时配置面板沿宝石槽倾斜，天顶战盔嵌在手背。只有镜片和胸晶会同步变色。两个尺寸的 silver_thumb_source.png 都保留了原银色宝石的轮廓，便于日后调整。
+
+[Cover layers / 封面分层](collection/cover/body/) / [Background layers / 背景分层](collection/background/body/) / [Geometry / 槽位参数](data/gauntlet_geometry.json) / [80px body / 天顶动态本体](https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/assets/project_zenith/icon/body.gif)
 
 ## Source structure / 素材结构
 

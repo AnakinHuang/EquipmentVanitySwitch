@@ -58,6 +58,15 @@
         "#F29AAE",
         "#FFD0DA"
       ]
+    },
+    "PZ": {
+      "accent": "#83E5E5",
+      "text_gold": "#E3C989",
+      "inlay_shades": [
+        "#398A92",
+        "#83E5E5",
+        "#D1FFFC"
+      ]
     }
   }
 }

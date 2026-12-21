@@ -660,10 +660,10 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         p = root / rel
         require(p.is_file() and blob_sha(p.read_bytes()) == expected_blob,
                 "Official Icon v3 bytes " + rel)
-    # Final collection artwork: preserve the exact uploaded bytes.
+    # Collection artwork. Pin the approved static fallbacks alongside the shared inventory.
     for collection_rel, collection_blob in {
-        "docs/assets/collection/background.png": "984b71913edd36f2567ed11124e8cf6656c88a98",
-        "docs/assets/collection/cover.png": "a7f6c9463ff68c0a121d745eb8e744fb499f734d",
+        "docs/assets/collection/background.png": "de2474f5700e0f4a94ac1f25da7964d45db5b3a5",
+        "docs/assets/collection/cover.png": "a16c216330697d328bf1c081a5a24a041f7a76ee",
         "docs/assets/divider/cover.png": "5a9086e2d60300bbc9cb186fa17b07a5436d8923",
         "docs/assets/collection/cover/title/en.png": "41f00cca5420d779b608b8431eff90d81516c609",
         "docs/assets/collection/cover/title/slogan.png": "c009f0f86f3ee97368f966db5d2a40e24b5bd2ef",
@@ -707,7 +707,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "2db1e1252a6dc2ca36a37f5e535854b3c60ae94b", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "05193a08f7f058eb494c7f71bd99d457b340ea20", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"
