@@ -1,4 +1,4 @@
-# Equipment & Vanity Switch v5.0.1 - Armor and Vanity in Pictures
+# Equipment & Vanity Switch v5.0.2 - Super Armor Pocket icons
 
 **Your gear. Your control.**
 
@@ -6,15 +6,17 @@
 
 ## ✨ What's new
 
-- Compare the visibility buttons, four extra armor columns and a Super Armor Pocket with its set bonus.
-- Find the notes for TerraPlayerBot, AccBag, Armor Pockets and More Armor Slots in the compatibility guide. Equipment effects and stored items are unchanged.
+- Stored modded leggings now keep their toggle state in the pocket preview, including Auric Tesla Cuisses and Zenith Greaves.
 
 ## 🇨🇳 中文更新日志
 
-- 新图展示了盔甲和时装开关、四列额外盔甲栏，以及超级盔甲袋里的套装奖励。
-- 兼容页补上了 TerraPlayerBot、AccBag、Armor Pockets 和 More Armor Slots 的链接。装备效果和已保存的物品保持不变。
+- 袋内模组护腿的图标现在会显示实际开关状态，包括金源腿甲和天顶护胫。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
+
+The fix only changes the icon shown in the pocket tooltip. Your saved armor, set bonuses and movement settings stay the same. You can check the fix by switching the leggings off and comparing the indicator in your inventory with the one in the pocket.
+
+本次只修复袋内提示中的护腿图标，额外盔甲栏功能不变。已保存的盔甲、套装奖励和移动开关设置均保持不变。关闭护腿功能后，可以对照背包与袋内的状态标识。
 
 Related mods / 相关模组 - [TerraPlayerBot](https://steamcommunity.com/sharedfiles/filedetails/?id=3817076614), [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282)
 

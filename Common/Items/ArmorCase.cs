@@ -153,8 +153,11 @@ internal sealed class ArmorCase : ModItem
         {
             var piece = Pieces[i];
             bool plus = CatalystArmor.IsPlus(piece);
+            // A type-only tag resets per-item toggles such as Auric flight
+            // and Zenith stride. Preserve the stored leg item's draw state.
+            bool stateful = plus || (i == 2 && piece.ModItem != null);
             string icon = client.HidePocketIcons || piece.IsAir ? "" :
-                (plus ? ItemTagHandler.GenerateTag(piece) : $"[i:{piece.type}]") + " ";
+                (stateful ? ItemTagHandler.GenerateTag(piece) : $"[i:{piece.type}]") + " ";
             string name = piece.IsAir ? Language.GetTextValue(root + "Empty") :
                 icon + piece.AffixName() + (plus ? "+" : "");
             tooltips.Add(new TooltipLine(Mod, "Piece" + i, Language.GetTextValue(root + "Slot" + i, name)));

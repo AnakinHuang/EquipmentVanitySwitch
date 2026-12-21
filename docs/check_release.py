@@ -675,7 +675,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
     # Pin the gallery index, archive and both languages to the reviewed crops.
     require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-            "7b00f68136c22c2891d0bb99cb5f2b1a816ef06f989ed5ea955a0cea7071bb13", "Reviewed screenshot manifest")
+            "2e30c44b78be331de4253bd56877f568e30ac654805afc227c9fb54db2da096b", "Reviewed screenshot manifest")
     # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
     for rel, expected_blob in {
         "docs/assets/movement_speed_limiter/icon.png": "fc3133c99785fbc09cc1e164ff7826844c9aff05",
@@ -707,7 +707,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "05193a08f7f058eb494c7f71bd99d457b340ea20", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "be206803b763596157717fb5e18ab1cf04d7334b", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

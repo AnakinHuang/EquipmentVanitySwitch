@@ -1,6 +1,6 @@
 # Releases / 发行记录
 
-[v5.0.1 Release Notes / 发行说明](../../RELEASE_NOTES.md)
+[v5.0.2 Release Notes / 发行说明](../../RELEASE_NOTES.md)
 
 | Version | Title | Notes |
 | --- | --- | --- |
@@ -14,7 +14,8 @@
 | v4.3.2 | Equipment & Vanity Switch v4.3.2 - Armor and Vanity in the Character List | [Archived notes](v4.3.2.md) |
 | v4.3.3 | Equipment & Vanity Switch v4.3.3 - Vanity Set Bonuses and Calamity Gear | [Archived notes](v4.3.3.md) |
 | v5.0.0 | Equipment & Vanity Switch v5.0.0 - Extra Armor Slots, Super Armor Pockets and Multiplayer Fixes | [Archived notes](v5.0.0.md) |
-| v5.0.1 | Equipment & Vanity Switch v5.0.1 - Armor and Vanity in Pictures | [Current notes](../../RELEASE_NOTES.md) |
+| v5.0.1 | Equipment & Vanity Switch v5.0.1 - Armor and Vanity in Pictures | [Archived notes](v5.0.1.md) |
+| v5.0.2 | Equipment & Vanity Switch v5.0.2 - Super Armor Pocket icons | [Current notes](../../RELEASE_NOTES.md) |
 
 [Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/c4524cbc96b6bb5e3b4ee021f1599e81e14c3c9e/RELEASE_NOTES.md)
 

@@ -1,5 +1,19 @@
 # 📋 Changelog
 
+## 5.0.2 - Super Armor Pocket icons
+
+- Stored modded leggings now keep their toggle state in the pocket preview, including Auric Tesla Cuisses and Zenith Greaves.
+
+### 🇨🇳 中文更新日志
+
+- 袋内模组护腿的图标现在会显示实际开关状态，包括金源腿甲和天顶护胫。
+
+This update affects Super Armor Pocket icons only. Extra armor columns and compatibility with TerraPlayerBot, AccBag, Armor Pockets and More Armor Slots are unchanged.
+
+本次只修复超级盔甲袋图标。额外盔甲栏的功能以及与 TerraPlayerBot、AccBag、Armor Pockets 和 More Armor Slots 的兼容性保持不变。
+
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md)
+
 ## 5.0.1 - Armor and Vanity in Pictures
 
 - Compare the visibility buttons, four extra armor columns and a Super Armor Pocket with its set bonus.
