@@ -62,17 +62,17 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
         running = true;
         try
         {
-            var accepted = new List<AccessoryPlanRow<TItem>>();
-            var keys = new HashSet<VanitySlotKey>();
+            // Keep a private, stable copy across callbacks, sized once for
+            // populated plans. Empty plans do not need a dispatch buffer.
+            List<AccessoryPlanRow<TItem>> accepted = null;
+            HashSet<VanitySlotKey> modKeys = null;
             int priorDomain = -1, priorOrder = -1;
-            foreach (var row in plan)
+            for (int i = 0; i < plan.Count; i++)
             {
+                var row = plan[i];
                 var candidate = row.Candidate;
                 int domain = (int)candidate.Key.Kind;
-                if (!candidate.Key.IsValid || (!candidate.Key.IsShared && candidate.Key.Loadout != loadout) ||
-                    candidate.Order < 0 || (candidate.Key.Kind == VanitySlotKind.Native &&
-                        (candidate.Key.NativeRow < 3 || candidate.Order != candidate.Key.NativeRow)) ||
-                    !keys.Add(candidate.Key) || domain < priorDomain ||
+                if (!FunctionalAccessoryPolicy.ValidSlot(candidate, loadout, ref modKeys) || domain < priorDomain ||
                     (domain == priorDomain && candidate.Order <= priorOrder) ||
                     !ValidGrants(row.Grants) || (row.Grants & ~allowed) != 0 ||
                     (row.Decision == AccessoryDecision.Accepted) != (row.Grants != AccessoryGrant.None))
@@ -85,8 +85,10 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
                     return AccessoryExecutionResult.InvalidPlan;
                 // Repeated item types/references and multiple wings in separate
                 // logical vanity rows are intentional and must remain independent.
-                accepted.Add(row);
+                (accepted ??= new(plan.Count)).Add(row);
             }
+
+            if (accepted == null) return AccessoryExecutionResult.Completed;
 
             // All current identities checked before any native call. The
             // runtime validator is a read-only identity check, not another

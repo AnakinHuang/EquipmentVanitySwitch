@@ -145,6 +145,24 @@ internal static class ArmorSetPolicyTests
         Check(!Piece(player,excluded:true),"changed exclusion");
         plan[0]=denied;
         Check(Piece(player),"published plan copied");
+        string Label(ArmorSlotTooltipState state, bool piece = false, bool set = false,
+            bool excluded = false, bool unlocked = true, bool difficulty = true, bool known = true, ArmorOptions? config = null) =>
+            ArmorSlotTooltipPolicy.Label(state, config ?? pieceOptions, 0, piece, set, excluded, unlocked, difficulty, known);
+        const ArmorSlotTooltipState granted = ArmorSlotTooltipState.Effective;
+        const ArmorSlotTooltipState deniedState = ArmorSlotTooltipState.NotEffective;
+        Check(Label(granted, piece:true) == "PieceOnly", "piece evidence");
+        Check(Label(granted, set:true, config:enabled) == "SetOnly", "set evidence");
+        Check(Label(granted, piece:true, set:true, config:pieceOptions with { SetBonuses=true }) == "PieceAndSet",
+            "piece and set evidence");
+        Check(Label(deniedState, excluded:true) == "Excluded", "armor excluded");
+        Check(Label(deniedState, unlocked:false) == "Locked", "armor locked");
+        Check(Label(deniedState, difficulty:false) == "Difficulty", "armor difficulty");
+        Check(Label(deniedState, known:false) == "Unconfirmed", "missing armor coverage");
+        Check(Label(deniedState, config:enabled) == "NoSet", "no set evidence");
+        Check(Label(ArmorSlotTooltipState.Disabled, config:pieceOptions with { Head=false }) == "PartOff",
+            "part disabled");
+        Check(Label(ArmorSlotTooltipState.ExternalOwner, excluded:true) == "ExternalOwner", "external armor owner");
+        Check(Label(ArmorSlotTooltipState.Error, piece:true) == "Error", "armor errors visible");
         pieceSnapshot.Clear();
         Check(!Piece(player),"cleared on lifecycle");
         Console.WriteLine($"Armor set replay and tooltip policy: {total - failed}/{total} PASS");

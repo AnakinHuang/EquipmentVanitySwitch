@@ -147,6 +147,15 @@ internal static class AccessoryExecutionTests
         calls.Clear();
         Check(Run(Array.Empty<AccessoryPlanRow<object>>(), calls, out entered, out _, AccessoryGrant.None) ==
             AccessoryExecutionResult.Completed && entered == 0 && calls.Count == 0, "Empty disabled plan no native effects");
+        VanitySlotKey.TryFunctionalArmor(0, 1, out var armorKey);
+        var wrongKey = a with { Candidate = a.Candidate with { Key = armorKey } };
+        Check(Run(new[] { wrongKey }, calls, out entered, out _) == AccessoryExecutionResult.InvalidPlan &&
+            entered == 0, "Reject armor keys even when supplied directly to execution");
+        VanitySlotKey.TryMod(0, false, "Owner/SharedKey", out var duplicate);
+        var firstMod = a with { Candidate = a.Candidate with { Key = duplicate, Order = 0 } };
+        var nextMod = b with { Candidate = b.Candidate with { Key = duplicate, Order = 1 } };
+        Check(Run(new[] { firstMod, nextMod }, calls, out entered, out _) == AccessoryExecutionResult.InvalidPlan &&
+            entered == 0, "Logical Mod keys stay unique across distinct loader indices");
         Console.WriteLine($"Accessory execution: {total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

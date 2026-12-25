@@ -1,0 +1,101 @@
+{
+  "version": "5.1.0",
+  "screens": [
+    {
+      "path": "screenshot_vanity_en_01.png",
+      "sha256": "8cbb476e1967e0b61c56e2583216eeb3fa5414b8d88dbf6dbbf77554e085ba64",
+      "source_sha256": "a9fa1e487c6dd03ab28c40fa0e03c9154a974809024efbc358fcf8e9354a5d17",
+      "caption": "Vanity slots",
+      "crop_whxy": [
+        800,
+        590,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_vanity_zh_01.png",
+      "sha256": "890af65a8aabf451131b4d25957e2e18b0e4e386b29e9bd5e7017d938f0df00b",
+      "source_sha256": "7f7e7f15e6b3440b3a8dab647a267e2b46243f86cfddf0cb5d29d2ac3860a1f5",
+      "caption": "时装栏",
+      "crop_whxy": [
+        916,
+        678,
+        944,
+        62
+      ]
+    },
+    {
+      "path": "screenshot_prefix_en_02.png",
+      "sha256": "60164c933c17d7e046174a7cfbf74511385c0e0d916aed46f9133a28b0159243",
+      "source_sha256": "95b94d20865da8ac90f9ed27529538d88c43a45e2273efcdec4e63697fad6325",
+      "caption": "Equipment prefixes",
+      "crop_whxy": [
+        800,
+        590,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_prefix_zh_02.png",
+      "sha256": "6b64de7e956d9b2b6571ecc58d0f33b20c479e64a489229add26b16cc8a3ce2b",
+      "source_sha256": "bd497137b2cba21ec4d87166d79eea017eb2c83808b1d5ab9df58b1835e17366",
+      "caption": "装备词缀",
+      "crop_whxy": [
+        916,
+        678,
+        944,
+        62
+      ]
+    },
+    {
+      "path": "screenshot_pocket_en_03.png",
+      "sha256": "dd5a187e031c60ed7fb0515559c476f0789fbe3b25daee129f33853d32b26146",
+      "source_sha256": "dd1115a7948f48c7224d0cc1aa70bad958972531773e7dd01a3e04805611bf97",
+      "caption": "Armor pockets",
+      "crop_whxy": [
+        800,
+        590,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_pocket_zh_03.png",
+      "sha256": "e4c8b145f5d3ad5c73b974e18dea3127e4f308553680e8806e7c76422cbbd334",
+      "source_sha256": "a32acc94b3656c29a3bb04e954bfc84700c554dee0831e9c1b536bc29488af53",
+      "caption": "盔甲袋",
+      "crop_whxy": [
+        916,
+        678,
+        944,
+        62
+      ]
+    },
+    {
+      "path": "screenshot_stats_en_04.png",
+      "sha256": "c2b291140bd3f236b43ea31a0c37e03067eb8c460f7eebe78120fe05158b581c",
+      "source_sha256": "897adcc76380810b993e562f6f72ba4f65fe972bfe56d3b0df82f8b0f853e6fd",
+      "caption": "Vanity controls",
+      "crop_whxy": [
+        960,
+        660,
+        960,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_stats_zh_04.png",
+      "sha256": "9c7478cd6b3c54c3fb4bfa29ced2dd8c5d605141618e233115614395cf750f7e",
+      "source_sha256": "70d95dde8efe95c14e939aefc89796f54293cb7034c0a06efc590357670527de",
+      "caption": "时装开关",
+      "crop_whxy": [
+        960,
+        660,
+        960,
+        0
+      ]
+    }
+  ]
+}

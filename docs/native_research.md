@@ -121,3 +121,44 @@ Pinned Player.cs.patch lines 2775–3100, 3102–3174, 3214–3335; A1 actual Up
 
 R3 client log 21:23:06.399 CalamityMod GrantPrefixBenefits detour, 21:23:07.465 ApplyEquipFunctional IL hook, actual v2.2.4. Reviewed public Calamity [scopes source](https://github.com/CalamityTeam/CalamityModPublic/blob/1a8cebd27ec5615316b78f71973446b5528d2b78/ILEditing/MechanicILChanges.cs) and [historical prefix source](https://github.com/CalamityTeam/CalamityModPublic/blob/1d59e93758b785e295d2b79c52928a82633a947b/ILEditing/BalancingILChanges.cs). Both exact class/method names; no generic allowlist, installed version and actual entry identity checked, source versions not installed binary attestation. Antisocial Config.cs actual properties SocialAccessories and ModdedAccessorySlots, native ServerSide; exact read-only ConfigManager.GetConfig(Mod,string) binding. Observe actual native grant calls during original UpdateEquips including ModPlayer execution; no reflection of ExtraAccSlot private inventory and no rerun of provider callbacks. Retain original C1/C2 and actual hook diagnostics; verify initial target signatures and incoming shapes before extra grants.
 C3 actual-Cecil fixture checks original UpdateEquips signature/order, three callback anchors, owner tail, equip lock, base Mod phase order and native Mod eligibility; raw methods collected for target review. Original fixture success is not incoming hook composition proof.
+
+## v5.1.0 - Fargo's Souls and Calamity
+
+### What failed
+
+With functional vanity enabled, EVS 5.0.2 rejected a direct detour on `Player.GrantPrefixBenefits`. The shared grant group stayed unavailable. A synthetic wearer with an Iron Helmet and Warding Obsidian Skull had 7 defense and fire-walk protection in equipment, then 0 and no protection in vanity. The accessory row returned `Error` (饰品栏异常) and the helmet row returned `NotEffective`. Souls alone was sufficient to trigger this gate. The same case passed with Calamity alone.
+
+### Reviewed entry
+
+The static method `FargowiltasSouls.Content.Items.EModeGlobalItem.EModePrefixChanges` in Souls 2.0.0.9, module `83211c96-6118-402b-82c3-554a0aaea9ed`, accepts the original delegate, the player and the item. The reviewed method invokes the original once before its Eternity checks and changes defense, endurance and attack speed. EVS now admits this exact entry at its existing direct-detour check. Original dispatch order, Calamity's prefix handling, alternate grant policies and the runtime chain comparison remain intact. Reinspect the entry and rerun the comparison when the dependency changes. An unrelated test assembly with the same method name and signature still failed the gate.
+
+### Reproduction and regression
+
+Use an isolated tML 1.4.4.9 / 2026.10.3.1 profile. To run the [test companion](tests/FargoProbe.cs.txt), copy the file to `AQoLFargoProbe/Probe.cs` in disposable ModSources. Give it the following build properties.
+
+```txt
+displayName = AQoLFargoProbe
+author = QA
+version = 0.1
+modReferences = EquipmentVanitySwitch
+sortAfter = FargowiltasSouls, FargowiltasCrossmod, ProjectZenith, LiveModConfig, SummonBuffManager, MovementSpeedLimiter, ProjectileEffectOpacity
+```
+
+Use a new `-server -nosteam` process per case. The companion temporarily sets up a synthetic local wearer with the normally client-only Farce achievement and restores touched settings after the run. The test must run after the Souls recipe phase initializes enchantment arrays. Look for `[LAB] CONTROL reproduced` on the affected EVS build and `[LAB] END` on the patched one. A world selection prompt alone does not verify the probe.
+
+- Compare EVS alone, Calamity 2.2.4, Souls 2.0.0.9, both, then both with Calamity - Fargo's Souls DLC 1.3. Include their required dependencies. Use new profiles for each.
+- Compare a clean accessory plus prefixes 62–65 and 77–80 between equipped and vanity rows with the Eternity and Hardmode flags in all four combinations. Check both attack-speed channels, defense, endurance, fire-walk protection and tooltip state. Check the master and prefix switches separately.
+- Check ordinary and full functionality, the Mutant's Pact slot enabled and locked, mod slots disabled, and effect ownership for Shadewood Enchantment and the DLC's Wulfrum Enchantment. Verify Zenith armor bonuses and removal with all three pieces together.
+- For the optional six-mod logic run only, use private test copies of LMC and OTC with `side = Both` so their logic loads on a headless server. Keep the normal client-only builds for distribution. The DLC test redirected its development data directory into the isolated profile to avoid a persistent user setting. No gameplay code was changed in the dependencies.
+- The native hover clone and EVS tooltip builder produced red `饰品栏异常` on 5.0.2 and green `饰品栏已生效` on the 5.0.3 test build. On 5.1.0 the Warding test item shows the combined effects and prefix label. The compact HUD and vanity drawing hooks were attached and disposed without rendering. Treat real inventory layout, hovering, on-screen graphics and a live client/server session as separate checks.
+
+### 中文复查要点
+
+开启时装栏功能化、时装饰品效果与词缀加成后，在装备栏与时装栏之间移动同一件饰品。两边的属性应一致，受测的护佑饰品应显示“已计入饰品效果和词缀”。在永恒模式下，分别验证肉山前后数值，切换完整功能模式，再检查专属栏位解锁、锁定及关闭模组栏位后的表现。测试代码仅用于临时环境。
+
+### EVS 5.1.0 equipment and hover regression
+
+- The equipment tests call the native hover clone with a disposable player. In each mode, test a Warding Obsidian Skull, its unmodified counterpart, a changed prefix, a temporary exclusion, a one-slot limit with an empty first slot and a zero-slot limit. Check the color, localized text, defense and item references. With Souls loaded, repeat with Shadewood Enchantment and modded equipment effects disabled.
+- The standard route counts accepted rows. With a limit of one, leaving the first slot empty permits the next eligible row. Full Functionality Mode visits only the first physical row under that limit. Both modes preserve the native phases and avoid replaying effects on hover.
+- The 11 C# suites ran 668 checks on .NET 8. An additional comparison against the 5.0.3 test build used seed 510 across 20,000 combinations of loadouts, order, exclusions, wing priority, shared slots, duplicate items, provider coverage and limits. The accepted and skipped rows matched, as did 263,051 phase calls, including their order and item identity. Invalid armor keys supplied as accessories are now rejected before dispatch.
+- For the allocation sample, run Release builds of the managed planner and dispatcher with all phases enabled, fresh result storage, static no-op callbacks and prebuilt candidates. After 2,000 warm-up iterations, measure 12,000 iterations with GC.GetAllocatedBytesForCurrentThread. With seven vanilla candidates the average fell from 4,608 to 1,088 bytes per iteration. With four additional modded candidates it fell from 8,376 to 2,720. This sample excludes Terraria rendering, native callbacks, mod hooks and other game logic.

@@ -127,6 +127,7 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
             string text;
             FunctionalArmorSetRuntime.TooltipSnapshot sample = default;
             ArmorSlotTooltipState state = default;
+            string statusLabel = null;
             if (primary)
             {
                 var native = tooltips.Find(line => line.Mod == "Terraria" && line.Name == "SetBonus");
@@ -142,7 +143,7 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
             }
             else
             {
-                state = FunctionalArmorRuntime.TooltipState(player, part, hoveredOriginal);
+                state = FunctionalArmorRuntime.TooltipStateAndLabel(player, part, hoveredOriginal, out statusLabel);
                 text = VanityDescription(player, state, tooltips, out sample);
             }
 
@@ -156,7 +157,7 @@ internal sealed class FunctionalArmorSetTooltipGlobalItem : GlobalItem
             if (!primary)
             {
                 string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.ArmorTooltip." +
-                    ArmorSlotTooltipPolicy.Label(state));
+                    (statusLabel ?? state.ToString()));
                 tooltips.Insert(0, new TooltipLine(Mod, "ArmorSlotState",
                     "[c/" + ArmorSlotTooltipPolicy.Color(state) + ":［" + label + "］]"));
             }

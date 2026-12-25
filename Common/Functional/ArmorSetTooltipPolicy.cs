@@ -57,7 +57,21 @@ internal static class ArmorSlotTooltipPolicy
         _ => "F0A66E"
     };
 
-    internal static string Label(ArmorSlotTooltipState state) => state.ToString();
+    internal static string Label(ArmorSlotTooltipState state, ArmorOptions options, int part,
+        bool piece, bool set, bool excluded, bool unlocked, bool difficulty, bool known)
+    {
+        if (state == ArmorSlotTooltipState.Effective)
+            return piece && set ? "PieceAndSet" : set ? "SetOnly" : "PieceOnly";
+        if (state == ArmorSlotTooltipState.Disabled && options.Grants != ArmorGrant.None && !options.Allows(part))
+            return "PartOff";
+        if (state != ArmorSlotTooltipState.NotEffective) return state.ToString();
+        if (excluded) return "Excluded";
+        if (!unlocked) return "Locked";
+        if (!known) return "Unconfirmed";
+        if (options.Grants != ArmorGrant.None && options.Allows(part) && !difficulty) return "Difficulty";
+        if (options.WantsSets && (options.Grants == ArmorGrant.None || !options.Allows(part))) return "NoSet";
+        return "Unconfirmed";
+    }
 }
 
 internal sealed class ArmorPieceTooltipSnapshot<TPlayer,TItem> where TPlayer : class where TItem : class

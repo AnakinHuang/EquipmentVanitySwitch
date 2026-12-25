@@ -1,6 +1,6 @@
 displayName = [c/F29AAE:Equipment & Vanity] [c/E3C989:Switch] [c/F29AAE:装备与时装][c/E3C989:切换器]
 author = Yuesong Huang
-version = 5.0.2
+version = 5.1.0
 homepage = https://github.com/AnakinHuang/EquipmentVanitySwitch
 side = Both
 sortAfter = Antisocial, CalamityMod, armor, AccBag

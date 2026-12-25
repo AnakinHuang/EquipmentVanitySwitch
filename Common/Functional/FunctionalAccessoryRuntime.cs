@@ -103,9 +103,16 @@ internal static class FunctionalAccessoryRuntime
         return ok;
     }
 
-    internal static bool Excluded(EVSServerConfig config, Item item) =>
-        item != null && !item.IsAir && config.ExcludedAccessories != null &&
-        config.ExcludedAccessories.Any(definition => definition != null && !definition.IsUnloaded && definition.Type == item.type);
+    internal static bool Excluded(EVSServerConfig config, Item item)
+    {
+        // Read the live list on every validation, including edits made in
+        // place. No cached definitions or captured predicate per equipment phase.
+        if (item == null || item.IsAir || config.ExcludedAccessories == null) return false;
+        foreach (var definition in config.ExcludedAccessories)
+            if (definition != null && !definition.IsUnloaded && definition.Type == item.type)
+                return true;
+        return false;
+    }
 
     internal static void Commit(Player player)
     {
@@ -129,8 +136,8 @@ internal static class FunctionalAccessoryRuntime
             capturePlayer = null;
             // Occupancy is diagnostic, not a prerequisite for extra equipment.
             if (player.armor == null || player.armor.Length < 20) return;
-            var candidates = new List<AccessoryCandidate<Item>>();
-            var prefixStamps = new Dictionary<Item, int>(ReferenceEqualityComparer.Instance);
+            var candidates = new List<AccessoryCandidate<Item>>(7);
+            var prefixStamps = new Dictionary<Item, int>(7, ReferenceEqualityComparer.Instance);
             for (int index = 13; index <= 19; index++)
             {
                 if (!NativeAccessoryEligibility.TryNativeCandidate(player, index,
@@ -248,18 +255,26 @@ internal static class FunctionalAccessoryRuntime
         finally { ClearCapture(); committing = false; }
     }
 
-    internal static AccessoryTooltipState TooltipState(Player player, VanitySlotKey key, Item item)
+    internal static AccessoryTooltipState TooltipState(Player player, VanitySlotKey key, Item item) =>
+        TooltipBadge(player, key, item).State;
+
+    internal static AccessoryBadge TooltipBadge(Player player, VanitySlotKey key, Item item)
     {
         var config = ModContent.GetInstance<EVSServerConfig>();
-        if (config == null) return AccessoryTooltipState.Error;
+        if (config?.ExcludedAccessories == null) return new(AccessoryTooltipState.Error);
         var options = config.Options;
         var described = NativeAccessoryEligibility.Describe(item);
         bool failed = options.FullFunctionality ? FullFunctionalityRuntime.AccessoryFailed ||
             !FullFunctionalityRuntime.AccessoryReady(options) : suspended || !NativeAccessoryGrantHooks.Ready;
+        bool excluded = Excluded(config, item);
+        bool difficulty = NativeAccessoryEligibility.DifficultyAllowed(item);
         bool found = tooltip.TryRead(player, Main.GameUpdateCount, player.CurrentLoadoutIndex, options,
-            key, described, item.prefix, Excluded(config, item), out var row);
-        return AccessoryTooltipPolicy.Resolve(options, key.Kind, described.IsWing, described.Shoes, failed,
-            found ? row.Decision : null, found ? row.Grants : AccessoryGrant.None);
+            key, described, item.prefix, excluded, out var row) &&
+            (key.Kind != VanitySlotKind.Native || row.Candidate.DifficultyAllowed == difficulty) &&
+            row.Candidate.Accessory == item.accessory;
+        return AccessoryTooltipPolicy.Describe(options, key, described.IsWing, described.Shoes, failed,
+            found ? row.Decision : null, found ? row.Grants : AccessoryGrant.None, item.prefix,
+            item.ModItem != null, difficulty, excluded);
     }
 
     internal static void ClearTooltip(Player player)

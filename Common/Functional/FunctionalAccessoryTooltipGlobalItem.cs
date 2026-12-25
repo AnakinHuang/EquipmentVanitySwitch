@@ -108,10 +108,11 @@ internal sealed class FunctionalAccessoryTooltipGlobalItem : GlobalItem
                 !ReferenceEquals(inventory[index], original) || !SameItem(original, item)) return;
             if (vanity)
             {
-                var state = FunctionalAccessoryRuntime.TooltipState(player, key, original);
-                string label = Language.GetTextValue("Mods.EquipmentVanitySwitch.AccessoryTooltip." + state);
+                var badge = FunctionalAccessoryRuntime.TooltipBadge(player, key, original);
+                string path = "Mods.EquipmentVanitySwitch.AccessoryTooltip." + badge.Label;
+                string label = badge.Limit is int limit ? Language.GetTextValue(path, limit) : Language.GetTextValue(path);
                 tooltips.Insert(0, new TooltipLine(Mod, "AccessorySlotState",
-                    "[c/" + AccessoryTooltipPolicy.Color(state) + ":［" + label + "］]"));
+                    "[c/" + AccessoryTooltipPolicy.Color(badge.State) + ":［" + label + "］]"));
             }
 
             var client = ModContent.GetInstance<EVSClientConfig>();

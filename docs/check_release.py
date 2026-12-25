@@ -250,6 +250,15 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "VII-C1 native-style accessory stacking and provider ownership policy")
     execute = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
     grant_hooks = (root / "Common/Functional/NativeAccessoryGrantHooks.cs").read_text(encoding="utf-8")
+    require(all(term in grant_hooks for term in (
+                "ReviewedFargoPrefix(method, detour.Entry)", "nameof(Player.GrantPrefixBenefits)",
+                'IsStatic: true, Name: "EModePrefixChanges"', "FargowiltasSouls.Content.Items.EModeGlobalItem",
+                "method.DeclaringType.Assembly != souls.Code", "souls.Version != new Version(2, 0, 0, 9)",
+                "83211c96-6118-402b-82c3-554a0aaea9ed", "typeof(On_Player.orig_GrantPrefixBenefits)",
+                "Applied(pair.Key).SequenceEqual(pair.Value)")) and
+            "ReviewedFargoPrefix(method, hook." not in grant_hooks and
+            (root / "docs/tests/FargoProbe.cs.txt").is_file(),
+            "Reviewed Souls prefix detour and isolated equipment regression probe")
     dispatch = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
     require("AccessoryExecutionResult.Reentrant" in execute and "finally { ClearScope(); }" in execute and
             all(name in grant_hooks for name in ("UpdateInfoAccessory", "UpdateEquip", "UpdateAccessory", "Functional owner-only visual/music tail")) and
@@ -447,6 +456,16 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             body = data.split("\n" + section + ": {", 1)[1].split("\n}", 1)[0]
             require(source_labels(body, lang),
                     section + " independent source localization " + lang)
+        for section, labels in (
+            ("AccessoryTooltip", ("EffectsAndPrefix", "EffectsOnly", "PrefixOnly", "NoPrefix",
+                "ModEffectsOff", "PrefixModOff", "FunctionalOnly", "ModSlotsOff", "WingsOff", "ShoesOff",
+                "WingPriority", "Unsupported", "NativeLimit", "FirstSlotsLimit", "ModLimit")),
+            ("ArmorTooltip", ("PieceAndSet", "PieceOnly", "SetOnly", "PartOff", "NoSet"))):
+            keys = labels + ("Excluded", "Locked", "Difficulty", "Unconfirmed")
+            body = data.split("\n" + section + ": {", 1)[1].split("\n}", 1)[0]
+            entries = {row.split(":", 1)[0].strip(): row.split(":", 1)[1].strip() for row in body.splitlines() if ":" in row}
+            require(all(entries.get(key) and entries[key].count("{0}") == int(key.endswith("Limit"))
+                        for key in keys), section + " details and slot counts " + lang)
         require("EnableArmorSetBonuses:" in data, "VII-D2 bilingual set setting " + lang)
         require(all(key in data for key in ("ShowSourceMod:", "SetTooltip:", "VanitySetBonus:",
             "ModCallbacksAllowed:", "ModCallbacksDisabled:", "ModCallbacksHint:", "SourceMod:", "VanillaSource:")),
@@ -549,7 +568,10 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         # Keep the historical E.4 evidence and check expanded fixtures separately.
         current_expected = {
             "VanitySlotPolicyTests": 86,
-            "ArmorSetPolicyTests": 86,
+            "AccessoryExecutionTests": 28,
+            "AccessoryTooltipPolicyTests": 58,
+            "FunctionalAccessoryPolicyTests": 58,
+            "ArmorSetPolicyTests": 97,
             "FullFunctionalityRuntimeTests": 21,
         }.get(project_path.stem, case["expected"])
         require(project_path.is_file() and fixture.is_file() and
@@ -675,7 +697,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
     # Pin the gallery index, archive and both languages to the reviewed crops.
     require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-            "2e30c44b78be331de4253bd56877f568e30ac654805afc227c9fb54db2da096b", "Reviewed screenshot manifest")
+            "49e41afaa7200f0061134c5882c0d75b598732cce8f58c2fdaa24a65bcdb875b", "Reviewed screenshot manifest")
     # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
     for rel, expected_blob in {
         "docs/assets/movement_speed_limiter/icon.png": "fc3133c99785fbc09cc1e164ff7826844c9aff05",
@@ -707,7 +729,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "4b5c59ac1e3cb8d0ee1e06f2478cbce6ff7a005d", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "c62d58f20e6afc7c8d3266c45edb6ffda6cc040d", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

@@ -128,6 +128,25 @@ internal static class NativeAccessoryGrantHooks
             originalArgs[0].ParameterType == typeof(Player) && originalArgs[1].ParameterType == typeof(Item);
     }
 
+    // Souls 2.0.0.9 forwards exactly once, then applies Eternity's
+    // adjustments to defense, endurance and speed. Leave the complete
+    // chain (including Calamity's prefix replacement) in its native order.
+    private static bool ReviewedFargoPrefix(MethodInfo target, MethodBase entry)
+    {
+        if (target.Name != nameof(Player.GrantPrefixBenefits) ||
+            entry is not MethodInfo { IsStatic: true, Name: "EModePrefixChanges" } method ||
+            method.DeclaringType?.FullName != "FargowiltasSouls.Content.Items.EModeGlobalItem" ||
+            !ModLoader.TryGetMod("FargowiltasSouls", out var souls) ||
+            method.DeclaringType.Assembly != souls.Code ||
+            souls.Version != new Version(2, 0, 0, 9) ||
+            method.Module.ModuleVersionId != new Guid("83211c96-6118-402b-82c3-554a0aaea9ed") ||
+            method.ReturnType != typeof(void))
+            return false;
+        var args = method.GetParameters();
+        return args.Length == 3 && args[0].ParameterType == typeof(On_Player.orig_GrantPrefixBenefits) &&
+            args[1].ParameterType == typeof(Player) && args[2].ParameterType == typeof(Item);
+    }
+
     // TerraPlayerBot 1.0.11 redirects local-player checks to the bot,
     // wraps UpdateEquips in its reach scope, and shares Paladin's Shield
     // with bot teammates. The latter runs a separate ward-only delegate.
@@ -165,7 +184,7 @@ internal static class NativeAccessoryGrantHooks
         var info = DetourManager.GetDetourInfo(method);
         foreach (var detour in info.Detours)
             Require(!detour.IsApplied || ReviewedCalamity(method, detour.Entry, true) ||
-                ReviewedBot(method, detour.Entry, true),
+                ReviewedFargoPrefix(method, detour.Entry) || ReviewedBot(method, detour.Entry, true),
                 "Unreviewed direct functional detour: " + method.Name +
                 " / " + detour.Entry?.DeclaringType?.FullName + "." + detour.Entry?.Name);
         foreach (var hook in info.ILHooks)

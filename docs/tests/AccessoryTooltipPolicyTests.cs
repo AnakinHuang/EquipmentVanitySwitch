@@ -64,6 +64,53 @@ internal static class AccessoryTooltipPolicyTests
         Check(!snapshot.TryRead(player,100,0,options,a,identity with { Type=43 },1,false,out _),"changed item metadata");
         Check(!snapshot.TryRead(player,100,0,options,a,identity,2,false,out _),"changed prefix");
         Check(!snapshot.TryRead(player,100,0,options,a,identity,1,true,out _),"changed exclusion");
+        VanitySlotKey.TryMod(0, false, "Owner/Example", out var extra);
+        AccessoryBadge Detail(AccessoryDecision? decision, AccessoryGrant grants = AccessoryGrant.None,
+            AccessoryOptions? settings = null, VanitySlotKey? key = null, int prefix = 1,
+            bool wing = false, bool shoe = false, bool failed = false, bool mod = false,
+            bool difficulty = true, bool excluded = false) =>
+            AccessoryTooltipPolicy.Describe(settings ?? options, key ?? a, wing, shoe,
+                failed, decision, grants, prefix, mod, difficulty, excluded);
+
+        const AccessoryDecision ok = AccessoryDecision.Accepted;
+        var only = options with { Effects = false };
+        Check(Detail(ok, only.Grants, only).Label == "PrefixOnly", "prefix with no effects");
+        Check(Detail(ok, only.Grants, only, prefix:0) == new AccessoryBadge(AccessoryTooltipState.NotEffective,
+            "NoPrefix"), "prefix callback on an unmodified item is not a bonus");
+        Check(Detail(ok, options.Grants).Label == "EffectsAndPrefix", "both phases");
+        Check(Detail(ok, options.Grants, prefix:0).Label == "EffectsOnly", "unmodified item and effects");
+        Check(Detail(ok, AccessoryGrant.Functional, difficulty:false).Label == "FunctionalOnly", "expert gate");
+        Check(Detail(AccessoryDecision.NoApplicableGrant, difficulty:false).Label == "Difficulty", "expert prefix gate");
+        Check(Detail(ok, AccessoryGrant.Functional, mod:true).Label == "ModEffectsOff", "mod callbacks filtered");
+        Check(Detail(ok, AccessoryGrant.Functional | AccessoryGrant.Prefix, mod:true).Label == "PrefixModOff",
+            "prefix preserved on filtered mod item");
+        Check(Detail(AccessoryDecision.ExternalOwner, wing:true, settings:options with {AllowWings=false}).State ==
+            AccessoryTooltipState.ExternalOwner, "owner precedes local category hint");
+        Check(Detail(AccessoryDecision.UnsupportedSlot).Label == "Unsupported", "custom slot");
+        Check(Detail(AccessoryDecision.Locked).Label == "Locked", "slot locked");
+        Check(Detail(AccessoryDecision.Excluded, excluded:true).Label == "Excluded", "excluded row");
+        Check(Detail(null, excluded:true).State != AccessoryTooltipState.Effective, "new exclusion");
+        Check(Detail(AccessoryDecision.WingStackingDisabled, wing:true).Label == "WingPriority", "earlier wings");
+        Check(Detail(null, wing:true, settings:options with { AllowWings=false }).Label == "WingsOff", "wings off");
+        Check(Detail(null, shoe:true, settings:options with { AllowShoes=false }).Label == "ShoesOff", "footwear off");
+        Check(Detail(null, key:extra, settings:options with { ModSlots=false }).Label == "ModSlotsOff", "mod slots off");
+        Check(Detail(ok, options.Grants, failed:true).State == AccessoryTooltipState.Error, "failure wins");
+        var limited = options with { NativeLimit = 1, UnlimitedNative = false, UnlimitedMod = false, ModLimit = 4 };
+        Check(Detail(AccessoryDecision.LimitReached, settings:limited, key:b) ==
+            new AccessoryBadge(AccessoryTooltipState.NotEffective, "NativeLimit", 1), "native budget");
+        Check(Detail(AccessoryDecision.LimitReached, settings:limited, key:extra) ==
+            new AccessoryBadge(AccessoryTooltipState.NotEffective, "ModLimit", 4), "separate mod budget");
+        Check(Detail(null, settings:limited with { NativeLimit=0 }).Limit == 0, "zero native slots");
+        Check(Detail(null, settings:limited with { ModLimit=0 },key:extra).Limit == 0, "zero mod slots");
+        Check(Detail(null, settings:limited, key:b).Label == "Unconfirmed", "standard never guesses from position");
+        Check(Detail(null, settings:limited with { FullFunctionality=true }, key:b).Label == "FirstSlotsLimit",
+            "full mode only visits the first N slots");
+        Check(Detail(null, settings:limited with { FullFunctionality=true }, key:a).Label == "Unconfirmed",
+            "in-range slot requires evidence");
+        Check(Detail(null, settings:limited with { FullFunctionality=true }, key:extra).Label == "Unconfirmed",
+            "modded slots never use raw physical index");
+        Check(Detail(null, settings:options with { Master=false }).State == AccessoryTooltipState.Disabled,
+            "master off");
         snapshot.Clear();
         Check(!snapshot.TryRead(player,100,0,options,a,identity,1,false,out _),"world/next update clear");
         Console.WriteLine($"Accessory tooltip policy: {total-failed}/{total} PASS");

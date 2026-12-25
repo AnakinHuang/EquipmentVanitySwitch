@@ -85,21 +85,33 @@ internal static class FunctionalAccessoryPolicy
         if (options.Grants == AccessoryGrant.None) return true;
         if (!options.LimitsValid || !baselineComplete) return false;
 
-        var keys = new HashSet<VanitySlotKey>();
-        var orders = new HashSet<(VanitySlotKind, int)>();
-        foreach (var c in candidates)
+        // Runtime input is already in native / loader order. Keep the sorted
+        // fallback for other callers. Equal orders are rejected in either path.
+        bool ordered = true;
+        for (int i = 1; i < candidates.Count; i++)
         {
-            if (!c.Key.IsValid || (!c.Key.IsShared && c.Key.Loadout != loadout) ||
-                c.Order < 0 || (c.Key.Kind == VanitySlotKind.Native &&
-                    (c.Key.NativeRow < 3 || c.Order != c.Key.NativeRow)) ||
-                !keys.Add(c.Key) || !orders.Add((c.Key.Kind, c.Order)))
-                return false;
+            var previous = candidates[i - 1];
+            var current = candidates[i];
+            if (previous.Key.Kind > current.Key.Kind ||
+                (previous.Key.Kind == current.Key.Kind && previous.Order > current.Order))
+            {
+                ordered = false;
+                break;
+            }
         }
+        if (!ordered) candidates = candidates.OrderBy(c => c.Key.Kind).ThenBy(c => c.Order).ToArray();
 
-        var result = new List<AccessoryPlanRow<T>>(candidates.Count);
+        // Native keys are unique by loadout and row. Only modded slots can
+        // present the same logical key at different loader indices.
+        HashSet<VanitySlotKey> modKeys = null;
+        var result = new AccessoryPlanRow<T>[candidates.Count];
         int acceptedNative = 0, acceptedMod = 0;
-        foreach (var c in candidates.OrderBy(c => c.Key.Kind).ThenBy(c => c.Order))
+        for (int i = 0; i < candidates.Count; i++)
         {
+            var c = candidates[i];
+            if (!ValidSlot(c, loadout, ref modKeys) ||
+                (i != 0 && candidates[i - 1].Key.Kind == c.Key.Kind && candidates[i - 1].Order >= c.Order))
+                return false;
             AccessoryGrant requestedGrants = options.Grants;
             // Antisocial grants prefix benefits only to accessory items.
             // Native expertOnly gates the prefix/armor-benefit pass, not the
@@ -111,13 +123,27 @@ internal static class FunctionalAccessoryPolicy
                 requestedGrants &= ~AccessoryGrant.ModEquipmentCallbacks;
             AccessoryDecision decision = Evaluate(c, options, antisocial, acceptedNative, acceptedMod, existingWingActive, requestedGrants);
             var grants = decision == AccessoryDecision.Accepted ? requestedGrants : AccessoryGrant.None;
-            result.Add(new(c, decision, grants));
+            result[i] = new(c, decision, grants);
             if (grants == AccessoryGrant.None) continue;
             if (c.Key.Kind == VanitySlotKind.Native) acceptedNative++;
             else acceptedMod++;
         }
-        plan = result.ToArray();
+        plan = result;
         return true;
+    }
+
+    // Both callers separately enforce strictly increasing order within a domain.
+    internal static bool ValidSlot<T>(AccessoryCandidate<T> candidate, int loadout,
+        ref HashSet<VanitySlotKey> modKeys) where T : class
+    {
+        var key = candidate.Key;
+        if (!key.IsValid || (!key.IsShared && key.Loadout != loadout) || candidate.Order < 0) return false;
+        return key.Kind switch
+        {
+            VanitySlotKind.Native => key.NativeRow >= 3 && key.NativeRow == candidate.Order,
+            VanitySlotKind.Mod => (modKeys ??= new()).Add(key),
+            _ => false
+        };
     }
 
     private static AccessoryDecision Evaluate<T>(AccessoryCandidate<T> c, AccessoryOptions options,

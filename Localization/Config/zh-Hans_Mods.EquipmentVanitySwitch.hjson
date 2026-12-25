@@ -401,6 +401,7 @@ Configs: {
 				默认关闭。需要开启时装栏功能化。
 				原版和已启用的模组时装栏都能提供饰品效果。
 				相同饰品的效果可能叠加。翅膀和鞋靴还需单独开启。
+				把鼠标移到时装饰品上，可查看计入的加成或未生效的原因。
 				'''
 		}
 
@@ -411,6 +412,7 @@ Configs: {
 				默认关闭。需要开启时装栏功能化。
 				原版和已启用的模组时装栏都能提供饰品词缀加成。
 				支持原版和模组词缀，无需开启时装饰品效果。
+				只开启这项时，没有词缀的饰品不会获得词缀加成。
 				'''
 		}
 
@@ -713,6 +715,15 @@ ArmorTooltip: {
 	NotEffective: 盔甲栏未生效
 	Error: 盔甲栏异常
 	ExternalOwner: 盔甲栏由其他模组接管
+	Excluded: 已在排除名单中
+	Locked: 栏位未解锁
+	Difficulty: 需要专家或更高难度
+	Unconfirmed: 加成尚未确认
+	PieceAndSet: 已计入单件和套装奖励
+	PieceOnly: 仅计入单件效果
+	SetOnly: 仅计入套装奖励
+	PartOff: 此部位的时装加成未开启
+	NoSet: 未检测到套装奖励
 }
 
 StatusTooltip: {
@@ -740,6 +751,25 @@ AccessoryTooltip: {
 	NotEffective: 饰品栏未生效
 	Error: 饰品栏异常
 	ExternalOwner: 饰品栏由其他模组接管
+	Excluded: 已在排除名单中
+	Locked: 栏位未解锁
+	Difficulty: 需要专家或更高难度
+	Unconfirmed: 加成尚未确认
+	EffectsAndPrefix: 已计入饰品效果和词缀
+	EffectsOnly: 仅计入饰品效果
+	PrefixOnly: 仅计入词缀
+	NoPrefix: 仅启用词缀，此饰品无词缀
+	ModEffectsOff: 模组装备特殊效果未开启
+	PrefixModOff: 已计入词缀，模组装备特殊效果未开启
+	FunctionalOnly: 专家物品，仅计入部分效果
+	ModSlotsOff: 模组时装饰品栏未启用
+	NativeLimit: "已达原版栏位上限（{0}）"
+	FirstSlotsLimit: "完整功能模式只计入前 {0} 格"
+	ModLimit: "已达模组栏位上限（{0}）"
+	WingsOff: 时装翅膀未启用
+	ShoesOff: 时装鞋靴未启用
+	WingPriority: 已有其他翅膀生效
+	Unsupported: 暂不支持此饰品栏
 }
 
 SetTooltip: {

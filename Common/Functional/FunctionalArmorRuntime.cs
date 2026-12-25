@@ -31,9 +31,16 @@ internal static class FunctionalArmorRuntime
     internal static ArmorItem<Item> Describe(Item item) => item == null || item.IsAir ? default :
         new(item,item.type,item.netID,item.prefix,item.headSlot,item.bodySlot,item.legSlot,item.accessory);
     private static bool IsArmor(ArmorItem<Item> item) => item.Matches(0) || item.Matches(1) || item.Matches(2);
-    internal static bool Excluded(EVSServerConfig config, Item item) =>
-        item != null && !item.IsAir && config.ExcludedArmor != null &&
-        config.ExcludedArmor.Any(d => d != null && !d.IsUnloaded && d.Type == item.type);
+    internal static bool Excluded(EVSServerConfig config, Item item)
+    {
+        // Read the live list on every validation, including edits made in
+        // place. No cached definitions or captured predicate per equipment phase.
+        if (item == null || item.IsAir || config.ExcludedArmor == null) return false;
+        foreach (var definition in config.ExcludedArmor)
+            if (definition != null && !definition.IsUnloaded && definition.Type == item.type)
+                return true;
+        return false;
+    }
 
     internal static void Begin(Player p)
     {
@@ -94,8 +101,8 @@ internal static class FunctionalArmorRuntime
             // Preserve the ordinary slot reference as well as each
             // observed item stamp. A foreign callback can replace a row
             // without mutating the old Item instance.
-            var functionalItems = p.armor.Take(3).ToArray();
-            var functionalStamps = functionalItems.Select(Describe).ToArray();
+            var functionalItems = new[] { p.armor[0], p.armor[1], p.armor[2] };
+            var functionalStamps = new[] { Describe(functionalItems[0]), Describe(functionalItems[1]), Describe(functionalItems[2]) };
             bool FunctionalUnchanged()
             {
                 for (int i = 0; i < 3; i++)
@@ -145,8 +152,12 @@ internal static class FunctionalArmorRuntime
     }
 
     // Read-only row evidence; no gameplay callbacks on hover.
-    internal static ArmorSlotTooltipState TooltipState(Player p, int part, Item item)
+    internal static ArmorSlotTooltipState TooltipState(Player p, int part, Item item) =>
+        TooltipStateAndLabel(p, part, item, out _);
+
+    internal static ArmorSlotTooltipState TooltipStateAndLabel(Player p, int part, Item item, out string label)
     {
+        label = nameof(ArmorSlotTooltipState.Error);
         var config = ModContent.GetInstance<EVSServerConfig>();
         if (config == null || config.ExcludedArmor == null) return ArmorSlotTooltipState.Error;
         var current = config.ArmorOptions;
@@ -163,8 +174,10 @@ internal static class FunctionalArmorRuntime
                 part,stamp,unlocked,difficulty,excluded);
         bool set = eligible && FunctionalArmorSetRuntime.TryGetTooltip(p,out var sample) &&
             ArmorSetTooltipPolicy.SameStamp(part switch { 0 => sample.Head, 1 => sample.Body, _ => sample.Legs },stamp);
-        return ArmorSlotTooltipPolicy.Resolve(current,part,known,foreign,pieceFailed,
+        var state = ArmorSlotTooltipPolicy.Resolve(current,part,known,foreign,pieceFailed,
             FunctionalArmorSetRuntime.IsSuspended,eligible,piece,set);
+        label = ArmorSlotTooltipPolicy.Label(state, current, part, piece, set, excluded, unlocked, difficulty, known);
+        return state;
     }
 
     internal static void ClearTooltip(Player p)

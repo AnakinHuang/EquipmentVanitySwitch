@@ -64,7 +64,25 @@
     "v5/screenshot_super_armor_pocket_zh.png": "bb853b70c5cd52917ef4467248dd291563854ee9eb02e38dcd611c15a79e0224",
     "v5/screenshot_vanity_visibility_en.png": "d78eba85a0d4eb955ae1b00826df41d080f8b585634d847b0b5c4cefceb9fd7c",
     "v5/screenshot_vanity_visibility_zh.png": "c986715f4cad6febc4a75e6320c22da4c425fa88ebbd3dd7bfe376e9cfe5e785",
-    "v5/update/dark.svg": "cdf04f30e4a68fb073952f1d2592bbbcec84fb157c34fa0007b31cb997585b65",
-    "v5/update/light.svg": "7dac013f21cd425e4906e636b5563cfdc9688ac18b04937bf6275f5e2f8e6857"
-  }
+    "v5/update/dark.svg": "2390f302637c1d71c9831bdc560d26c2de8a6e66f918ae08a7e6663ee3262138",
+    "v5/update/light.svg": "23b0ca2ed534fd6a0a0589f913faa3f426aea5cd45b6175a04dfb50c62431575",
+    "v5_1/screenshot_vanity_en_01.png": "8cbb476e1967e0b61c56e2583216eeb3fa5414b8d88dbf6dbbf77554e085ba64",
+    "v5_1/screenshot_vanity_zh_01.png": "890af65a8aabf451131b4d25957e2e18b0e4e386b29e9bd5e7017d938f0df00b",
+    "v5_1/screenshot_prefix_en_02.png": "60164c933c17d7e046174a7cfbf74511385c0e0d916aed46f9133a28b0159243",
+    "v5_1/screenshot_prefix_zh_02.png": "6b64de7e956d9b2b6571ecc58d0f33b20c479e64a489229add26b16cc8a3ce2b",
+    "v5_1/screenshot_pocket_en_03.png": "dd5a187e031c60ed7fb0515559c476f0789fbe3b25daee129f33853d32b26146",
+    "v5_1/screenshot_pocket_zh_03.png": "e4c8b145f5d3ad5c73b974e18dea3127e4f308553680e8806e7c76422cbbd334",
+    "v5_1/screenshot_stats_en_04.png": "c2b291140bd3f236b43ea31a0c37e03067eb8c460f7eebe78120fe05158b581c",
+    "v5_1/screenshot_stats_zh_04.png": "9c7478cd6b3c54c3fb4bfa29ced2dd8c5d605141618e233115614395cf750f7e"
+  },
+  "v5_1": [
+    "screenshot_vanity_en_01.png",
+    "screenshot_vanity_zh_01.png",
+    "screenshot_prefix_en_02.png",
+    "screenshot_prefix_zh_02.png",
+    "screenshot_pocket_en_03.png",
+    "screenshot_pocket_zh_03.png",
+    "screenshot_stats_en_04.png",
+    "screenshot_stats_zh_04.png"
+  ]
 }

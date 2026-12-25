@@ -170,6 +170,15 @@ internal static class FunctionalAccessoryPolicyTests
             "Prefix-only grants use the same native physical-row budget");
         Check(Plan(new[] { a, b }, all with { NativeLimit = 1, UnlimitedNative = false })[0].Grants == all.Grants,
             "All enabled phases consume one accepted physical row");
+        Check(Plan(new[] { Extra(2, 202), b, Extra(1, 201), a }).Select(x => x.Candidate.Item.Type)
+            .SequenceEqual(new[] { 100, 101, 201, 202 }), "Shuffled input keeps native then loader order");
+        Check(!FunctionalAccessoryPolicy.TryPlan(0, all, default, true,
+            new[] { Extra(1, 201), Extra(2, 202) with { Order = 1 } }, out _), "Duplicate loader index fails closed");
+        Check(!FunctionalAccessoryPolicy.TryPlan(0, all, default, true,
+            new[] { Extra(1, 201), Extra(1, 202) with { Order = 4 } }, out _), "Duplicate logical Mod key fails closed");
+        VanitySlotKey.TryFunctionalArmor(0, 1, out var armorKey);
+        Check(!FunctionalAccessoryPolicy.TryPlan(0, all, default, true,
+            new[] { a with { Key = armorKey } }, out _), "Armor visibility keys are not accessory rows");
         Console.WriteLine($"Functional accessory policy: {total - failures}/{total} PASS");
         return failures == 0 ? 0 : 1;
     }

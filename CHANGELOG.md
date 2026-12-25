@@ -1,5 +1,29 @@
 # 📋 Changelog
 
+## 5.1.0 - Vanity tooltips and Fargo's Souls
+
+- Hover over a vanity accessory to check effects and prefixes separately. If a slot limit, the exclusion list or another pair of wings blocks it, the tooltip tells you why.
+- The Chinese tooltips for active vanity armor and accessories now use the same wording.
+- Vanity armor now distinguishes individual pieces from set bonuses. Changing gear clears outdated results. With only prefixes enabled, an unmodified accessory no longer gets a green label.
+- Reduced temporary allocations when checking accessory slots. Existing limits, stacking rules and defaults stay the same.
+- Fixed the red accessory warning and missing vanity bonuses with Fargo's Souls 2.0.0.9, including Calamity with Fargo's Souls DLC.
+- Functional vanity accessories now use the same prefix adjustments as equipped accessories in Eternity Mode, including the defense changes before and after Hardmode.
+
+### 🇨🇳 中文更新日志
+
+- 鼠标移到时装饰品上，就能分清饰品效果和词缀加成。遇到栏位上限、排除名单或已有翅膀生效，提示会说明原因。
+- 盔甲和饰品的时装栏提示统一以「已计入」开头。
+- 时装盔甲分开标明单件效果与套装奖励。换装后不沿用旧结果。只开启词缀加成时，无词缀饰品不再显示绿色提示。
+- 减少饰品栏检查时的临时内存分配，保留原有的栏位上限、叠加规则与默认设置。
+- 修复与 Fargo's Souls 2.0.0.9 一起使用时，时装饰品显示红字、加成失效的问题。也适用于灾厄与 Fargo 双开并启用联动 DLC 的组合。
+- 在永恒模式下，生效的时装饰品与装备栏沿用相同的词缀规则，包括肉山前后的防御加成变化。
+
+Super Armor Pocket storage, extra armor columns and compatibility with TerraPlayerBot, AccBag, Armor Pockets and More Armor Slots are unchanged.
+
+超级盔甲袋、额外盔甲栏以及与 TerraPlayerBot、AccBag、Armor Pockets 和 More Armor Slots 的兼容性保持不变。
+
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md) / [🎮 Project Zenith / 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)
+
 ## 5.0.2 - Super Armor Pocket icons
 
 - The Super Armor Pocket preview now shows the actual toggle state of Auric Tesla Cuisses, their Catalyst upgrade and Zenith Greaves.

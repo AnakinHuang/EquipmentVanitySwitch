@@ -19,7 +19,7 @@ internal static class NativeAccessoryGrantDispatcher
             player.CurrentLoadoutIndex != loadout || plan == null || stillValid == null || effectiveHide == null)
             return AccessoryExecutionResult.InvalidPlan;
 
-        var hide = new Dictionary<VanitySlotKey, bool>();
+        Dictionary<VanitySlotKey, bool> hide = null;
         try
         {
             foreach (var row in plan)
@@ -27,7 +27,7 @@ internal static class NativeAccessoryGrantDispatcher
                     (row.Grants & (AccessoryGrant.Effects | AccessoryGrant.Functional)) != 0)
                 {
                     if (!row.Candidate.Item.Present ||
-                        !hide.TryAdd(row.Candidate.Key, effectiveHide(row.Candidate)))
+                        !(hide ??= new(plan.Count)).TryAdd(row.Candidate.Key, effectiveHide(row.Candidate)))
                         return AccessoryExecutionResult.InvalidPlan;
                 }
         }

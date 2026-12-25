@@ -13,15 +13,16 @@ I wanted to see my hair without taking off my helmet or finding space for my van
 [*][b]Toggle vanity gear too.[/b] Hide the hat to see your helmet. Hide both to see your hair. Each loadout remembers. Check your outfit in the character list.
 [*][b]Wear two armor sets.[/b] Enable base stats, individual effects and set bonuses separately.
 [*][b]Add up to four columns.[/b] Each set gets its own bonus check. Or craft a Super Armor Pocket at a loom and wear it as an accessory.
-[*][b]Vanity accessories[/b] can grant effects, prefixes or both. Set limits for vanilla (0-7) and modded slots (0-250) or go unlimited. Wings, shoes and exclusions have separate controls.
+[*][b]Vanity accessories[/b] can grant effects, prefixes or both. Limit vanilla (0-7) and modded slots (0-250) or go unlimited. Customize wings, shoes and exclusions.
 [*][b]See yourself while invisible.[/b] Try 65% or just an outline at 0%. Works with Vortex and Shroomite stealth. Only you see it.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity[/url][/b] - Wear Exodus Wings with Empyrean armor to keep Empyrean Wrath active. Glove speed stacking and removing the cross-class summon penalty are opt-in.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]Catalyst[/url][/b] - Keep the Auric Tesla+ set bonus in vanity slots, extra columns or a Super Armor Pocket.
-[*][b]Check your set bonus[/b] on hover. Right-click the Status Buff for 47 stats. You can also use [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url].
+[*][b]Fargo's Souls[/b] - With effects and prefixes on, Warding follows Eternity Mode defense rules in either slot, even with the Calamity crossover DLC.
+[*][b]Hover over vanity gear[/b] to check effects, prefixes and set bonuses. See what blocked a bonus. Right-click the Status Buff for 47 stats. Try [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url].
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Visibility buttons start on. In Server Settings, [b]Enable functional vanity slots[/b], extra columns and pocket effects start off. Right-click a pocket with armor to store or swap it. Shift + right-click to unpack.
+Visibility buttons start on. In Server Settings, [b]Enable functional vanity slots[/b], extra columns and pocket effects start off. Hold armor and right-click a pocket to store or swap it. Shift + right-click to unpack.
 
 Check the Zenith Greaves toggle in the Super Armor Pocket. Vortex phase can also use EVS opacity.
 
@@ -49,11 +50,12 @@ Match versions on clients and server. Host protection starts on. EVS skips bonus
 [*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留描边。支持星璇套和蘑菇套潜行，只改自己的画面。
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]灾厄[/url][/b]的皇天套配逸界之翼可常驻皇天之暴怒。手套攻速叠加和取消召唤跨职业惩罚默认都关。
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]灾劫[/url][/b]的古圣金源+ 三件都带 +，在时装栏、额外盔甲栏或袋子里也能触发强化套装奖励。
-[*][b]当前加成[/b]悬停看套装奖励，右键状态 Buff 看 47 项统计。还可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url]。
+[*][b]法狗魂灵。[/b]开启效果和词缀，将护佑饰品换到时装栏。永恒模式下，两栏的防御加成都跟随进度，搭配灾厄联动 DLC 也适用。
+[*][b]查看加成。[/b]悬停看时装效果、词缀和套装奖励。栏位已满或已有翅膀生效，也会说明原因。右键状态 Buff 看 47 项统计。可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url]。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-显示开关默认可用。服务端的「启用时装栏功能化」、额外盔甲栏和盔甲袋效果默认都关。拿着盔甲右键袋子装入或替换，Shift + 右键取出。
+只想露出发型？显示开关默认就能用。服务端的「启用时装栏功能化」、额外盔甲栏和盔甲袋效果默认都关。拿着盔甲右键袋子装入或替换，Shift + 右键取出。
 
 超级盔甲袋会显示天顶护胫的开关状态。星璇虚化也可以沿用 EVS 的隐身透明度。
 
@@ -62,9 +64,7 @@ Match versions on clients and server. Host protection starts on. EVS skips bonus
 [b]开启前请注意风险。[/b]额外模组回调和完整功能模式默认关闭，都可能影响平衡或与其他模组冲突。部分装备的效果无法分开设置。
 
 [hr][/hr]
-[h2]💬 Project Links / 项目链接[/h2]
-💻 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch]GitHub / 源码[/url]
-🧩 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md]Compatibility / 兼容[/url] / 🎨 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md]Artwork / 美术[/url]
+💬 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch]GitHub - Guides & Feedback / 指南与反馈[/url]
 
 [h2]🧩 Anakin's QoL Collection / 同系列模组[/h2]
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975]Collection / 创意工坊合集[/url]

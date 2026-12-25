@@ -1,0 +1,478 @@
+// Test-only companion mod. Run only with disposable data in a dedicated QA process.
+using System;
+using System.Linq;
+using System.Reflection;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace AQoLFargoProbe;
+
+public sealed class Probe : ModSystem
+{
+    const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+    const BindingFlags Static = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+    const string Common = "EquipmentVanitySwitch.Common.";
+    int checks;
+    void Log(string line) => Console.WriteLine("[LAB] " + line);
+    void Check(bool success, string what)
+    {
+        if (!success) throw new InvalidOperationException(what);
+        checks++;
+    }
+
+    public override void PostSetupRecipes()
+    {
+        if (!Main.dedServ) return;
+        const int id = 200;
+        var tick = typeof(Main).GetField("_gameUpdateCount", Static);
+        var prevTick = Main.GameUpdateCount;
+        int local = Main.myPlayer, net = Main.netMode;
+        bool menu = Main.gameMenu, hard = Main.hardMode;
+        var prev = Main.player[id];
+        var mod = ModLoader.GetMod("EquipmentVanitySwitch");
+        var cfg = mod.GetConfig("EVSServerConfig");
+        var before = cfg.GetType().GetFields(Fields).Where(f => f.FieldType == typeof(bool) && !f.IsInitOnly)
+            .ToDictionary(f => f, f => f.GetValue(cfg));
+        void Set(string name, bool value) => cfg.GetType().GetField(name, Fields).SetValue(cfg, value);
+        MethodInfo Lookup(string type, string name) => mod.Code.GetType(Common + type, true).GetMethod(name, Static);
+        var souls = ModLoader.HasMod("FargowiltasSouls") ? ModLoader.GetMod("FargowiltasSouls") : null;
+        var em = souls?.Code.GetType("FargowiltasSouls.Core.ModeHandler")?.GetField("<EternityMode>k__BackingField",Static);
+        var oldEm = em?.GetValue(null);
+        // Dedicated servers do not load the client achievement. Supply its normal
+        // empty instance only for the simulated local player, then restore it.
+        var farce = souls?.Code.GetType("FargowiltasSouls.Content.Achievements.Gameplay.FarceAchievement");
+        var instance = farce == null ? null : typeof(ModContent).Assembly
+            .GetType("Terraria.ModLoader.ContentInstance`1").MakeGenericType(farce).GetProperty("Instance", Static);
+        var oldAchievement = instance?.GetValue(null);
+        try
+        {
+            if (instance != null && oldAchievement == null)
+                instance.SetValue(null, Activator.CreateInstance(farce));
+            var ready = Lookup("Functional.NativeAccessoryGrantHooks","CheckCurrentHooks");
+            var classify = Lookup("Vanity.VanitySlotKey","TryNativeRow");
+            var accessory = Lookup("Functional.FunctionalAccessoryRuntime","TooltipState");
+            var armor = Lookup("Functional.FunctionalArmorRuntime","TooltipState");
+            foreach (var field in new[]{ "EnableFunctionalVanity","EnableArmorBaseStats","EnableArmorSpecialEffects",
+                "EnableAccessoryEffects","EnableAccessoryPrefixes","EnableModEquipmentEffects","EnableModSlotEffects" })
+                Set(field,true);
+            Set("EnableArmorSetBonuses",false);
+            Set("EnableFullFunctionalityMode",false);
+            var p = Main.player[id] = new Player { whoAmI = id, active = true };
+            using var scope = new Main.CurrentPlayerOverride(p);
+            Main.gameMenu = false;
+            Main.netMode = NetmodeID.SinglePlayer;
+            Main.myPlayer = id;
+            Main.dedServ = false;
+
+            var soulPlayer = souls == null ? null : p.ModPlayers[souls.Find<ModPlayer>("FargoSoulsPlayer").Index];
+            var attackSpeed = soulPlayer?.GetType().GetField("AttackSpeed",Fields);
+            Check(souls == null || attackSpeed != null, "Souls attack speed channel");
+            string accState = "", helmetState = "";
+            (int def, float endurance, float speed, bool fire, float fargoSpeed) Equip(int slot, int prefix, int type=ItemID.ObsidianSkull, bool helmet=true)
+            {
+                tick.SetValue(null, Main.GameUpdateCount + 1u);
+                foreach (var row in new[]{0,3,10,13}) p.armor[row] = new Item();
+                if (slot >= 0)
+                {
+                    p.armor[slot] = new Item(type) { prefix = prefix };
+                    if (helmet) p.armor[slot-3] = new Item(ItemID.IronHelmet);
+                }
+                var snapshot = p.armor.ToArray();
+                p.ResetEffects();
+                p.wingAccRunSpeed = -1;
+                p.wingRunAccelerationMult = 1;
+                p.accRunSpeed = 5;
+                p.runAcceleration = .1f;
+                p.maxRunSpeed = 4;
+                PlayerLoader.PostUpdateBuffs(p);
+                p.head = p.armor[0].headSlot;
+                p.body = p.armor[1].bodySlot;
+                p.legs = p.armor[2].legSlot;
+                p.UpdateEquips(id);
+                Check(p.armor.SequenceEqual(snapshot), "equipped slots changed");
+                if (slot == 13)
+                {
+                    var args = new object[] { p.CurrentLoadoutIndex,3,null };
+                    Check((bool)classify.Invoke(null,args),"vanity row");
+                    accState = accessory.Invoke(null,new object[]{p,args[2],p.armor[13]}).ToString();
+                    helmetState = armor.Invoke(null,new object[]{p,0,p.armor[10]}).ToString();
+                }
+                return ((int)p.statDefense, p.endurance, p.GetAttackSpeed(DamageClass.Melee), p.fireWalk, (float)(attackSpeed?.GetValue(soulPlayer) ?? 0f));
+            }
+
+            void Hover(int slot, string expected, string color, int? count = null)
+            {
+                var current = Main.HoverItem;
+                string name = Main.hoverItemName;
+                bool armorSlot = slot <= 12;
+                var handler = mod.Find<GlobalItem>(armorSlot ? "FunctionalArmorSetTooltipGlobalItem" :
+                    "FunctionalAccessoryTooltipGlobalItem");
+                var equipment = p.armor.ToArray();
+                int defense = (int)p.statDefense;
+                try
+                {
+                    Main.hoverItemName = string.Empty;
+                    Terraria.UI.On_ItemSlot.orig_MouseHover_ItemArray_int_int original = Terraria.UI.ItemSlot.MouseHover;
+                    int context = armorSlot ? Terraria.UI.ItemSlot.Context.EquipArmorVanity :
+                        Terraria.UI.ItemSlot.Context.EquipAccessoryVanity;
+                    handler.GetType().GetMethod("MouseHover",Static).Invoke(null,
+                        new object[]{original,p.armor,context,slot});
+                    var rows = new System.Collections.Generic.List<TooltipLine>();
+                    handler.ModifyTooltips(Main.HoverItem,rows);
+                    string line = rows.Single(r => r.Name==(armorSlot ? "ArmorSlotState" : "AccessorySlotState")).Text;
+                    Log("Tooltip " + expected + " " + line);
+                    string path = "Mods.EquipmentVanitySwitch." + (armorSlot ? "ArmorTooltip." : "AccessoryTooltip.") + expected;
+                    string translated = count is int n ? Terraria.Localization.Language.GetTextValue(path, n)
+                        : Terraria.Localization.Language.GetTextValue(path);
+                    Check(line.Contains(color) && translated != path && line.Contains(translated) &&
+                        !line.Contains("{0}") && (!count.HasValue || line.Contains(count.Value.ToString())), expected);
+                    Check(p.armor.SequenceEqual(equipment) && (int)p.statDefense == defense, "read-only hover");
+                }
+                finally
+                {
+                    handler.GetType().GetMethod("ClearHover",Static).Invoke(null,null);
+                    Main.HoverItem=current;
+                    Main.hoverItemName=name;
+                }
+            }
+
+            bool available = (bool)ready.Invoke(null,null);
+            var empty = Equip(-1,0);
+            var reference = Equip(3,PrefixID.Warding);
+            var vanity = Equip(13,PrefixID.Warding);
+            Log($"{mod.Version} ready={available} empty={empty} equipped={reference} vanity={vanity} accessory={accState} helmet={helmetState}");
+            bool broken = mod.Version == new Version(5,0,2) && souls != null;
+            Hover(13, broken ? "Error" : mod.Version.Minor == 0 ? "Effective" : "EffectsAndPrefix",
+                broken ? "FF6E6E" : "7DDC9B");
+            if (mod.Version == new Version(5,0,2) && souls != null)
+            {
+                Check(!available && accState == "Error" && !vanity.fire, "5.0.2 red text control");
+                Log("CONTROL reproduced");
+                return;
+            }
+            Check(available && reference.fire && !empty.fire && reference.def > empty.def && reference == vanity,
+                "equipment match");
+            Check(accState == "Effective" && helmetState == "Effective","accessory and armor state");
+            Check(souls == null || em != null, "Eternity flag");
+            foreach (bool enabled in souls != null ? new[]{false,true} : new[]{false})
+            foreach (bool hm in new[]{ false,true })
+            {
+                em?.SetValue(null, enabled);
+                Main.hardMode = hm;
+                string stats = "";
+                foreach (int prefix in new[]{0,62,63,64,65,77,78,79,80})
+                {
+                    var a = Equip(3,prefix);
+                    var b = Equip(13,prefix);
+                    Check(a == b && accState == "Effective" && helmetState == "Effective",
+                        $"Eternity={enabled} hard={hm} prefix={prefix} native={a} vanity={b} {accState} {helmetState}");
+                    stats += $" {prefix}={b.def}/{b.endurance:F3}/{b.speed:F3}/{b.fargoSpeed:F3}";
+                }
+                Log($"Eternity={enabled} hard={hm}{stats}");
+            }
+            Set("EnableModEquipmentEffects",false);
+            foreach (bool full in new[]{false,true})
+            {
+                Set("EnableFullFunctionalityMode",full);
+                var filtered = Equip(13,PrefixID.Warding);
+                Check(filtered == Equip(3,PrefixID.Warding) && accState == "Effective","vanilla-only grant path");
+            }
+            Set("EnableFullFunctionalityMode",false);
+            Set("EnableModEquipmentEffects",true);
+            Set("EnableAccessoryPrefixes",false);
+            Check(Equip(3,0) == Equip(13,PrefixID.Warding), "prefix disabled");
+            Set("EnableAccessoryPrefixes",true);
+            Set("EnableFunctionalVanity",false);
+            Check(Equip(-1,0) == Equip(13,PrefixID.Warding), "master disabled");
+            Set("EnableFunctionalVanity",true);
+            Set("EnableFullFunctionalityMode",true);
+            var fullA = Equip(3,PrefixID.Warding);
+            var fullB = Equip(13,PrefixID.Warding);
+            Log($"full={fullA} vanity={fullB} {accState} {helmetState}");
+            Check(fullA == fullB && accState == "Effective","full mode");
+            Set("EnableFullFunctionalityMode",false);
+            Check((bool)ready.Invoke(null,null),"stable grants");
+            if (mod.Version >= new Version(5,1,0))
+            {
+                var limit = cfg.GetType().GetField("NativeAccessoryLimit", Fields);
+                var oldLimit = limit.GetValue(cfg);
+                var unlimited = cfg.GetType().GetField("UnlimitedNativeAccessorySlots", Fields);
+                var oldUnlimited = unlimited.GetValue(cfg);
+                var exclusions = (System.Collections.Generic.List<Terraria.ModLoader.Config.ItemDefinition>)
+                    cfg.GetType().GetField("ExcludedAccessories", Fields).GetValue(cfg);
+                var oldSecond = p.armor[14];
+                try
+                {
+                    foreach (bool full in new[]{ false, true })
+                    {
+                        Set("EnableFullFunctionalityMode",full);
+                        Set("UnlimitedNativeAccessorySlots",true);
+                        Set("EnableAccessoryEffects",false);
+                        var noPrefix = Equip(13,0);
+                        Hover(13,"NoPrefix","F0A66E");
+                        Hover(10,"PieceOnly","7DDC9B");
+                        var ward = Equip(13,PrefixID.Warding);
+                        Hover(13,"PrefixOnly","7DDC9B");
+                        Check(ward.def > noPrefix.def && !ward.fire && !noPrefix.fire,"only prefix contributes");
+                        Set("EnableAccessoryEffects",true);
+                        Equip(13,0);
+                        Hover(13,"EffectsOnly","7DDC9B");
+                        p.armor[13].prefix = PrefixID.Warding;
+                        Hover(13,"Unconfirmed","F0A66E");
+                        var removed = new Terraria.ModLoader.Config.ItemDefinition(ItemID.ObsidianSkull);
+                        exclusions.Add(removed);
+                        try
+                        {
+                            var blocked = Equip(13,PrefixID.Warding);
+                            Hover(13,"Excluded","F0A66E");
+                            Check(!blocked.fire,"excluded item stayed inactive");
+                        }
+                        finally { exclusions.Remove(removed); }
+                        Set("UnlimitedNativeAccessorySlots",false);
+                        limit.SetValue(cfg,0);
+                        Equip(13,PrefixID.Warding);
+                        Hover(13,"NativeLimit","F0A66E",0);
+                        limit.SetValue(cfg,1);
+                        p.armor[14]=new Item(ItemID.BandofRegeneration);
+                        Equip(13,PrefixID.Warding);
+                        Hover(14,full ? "FirstSlotsLimit" : "NativeLimit","F0A66E",1);
+                        Equip(-1,0);
+                        if (full) Hover(14,"FirstSlotsLimit","F0A66E",1);
+                        else Hover(14,"EffectsOnly","7DDC9B");
+                        p.armor[14]=new Item();
+                        if (souls != null)
+                        {
+                            Set("EnableModEquipmentEffects",false);
+                            int enchantType = souls.Find<ModItem>("ShadewoodEnchant").Type;
+                            Equip(13,0,enchantType);
+                            Hover(13,"ModEffectsOff","AAAAAA");
+                            Equip(13,PrefixID.Warding,enchantType);
+                            Hover(13,"PrefixModOff","7DDC9B");
+                            Set("EnableModEquipmentEffects",true);
+                        }
+                    }
+                }
+                finally
+                {
+                    limit.SetValue(cfg,oldLimit);
+                    unlimited.SetValue(cfg,oldUnlimited);
+                    p.armor[14]=oldSecond;
+                    Set("EnableAccessoryEffects",true);
+                    Set("EnableModEquipmentEffects",true);
+                    Set("EnableFullFunctionalityMode",false);
+                }
+                Equip(13,PrefixID.Warding);
+                Log("EVS HOVER PASS");
+            }
+            Log("EVS PASS");
+            foreach (var name in new[]{"EquipmentVanitySwitch","SummonBuffManager","MovementSpeedLimiter","LiveModConfig","ProjectileEffectOpacity"})
+                if (ModLoader.TryGetMod(name,out var provider))
+                {
+                    Check(provider.Call("GetStatisticsApiVersionV2") is 2, name+" API");
+                    Log(name+" "+provider.Version+" statistics v2");
+                }
+            if (ModLoader.TryGetMod("ProjectZenith", out var pz))
+            {
+                var balance = pz.GetConfig("ZenithBalance");
+                string selected = balance.GetType().GetProperty("Profile").GetValue(balance).ToString();
+                Log($"PZ {pz.Version} selected {selected}");
+                Check(selected == (souls != null ? "Fargo" : ModLoader.HasMod("CalamityMod") ? "Calamity" : "Vanilla"), "PZ profile");
+            }
+            if (ModLoader.TryGetMod("SummonBuffManager",out var sbm))
+            {
+                var trusted = sbm.Code.GetType("SummonBuffManager.Common.Hud.NativeCompactPolicy").GetMethod("TrustedCatalogOwner",Static);
+                foreach(var pair in new[]{("CalamityMod",2824688072UL),("Fargowiltas",2570931073UL),("FargowiltasSouls",2815540735UL),("FargowiltasCrossmod",3044249615UL)})
+                    Check((bool)trusted.Invoke(null,new object[]{pair.Item1,pair.Item2}), pair.Item1+" catalog");
+                Log($"SBM catalog 4/4 capacity {p.buffType.Length}");
+                Check(p.buffType.Length == Player.MaxBuffs && Player.MaxBuffs >= 99,"buff capacity");
+            }
+            if (ModLoader.TryGetMod("MovementSpeedLimiter",out var msl))
+            {
+                var mp = p.ModPlayers[msl.Find<ModPlayer>("MovementSpeedPlayer").Index];
+                var mc = msl.GetConfig("MovementSpeedServerConfig");
+                var speed = mc.GetType().GetProperty("SpeedAdjustment");
+                var old = speed.GetValue(mc);
+                try
+                {
+                    speed.SetValue(mc,.3f);
+                    float previous = p.moveSpeed;
+                    mp.PostUpdateEquips();
+                    Log($"MSL {previous} -> {p.moveSpeed}");
+                    Check(Math.Abs(p.moveSpeed - previous - .3f) < .0001f,"speed update");
+                }
+                finally { speed.SetValue(mc,old); }
+            }
+            if (ModLoader.TryGetMod("LiveModConfig",out var lmc))
+            {
+                var collect = lmc.Code.GetType("LiveModConfig.Common.Discovery.ConfigDiscovery").GetMethod("TryCollect", Static);
+                var args = new object[]{ lmc,null,false };
+                Check((bool)collect.Invoke(null,args),"LMC discovery");
+                var list = ((System.Collections.IEnumerable)args[1]).Cast<object>().ToList();
+                var configs = list.Select(page => (Terraria.ModLoader.Config.ModConfig)page.GetType().GetProperty("Config").GetValue(page)).ToList();
+                var stats = lmc.Code.GetType("LiveModConfig.Common.Diagnostics.LmcStatistics").GetField("last",Static).GetValue(null);
+                Log("LMC "+stats);
+                Log("LMC owners "+string.Join(",",configs.GroupBy(c => c.Mod.Name).Select(g => g.Key+"="+g.Count())));
+                foreach(var name in new[]{"CalamityMod","Fargowiltas","FargowiltasSouls","FargowiltasCrossmod"})
+                    if (ModLoader.HasMod(name)) Check(configs.Any(c=>c.Mod.Name==name), name+" discovered");
+                Check((int)stats.GetType().GetProperty("Errors").GetValue(stats)==0,"LMC metadata");
+                foreach (var name in new[]{"EquipmentVanitySwitch","MovementSpeedLimiter","ProjectileEffectOpacity","SummonBuffManager","ProjectZenith"})
+                    Check(configs.Any(c=>c.Mod.Name==name), name+" LMC settings");
+            }
+            if (souls != null)
+            {
+                var effects = p.ModPlayers[souls.Find<ModPlayer>("AccessoryEffectPlayer").Index];
+                string Attunements(int slot)
+                {
+                    var flags=(bool[])effects.GetType().GetField("EquippedEffects",Fields).GetValue(effects);
+                    var items=(Item[])effects.GetType().GetField("EffectItems",Fields).GetValue(effects);
+                    return string.Join(",",Enumerable.Range(0,flags.Length).Where(i => flags[i] &&
+                        ReferenceEquals(items[i],p.armor[slot])));
+                }
+                foreach (var pair in new[]{("FargowiltasSouls","ShadewoodEnchant"),("FargowiltasCrossmod","WulfrumEnchant")})
+                {
+                    if (!ModLoader.TryGetMod(pair.Item1,out var owner)) continue;
+                    int type=owner.Find<ModItem>(pair.Item2).Type;
+                    var regular=Equip(3,PrefixID.Warding,type);
+                    string keys=Attunements(3);
+                    var social=Equip(13,PrefixID.Warding,type);
+                    string vanityKeys=Attunements(13);
+                    Log($"{pair.Item2} regular={regular} effects={keys} social={social} effects={vanityKeys} {accState}");
+                    Check(regular==social && keys.Length>0 && vanityKeys==keys && accState=="Effective",pair.Item2);
+                }
+            }
+            if (souls != null)
+            {
+                var loader = LoaderManager.Get<AccessorySlotLoader>();
+                int type = souls.Find<ModAccessorySlot>("EModeAccessorySlot").Type;
+                var slot = loader.Get(type,p);
+                var enabled = soulPlayer.GetType().GetField("MutantsPactSlot",Fields);
+                Check(enabled!=null,"Mutant's Pact flag");
+                var savedSlot = slot.VanityItem;
+                var flag = enabled.GetValue(soulPlayer);
+                var originalMode = em.GetValue(null);
+                try
+                {
+                    em.SetValue(null,true);
+                    var sample = new Item(souls.Find<ModItem>("ShadewoodEnchant").Type){prefix=PrefixID.Warding};
+                    Check(slot.CanAcceptItem(sample,(AccessorySlotType)11),"legal enchant for Pact slot");
+                    Check(!slot.CanAcceptItem(new Item(ItemID.ObsidianSkull),(AccessorySlotType)11),"ordinary item refused");
+                    var baseStats = Equip(-1,0);
+                    var native = Equip(3,PrefixID.Warding,sample.type,false);
+                    slot.VanityItem = sample;
+                    foreach (bool full in new[]{false,true})
+                    {
+                        Set("EnableFullFunctionalityMode",full);
+                        enabled.SetValue(soulPlayer,true);
+                        var opened=Equip(-1,0);
+                        var slotOn=slot.IsEnabled();
+                        var flags=p.ModPlayers[souls.Find<ModPlayer>("AccessoryEffectPlayer").Index];
+                        var sources=(Item[])flags.GetType().GetField("EffectItems",Fields).GetValue(flags);
+                        bool owned=sources.Contains(sample);
+                        enabled.SetValue(soulPlayer,false);
+                        var locked=Equip(-1,0);
+                        Log($"Pact full={full} active={slotOn} open={opened} source={owned} locked={locked} allowed={slot.IsEnabled()}");
+                        Check(slotOn && opened==native && owned,"Pact slot enabled");
+                        Check(!slot.IsEnabled() && locked==baseStats && !sources.Contains(sample),"Pact slot inactive");
+                        enabled.SetValue(soulPlayer,true);
+                        Set("EnableModSlotEffects",false);
+                        Check(Equip(-1,0)==baseStats && !sources.Contains(sample),"mod slots disabled");
+                        Set("EnableModSlotEffects",true);
+                    }
+                }
+                finally
+                {
+                    slot.VanityItem=savedSlot;
+                    enabled.SetValue(soulPlayer,flag);
+                    em.SetValue(null,originalMode);
+                    Set("EnableFullFunctionalityMode",false);
+                }
+            }
+            if (ModLoader.TryGetMod("ProjectZenith",out var zenith))
+            {
+                Set("EnableArmorSetBonuses",true);
+                var member = p.ModPlayers[zenith.Find<ModPlayer>("ZenithPlayer").Index];
+                int[] gear = new[]{"ZenithHelm","ZenithPlate","ZenithGreaves"}
+                    .Select(n=>zenith.Find<ModItem>(n).Type).ToArray();
+                (int def, int minions, int turrets, float power, bool full) Suit(int offset)
+                {
+                    tick.SetValue(null,Main.GameUpdateCount+1u);
+                    for(int i=0;i<p.armor.Length;i++) p.armor[i]=new Item();
+                    if (offset>=0)
+                        for(int i=0;i<gear.Length;i++) p.armor[offset+i]=new Item(gear[i]);
+                    var saved=p.armor.ToArray();
+                    p.ResetEffects();
+                    p.wingAccRunSpeed=-1;
+                    p.wingRunAccelerationMult=1;
+                    PlayerLoader.PostUpdateBuffs(p);
+                    p.head=p.armor[0].headSlot;
+                    p.body=p.armor[1].bodySlot;
+                    p.legs=p.armor[2].legSlot;
+                    p.UpdateEquips(id);
+                    p.UpdateArmorSets(id);
+                    p.ModPlayers[mod.Find<ModPlayer>("FunctionalArmorSetPlayer").Index].PostUpdateEquips();
+                    Check(p.armor.SequenceEqual(saved),"armor slots intact");
+                    return ((int)p.statDefense,p.maxMinions,p.maxTurrets,p.GetDamage(DamageClass.Generic).Additive,
+                        (bool)member.GetType().GetField("Full",Fields).GetValue(member));
+                }
+                foreach (bool full in new[]{false,true})
+                {
+                    Set("EnableFullFunctionalityMode",full);
+                    var naked=Suit(-1);
+                    var equipped=Suit(0);
+                    var cosmetic=Suit(10);
+                    Log($"Zenith fullMode={full} empty={naked} equipped={equipped} vanity={cosmetic}");
+                    Check(!naked.full && equipped.full && equipped.def>naked.def && equipped.minions>naked.minions &&
+                        equipped==cosmetic, "PZ set replay");
+                    Check(Suit(-1)==naked, "PZ removed");
+                }
+                Set("EnableArmorSetBonuses",false);
+                Set("EnableFullFunctionalityMode",false);
+            }
+            if (ModLoader.HasMod("LiveModConfig") && ModLoader.TryGetMod("SummonBuffManager",out var hud))
+            {
+                // Install and dispose the actual client IL hooks without submitting any GPU commands.
+                try
+                {
+                    foreach(string hooks in new[]{"ArmorVanityHooks","AccessoryVanityHooks"})
+                    {
+                        var kind = mod.Code.GetType(Common+"Vanity."+hooks);
+                        Lookup("Vanity."+hooks,"Install").Invoke(null,new object[]{mod});
+                        Check((bool)kind.GetProperty("Active",Static).GetValue(null),hooks);
+                        if (hooks=="ArmorVanityHooks")
+                            Check((bool)kind.GetProperty("FunctionalActive",Static).GetValue(null),"functional visibility");
+                        Log(hooks+" active");
+                    }
+                    var hudType = hud.Code.GetType("SummonBuffManager.Common.Hud.NativeFrameProbe");
+                    foreach(bool inventory in new[]{false,true})
+                    {
+                        var ctor = hudType.GetConstructors(Fields).Single(x => x.GetParameters().Length==4);
+                        using var draw = (IDisposable)ctor.Invoke(new object[]{ (Action<string>)Log,true,inventory,false });
+                        Check(draw!=null,"SBM HUD hooks");
+                        Log("SBM HUD attached inventory="+inventory);
+                    }
+                }
+                finally
+                {
+                    foreach(string hooks in new[]{"AccessoryVanityHooks","ArmorVanityHooks"})
+                        Lookup("Vanity."+hooks,"Uninstall").Invoke(null,new object[]{mod});
+                }
+            }
+            Log("END "+checks);
+        }
+        catch (Exception error) { Log("FAIL " + error); }
+        finally
+        {
+            Main.dedServ = true;
+            Main.myPlayer = local;
+            Main.netMode = net;
+            Main.gameMenu = menu;
+            Main.hardMode = hard;
+            Main.player[id] = prev;
+            tick.SetValue(null,prevTick);
+            em?.SetValue(null,oldEm);
+            instance?.SetValue(null,oldAchievement);
+            foreach(var pair in before) pair.Key.SetValue(cfg,pair.Value);
+        }
+    }
+}

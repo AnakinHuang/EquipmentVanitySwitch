@@ -13,11 +13,11 @@ SIBLINGS = {
 COLLECTION = "3850056975"
 # Releases are independent. Updating one mod never advances its siblings.
 VERSIONS = {
-    "MovementSpeedLimiter": ("5.0.1", "5.0.2"),
-    "LiveModConfig": ("5.0.1", "5.0.2"),
-    "OpacityTransparencyController": ("5.0.1", "5.0.2"),
-    "SummonBuffManager": ("5.0.1", "5.0.2"),
-    "EquipmentVanitySwitch": ("5.0.1", "5.0.2"),
+    "MovementSpeedLimiter": ("5.0.2", "5.1.0"),
+    "LiveModConfig": ("5.0.2", "5.1.0"),
+    "OpacityTransparencyController": ("5.0.2", "5.1.0"),
+    "SummonBuffManager": ("5.0.2", "5.1.0"),
+    "EquipmentVanitySwitch": ("5.0.2", "5.1.0"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
 
@@ -105,7 +105,7 @@ def audit_publication(root, owner):
     selected = re.findall(r'\]\(v5/(screenshot_[^)]+[.]png)\)', read("docs/screenshots/README.md"))
     check("HUGE UPDATE!" in readme and "docs/screenshots/v4/README.md" in readme,
           "Versioned gallery and archive links")
-    check("[Archived notes](v5.0.1.md)" in index, "Archive the preceding release")
+    check("[Archived notes](v" + previous + ".md)" in index, "Archive the preceding release")
     try:
         import json
         import hashlib
@@ -424,9 +424,9 @@ def audit_compatibility_artwork(root, owner):
     ids = re.findall(r"(?m)^\| \d+ \| \[[^\n]+?\]\(https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\) \| (\d+) \|$", guide)
     new_ids = {"2567580488", "2782337219", "2906451681", "2982372319", "3044249615", "3055383223", "3449149200", "3449158983"}
     ordered_ids = [a for a, b in ids]
-    check(len(ids) == 94 and len(set(ordered_ids)) == 94 and all(a == b for a, b in ids)
+    check(len(ids) == 118 and len(set(ordered_ids)) == 118 and all(a == b for a, b in ids)
           and ordered_ids == sorted(ordered_ids),
-          "Complete linked HUD whitelist (94 unique sorted IDs)")
+          "Complete linked HUD whitelist (118 unique sorted IDs)")
     check(ordered_ids.count(SIBLINGS["ProjectZenith"][1]) == 1 and
           "[Project Zenith 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) | 3860534726 |" in guide,
           "Project Zenith Workshop identity on the HUD list")
@@ -443,9 +443,13 @@ def audit_compatibility_artwork(root, owner):
     notes = read("RELEASE_NOTES.md")
     description = read("description.txt")
     urls = ["https://github.com/AnakinHuang/" + owner + "/blob/main/" + rel for rel in GUIDE_RELS]
+    home = "https://github.com/AnakinHuang/" + owner
+    hub = f"[url={home}]GitHub - Guides & Feedback / 指南与反馈[/url]"
+    check(workshop.count(hub) == 1 and "Project Links / 项目链接" not in workshop and
+          home + "/issues" in readme, "Workshop links to the repository with guides and feedback")
     for rel, url in zip(GUIDE_RELS, urls):
         check("](" + rel + ")" in readme, "README guide link: " + rel)
-        check("[url=" + url + "]" in workshop, "Workshop guide link: " + rel)
+        check("[url=" + url + "]" not in workshop, "Workshop uses the repository link for " + rel)
         check("](" + url + ")" in notes and
               "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), target_version(owner)) and
               url in current_text_entry(read("changelog.txt"), target_version(owner)),
@@ -465,7 +469,7 @@ def audit_compatibility_artwork(root, owner):
         else:
             rel = "docs/releases/collection_description.txt"
         collection = read(rel)
-        check(all(word in collection for word in ("94 entries", "94 项", "EVS", "OTC", "outline", "描边")),
+        check(all(word in collection for word in ("118 entries", "118 项", "EVS", "OTC", "outline", "描边")),
               "Collection covers HUD scope and character settings")
         check_collection_links(collection, check)
         # Both mirrors point readers to the same two collection guides.

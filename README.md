@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v5.0.2-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v5.1.0-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -40,7 +40,7 @@ Those buttons work as soon as you install the mod. If you also like the idea beh
 - **See yourself while invisible** - Keep track of your character after drinking an Invisibility Potion, activating Vortex stealth or standing still in Shroomite armor. Other players see you as usual.
 - **Limits and exclusions** - Type separate limits for vanilla and modded vanity accessories or leave either unlimited. Exclude individual armor pieces or accessories. Limits only affect how many slots can grant extra bonuses. Your inventory stays the same size.
 - **Two modes** - Standard (default) lets you choose individual effects where supported. Full Functionality Mode works more like [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136). Full mode and extra ModItem/GlobalItem callbacks are separate opt-ins. See the warnings below.
-- **Stats and integrations** - Check item and set tooltips to see which effects are active and optionally which mod they come from. View 47 stats in a movable window. The Status Buff is on by default. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) and [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) are optional.
+- **Stats and integrations** - Hover over vanity gear to check effects, prefixes and set bonuses. If another pair of wings takes priority or a slot limit applies, the tooltip tells you. You can also show the source mod. View 47 stats in a movable window. The Status Buff is on by default. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) and [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) are optional.
 - **Multiplayer** - Clients and server need EVS. Your gear visibility choices sync to other players. Your invisibility settings stay local. The server controls bonuses. English and Simplified Chinese are supported. Diagnostic logging is optional and limited. No other mods required.
 
 ### 🎮 Getting started
@@ -117,7 +117,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **隐身时也能看见自己** - 喝了隐身药水、开启星璇套潜行，或穿蘑菇套站着不动时，自己也能看清角色。其他玩家看到的效果不变。
 - **上限和排除名单** - 原版和模组时装饰品栏可以分别输入上限，也能选不限数量。盔甲和饰品可以按物品排除。上限只管有多少栏位能额外生效，物品栏大小不变。
 - **两种模式** - 标准模式默认开启，可以逐项选择支持的效果。完整功能模式的做法更接近 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)。完整功能模式和额外 ModItem/GlobalItem 回调分别开启，使用前请看下方风险提示。
-- **统计与联动** - 在物品和套装提示里看哪些效果已经生效，也可以显示来源模组。独立窗口能移动，提供 47 项统计。状态 Buff 默认开启，支持 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 和 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 联动。
+- **统计与联动** - 悬停查看时装饰品的效果、词缀和盔甲的套装奖励。已有翅膀生效或栏位已满时，提示会告诉你原因。也可以显示来源模组。独立窗口能移动，提供 47 项统计。状态 Buff 默认开启，支持 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 和 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 联动。
 - **联机** - 服务端和客户端都要装 EVS。装备显示偏好会同步给其他玩家。隐身人物设置只影响自己的画面，额外效果由服务端控制。支持中英双语，诊断日志默认关闭，记录量有上限。无需其他前置模组。
 
 ### 🎮 使用方式
@@ -178,9 +178,17 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/v5/update/dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/v5/update/light.svg">
-    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.0.2">
+    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.1.0">
   </picture>
 </div>
+
+### [v5.1.0 / All 4 views / 全部 4 组实机截图](docs/screenshots/v5_1/README.md)
+
+| Vanity controls | 时装开关 |
+| :---: | :---: |
+| <a href="docs/screenshots/v5_1/screenshot_stats_en_04.png"><img src="docs/screenshots/v5_1/screenshot_stats_en_04.png" width="420" alt="Vanity controls"></a> | <a href="docs/screenshots/v5_1/screenshot_stats_zh_04.png"><img src="docs/screenshots/v5_1/screenshot_stats_zh_04.png" width="420" alt="时装开关"></a> |
+
+### More examples / 更多示例
 
 Try the visibility buttons first. If the server allows extra gear, compare the armor columns with a full set worn in a single pocket.
 

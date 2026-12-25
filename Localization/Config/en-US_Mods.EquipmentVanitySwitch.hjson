@@ -406,6 +406,7 @@ Configs: {
 				Default off. Enable functional vanity slots first.
 				Applies to vanilla and enabled modded vanity accessory slots.
 				Duplicate accessories may stack. Enable wings and footwear separately.
+				Hover over a vanity accessory to check its bonuses or see what blocked them.
 				'''
 		}
 
@@ -416,6 +417,7 @@ Configs: {
 				Default off. Enable functional vanity slots first.
 				Applies to vanilla and enabled modded vanity accessory slots.
 				Vanilla and modded prefixes work even with accessory effects off.
+				An accessory without a prefix gains nothing from this option alone.
 				'''
 		}
 
@@ -726,6 +728,15 @@ ArmorTooltip: {
 	NotEffective: Armor slot not effective
 	Error: Armor slot error
 	ExternalOwner: Armor slot managed by another mod
+	Excluded: On the exclusion list
+	Locked: Slot locked
+	Difficulty: Requires Expert Mode or higher
+	Unconfirmed: Bonuses unconfirmed
+	PieceAndSet: Armor piece and set bonus
+	PieceOnly: Armor piece only
+	SetOnly: Set bonus only
+	PartOff: This armor slot is disabled
+	NoSet: No set bonus detected
 }
 
 StatusTooltip: {
@@ -753,6 +764,25 @@ AccessoryTooltip: {
 	NotEffective: Accessory slot not effective
 	Error: Accessory slot error
 	ExternalOwner: Accessory slot managed by another mod
+	Excluded: On the exclusion list
+	Locked: Slot locked
+	Difficulty: Requires Expert Mode or higher
+	Unconfirmed: Bonuses unconfirmed
+	EffectsAndPrefix: Accessory effects and prefix
+	EffectsOnly: Accessory effects only
+	PrefixOnly: Prefix only
+	NoPrefix: No prefix to apply
+	ModEffectsOff: Modded effects disabled
+	PrefixModOff: Prefix applied, modded effects off
+	FunctionalOnly: Expert item, partial effects only
+	ModSlotsOff: Modded vanity slots disabled
+	NativeLimit: "Vanilla slot limit reached ({0})"
+	FirstSlotsLimit: "Full mode stops at slot {0}"
+	ModLimit: "Modded slot limit reached ({0})"
+	WingsOff: Vanity wings disabled
+	ShoesOff: Vanity footwear disabled
+	WingPriority: Other wings already active
+	Unsupported: Unsupported accessory slot
 }
 
 SetTooltip: {
