@@ -182,14 +182,6 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
   </picture>
 </div>
 
-### [v5.1.0 / All 4 views / 全部 4 组实机截图](docs/screenshots/v5_1/README.md)
-
-| Vanity controls | 时装开关 |
-| :---: | :---: |
-| <a href="docs/screenshots/v5_1/screenshot_stats_en_04.png"><img src="docs/screenshots/v5_1/screenshot_stats_en_04.png" width="420" alt="Vanity controls"></a> | <a href="docs/screenshots/v5_1/screenshot_stats_zh_04.png"><img src="docs/screenshots/v5_1/screenshot_stats_zh_04.png" width="420" alt="时装开关"></a> |
-
-### More examples / 更多示例
-
 Try the visibility buttons first. If the server allows extra gear, compare the armor columns with a full set worn in a single pocket.
 
 先看盔甲和时装各自的显示开关。服务端开放额外装备后，可以按列穿上盔甲，也能把一整套装进超级盔甲袋。

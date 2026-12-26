@@ -1,7 +1,5 @@
 # EVS v5 / In-game screenshots / 实机截图
 
-[**v5.1.0 / New screenshots / 新版实机截图**](v5_1/README.md)
-
 [Mod README / 模组首页](../../README.md#screenshots) / [Archive / 历史截图](v4/README.md)
 
 [Series guide / 系列指南](../collection.md) / [Artwork / 美术设计](../artwork.md)
