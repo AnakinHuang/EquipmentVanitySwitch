@@ -1,3 +1,23 @@
+v5.1.2 - Vanity accessory compatibility
+
+- Fixed the red accessory warning and missing vanity bonuses after a Fargo's Souls update. A Violent Shackle now grants the same defense and attack speed in either slot when effects and prefixes are enabled.
+- Vanity gear uses the same prefix rules as regular equipment, including Eternity Mode and Calamity changes. Updating a mod no longer disables bonuses just because its version number changed.
+- When Antisocial handles a vanity slot, EVS leaves that slot to Antisocial. Your exclusions, slot limits and separate effect and prefix switches still apply to slots managed by EVS.
+
+v5.1.2 - 时装饰品兼容性修复
+
+- 修复更新法狗魂灵后时装饰品显示红字、加成失效的问题。开启饰品效果和词缀后，暴力脚镣放在装备栏或时装栏，防御和攻速加成都一致。
+- 时装饰品沿用装备栏的词缀规则，包括永恒模式和灾厄的调整。其他模组更新版本号后，只要相关接口仍兼容，加成就能继续生效。
+- 由 Antisocial 接管的时装栏只结算一次。EVS 管理的栏位继续遵守排除名单、栏位上限以及饰品效果和词缀的独立开关。
+
+Super Armor Pocket and extra armor column saves are unchanged. If you use TerraPlayerBot, AccBag, Armor Pockets or More Armor Slots, leave your gear where it is for this update.
+
+超级盔甲袋和额外盔甲栏沿用原存档格式。搭配 TerraPlayerBot、AccBag、Armor Pockets 或 More Armor Slots 时，更新 EVS 无需转移装备。
+
+Compatibility / 模组兼容 https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md
+Artwork / 美术设计 https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md
+Project Zenith / 天顶计划 https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726
+
 v5.1.0 - Vanity tooltips and Fargo's Souls
 
 - Hover over a vanity accessory to check effects and prefixes separately. If a slot limit, the exclusion list or another pair of wings blocks it, the tooltip tells you why.

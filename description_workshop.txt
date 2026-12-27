@@ -17,7 +17,7 @@ I wanted to see my hair without taking off my helmet or finding space for my van
 [*][b]See yourself while invisible.[/b] Try 65% or just an outline at 0%. Works with Vortex and Shroomite stealth. Only you see it.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity[/url][/b] - Wear Exodus Wings with Empyrean armor to keep Empyrean Wrath active. Glove speed stacking and removing the cross-class summon penalty are opt-in.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]Catalyst[/url][/b] - Keep the Auric Tesla+ set bonus in vanity slots, extra columns or a Super Armor Pocket.
-[*][b]Fargo's Souls[/b] - With effects and prefixes on, Warding follows Eternity Mode defense rules in either slot, even with the Calamity crossover DLC.
+[*][b]Fargo's Souls[/b] - Enable effects and prefixes to keep Warding and Violent in vanity after updates, even in Eternity Mode with the Calamity DLC.
 [*][b]Hover over vanity gear[/b] to check effects, prefixes and set bonuses. See what blocked a bonus. Right-click the Status Buff for 47 stats. Try [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url].
 [/list]
 
@@ -50,7 +50,7 @@ Match versions on clients and server. Host protection starts on. EVS skips bonus
 [*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留描边。支持星璇套和蘑菇套潜行，只改自己的画面。
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]灾厄[/url][/b]的皇天套配逸界之翼可常驻皇天之暴怒。手套攻速叠加和取消召唤跨职业惩罚默认都关。
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]灾劫[/url][/b]的古圣金源+ 三件都带 +，在时装栏、额外盔甲栏或袋子里也能触发强化套装奖励。
-[*][b]法狗魂灵。[/b]开启效果和词缀，将护佑饰品换到时装栏。永恒模式下，两栏的防御加成都跟随进度，搭配灾厄联动 DLC 也适用。
+[*][b]法狗魂灵。[/b]开启效果和词缀，更新后时装栏仍按装备栏规则结算护佑与暴力，支持永恒模式和灾厄联动 DLC。
 [*][b]查看加成。[/b]悬停看时装效果、词缀和套装奖励。栏位已满或已有翅膀生效，也会说明原因。右键状态 Buff 看 47 项统计。可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url]。
 [/list]
 

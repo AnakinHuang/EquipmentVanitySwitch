@@ -38,7 +38,6 @@ internal sealed class CatalystArmor : ModSystem
     public override void PostSetupContent()
     {
         var catalyst = ModLoader.GetMod("CatalystMod");
-        if (catalyst.Version != new Version(1, 1, 8)) return;
         try
         {
             var calamity = ModLoader.GetMod("CalamityMod");
@@ -46,7 +45,7 @@ internal sealed class CatalystArmor : ModSystem
             augments = catalyst.Find<GlobalItem>("ItemAugments");
             visuals = catalyst.Find<ModPlayer>("AugmentPlayer");
             augmented = instance.GetType().GetField("augmented");
-            if (augmented?.FieldType != typeof(bool) ||
+            if (augmented is not { IsStatic: false } || augmented.FieldType != typeof(bool) ||
                 augments.GetType().GetProperty("Augments")?.GetValue(null) is not IDictionary table)
                 throw new MissingMemberException("Catalyst augment metadata");
 
@@ -56,7 +55,7 @@ internal sealed class CatalystArmor : ModSystem
                 int type = calamity.Find<ModItem>("AuricTesla" + name).Type;
                 object info = table[type];
                 var flag = visuals.GetType().GetField("AugAuric" + visual);
-                if (flag?.FieldType != typeof(bool) ||
+                if (flag is not { IsStatic: false } || flag.FieldType != typeof(bool) ||
                     info?.GetType().GetField("Defense")?.GetValue(info) is not int bonus || bonus < 0)
                     throw new MissingMemberException(name);
                 var kind = slot == 0 ? EquipType.Head : slot == 1 ? EquipType.Body : EquipType.Legs;
@@ -72,7 +71,7 @@ internal sealed class CatalystArmor : ModSystem
             Add("Cuisses", "Legs", 2);
             effects = catalyst.Find<ModPlayer>("CatalystPlayer");
             activeSet = effects.GetType().GetField("intergelacticSet");
-            if (activeSet?.FieldType != typeof(Item)) activeSet = null;
+            if (activeSet is not { IsStatic: false } || activeSet.FieldType != typeof(Item)) activeSet = null;
             var body = calamity.Find<ModItem>("AuricTeslaBodyArmor").GetType();
             page = body.GetField("setBonusTooltipNumber");
             shiftHeld = body.GetField("holdingShift");

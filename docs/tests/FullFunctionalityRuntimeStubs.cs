@@ -144,7 +144,7 @@ namespace EquipmentVanitySwitch.Common.Functional
     {
         internal static bool Known=true,ArmorKnown=true,ArmorOwned;
         internal static AntisocialCoverage Coverage;
-        internal static bool TryRead(out AntisocialCoverage c,bool fullFunctionality=false){c=Coverage;return Known&&fullFunctionality;}
+        internal static bool TryRead(out AntisocialCoverage c){c=Coverage;return Known;}
         internal static bool TryReadArmor(out bool owned){owned=ArmorOwned;return ArmorKnown;}
     }
     internal static class NativeAccessoryEligibility

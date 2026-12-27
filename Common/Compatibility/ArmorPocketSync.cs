@@ -17,13 +17,14 @@ internal sealed class ArmorPocketSync : GlobalItem
 
     public override bool IsLoadingEnabled(Mod mod)
     {
-        if (!ModLoader.TryGetMod("PocketArmors", out var pocket) || pocket.Version != new Version(1, 0))
+        if (!ModLoader.TryGetMod("PocketArmors", out var pocket))
             return false;
         var type = pocket.Code.GetType("PocketArmors.ArmorPocket");
-        var field = type?.GetField("armor", BindingFlags.Instance | BindingFlags.Public);
+        if (type == null || !typeof(ModItem).IsAssignableFrom(type)) return false;
+        var field = type.GetField("armor", BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
         if (field?.FieldType != typeof(Item[]) || field.IsInitOnly ||
-            type.GetMethod(nameof(ModItem.NetSend))?.DeclaringType != typeof(ModItem) ||
-            type.GetMethod(nameof(ModItem.NetReceive))?.DeclaringType != typeof(ModItem))
+            type.GetMethod(nameof(ModItem.NetSend), new[] { typeof(BinaryWriter) })?.DeclaringType != typeof(ModItem) ||
+            type.GetMethod(nameof(ModItem.NetReceive), new[] { typeof(BinaryReader) })?.DeclaringType != typeof(ModItem))
             return false;
         slots = field;
         return true;
@@ -37,7 +38,7 @@ internal sealed class ArmorPocketSync : GlobalItem
     public override GlobalItem Clone(Item from, Item to)
     {
         var copy = base.Clone(from, to);
-        if (from.ModItem != to.ModItem && slots.GetValue(from.ModItem) is Item[] pieces &&
+        if (from.ModItem != to.ModItem && slots.GetValue(from.ModItem) is Item[] { Length: 3 } pieces &&
             ReferenceEquals(pieces, slots.GetValue(to.ModItem)))
         {
             var result = (Item[])pieces.Clone();
@@ -65,6 +66,9 @@ internal sealed class ArmorPocketSync : GlobalItem
 
     public override void NetReceive(Item item, BinaryReader reader)
     {
-        if (reader.ReadBoolean()) slots.SetValue(item.ModItem, ArmorTriple.Read(reader));
+        if (!reader.ReadBoolean()) return;
+        // Always consume our packet, but never replace a provider's different slot layout.
+        var pieces = ArmorTriple.Read(reader);
+        if (slots.GetValue(item.ModItem) is Item[] { Length: 3 }) slots.SetValue(item.ModItem, pieces);
     }
 }

@@ -10,32 +10,41 @@ namespace EquipmentVanitySwitch.Common.Functional;
 internal static class FunctionalProviderCoverage
 {
     private static Mod antisocial;
-    private static Func<Mod, string, ModConfig> getConfig;
+    private static Func<ModConfig> getConfig;
     private static PropertyInfo nativeCount, modSlots, socialArmor;
-    private static bool extraKnown;
 
     internal static void Initialize(Mod owner)
     {
         Clear();
-        extraKnown = !ModLoader.TryGetMod("ExtraAccSlot", out var extra) ||
-            (extra.Version.Major == 0 && extra.Version.Minor == 2 && extra.Version.Build == 0);
-        if (!extraKnown)
-            owner.Logger.Warn("[EVS] VII-C3 unreviewed ExtraAccSlot version; Standard accessory grants unavailable");
+        // Additional functional slots use the normal tML slot API. Only a
+        // provider that also grants vanity rows needs an ownership check.
         if (!ModLoader.TryGetMod("Antisocial", out antisocial)) return;
         try
         {
-            if (antisocial.Version.Major != 1 || antisocial.Version.Minor != 7) return;
-            Type configType = antisocial.Code.GetType("Antisocial.ServerConfig", false);
-            if (configType == null || !typeof(ModConfig).IsAssignableFrom(configType)) return;
-            var manager = typeof(ModConfig).Assembly.GetType("Terraria.ModLoader.Config.ConfigManager", false);
-            var reader = manager?.GetMethod("GetConfig", BindingFlags.Static | BindingFlags.NonPublic,
-                null, new[] { typeof(Mod), typeof(string) }, null);
-            if (reader == null || reader.ReturnType != typeof(ModConfig)) return;
+            var config = antisocial.GetConfig("ServerConfig");
+            if (config?.Mod != antisocial || config.Mode != ConfigScope.ServerSide)
+                throw new MissingMemberException("Antisocial server config");
+            var configType = config.GetType();
             nativeCount = configType.GetProperty("SocialAccessories", BindingFlags.Instance | BindingFlags.Public);
             modSlots = configType.GetProperty("ModdedAccessorySlots", BindingFlags.Instance | BindingFlags.Public);
             socialArmor = configType.GetProperty("SocialArmor", BindingFlags.Instance | BindingFlags.Public);
-            if (nativeCount?.PropertyType != typeof(int) || modSlots?.PropertyType != typeof(bool)) return;
-            getConfig = (Func<Mod, string, ModConfig>)reader.CreateDelegate(typeof(Func<Mod, string, ModConfig>));
+            static bool Readable(PropertyInfo property, Type type) =>
+                property?.PropertyType == type && property.GetMethod is { IsPublic: true, IsStatic: false } &&
+                property.GetIndexParameters().Length == 0;
+            if (!Readable(nativeCount, typeof(int)) || !Readable(modSlots, typeof(bool)))
+            {
+                nativeCount = modSlots = null;
+                owner.Logger.Warn("[EVS] Cannot determine Antisocial accessory ownership");
+            }
+            if (!Readable(socialArmor, typeof(bool)))
+            {
+                socialArmor = null;
+                owner.Logger.Warn("[EVS] Cannot determine Antisocial armor ownership");
+            }
+            // Bind the same live ModContent instance that owns the vanity slots.
+            // Resolve the config type once, never cache a pending edit or old values.
+            getConfig = typeof(ModContent).GetMethod(nameof(ModContent.GetInstance), Type.EmptyTypes)
+                .MakeGenericMethod(configType).CreateDelegate<Func<ModConfig>>();
         }
         catch (Exception ex)
         {
@@ -44,17 +53,16 @@ internal static class FunctionalProviderCoverage
         }
     }
 
-    internal static bool TryRead(out AntisocialCoverage coverage, bool fullFunctionality = false)
+    internal static bool TryRead(out AntisocialCoverage coverage)
     {
         coverage = new(antisocial != null, false, 0, false);
-        if (!extraKnown && !fullFunctionality) return false;
         if (antisocial == null) return true;
-        if (getConfig == null) return false;
+        if (getConfig == null || nativeCount == null || modSlots == null) return false;
         try
         {
-            ModConfig config = getConfig(antisocial, "ServerConfig");
+            ModConfig config = getConfig();
             if (config == null || config.Mod != antisocial || config.Mode != ConfigScope.ServerSide ||
-                config.GetType() != nativeCount.DeclaringType) return false;
+                !nativeCount.DeclaringType.IsInstanceOfType(config)) return false;
             int count = (int)nativeCount.GetValue(config);
             if (count < -1 || count > 7) return false;
             coverage = new(true, true, count, (bool)modSlots.GetValue(config));
@@ -63,7 +71,6 @@ internal static class FunctionalProviderCoverage
         catch { return false; }
     }
 
-    // Separate domain: unrelated ExtraAccSlot versions do not decide armor ownership.
     internal static bool TryReadArmor(out bool owned)
     {
         owned = false;
@@ -71,9 +78,9 @@ internal static class FunctionalProviderCoverage
         if (getConfig == null || socialArmor?.PropertyType != typeof(bool)) return false;
         try
         {
-            var config = getConfig(antisocial,"ServerConfig");
+            var config = getConfig();
             if (config == null || config.Mod != antisocial || config.Mode != ConfigScope.ServerSide ||
-                config.GetType() != socialArmor.DeclaringType) return false;
+                !socialArmor.DeclaringType.IsInstanceOfType(config)) return false;
             owned = (bool)socialArmor.GetValue(config);
             return true;
         }
@@ -85,6 +92,5 @@ internal static class FunctionalProviderCoverage
         antisocial = null;
         getConfig = null;
         nativeCount = modSlots = socialArmor = null;
-        extraKnown = false;
     }
 }

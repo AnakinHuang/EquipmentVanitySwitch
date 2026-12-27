@@ -77,6 +77,22 @@ internal static class AccessoryExecutionTests
             }) == AccessoryExecutionResult.Completed && entered == 1 &&
             calls.SequenceEqual(new[] { "equip" }) && suppressed && foreignUnaffected && phaseExact,
             "Exact wearer/item/phase Mod callback suppression");
+        // Re-entry is scoped to a single phase, wearer and item. Even a repeated
+        // physical item is eligible again in a different logical vanity row.
+        var same = b with { Candidate = b.Candidate with { Item = a.Candidate.Item } };
+        int bodies = 0;
+        void Entry(object p, object item, AccessoryPhase phase)
+        {
+            Check(!Exec.SuppressRepeatedEntry(other, item, phase) &&
+                !Exec.SuppressRepeatedEntry(p, new object(), phase), "Foreign calls unaffected");
+            if (!Exec.SuppressRepeatedEntry(p, item, phase)) bodies++;
+            Check(Exec.SuppressRepeatedEntry(p, item, phase), "Second native entry in this scope is suppressed");
+        }
+        Check(Run(new[] { a, same }, new List<string>(), out _, out _,
+            onEquip: (p,i) => Entry(p,i,AccessoryPhase.Equip),
+            onFunctional: (p,i) => Entry(p,i,AccessoryPhase.Functional)) == AccessoryExecutionResult.Completed &&
+            bodies == 4 && !Exec.SuppressRepeatedEntry(player, a.Candidate.Item.Item, AccessoryPhase.Equip),
+            "Two distinct rows and two phases each remain independent");
         bool modAllowed = false, prefixUnchanged = false;
         calls.Clear();
         Check(Run(new[] { a }, calls, out _, out _, onEquip: (p,i) =>

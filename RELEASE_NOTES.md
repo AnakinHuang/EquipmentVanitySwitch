@@ -1,4 +1,4 @@
-# Equipment & Vanity Switch v5.1.0 - Vanity tooltips and Fargo's Souls
+# Equipment & Vanity Switch v5.1.2 - Vanity accessory compatibility
 
 **Your gear. Your control.**
 
@@ -6,31 +6,25 @@
 
 ## ✨ What's new
 
-- Hover over a vanity accessory to check effects and prefixes separately. If a slot limit, the exclusion list or another pair of wings blocks it, the tooltip tells you why.
-- The Chinese tooltips for active vanity armor and accessories now use the same wording.
-- Vanity armor now distinguishes individual pieces from set bonuses. Changing gear clears outdated results. With only prefixes enabled, an unmodified accessory no longer gets a green label.
-- Reduced temporary allocations when checking accessory slots. Existing limits, stacking rules and defaults stay the same.
-- Fixed the red accessory warning and missing vanity bonuses with Fargo's Souls 2.0.0.9, including Calamity with Fargo's Souls DLC.
-- Functional vanity accessories now use the same prefix adjustments as equipped accessories in Eternity Mode, including the defense changes before and after Hardmode.
+- Fixed the red accessory warning and missing vanity bonuses after a Fargo's Souls update. A Violent Shackle now grants the same defense and attack speed in either slot when effects and prefixes are enabled.
+- Vanity gear uses the same prefix rules as regular equipment, including Eternity Mode and Calamity changes. Updating a mod no longer disables bonuses just because its version number changed.
+- When Antisocial handles a vanity slot, EVS leaves that slot to Antisocial. Your exclusions, slot limits and separate effect and prefix switches still apply to slots managed by EVS.
 
 ## 🇨🇳 中文更新日志
 
-- 鼠标移到时装饰品上，就能分清饰品效果和词缀加成。遇到栏位上限、排除名单或已有翅膀生效，提示会说明原因。
-- 盔甲和饰品的时装栏提示统一以「已计入」开头。
-- 时装盔甲分开标明单件效果与套装奖励。换装后不沿用旧结果。只开启词缀加成时，无词缀饰品不再显示绿色提示。
-- 减少饰品栏检查时的临时内存分配，保留原有的栏位上限、叠加规则与默认设置。
-- 修复与 Fargo's Souls 2.0.0.9 一起使用时，时装饰品显示红字、加成失效的问题。也适用于灾厄与 Fargo 双开并启用联动 DLC 的组合。
-- 在永恒模式下，生效的时装饰品与装备栏沿用相同的词缀规则，包括肉山前后的防御加成变化。
+- 修复更新法狗魂灵后时装饰品显示红字、加成失效的问题。开启饰品效果和词缀后，暴力脚镣放在装备栏或时装栏，防御和攻速加成都一致。
+- 时装饰品沿用装备栏的词缀规则，包括永恒模式和灾厄的调整。其他模组更新版本号后，只要相关接口仍兼容，加成就能继续生效。
+- 由 Antisocial 接管的时装栏只结算一次。EVS 管理的栏位继续遵守排除名单、栏位上限以及饰品效果和词缀的独立开关。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 
-Your existing settings and saved items stay the same. With vanity effects and accessory prefixes enabled, move one Warding accessory between the equipment and vanity slots to compare the defense bonus.
+Move a Violent Shackle between the equipment and vanity slots. With both accessory options enabled, the two slots should give the same bonus for your current world and difficulty. There is no need to enable Full Functionality Mode.
 
-原有设置和已保存的物品保持不变。开启时装栏功能、饰品效果和饰品词缀后，可将同一件护佑饰品在装备栏和时装栏之间移动，对比防御加成。
+开启饰品效果和饰品词缀，把暴力脚镣从装备栏移到时装栏，两边的加成应当相同。具体数值随当前世界和难度变化。无需开启完整功能模式。
 
-Super Armor Pocket storage, extra armor columns and compatibility with TerraPlayerBot, AccBag, Armor Pockets and More Armor Slots are unchanged.
+Super Armor Pocket and extra armor column saves are unchanged. If you use TerraPlayerBot, AccBag, Armor Pockets or More Armor Slots, leave your gear where it is for this update.
 
-超级盔甲袋、额外盔甲栏以及与 TerraPlayerBot、AccBag、Armor Pockets 和 More Armor Slots 的兼容性保持不变。
+超级盔甲袋和额外盔甲栏沿用原存档格式。搭配 TerraPlayerBot、AccBag、Armor Pockets 或 More Armor Slots 时，更新 EVS 无需转移装备。
 
 Related mods / 相关模组 - [TerraPlayerBot](https://steamcommunity.com/sharedfiles/filedetails/?id=3817076614), [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282)
 

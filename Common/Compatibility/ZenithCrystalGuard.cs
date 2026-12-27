@@ -16,7 +16,7 @@ internal sealed class ZenithCrystalGuard : ModPlayer
     private static FieldInfo active, count, offsets, frames;
 
     public override bool IsLoadingEnabled(Mod mod) => !Main.dedServ &&
-        ModLoader.TryGetMod("ZenithArmor", out var zenith) && zenith.Version == new Version(0, 8, 7, 6);
+        ModLoader.HasMod("ZenithArmor");
 
     public override void SetStaticDefaults()
     {
@@ -29,10 +29,11 @@ internal sealed class ZenithCrystalGuard : ModPlayer
         }
 
         var type = armor.GetType();
-        active = type.GetField("Zenith");
-        count = type.GetField("ZenithShield");
-        offsets = type.GetField("ZenithShieldRands");
-        frames = type.GetField("ZenithShieldRandFrames");
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.Public;
+        active = type.GetField("Zenith", fields);
+        count = type.GetField("ZenithShield", fields);
+        offsets = type.GetField("ZenithShieldRands", fields);
+        frames = type.GetField("ZenithShieldRandFrames", fields);
         if (active?.FieldType != typeof(bool) || count?.FieldType != typeof(int) ||
             offsets?.FieldType != typeof(int[]) || frames?.FieldType != typeof(int[]))
         {

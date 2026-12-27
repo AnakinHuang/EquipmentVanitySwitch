@@ -12,18 +12,14 @@ using static EquipmentVanitySwitch.Common.Vanity.NativeVanityIL;
 
 namespace EquipmentVanitySwitch.Common.Functional;
 
-// C2 prepared group; C3 owns installation and the pre-derived dispatcher.
-// No global ModItem/GlobalItem or PrefixLoader hooks. Ordinary native and
-// foreign equipment calls remain unchanged when an EVS scope is absent.
+// Observe the native equipment pass and gate only the callbacks requested by EVS.
+// Prefixes go through Player.GrantPrefixBenefits once per eligible row. A mod
+// may forward or replace that call, so its body is not an EVS hook target.
 internal static class NativeAccessoryGrantHooks
 {
-    private const string ReviewedMvid = "8805824b-0d0b-4ae4-a8c3-1512ad3fe91c";
     private const BindingFlags Methods = BindingFlags.Public | BindingFlags.NonPublic |
-        BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        BindingFlags.Instance | BindingFlags.DeclaredOnly;
     private static readonly List<ILHook> hooks = new();
-    private static readonly Dictionary<MethodInfo, MethodBase[]> expectedHooks = new();
-    private static ulong checkedTick;
-    private static bool checkedOnce;
     internal static bool Ready { get; private set; }
 
     internal static bool Install(Mod mod)
@@ -32,46 +28,22 @@ internal static class NativeAccessoryGrantHooks
         if (hooks.Count != 0) return false;
         try
         {
-            Require(typeof(Player).Module.ModuleVersionId == new Guid(ReviewedMvid), "Functional target MVID");
-            var info = Method(typeof(Player), "RefreshInfoAccsFromItemType", 0, typeof(void), false, typeof(Item));
-            // A2 identifies two overloads; bind the Item overload by
-            // signature and actual original call, not by guessed token.
-            var equip = Method(typeof(Player), "GrantArmorBenefits", 0x0a12, typeof(void), false, typeof(Item));
-            var functional = Method(typeof(Player), "ApplyEquipFunctional", 0x0a1c, typeof(void), false, typeof(Item), typeof(bool));
-            var prefix = Method(typeof(Player), "GrantPrefixBenefits", 0x0a13, typeof(void), false, typeof(Item));
-            var update = typeof(Player).GetMethods(Methods).Single(m => m.Name == "UpdateEquips" &&
-                m.MetadataToken == 0x06000a11 && !m.IsStatic && m.ReturnType == typeof(void) &&
-                m.GetMethodBody() != null);
-            OriginalCall(info, 0x000e, "Terraria.ModLoader.ItemLoader", "UpdateInfoAccessory");
-            OriginalCall(equip, 0x2183, "Terraria.ModLoader.ItemLoader", "UpdateEquip");
-            OriginalCall(functional, 0x2056, "Terraria.ModLoader.ItemLoader", "UpdateAccessory");
-            OriginalCall(update, 0x01d6, "Terraria.ModLoader.PlayerLoader", "UpdateEquips");
-            // These are gameplay grant bodies, not display-only hooks.
-            // An unreviewed direct detour could replay the native call or
-            // inject effects outside our scoped guards. Ordinary loader
-            // ModItem/GlobalItem/ModPrefix callbacks are not rejected.
-            var targets = new[] { info, equip, functional, prefix, update };
-            foreach (var method in targets)
-            {
-                RequireUnmodifiedGrantTarget(method);
-                foreach (var entry in Applied(method))
-                    mod.Logger.Info("[EVS] VII-C3 reviewed direct hook | target=" + method.Name +
-                        " owner=" + entry.DeclaringType?.FullName + "." + entry.Name +
-                        " mvid=" + entry.Module.ModuleVersionId);
-            }
+            // Inspect the actual signatures and callback sites. Wrappers installed by
+            // other mods are part of the same chain used by normal equipment.
+            var info = PlayerMethod("RefreshInfoAccsFromItemType", typeof(Item));
+            var equip = PlayerMethod(nameof(Player.GrantArmorBenefits), typeof(Item));
+            var functional = PlayerMethod(nameof(Player.ApplyEquipFunctional), typeof(Item), typeof(bool));
+            var update = PlayerMethod(nameof(Player.UpdateEquips), typeof(int));
             hooks.Add(new ILHook(info, EditInfo));
             hooks.Add(new ILHook(equip, EditEquip));
             hooks.Add(new ILHook(functional, EditFunctional));
-            hooks.Add(new ILHook(prefix, EditPrefix));
             hooks.Add(new ILHook(update, EditUpdate));
-            foreach (var target in targets)
-                expectedHooks.Add(target, Applied(target).ToArray());
             Ready = true;
             if (NativeArmorPieceHooks.Prepared)
                 mod.Logger.Info("[EVS] VII-D1 armor piece: INSTALLED | scoped native base/special region");
             else
                 mod.Logger.Warn("[EVS] VII-D1 armor piece: UNAVAILABLE | native region mismatch");
-            mod.Logger.Info("[EVS] VII-C3 functional accessory: INSTALLED | 5/5 incoming methods; original prefix retained; pre-derived dispatch");
+            mod.Logger.Info("[EVS] VII-C3 functional accessory: INSTALLED | 4/4 native sites; prefixes use the equipment chain");
             return true;
         }
         catch (Exception ex)
@@ -86,8 +58,6 @@ internal static class NativeAccessoryGrantHooks
     {
         Ready = false;
         NativeArmorPieceHooks.Reset();
-        expectedHooks.Clear();
-        checkedOnce = false;
         for (int i = hooks.Count - 1; i >= 0; i--)
         {
             try { hooks[i].Dispose(); hooks.RemoveAt(i); }
@@ -95,147 +65,40 @@ internal static class NativeAccessoryGrantHooks
         }
     }
 
-    // Actual r1 client identity + narrow public source review. The prefix
-    // rework either forwards once or replaces the vanilla prefix effect;
-    // do not replay the original or assume its entry observer always runs.
-    // Ordinary accessory equip/functional calls still supply occupancy.
-    // The scopes edit changes visibility-dependent zoom. No assembly-wide
-    // exemption; other binary revisions and changed chains fail closed.
-    private static bool ReviewedCalamity(MethodInfo target, MethodBase entry, bool detour)
-    {
-        if (entry is not MethodInfo method || !ModLoader.TryGetMod("CalamityMod", out var mod) ||
-            entry.DeclaringType?.Assembly != mod.Code ||
-            entry.Module.ModuleVersionId != new Guid("7614607c-68d0-4303-b15c-f81f41595072") ||
-            mod.Version.Major != 2 || mod.Version.Minor != 2 || mod.Version.Build != 4 ||
-            method.ReturnType != typeof(void))
-            return false;
-        if (!detour)
-            return target.Name == "ApplyEquipFunctional" &&
-                entry.DeclaringType.FullName == "CalamityMod.ILEditing.ILChanges" &&
-                entry.Name == "ScopesRequireVisibilityToZoom";
-        if (target.Name != "GrantPrefixBenefits" ||
-            entry.DeclaringType.FullName != "CalamityMod.Prefixes.VanillaPrefixChanges.VanillaPrefixChangeSystem" ||
-            entry.Name != "OnGrantBenefits")
-            return false;
-        var args = method.GetParameters();
-        if (args.Length != 3 || args[1].ParameterType != typeof(Player) ||
-            args[2].ParameterType != typeof(Item) ||
-            !typeof(Delegate).IsAssignableFrom(args[0].ParameterType))
-            return false;
-        var invoke = args[0].ParameterType.GetMethod("Invoke");
-        var originalArgs = invoke?.GetParameters();
-        return invoke?.ReturnType == typeof(void) && originalArgs?.Length == 2 &&
-            originalArgs[0].ParameterType == typeof(Player) && originalArgs[1].ParameterType == typeof(Item);
-    }
-
-    // Souls 2.0.0.9 forwards exactly once, then applies Eternity's
-    // adjustments to defense, endurance and speed. Leave the complete
-    // chain (including Calamity's prefix replacement) in its native order.
-    private static bool ReviewedFargoPrefix(MethodInfo target, MethodBase entry)
-    {
-        if (target.Name != nameof(Player.GrantPrefixBenefits) ||
-            entry is not MethodInfo { IsStatic: true, Name: "EModePrefixChanges" } method ||
-            method.DeclaringType?.FullName != "FargowiltasSouls.Content.Items.EModeGlobalItem" ||
-            !ModLoader.TryGetMod("FargowiltasSouls", out var souls) ||
-            method.DeclaringType.Assembly != souls.Code ||
-            souls.Version != new Version(2, 0, 0, 9) ||
-            method.Module.ModuleVersionId != new Guid("83211c96-6118-402b-82c3-554a0aaea9ed") ||
-            method.ReturnType != typeof(void))
-            return false;
-        var args = method.GetParameters();
-        return args.Length == 3 && args[0].ParameterType == typeof(On_Player.orig_GrantPrefixBenefits) &&
-            args[1].ParameterType == typeof(Player) && args[2].ParameterType == typeof(Item);
-    }
-
-    // TerraPlayerBot 1.0.11 redirects local-player checks to the bot,
-    // wraps UpdateEquips in its reach scope, and shares Paladin's Shield
-    // with bot teammates. The latter runs a separate ward-only delegate.
-    private static bool ReviewedBot(MethodInfo target, MethodBase entry, bool detour)
-    {
-        if (entry is not MethodInfo method || method.ReturnType != typeof(void) ||
-            !ModLoader.TryGetMod("TerraPlayerBot", out var mod) || entry.DeclaringType?.Assembly != mod.Code ||
-            mod.Version != new Version(1, 0, 11) ||
-            entry.Module.ModuleVersionId != new Guid("57046482-f1b2-437c-875d-3c9e9a42ef30"))
-            return false;
-
-        const string client = "TerraPlayerBot.BotNativeClientResponsibilities+";
-        const string team = "TerraPlayerBot.BotNativeTeamResponsibilities+";
-        return (target.Name, detour, entry.DeclaringType.FullName, entry.Name) switch
-        {
-            ("GrantArmorBenefits", false, client + "<>c__DisplayClass8_0", "<All>b__0") => true,
-            ("UpdateEquips", false, client + "<>c", "<Load>b__10_8") => true,
-            ("UpdateEquips", true, client + "<>c", "<Load>b__10_11") => true,
-            ("ApplyEquipFunctional", true, team + "<>c__DisplayClass9_0", "<Load>b__0") => true,
-            _ => false
-        };
-    }
-
-    private static IEnumerable<MethodBase> Applied(MethodInfo method)
-    {
-        var info = DetourManager.GetDetourInfo(method);
-        foreach (var detour in info.Detours)
-            if (detour.IsApplied) yield return detour.Entry;
-        foreach (var hook in info.ILHooks)
-            if (hook.IsApplied) yield return hook.ManipulatorMethod;
-    }
-
-    private static void RequireUnmodifiedGrantTarget(MethodInfo method)
-    {
-        var info = DetourManager.GetDetourInfo(method);
-        foreach (var detour in info.Detours)
-            Require(!detour.IsApplied || ReviewedCalamity(method, detour.Entry, true) ||
-                ReviewedFargoPrefix(method, detour.Entry) || ReviewedBot(method, detour.Entry, true),
-                "Unreviewed direct functional detour: " + method.Name +
-                " / " + detour.Entry?.DeclaringType?.FullName + "." + detour.Entry?.Name);
-        foreach (var hook in info.ILHooks)
-            Require(!hook.IsApplied || ReviewedCalamity(method, hook.ManipulatorMethod, false) ||
-                ReviewedBot(method, hook.ManipulatorMethod, false),
-                "Unreviewed direct functional IL hook: " + method.Name +
-                " / " + hook.ManipulatorMethod?.DeclaringType?.FullName + "." + hook.ManipulatorMethod?.Name);
-    }
-
+    // Later detours can join the native chain. Only check the hooks EVS owns.
     internal static bool CheckCurrentHooks()
     {
         if (!Ready) return false;
-        ulong tick = Main.GameUpdateCount;
-        if (checkedOnce && checkedTick == tick) return true;
-        checkedOnce = true;
-        checkedTick = tick;
-        try
+        foreach (var hook in hooks)
         {
-            foreach (var pair in expectedHooks)
-                Require(Applied(pair.Key).SequenceEqual(pair.Value), "Functional hook chain changed: " + pair.Key.Name);
-            return true;
-        }
-        catch (Exception ex)
-        {
+            if (hook.IsApplied) continue;
             Ready = false;
-            FunctionalAccessoryRuntime.Suspend("hook-chain-changed", ex);
+            FunctionalAccessoryRuntime.Suspend("native-hook-removed", null);
             return false;
         }
+        return true;
     }
 
-    private static void ObserveEntry(ILContext il, bool armor = false)
+    private static void ObserveEntry(ILContext il, AccessoryPhase phase)
     {
         var c = new ILCursor(il);
+        var first = c.DefineLabel();
+        c.Emit(OpCodes.Ldarg_0);
+        c.Emit(OpCodes.Ldarg_1);
+        c.EmitDelegate<Func<Player, Item, bool>>((player, item) =>
+            AccessoryExecution<Player, Item>.SuppressRepeatedEntry(player, item, phase));
+        c.Emit(OpCodes.Brfalse, first);
+        c.Emit(OpCodes.Ret);
+        c.MarkLabel(first);
         c.Emit(OpCodes.Ldarg_0);
         c.Emit(OpCodes.Ldarg_1);
         c.EmitDelegate<Action<Player, Item>>(FunctionalAccessoryRuntime.Observe);
-        if (armor)
+        if (phase == AccessoryPhase.Equip)
         {
             c.Emit(OpCodes.Ldarg_0);
             c.Emit(OpCodes.Ldarg_1);
             c.EmitDelegate<Action<Player,Item>>(FunctionalArmorRuntime.Observe);
         }
-    }
-
-    private static void EditPrefix(ILContext il)
-    {
-        Require(EquipmentVanitySwitch.Common.Vanity.NativeArgumentLayout.MatchesInstance(il.Method,
-            "Terraria.Player", "Terraria.Item"), "Functional prefix physical signature");
-        One(il.Body.Instructions.Where(i => VoidCall(i, "Terraria.ModLoader.PrefixLoader",
-            "ApplyAccessoryEffects", false, "Terraria.Player", "Terraria.Item")).ToArray(), "Native prefix callback");
-        ObserveEntry(il);
     }
 
     private static void EditUpdate(ILContext il)
@@ -247,12 +110,9 @@ internal static class NativeAccessoryGrantHooks
             false, "Terraria.Player")).ToArray(), "Native pre-derived phase");
         var equip = One(body.Where(i => VoidCall(i, "Terraria.Player", "GrantArmorBenefits", true,
             "Terraria.Item")).ToArray(), "Native equip pass");
-        var prefix = One(body.Where(i => VoidCall(i, "Terraria.Player", "GrantPrefixBenefits", true,
-            "Terraria.Item")).ToArray(), "Native prefix pass");
         var functional = One(body.Where(i => VoidCall(i, "Terraria.Player", "ApplyEquipFunctional", true,
             "Terraria.Item", "System.Boolean")).ToArray(), "Native functional pass");
         Require(InstanceArgument(il, loader.Previous) == 0 &&
-            Array.IndexOf(body, prefix) < Array.IndexOf(body, equip) &&
             Array.IndexOf(body, equip) < Array.IndexOf(body, functional) &&
             Array.IndexOf(body, functional) < Array.IndexOf(body, loader),
             "Native equipment phase order");
@@ -272,23 +132,12 @@ internal static class NativeAccessoryGrantHooks
         }
     }
 
-    private static MethodInfo Method(Type owner, string name, int row, Type returns, bool isStatic, params Type[] args)
+    private static MethodInfo PlayerMethod(string name, params Type[] args)
     {
-        var method = owner.GetMethod(name, Methods, null, args, null);
-        Require(method != null && method.ReturnType == returns && method.IsStatic == isStatic &&
-            (row == 0 || method.MetadataToken == (0x06000000 | row)) && method.GetMethodBody() != null,
-            "Functional target signature: " + owner.FullName + "." + name);
+        var method = typeof(Player).GetMethod(name, Methods, null, args, null);
+        Require(method != null && !method.ContainsGenericParameters && method.ReturnType == typeof(void) &&
+            method.GetMethodBody() != null, "Functional target signature: Player." + name);
         return method;
-    }
-
-    private static void OriginalCall(MethodInfo source, int offset, string owner, string name)
-    {
-        byte[] bytes = source.GetMethodBody()?.GetILAsByteArray();
-        Require(bytes != null && offset >= 0 && offset <= bytes.Length - 5 &&
-            (bytes[offset] == 0x28 || bytes[offset] == 0x6f), "Functional original call: " + source.Name);
-        var target = source.Module.ResolveMethod(BitConverter.ToInt32(bytes, offset + 1));
-        Require(target?.DeclaringType?.FullName == owner && target.Name == name,
-            "Functional original call target: " + source.Name + " -> " + name);
     }
 
     private static Instruction Callback(ILContext il, string name, params string[] types) =>
@@ -322,7 +171,7 @@ internal static class NativeAccessoryGrantHooks
         var call = Callback(il, "UpdateEquip", "Terraria.Item", "Terraria.Player");
         NativeArmorPieceHooks.Edit(il);
         GuardCallback(il, call, 2, AccessoryPhase.Equip);
-        ObserveEntry(il, true);
+        ObserveEntry(il, AccessoryPhase.Equip);
     }
 
     private static void EditFunctional(ILContext il)
@@ -370,6 +219,6 @@ internal static class NativeAccessoryGrantHooks
         c.Emit(OpCodes.Ret);
         c.MarkLabel(ordinary);
         GuardCallback(il, call, 3, AccessoryPhase.Functional);
-        ObserveEntry(il);
+        ObserveEntry(il, AccessoryPhase.Functional);
     }
 }

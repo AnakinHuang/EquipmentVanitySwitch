@@ -124,13 +124,15 @@ C3 actual-Cecil fixture checks original UpdateEquips signature/order, three call
 
 ## v5.1.0 - Fargo's Souls and Calamity
 
+> Historical diagnosis for 5.1.0. The exact-version check described here was retired in 5.1.2. See the current tests at the end of this page.
+
 ### What failed
 
 With functional vanity enabled, EVS 5.0.2 rejected a direct detour on `Player.GrantPrefixBenefits`. The shared grant group stayed unavailable. A synthetic wearer with an Iron Helmet and Warding Obsidian Skull had 7 defense and fire-walk protection in equipment, then 0 and no protection in vanity. The accessory row returned `Error` (饰品栏异常) and the helmet row returned `NotEffective`. Souls alone was sufficient to trigger this gate. The same case passed with Calamity alone.
 
 ### Reviewed entry
 
-The static method `FargowiltasSouls.Content.Items.EModeGlobalItem.EModePrefixChanges` in Souls 2.0.0.9, module `83211c96-6118-402b-82c3-554a0aaea9ed`, accepts the original delegate, the player and the item. The reviewed method invokes the original once before its Eternity checks and changes defense, endurance and attack speed. EVS now admits this exact entry at its existing direct-detour check. Original dispatch order, Calamity's prefix handling, alternate grant policies and the runtime chain comparison remain intact. Reinspect the entry and rerun the comparison when the dependency changes. An unrelated test assembly with the same method name and signature still failed the gate.
+The static method `FargowiltasSouls.Content.Items.EModeGlobalItem.EModePrefixChanges` in Souls 2.0.0.9, module `83211c96-6118-402b-82c3-554a0aaea9ed`, accepts the original delegate, the player and the item. The reviewed method invokes the original once before its Eternity checks and changes defense, endurance and attack speed. EVS 5.1.0 admitted this exact entry at its existing direct-detour check. Original dispatch order, Calamity's prefix handling, alternate grant policies and the runtime chain comparison remain intact. An unrelated test assembly with the same method name and signature still failed the gate.
 
 ### Reproduction and regression
 
@@ -162,3 +164,24 @@ Use a new `-server -nosteam` process per case. The companion temporarily sets up
 - The standard route counts accepted rows. With a limit of one, leaving the first slot empty permits the next eligible row. Full Functionality Mode visits only the first physical row under that limit. Both modes preserve the native phases and avoid replaying effects on hover.
 - The 11 C# suites ran 668 checks on .NET 8. An additional comparison against the 5.0.3 test build used seed 510 across 20,000 combinations of loadouts, order, exclusions, wing priority, shared slots, duplicate items, provider coverage and limits. The accepted and skipped rows matched, as did 263,051 phase calls, including their order and item identity. Invalid armor keys supplied as accessories are now rejected before dispatch.
 - For the allocation sample, run Release builds of the managed planner and dispatcher with all phases enabled, fresh result storage, static no-op callbacks and prebuilt candidates. After 2,000 warm-up iterations, measure 12,000 iterations with GC.GetAllocatedBytesForCurrentThread. With seven vanilla candidates the average fell from 4,608 to 1,088 bytes per iteration. With four additional modded candidates it fell from 8,376 to 2,720. This sample excludes Terraria rendering, native callbacks, mod hooks and other game logic.
+
+## v5.1.2 - Vanity accessory compatibility
+
+### Shared equipment paths
+
+[Antisocial](https://github.com/JavidPack/Antisocial/blob/c5966d985123e0beeb80da4a9c6c94adb15ad277/Antisocial.cs) passes vanity items to the player's equipment methods during the equipment update. EVS calls the same methods and also lets players enable prefixes, base effects and mod callbacks separately. EVS 5.1.0 inspected third-party detours on the shared chain. Updating Souls to 2.0.0.15 caused the whole group to be rejected before the first item could grant a bonus.
+
+EVS 5.1.2 calls `Player.GrantPrefixBenefits` once for each eligible row with prefixes enabled. Mods can forward, change or replace the prefix calculation. EVS does not inspect the prefix method body or identify individual wrappers. The regular route still validates the signatures, callbacks, phase order and visual boundary it uses. Its runtime check covers the four hooks it owns. Suppression of a repeated native equip or accessory body is scoped to one wearer, item reference and phase of the current EVS row.
+
+Read Antisocial ownership from its live server config. Leave a covered slot to its owner. If ownership cannot be determined, skip the affected domain to avoid double grants. Other optional bridges check the relevant method signatures, data layouts or callback ownership before use. A real API change can still require an adapter update.
+
+### Regression checks
+
+- Use the companion and build settings above. Set `EVS_EXPECT_RED=1` only for the broken 5.1.0 + Souls 2.0.0.15 control. Clear it before testing the candidate. With effects and prefixes enabled, a Violent Shackle gave 1 defense and 2% generic attack speed in equipment and zero bonuses in vanity on the control. Both slots matched on 5.1.2. Mutant alone gave the same bonus in both slots even on the control.
+- Run the same candidate against Souls 2.0.0.9 and 2.0.0.15. Test the nine prefix cases with Eternity on and off at three stages (pre-Hardmode, Hardmode before Moon Lord and after Moon Lord). Compare against the equipped result at each stage. In Eternity, total defense with the Iron Helmet and Warding Obsidian Skull was 5/7/7 and 5/6/7 respectively. The matching vanity totals track the change in Souls. These are observations from the test profiles, never eligibility rules.
+- Exercise a previously unknown wrapper and a hook added and removed after loading. Check ordinary and full modes with Antisocial handling all, one or no native accessory slots. Verify the actual stats and owner as well as the hover result.
+- The isolated probe covers the native hover and equipment paths on a synthetic wearer. Check rendering and multiplayer separately in a client.
+
+### 中文复查要点
+
+启用饰品效果和词缀后，把同一件暴力脚镣从装备栏移到时装栏，比较实际防御、攻速与悬停提示。改变难度或进度时，以当时装备栏的实测值为准。分别关闭词缀和饰品效果，检查两项开关互不影响。与 Antisocial 共用时，检查不同接管范围内的饰品都只结算一次。

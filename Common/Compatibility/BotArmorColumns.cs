@@ -28,14 +28,19 @@ internal sealed class BotArmorColumns : ModSystem
         var provider = ModLoader.GetMod("TerraPlayerBot");
         try
         {
-            if (provider.Version != new Version(1, 0, 11)) throw new NotSupportedException(provider.Version.ToString());
             var api = provider.Code.GetType("TerraPlayerBot.BotModEquipment", true);
             var system = provider.Find<ModSystem>("TerraPlayerBotSystem");
-            owned = system.GetType().GetMethod("IsOwnedBot", BindingFlags.Instance | BindingFlags.NonPublic)
-                .CreateDelegate<Func<int, int, bool>>(system);
-            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
-            execute = new Hook(api.GetMethod("Execute", flags), (Func<Execute, Player, Player, object[], object[]>)Exchange);
-            snapshot = new Hook(api.GetMethod("Snapshot", flags), (Func<Snapshot, Player, Player, object[]>)Append);
+            owned = system.GetType().GetMethod("IsOwnedBot", BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new[] { typeof(int), typeof(int) }, null)?.CreateDelegate<Func<int, int, bool>>(system);
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            var send = api.GetMethod("Execute", flags, null,
+                new[] { typeof(Player), typeof(Player), typeof(object[]) }, null);
+            var view = api.GetMethod("Snapshot", flags, null, new[] { typeof(Player), typeof(Player) }, null);
+            if (owned == null || send?.ReturnType != typeof(object[]) || view?.ReturnType != typeof(object[]) ||
+                send.ContainsGenericParameters || view.ContainsGenericParameters)
+                throw new MissingMemberException("TerraPlayerBot equipment API");
+            execute = new Hook(send, (Func<Execute, Player, Player, object[], object[]>)Exchange);
+            snapshot = new Hook(view, (Func<Snapshot, Player, Player, object[]>)Append);
         }
         catch (Exception e)
         {
@@ -60,6 +65,8 @@ internal sealed class BotArmorColumns : ModSystem
     {
         object[] result = original(bot, owner);
         if (result is not [_, object[] existing]) return result;
+        foreach (var row in existing)
+            if (row is not object[] { Length: 9 }) return result;
         var columns = bot.GetModPlayer<ExtraArmorPlayer>().Columns;
         int count = ExtraArmorPlayer.Count;
         List<object> rows = null;

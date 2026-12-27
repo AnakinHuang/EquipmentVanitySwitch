@@ -250,22 +250,25 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "VII-C1 native-style accessory stacking and provider ownership policy")
     execute = (root / "Common/Functional/AccessoryExecution.cs").read_text(encoding="utf-8")
     grant_hooks = (root / "Common/Functional/NativeAccessoryGrantHooks.cs").read_text(encoding="utf-8")
-    require(all(term in grant_hooks for term in (
-                "ReviewedFargoPrefix(method, detour.Entry)", "nameof(Player.GrantPrefixBenefits)",
-                'IsStatic: true, Name: "EModePrefixChanges"', "FargowiltasSouls.Content.Items.EModeGlobalItem",
-                "method.DeclaringType.Assembly != souls.Code", "souls.Version != new Version(2, 0, 0, 9)",
-                "83211c96-6118-402b-82c3-554a0aaea9ed", "typeof(On_Player.orig_GrantPrefixBenefits)",
-                "Applied(pair.Key).SequenceEqual(pair.Value)")) and
-            "ReviewedFargoPrefix(method, hook." not in grant_hooks and
-            (root / "docs/tests/FargoProbe.cs.txt").is_file(),
-            "Reviewed Souls prefix detour and isolated equipment regression probe")
+    coverage = (root / "Common/Functional/FunctionalProviderCoverage.cs").read_text(encoding="utf-8")
+    probe = (root / "docs/tests/FargoProbe.cs.txt").read_text(encoding="utf-8")
+    require(all(term in grant_hooks for term in ("PlayerMethod(", "hook.IsApplied", "SuppressRepeatedEntry",
+                "Native equipment phase order", "Functional owner-only visual/music tail")) and
+            all(term not in grant_hooks + coverage for term in ("ModuleVersionId", "DetourManager.",
+                "FargowiltasSouls", "EditPrefix", "new Version(", "extraKnown", ".Version.")) and
+            grant_hooks.count("new ILHook(") == 4 and "IsScoped(player, current, expected)" in execute and
+            all(term in coverage for term in ("SocialAccessories", "ModdedAccessorySlots", "SocialArmor",
+                "ConfigScope.ServerSide", "GetInstance")) and
+            all(term in probe for term in ("ItemID.Shackle", "PrefixID.Violent", "LatePrefix", "LateEquip",
+                "NPC.downedMoonlord", "ExternalOwner", "EVS_EXPECT_RED")),
+            "Native equipment chain, scoped duplicate prevention and version-independent provider coverage")
     dispatch = (root / "Common/Functional/NativeAccessoryGrantDispatcher.cs").read_text(encoding="utf-8")
     require("AccessoryExecutionResult.Reentrant" in execute and "finally { ClearScope(); }" in execute and
             all(name in grant_hooks for name in ("UpdateInfoAccessory", "UpdateEquip", "UpdateAccessory", "Functional owner-only visual/music tail")) and
             all(name in dispatch for name in ("GrantPrefixBenefits(item)", "GrantArmorBenefits(item)",
                 "ApplyEquipFunctional(candidate.Item.Item, hide[candidate.Key])")) and
             "AccessoryGrant.Functional" in execute and
-            "ApplyEquipVanity(" not in dispatch and "RequireUnmodifiedGrantTarget(method)" in grant_hooks and
+            "ApplyEquipVanity(" not in dispatch and "nameof(Player.ApplyEquipFunctional)" in grant_hooks and
             (root / "docs/tests/AccessoryExecutionTests.csproj").is_file(),
             "VII-C2 native grant boundaries and scoped execution")
     runtime = (root / "Common/Functional/FunctionalAccessoryRuntime.cs").read_text(encoding="utf-8")
@@ -534,7 +537,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "One public ModPlayer dispatch entry, no duplicate IL dispatch")
     require(all(t in full for t in ("p.GrantPrefixBenefits(item)", "p.GrantArmorBenefits(item)", "p.ApplyEquipFunctional(item,hide)",
             "ModdedIsItemSlotUnlockedAndUsable(i,p)", "slots.SlotCount", "p.hideVisibleAccessory[index-10]", "slot.HideVisuals",
-            "options.UnlimitedNative ? 20 : 13 + options.NativeLimit", "FunctionalProviderCoverage.TryRead(out var coverage, true)",
+            "options.UnlimitedNative ? 20 : 13 + options.NativeLimit", "FunctionalProviderCoverage.TryRead(out var coverage)",
             "InvokeSelective")) and
             all(t not in full for t in ("ModuleVersionId", "RequireUnmodifiedGrantTarget", "ModdedIsSpecificItemSlotUnlockedAndUsable", "VanityCosmeticSync.IsRemoteHidden", "baselineComplete")),
             "Full native path does not depend on reviewed IL identity or extra slot admission")
@@ -568,7 +571,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
         # Keep the historical E.4 evidence and check expanded fixtures separately.
         current_expected = {
             "VanitySlotPolicyTests": 86,
-            "AccessoryExecutionTests": 28,
+            "AccessoryExecutionTests": 31,
             "AccessoryTooltipPolicyTests": 58,
             "FunctionalAccessoryPolicyTests": 58,
             "ArmorSetPolicyTests": 97,
@@ -697,7 +700,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
     # Pin the gallery index, archive and both languages to the reviewed crops.
     require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-            "49e41afaa7200f0061134c5882c0d75b598732cce8f58c2fdaa24a65bcdb875b", "Reviewed screenshot manifest")
+            "dca0ac514c21345fa91237665567240bb6f22b9910de8d4b8348fb0a12960f98", "Reviewed screenshot manifest")
     # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
     for rel, expected_blob in {
         "docs/assets/movement_speed_limiter/icon.png": "fc3133c99785fbc09cc1e164ff7826844c9aff05",
@@ -729,7 +732,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "c62d58f20e6afc7c8d3266c45edb6ffda6cc040d", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "9102786c25d26570455a4d6203d3dd346a054cbd", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

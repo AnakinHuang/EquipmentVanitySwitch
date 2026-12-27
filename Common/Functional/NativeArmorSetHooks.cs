@@ -14,9 +14,6 @@ internal static class NativeArmorSetHooks
     internal delegate void OrigLoader(Player player, Item head, Item body, Item legs);
     private delegate void LoaderDetour(OrigLoader orig, Player player, Item head, Item body, Item legs);
 
-    private const string ReviewedMvid = "8805824b-0d0b-4ae4-a8c3-1512ad3fe91c";
-    private const int SetMethodToken = 0x06000a1f;
-    private const int LoaderMethodToken = 0x06001ef8;
     private const BindingFlags Methods = BindingFlags.Public | BindingFlags.NonPublic |
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
@@ -37,10 +34,10 @@ internal static class NativeArmorSetHooks
                 new[] { typeof(Player), typeof(Item), typeof(Item), typeof(Item) }, null);
 
             if (set == null || set.IsStatic || set.ReturnType != typeof(void) ||
-                set.MetadataToken != SetMethodToken || set.Module.ModuleVersionId != new Guid(ReviewedMvid))
+                set.ContainsGenericParameters || set.GetMethodBody() == null)
                 throw new InvalidOperationException("Native Player.UpdateArmorSets identity mismatch");
             if (loader == null || !loader.IsStatic || loader.ReturnType != typeof(void) ||
-                loader.MetadataToken != LoaderMethodToken || loader.Module.ModuleVersionId != set.Module.ModuleVersionId)
+                loader.ContainsGenericParameters || loader.GetMethodBody() == null)
                 throw new InvalidOperationException("Native ItemLoader.UpdateArmorSet identity mismatch");
 
             // Do not reject other mods' existing detours. MonoMod chains the
@@ -56,10 +53,9 @@ internal static class NativeArmorSetHooks
                 ex.GetType().Name + ": " + ex.Message);
         }
 
-        // ATS 1.7 swaps the vanity triple and calls the same native method
+        // ATS swaps the vanity triple and calls the same native method
         // before EVS's PostUpdateEquips. Scope only that provider's call.
-        if (ArmorSetFrameworkBridge.Active || !ModLoader.TryGetMod("Antisocial", out var ats) ||
-            ats.Version.Major != 1 || ats.Version.Minor != 7) return;
+        if (ArmorSetFrameworkBridge.Active || !ModLoader.TryGetMod("Antisocial", out var ats)) return;
         try
         {
             var type = ats.Code.GetType("Antisocial.AntisocialPlayer", true);

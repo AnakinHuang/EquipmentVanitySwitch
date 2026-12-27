@@ -14,10 +14,10 @@ COLLECTION = "3850056975"
 # Releases are independent. Updating one mod never advances its siblings.
 VERSIONS = {
     "MovementSpeedLimiter": ("5.0.2", "5.1.0"),
-    "LiveModConfig": ("5.0.2", "5.1.0"),
-    "OpacityTransparencyController": ("5.0.2", "5.1.0"),
-    "SummonBuffManager": ("5.0.2", "5.1.0"),
-    "EquipmentVanitySwitch": ("5.0.2", "5.1.0"),
+    "LiveModConfig": ("5.1.0", "5.1.2"),
+    "OpacityTransparencyController": ("5.1.1", "5.1.2"),
+    "SummonBuffManager": ("5.2.0", "5.2.1"),
+    "EquipmentVanitySwitch": ("5.1.0", "5.1.2"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
 

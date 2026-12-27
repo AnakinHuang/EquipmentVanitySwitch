@@ -134,7 +134,7 @@ internal static class FullFunctionalityRuntime
         var options = config.Options;
         if (options.Grants == AccessoryGrant.None || !options.LimitsValid ||
             !options.HasAvailableDomain || config.ExcludedAccessories == null ||
-            !FunctionalProviderCoverage.TryRead(out var coverage, true)) return;
+            !FunctionalProviderCoverage.TryRead(out var coverage)) return;
         bool effects = options.Effects && (options.ModCallbacks ||
             (NativeAccessoryGrantHooks.Ready && NativeAccessoryGrantHooks.CheckCurrentHooks()));
         bool local = EquipmentDiagnostics.TryLocalPlayer(out var me) && ReferenceEquals(me,p);

@@ -18,6 +18,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
     [ThreadStatic] private static AccessoryPhase phase;
     [ThreadStatic] private static AccessoryGrant grants;
     [ThreadStatic] private static bool preserveNativeTail;
+    [ThreadStatic] private static bool enteredNative;
 
     internal static bool SuppressFunctionalTail(TPlayer player, TItem current) =>
         !preserveNativeTail && IsScoped(player, current, AccessoryPhase.Functional);
@@ -36,6 +37,16 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
     internal static bool IsScoped(TPlayer player, TItem current, AccessoryPhase expected) =>
         running && expected != AccessoryPhase.None && phase == expected &&
         ReferenceEquals(player, wearer) && ReferenceEquals(current, item);
+
+    // An outer wrapper may invoke the same native body twice. Only guard this
+    // dispatch, never an ordinary slot, another player, or the next vanity row.
+    internal static bool SuppressRepeatedEntry(TPlayer player, TItem current, AccessoryPhase expected)
+    {
+        if (!IsScoped(player, current, expected)) return false;
+        if (enteredNative) return true;
+        enteredNative = true;
+        return false;
+    }
 
     internal static bool SkipModCallbacks(TPlayer player, TItem current, AccessoryPhase expected) =>
         IsScoped(player, current, expected) && (grants & AccessoryGrant.ModEquipmentCallbacks) == 0;
@@ -169,6 +180,7 @@ internal static class AccessoryExecution<TPlayer, TItem> where TPlayer : class w
 
     private static void ClearScope()
     {
+        enteredNative = false;
         wearer = null;
         item = null;
         phase = AccessoryPhase.None;

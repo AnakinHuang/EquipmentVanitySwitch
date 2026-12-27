@@ -44,8 +44,10 @@ internal sealed class ArmorSetFrameworkBridge
             Register = Manager?.FieldType.GetMethod("注册", new[] { typeof(string), ListType, config });
             Remove = Manager?.FieldType.GetMethod("注销", new[] { typeof(string) });
             Triple = group.GetConstructor(new[] { typeof(Item), typeof(Item), typeof(Item) });
-            if (Register == null || Remove == null || Triple == null ||
-                Text?.FieldType != typeof(Dictionary<Item, string>))
+            if (Manager is not { IsStatic: false } || Text is not { IsStatic: false } ||
+                Register is not { IsStatic: false, ContainsGenericParameters: false } ||
+                Remove is not { IsStatic: false, ContainsGenericParameters: false } ||
+                Triple == null || !mode.IsEnum || Text.FieldType != typeof(Dictionary<Item, string>))
                 throw new MissingMemberException("Unexpected armor registration API");
             SetsOnly = Activator.CreateInstance(config, Enum.Parse(mode, "禁用"), Enum.Parse(mode, "启用"));
         }
@@ -57,8 +59,6 @@ internal sealed class ArmorSetFrameworkBridge
         if (!ModLoader.TryGetMod(ModName, out var framework)) return;
         try
         {
-            if (framework.Version.Major != 1 || framework.Version.Minor != 2 || framework.Version.Build != 1)
-                throw new NotSupportedException("Unsupported version " + framework.Version);
             api = new Api(framework);
             mod.Logger.Info("[EVS][ARMOR-SET] Multiple Armor Sets Framework: sets only, EVS / Antisocial");
         }
@@ -184,6 +184,6 @@ internal sealed class ArmorSetFrameworkBridge
         // The mapping uses original items, not Main.HoverItem (a clone).
         Item part = e.Head.Stamp.Present ? e.Head.Reference :
             e.Body.Stamp.Present ? e.Body.Reference : e.Legs.Reference;
-        return texts.TryGetValue(part, out string text) ? text : string.Empty;
+        return texts != null && texts.TryGetValue(part, out string text) ? text : string.Empty;
     }
 }

@@ -28,7 +28,7 @@ public sealed class Probe : ModSystem
         var tick = typeof(Main).GetField("_gameUpdateCount", Static);
         var prevTick = Main.GameUpdateCount;
         int local = Main.myPlayer, net = Main.netMode;
-        bool menu = Main.gameMenu, hard = Main.hardMode;
+        bool menu = Main.gameMenu, hard = Main.hardMode, moon = NPC.downedMoonlord;
         var prev = Main.player[id];
         var mod = ModLoader.GetMod("EquipmentVanitySwitch");
         var cfg = mod.GetConfig("EVSServerConfig");
@@ -138,39 +138,127 @@ public sealed class Probe : ModSystem
             }
 
             bool available = (bool)ready.Invoke(null,null);
+            bool control = Environment.GetEnvironmentVariable("EVS_EXPECT_RED") == "1";
+            if (souls != null) Check(em != null, "Eternity flag");
+            em?.SetValue(null, true);
+            Main.hardMode = NPC.downedMoonlord = false;
+            if (ModLoader.TryGetMod("Antisocial", out var ats))
+            {
+                var config = ats.GetConfig("ServerConfig");
+                var count = config.GetType().GetProperty("SocialAccessories");
+                var armorOwner = config.GetType().GetProperty("SocialArmor");
+                var slots = config.GetType().GetProperty("ModdedAccessorySlots");
+                object oldCount = count.GetValue(config), oldArmor = armorOwner.GetValue(config), oldSlots = slots.GetValue(config);
+                try
+                {
+                    foreach (bool full in new[]{false,true})
+                    foreach (int rows in new[]{-1,1,0})
+                    {
+                        Set("EnableFullFunctionalityMode",full);
+                        count.SetValue(config, rows);
+                        armorOwner.SetValue(config, rows != 0);
+                        slots.SetValue(config, rows != 0);
+                        var eq = Equip(3,PrefixID.Violent,ItemID.Shackle);
+                        var va = Equip(13,PrefixID.Violent,ItemID.Shackle);
+                        Log($"ATS full={full} rows={rows} normal={eq} vanity={va} owner={accState}");
+                        Check(available && eq == va && eq.def > 0, "ATS grants exactly once");
+                        Check(accState == (rows == 0 ? "Effective" : "ExternalOwner"), "ATS live ownership");
+                    }
+                }
+                finally
+                {
+                    count.SetValue(config, oldCount);
+                    armorOwner.SetValue(config, oldArmor);
+                    slots.SetValue(config, oldSlots);
+                }
+                Log("END "+checks);
+                return;
+            }
+
+            var shackle = Equip(3,PrefixID.Violent,ItemID.Shackle,false);
+            var socialShackle = Equip(13,PrefixID.Violent,ItemID.Shackle,false);
+            Log($"Shackle {p.armor[13].AffixName()} equipment={shackle} vanity={socialShackle} accessory={accState}");
+            Hover(13,control ? "Error" : "EffectsAndPrefix",control ? "FF6E6E" : "7DDC9B");
+            if (control)
+            {
+                Check(!available && accState == "Error" && socialShackle.def < shackle.def &&
+                    socialShackle.fargoSpeed < shackle.fargoSpeed, "red text and lost stats control");
+                Log("CONTROL reproduced");
+                return;
+            }
+            Check(available && shackle == socialShackle && accState == "Effective" && shackle.def > 0, "Violent Shackle");
+
+            // Add wrappers after EVS initialized. Exercise both forwarding and
+            // replacement without assuming the original prefix method is entered.
+            int prefixCalls = 0;
+            bool replace = false;
+            void LatePrefix(On_Player.orig_GrantPrefixBenefits orig, Player wearer, Item item)
+            {
+                if (ReferenceEquals(wearer,p) && item.type == ItemID.Shackle)
+                {
+                    prefixCalls++;
+                    if (replace) { wearer.statDefense += 5; return; }
+                }
+                orig(wearer,item);
+            }
+            void LateEquip(On_Player.orig_GrantArmorBenefits orig, Player wearer, Item item)
+            {
+                orig(wearer,item);
+                if (ReferenceEquals(wearer,p) && item.type == ItemID.Shackle &&
+                    ReferenceEquals(item,p.armor[13]) && !(bool)cfg.GetType().GetField("EnableFullFunctionalityMode",Fields).GetValue(cfg))
+                    orig(wearer,item);
+            }
+            On_Player.GrantPrefixBenefits += LatePrefix;
+            On_Player.GrantArmorBenefits += LateEquip;
+            try
+            {
+                foreach (bool full in new[]{false,true})
+                foreach (bool replacement in new[]{false,true})
+                {
+                    replace = replacement;
+                    Set("EnableFullFunctionalityMode",full);
+                    prefixCalls = 0;
+                    var eq = Equip(3,PrefixID.Violent,ItemID.Shackle,false);
+                    var va = Equip(13,PrefixID.Violent,ItemID.Shackle,false);
+                    Check(eq == va && prefixCalls == 2 && accState == "Effective" &&
+                        (replace ? va.def == 6 : va == shackle), "late hooks, no prefix or equipment replay");
+                    Hover(13,"EffectsAndPrefix","7DDC9B");
+                }
+            }
+            finally
+            {
+                On_Player.GrantArmorBenefits -= LateEquip;
+                On_Player.GrantPrefixBenefits -= LatePrefix;
+                Set("EnableFullFunctionalityMode",false);
+            }
+            Log("Late hook PASS");
+            em?.SetValue(null, oldEm);
             var empty = Equip(-1,0);
             var reference = Equip(3,PrefixID.Warding);
             var vanity = Equip(13,PrefixID.Warding);
             Log($"{mod.Version} ready={available} empty={empty} equipped={reference} vanity={vanity} accessory={accState} helmet={helmetState}");
-            bool broken = mod.Version == new Version(5,0,2) && souls != null;
-            Hover(13, broken ? "Error" : mod.Version.Minor == 0 ? "Effective" : "EffectsAndPrefix",
-                broken ? "FF6E6E" : "7DDC9B");
-            if (mod.Version == new Version(5,0,2) && souls != null)
-            {
-                Check(!available && accState == "Error" && !vanity.fire, "5.0.2 red text control");
-                Log("CONTROL reproduced");
-                return;
-            }
+            Hover(13,"EffectsAndPrefix","7DDC9B");
             Check(available && reference.fire && !empty.fire && reference.def > empty.def && reference == vanity,
                 "equipment match");
             Check(accState == "Effective" && helmetState == "Effective","accessory and armor state");
-            Check(souls == null || em != null, "Eternity flag");
             foreach (bool enabled in souls != null ? new[]{false,true} : new[]{false})
-            foreach (bool hm in new[]{ false,true })
+            foreach (int progress in new[]{0,1,2})
             {
                 em?.SetValue(null, enabled);
-                Main.hardMode = hm;
+                bool hm = Main.hardMode = progress > 0;
+                NPC.downedMoonlord = progress == 2;
                 string stats = "";
                 foreach (int prefix in new[]{0,62,63,64,65,77,78,79,80})
                 {
                     var a = Equip(3,prefix);
                     var b = Equip(13,prefix);
                     Check(a == b && accState == "Effective" && helmetState == "Effective",
-                        $"Eternity={enabled} hard={hm} prefix={prefix} native={a} vanity={b} {accState} {helmetState}");
+                        $"Eternity={enabled} hard={hm} moon={NPC.downedMoonlord} prefix={prefix} native={a} vanity={b} {accState} {helmetState}");
                     stats += $" {prefix}={b.def}/{b.endurance:F3}/{b.speed:F3}/{b.fargoSpeed:F3}";
                 }
-                Log($"Eternity={enabled} hard={hm}{stats}");
+                Log($"Eternity={enabled} hard={hm} moon={NPC.downedMoonlord}{stats}");
             }
+            NPC.downedMoonlord = moon;
             Set("EnableModEquipmentEffects",false);
             foreach (bool full in new[]{false,true})
             {
@@ -468,6 +556,7 @@ public sealed class Probe : ModSystem
             Main.netMode = net;
             Main.gameMenu = menu;
             Main.hardMode = hard;
+            NPC.downedMoonlord = moon;
             Main.player[id] = prev;
             tick.SetValue(null,prevTick);
             em?.SetValue(null,oldEm);
