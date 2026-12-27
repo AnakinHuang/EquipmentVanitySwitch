@@ -107,7 +107,7 @@ public sealed class Probe : ModSystem
         void Set(string name, object value) => configType.GetField(name).SetValue(config, value);
         try
         {
-            Check(!(bool)initial && (int)restore["ExtraArmorColumns"] == 0 && (int)restore["PocketDefense"] == 50, "independent defaults");
+            Check((bool)initial && (int)restore["ExtraArmorColumns"] == 1 && (int)restore["PocketDefense"] == 50, "independent defaults");
             Check((int)restore["PocketMobility"] == 100 && new[]{"PocketStats","PocketBaseDefense","PocketSets"}.All(x => (bool)restore[x]), "independent pocket switches, full mobility by default");
             object ReadConfig(Type type, string json)
             {
@@ -185,9 +185,23 @@ public sealed class Probe : ModSystem
             }
             bool None(Item item) => Bonus(item).StartsWith("[c/AAAAAA:");
             int baseline = Tick();
+            player.armor[3] = holder;
+            int freshPocket = Tick();
+            player.armor[3] = new Item();
+            var template = evs.Find<ModPlayer>("ExtraArmorPlayer");
+            player.TryGetModPlayer(template, out var rack);
+            var property = rack.GetType().GetProperty("Columns",Fields);
+            var columns = (Item[][])property.GetValue(rack);
+            for (int i = 0; i < 3; i++) columns[0][i] = slots[i].Clone();
+            int freshColumn = Tick();
+            for (int i = 0; i < 3; i++) columns[0][i] = new Item();
+            option.SetValue(config, false);
+            Set("ExtraArmorColumns", 0);
             slots.CopyTo(player.armor, 0);
             int ordinary = Tick();
             Check(ordinary > baseline, "native iron control");
+            Check(freshColumn == ordinary, "first column grants a full iron set on a fresh install");
+            Check(freshPocket > baseline && freshPocket < ordinary, "fresh pocket grants scaled iron defense");
             for (int i = 0; i < 3; i++) player.armor[i] = new Item();
             player.inventory[4] = holder;
             Check(Tick() == baseline, "disabled");
@@ -278,10 +292,6 @@ public sealed class Probe : ModSystem
             Check(Tick()==baseline+5*bonus,"five separate pockets exceed the column limit");
             for (int a=5;a<=7;a++) player.armor[a]=new Item();
             player.armor[4] = new Item();
-            var template = evs.Find<ModPlayer>("ExtraArmorPlayer");
-            player.TryGetModPlayer(template, out var rack);
-            var property = rack.GetType().GetProperty("Columns",Fields);
-            var columns = (Item[][])property.GetValue(rack);
             for (int i = 0; i < 4; i++)
                 for (int r = 0; r < 3; r++) columns[i][r] = slots[r].Clone();
             Check(Tick() == ordinary, "disabled columns never grant");

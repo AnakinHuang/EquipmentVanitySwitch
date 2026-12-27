@@ -2,6 +2,8 @@ using EquipmentVanitySwitch.Common.UI;
 using System.ComponentModel;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System.IO;
 using System.Collections.Generic;
 using EquipmentVanitySwitch.Common.Functional;
 using Terraria;
@@ -23,22 +25,22 @@ public sealed class EVSServerConfig : ModConfig
     public bool RestrictServerConfigChanges = true;
 
     [Header("General")]
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableFunctionalVanity;
+    public bool EnableFunctionalVanity = true;
 
     [Header("ArmorEffects")]
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableArmorBaseStats;
+    public bool EnableArmorBaseStats = true;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableArmorSpecialEffects;
+    public bool EnableArmorSpecialEffects = true;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableArmorSetBonuses;
+    public bool EnableArmorSetBonuses = true;
 
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -53,11 +55,11 @@ public sealed class EVSServerConfig : ModConfig
     public bool AllowVanityLegs = true;
 
     [Header("ArmorColumns")]
-    [DefaultValue(0)]
+    [DefaultValue(1)]
     [BackgroundColor(102, 59, 75, 224)]
     [Range(0, 4), Increment(1)]
     [CustomModConfigItem(typeof(IntegerPrecisionElement))]
-    public int ExtraArmorColumns;
+    public int ExtraArmorColumns = 1;
 
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -72,9 +74,9 @@ public sealed class EVSServerConfig : ModConfig
     public bool ColumnSets = true;
 
     [Header("ArmorPockets")]
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableArmorCases;
+    public bool EnableArmorCases = true;
 
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -112,22 +114,22 @@ public sealed class EVSServerConfig : ModConfig
     }
 
     [Header("AccessoryEffects")]
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableAccessoryEffects;
+    public bool EnableAccessoryEffects = true;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableAccessoryPrefixes;
+    public bool EnableAccessoryPrefixes = true;
 
     [Header("ModCompatibility")]
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(116, 46, 53)]
-    public bool EnableModEquipmentEffects;
+    public bool EnableModEquipmentEffects = true;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(116, 46, 53)]
-    public bool EnableFullFunctionalityMode;
+    public bool EnableFullFunctionalityMode = true;
 
     [Header("EffectiveSlots")]
     [DefaultValue(true)]
@@ -141,9 +143,9 @@ public sealed class EVSServerConfig : ModConfig
     public int NativeAccessoryLimit = AccessoryOptions.NativeMaximum;
 
     [Header("ModEffectiveSlots")]
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool EnableModSlotEffects;
+    public bool EnableModSlotEffects = true;
 
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -156,17 +158,17 @@ public sealed class EVSServerConfig : ModConfig
     public int ModAccessoryLimit = AccessoryOptions.ModMaximum;
 
     [Header("AccessoryCategories")]
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool AllowVanityWings;
+    public bool AllowVanityWings = true;
 
     [DefaultValue(false)]
     [BackgroundColor(102, 59, 75, 224)]
     public bool AllowMultipleWings;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
-    public bool AllowVanityShoes;
+    public bool AllowVanityShoes = true;
 
     [Header("Calamity")]
     [DefaultValue(false)]
@@ -183,6 +185,57 @@ public sealed class EVSServerConfig : ModConfig
 
     [BackgroundColor(102, 59, 75, 224)]
     public List<ItemDefinition> ExcludedArmor = new();
+
+    // tML omits defaults from both disk and network JSON. An old file with
+    // no entry for a switch meant false. Mark every new save, clone and sync
+    // so a deliberately sparse new config cannot be mistaken for an old one.
+    private bool hasCurrentDefaults;
+    [JsonProperty("FunctionalDefaults", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool FunctionalDefaults { get => true; set => hasCurrentDefaults = value; }
+
+    [OnDeserializing]
+    private void BeginLoad(StreamingContext context)
+    {
+        legacySetsOnly = null;
+        hasCurrentDefaults = false;
+    }
+
+    // Native Reset and LMC both populate a *copy* from "{}". Only resolve
+    // the on-disk legacy defaults on the live configuration, never on copies.
+    public override void OnLoaded() => PreserveSavedChoices();
+    public override void OnChanged() => PreserveSavedChoices();
+
+    private void PreserveSavedChoices()
+    {
+        if (hasCurrentDefaults || Mod == null) return;
+        hasCurrentDefaults = true;
+        string path = Path.Combine(ConfigManager.ModConfigPath, $"{Mod.Name}_{Name}.json");
+        if (!File.Exists(path)) return;
+
+        try
+        {
+            var saved = JObject.Parse(File.ReadAllText(path));
+            if (saved.ContainsKey(nameof(FunctionalDefaults))) return;
+            bool Present(string key) => saved.TryGetValue(key, System.StringComparison.OrdinalIgnoreCase, out _);
+            if (!Present(nameof(EnableFunctionalVanity))) EnableFunctionalVanity = false;
+            if (!Present(nameof(EnableArmorBaseStats))) EnableArmorBaseStats = false;
+            if (!Present(nameof(EnableArmorSpecialEffects))) EnableArmorSpecialEffects = false;
+            if (!Present(nameof(EnableArmorSetBonuses))) EnableArmorSetBonuses = false;
+            if (!Present(nameof(EnableAccessoryEffects))) EnableAccessoryEffects = false;
+            if (!Present(nameof(EnableAccessoryPrefixes))) EnableAccessoryPrefixes = false;
+            if (!Present(nameof(EnableModEquipmentEffects))) EnableModEquipmentEffects = false;
+            if (!Present(nameof(EnableFullFunctionalityMode))) EnableFullFunctionalityMode = false;
+            if (!Present(nameof(EnableModSlotEffects))) EnableModSlotEffects = false;
+            if (!Present(nameof(AllowVanityWings))) AllowVanityWings = false;
+            if (!Present(nameof(AllowVanityShoes))) AllowVanityShoes = false;
+            if (!Present(nameof(EnableArmorCases))) EnableArmorCases = false;
+            if (!Present(nameof(ExtraArmorColumns))) ExtraArmorColumns = 0;
+        }
+        catch (System.Exception ex) when (ex is IOException or System.UnauthorizedAccessException or JsonException)
+        {
+            Mod.Logger.Warn($"[EVS] Could not inspect the previous settings. Keeping tModLoader values. {ex.Message}");
+        }
+    }
 
     internal ArmorOptions ArmorOptions => new(EnableFunctionalVanity, EnableArmorBaseStats,
         EnableArmorSpecialEffects, EnableModEquipmentEffects, AllowVanityHead, AllowVanityBody, AllowVanityLegs,

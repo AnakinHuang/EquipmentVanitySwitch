@@ -185,3 +185,18 @@ Read Antisocial ownership from its live server config. Leave a covered slot to i
 ### 中文复查要点
 
 启用饰品效果和词缀后，把同一件暴力脚镣从装备栏移到时装栏，比较实际防御、攻速与悬停提示。改变难度或进度时，以当时装备栏的实测值为准。分别关闭词缀和饰品效果，检查两项开关互不影响。与 Antisocial 共用时，检查不同接管范围内的饰品都只结算一次。
+
+## v5.1.3 - Fresh and saved settings
+
+tModLoader omits default values from saved settings. Before v5.1.3 an omitted vanity switch meant off and an omitted column count meant zero. EVS consults a legacy file only for the live config. The private FunctionalDefaults marker distinguishes newer saves and network payloads. A fresh profile and Reset to Defaults both use the field initializers and DefaultValue attributes. Keep the marker out of the settings menu.
+
+On tModLoader 2026.10.3.1 we ran the following probes on disposable dedicated profiles. Compile each text fixture in docs/tests as a separate test mod with its namespace as the internal name and sort it after EVS and the content mods. Keep these companions out of the release.
+
+- DefaultSettingsProbe.cs.txt checks the live config, a populated clone, a reset, a sparse JSON sync and a restore. Set EVS_TEST_PROFILE to new (no file), empty (an old empty object), old (functional vanity, accessory prefixes and PocketSetsOnly on, PocketDefense 80), saved (FunctionalDefaults true, EnableModEquipmentEffects false, ExtraArmorColumns 0) or custom (all legacy core and balance switches on, four columns, 100 defense, 0 mobility, host protection off).
+- ArmorCaseProbe.cs.txt checks a full iron set in the first column and a pocket before changing settings. It then exercises disabled and independent configurations. All 88 checks passed.
+- FargoProbe.cs.txt with EVS_TEST_PROFILE=new compares an Iron Helmet and Violent Shackle in regular and vanity slots before changing any switches. The English Souls profile passed 389 checks. The Chinese Calamity, Souls, Crossmod and Wing Slot Extra profile passed 393. Two Fargo Mutant AddStat errors and one missing SeaFood key also occurred in a control profile without EVS or the probes.
+- These tests use synthetic players and config serialization. They do not cover client rendering or a live multiplayer connection.
+
+### 中文复查要点
+
+新配置下直接把铁头盔和暴力脚镣移入时装栏，比较两处的防御、攻速和悬停提示。额外盔甲栏默认一列，袋内盔甲提供单件和套装效果。旧配置中原先关闭的选项应保持关闭。恢复服务端整页默认值后，检查多翅膀叠加和两项灾厄平衡开关仍然关闭。

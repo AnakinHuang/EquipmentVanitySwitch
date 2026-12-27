@@ -1,5 +1,25 @@
 # 📋 Changelog
 
+## 5.1.3 - Vanity bonuses by default
+
+- Put armor or accessories in vanity slots to get their bonuses right away. New server settings enable armor stats, individual effects, set bonuses, accessory effects and prefixes, including supported modded slots.
+- Full Functionality Mode and extra mod callbacks both start on. Wings and shoes work in vanity slots. Wing stacking and both optional Calamity balance changes stay off.
+- Start with one extra armor column. An equipped Super Armor Pocket grants individual stats, prefixes and set bonuses, with 50% base defense and 100% movement bonuses from individual pieces.
+- EVS keeps saved server settings, including switches that were off. New defaults apply when there is no settings file or when you reset the server settings page.
+
+### 🇨🇳 中文更新日志
+
+- 新装后，把盔甲和饰品放进时装栏就能获得加成。盔甲基础属性、单件效果、套装奖励、饰品效果和词缀默认开启，支持的模组时装栏也能生效。
+- 「允许模组装备特殊效果」和「启用完整功能模式」默认都开。时装翅膀和鞋靴默认生效，多翅膀叠加、灾厄手套攻速叠加和取消召唤跨职业惩罚仍默认关闭。
+- 额外盔甲栏默认开放 1 列。戴上超级盔甲袋即可获得单件属性、词缀和套装奖励。袋内单件盔甲的基础防御按 50% 计入，移动加成按 100% 计入。
+- 已保存的服务端设置会保留，原先关闭的选项仍然关闭。没有配置文件或恢复整页默认值时，才会使用新默认设置。
+
+Super Armor Pocket and extra armor column saves are unchanged. If you use TerraPlayerBot, AccBag, Armor Pockets or More Armor Slots, leave your gear where it is for this update.
+
+超级盔甲袋和额外盔甲栏沿用原存档格式。搭配 TerraPlayerBot、AccBag、Armor Pockets 或 More Armor Slots 时，更新 EVS 无需转移装备。
+
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md) / [🎮 Project Zenith / 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)
+
 ## 5.1.2 - Vanity accessory compatibility
 
 - Fixed the red accessory warning and missing vanity bonuses after a Fargo's Souls update. A Violent Shackle now grants the same defense and attack speed in either slot when effects and prefixes are enabled.

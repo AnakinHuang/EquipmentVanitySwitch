@@ -273,7 +273,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "VII-C2 native grant boundaries and scoped execution")
     runtime = (root / "Common/Functional/FunctionalAccessoryRuntime.cs").read_text(encoding="utf-8")
     set_player = (root / "Common/Functional/FunctionalArmorSetPlayer.cs").read_text(encoding="utf-8")
-    require(all(("public bool " + name + ";") in server for name in
+    require(all(("public bool " + name + " = true;") in server for name in
             ("EnableFunctionalVanity", "EnableAccessoryEffects", "EnableAccessoryPrefixes", "EnableModEquipmentEffects", "EnableModSlotEffects")) and
             "List<ItemDefinition> ExcludedAccessories = new()" in server and
             "FunctionalAccessoryRuntime.Commit" in set_player and "FunctionalAccessoryRuntime.Observe" in grant_hooks and
@@ -294,10 +294,23 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "options.HasAvailableDomain" in runtime and "config.Options != captureOptions" in runtime and
             "baseline.Any(i => i.IsWing)" in runtime and "captureOptions.AllowMultipleWings" in runtime,
             "VII-C4 effective slot limits, category policy and accepted config boundary")
-    for field in ("AllowVanityWings", "AllowMultipleWings", "AllowVanityShoes"):
+    for field in ("EnableFunctionalVanity", "EnableArmorBaseStats", "EnableArmorSpecialEffects",
+                  "EnableArmorSetBonuses", "AllowVanityHead", "AllowVanityBody", "AllowVanityLegs",
+                  "EnableAccessoryEffects", "EnableAccessoryPrefixes", "EnableModEquipmentEffects",
+                  "EnableFullFunctionalityMode", "EnableModSlotEffects", "AllowVanityWings", "AllowVanityShoes",
+                  "EnableArmorCases", "PocketStats", "PocketBaseDefense", "PocketSets", "ColumnStats",
+                  "ColumnDefense", "ColumnSets", "UnlimitedNativeAccessorySlots", "UnlimitedModAccessorySlots",
+                  "RestrictServerConfigChanges"):
+        require(re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\([^\]]+\)\]\s*public bool " + field + " = true;", server) is not None,
+                field + " defaults on")
+    require(re.search(r"\[DefaultValue\(1\)\](?:\s*\[[^\]]+\])*\s*public int ExtraArmorColumns = 1;", server) is not None,
+            "One extra armor column by default")
+    require('JsonProperty("FunctionalDefaults"' in server and "PreserveSavedChoices()" in server and
+            (root / "docs/tests/DefaultSettingsProbe.cs.txt").is_file(), "Upgrade, reset and sync coverage")
+    for field in ("AllowMultipleWings", "StackCalamityGloves", "RemoveCalamitySummonPenalty"):
         require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\]]+\)\]\s*public bool " + field + ";", server) is not None,
                 field + " defaults off")
-    require("bool AllowWings = false, bool AllowShoes = false" in functional and "bool AllowMultipleWings = false" in functional,
+    require("bool AllowWings = true, bool AllowShoes = true" in functional and "bool AllowMultipleWings = false" in functional,
             "Accessory policy category defaults match config")
     require(server.index('[Header("EffectiveSlots")]') < server.index("public bool UnlimitedNativeAccessorySlots") <
             server.index('[Header("ModEffectiveSlots")]') < server.index("public bool EnableModSlotEffects") <
@@ -495,7 +508,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(client.index('[Header("StatusDisplay")]') < client.index("public bool ShowStatusBuff") <
             client.index("public bool ShowSourceMod") < client.index('[Header("Diagnostics")]'),
             "Status source setting after Status Buff and before Diagnostics")
-    require(re.search(r'\[Header\("ModCompatibility"\)\]\s*\[DefaultValue\(false\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool EnableModEquipmentEffects;', server) is not None,
+    require(re.search(r'\[Header\("ModCompatibility"\)\]\s*\[DefaultValue\(true\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool EnableModEquipmentEffects = true;', server) is not None,
             "Extra Mod equipment callback risk row")
     require('[c/E3C989:{L("Greeting")}]' in welcome and "GetAssignedKeys()" in welcome and
             "EquipmentStatisticsUISystem.ToggleKey" in welcome and "EquipmentStatisticsUISystem.PrintKey" in welcome and
@@ -526,9 +539,9 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     # E.4: native lifecycle, optional selective gates, stable V1 IDs and risk presentation.
     full = (root / "Common/Functional/FullFunctionalityRuntime.cs").read_text(encoding="utf-8")
     evidence = (root / "Common/Diagnostics/EquipmentObservationPolicy.cs").read_text(encoding="utf-8")
-    require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool EnableFullFunctionalityMode;', server) is not None,
-            "Full Functionality Mode is opt-in and red")
-    require(server.index("public bool EnableModEquipmentEffects;") < server.index("public bool EnableFullFunctionalityMode;") < server.index('[Header("EffectiveSlots")]'),
+    require(re.search(r'\[DefaultValue\(true\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool EnableFullFunctionalityMode = true;', server) is not None,
+            "Full Functionality Mode starts on and keeps its risk color")
+    require(server.index("public bool EnableModEquipmentEffects = true;") < server.index("public bool EnableFullFunctionalityMode = true;") < server.index('[Header("EffectiveSlots")]'),
             "Full Functionality Mode follows callback permission")
     require("public override void UpdateEquips()" in set_player and
             "FullFunctionalityRuntime.UpdateEquips(Player, config)" in set_player and
@@ -573,7 +586,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "VanitySlotPolicyTests": 86,
             "AccessoryExecutionTests": 31,
             "AccessoryTooltipPolicyTests": 58,
-            "FunctionalAccessoryPolicyTests": 58,
+            "FunctionalAccessoryPolicyTests": 59,
             "ArmorSetPolicyTests": 97,
             "FullFunctionalityRuntimeTests": 21,
         }.get(project_path.stem, case["expected"])
@@ -700,7 +713,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
     # Pin the gallery index, archive and both languages to the reviewed crops.
     require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-            "dca0ac514c21345fa91237665567240bb6f22b9910de8d4b8348fb0a12960f98", "Reviewed screenshot manifest")
+            "2d200565e2c2300377f1b6ca8bca96611a1eb78107a1c97c7b43b1cd9d1c9149", "Reviewed screenshot manifest")
     # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
     for rel, expected_blob in {
         "docs/assets/movement_speed_limiter/icon.png": "fc3133c99785fbc09cc1e164ff7826844c9aff05",
@@ -732,7 +745,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "9102786c25d26570455a4d6203d3dd346a054cbd", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "a655ac27b73a8ac8e9255de557b3d12c8a3c6138", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

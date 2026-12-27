@@ -43,13 +43,17 @@ internal static class FunctionalAccessoryPolicyTests
     {
         var a = Row(3, 100);
         var b = Row(4, 101);
-        Check(default(AccessoryOptions).Grants == AccessoryGrant.None, "All grant options default off");
+        Check(default(AccessoryOptions).Grants == AccessoryGrant.None, "A zero-initialized policy grants nothing");
         var defaults = new AccessoryOptions(true, true, true, true, true);
-        Check(!defaults.AllowWings && !defaults.AllowShoes && !defaults.AllowMultipleWings,
-            "All three accessory category permissions default off");
+        Check(defaults.AllowWings && defaults.AllowShoes && !defaults.AllowMultipleWings,
+            "Wings and shoes default on without wing stacking");
         Check(Plan(new[] { Row(3, 110, 1), Row(4, 111, 0, false, true) }, defaults)
+            .All(x => x.Decision == AccessoryDecision.Accepted),
+            "Default permissions allow a wing and shoes");
+        Check(Plan(new[] { Row(3, 110, 1), Row(4, 111, 0, false, true) },
+            defaults with { AllowWings = false, AllowShoes = false })
             .All(x => x.Decision == AccessoryDecision.CategoryDisabled),
-            "Default category permissions suppress vanity wings and shoes");
+            "Explicit category switches still suppress vanity wings and shoes");
         Check((all with { Master = false }).Grants == AccessoryGrant.None, "Master dominates children");
         Check((all with { Effects = false }).Grants == AccessoryGrant.Prefix, "Prefix independent of effects and Mod callbacks");
         Check((all with { Prefixes = false, ModCallbacks = false }).Grants ==

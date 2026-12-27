@@ -53,11 +53,6 @@ public sealed class Probe : ModSystem
             var classify = Lookup("Vanity.VanitySlotKey","TryNativeRow");
             var accessory = Lookup("Functional.FunctionalAccessoryRuntime","TooltipState");
             var armor = Lookup("Functional.FunctionalArmorRuntime","TooltipState");
-            foreach (var field in new[]{ "EnableFunctionalVanity","EnableArmorBaseStats","EnableArmorSpecialEffects",
-                "EnableAccessoryEffects","EnableAccessoryPrefixes","EnableModEquipmentEffects","EnableModSlotEffects" })
-                Set(field,true);
-            Set("EnableArmorSetBonuses",false);
-            Set("EnableFullFunctionalityMode",false);
             var p = Main.player[id] = new Player { whoAmI = id, active = true };
             using var scope = new Main.CurrentPlayerOverride(p);
             Main.gameMenu = false;
@@ -142,6 +137,20 @@ public sealed class Probe : ModSystem
             if (souls != null) Check(em != null, "Eternity flag");
             em?.SetValue(null, true);
             Main.hardMode = NPC.downedMoonlord = false;
+            // Exercise a clean install before the per-mode fixtures change any EVS switches.
+            if (Environment.GetEnvironmentVariable("EVS_TEST_PROFILE") == "new" && !control && !ModLoader.HasMod("Antisocial"))
+            {
+                var regular = Equip(3, PrefixID.Violent, ItemID.Shackle);
+                var social = Equip(13, PrefixID.Violent, ItemID.Shackle);
+                Check(available && regular == social && social.def > 0 && accState == "Effective" &&
+                    helmetState == "Effective", "fresh defaults, Violent Shackle and helmet");
+                Log($"Fresh defaults equipment={regular} vanity={social} accessory={accState} helmet={helmetState}");
+            }
+            foreach (var field in new[]{ "EnableFunctionalVanity","EnableArmorBaseStats","EnableArmorSpecialEffects",
+                "EnableAccessoryEffects","EnableAccessoryPrefixes","EnableModEquipmentEffects","EnableModSlotEffects" })
+                Set(field,true);
+            Set("EnableArmorSetBonuses",false);
+            Set("EnableFullFunctionalityMode",false);
             if (ModLoader.TryGetMod("Antisocial", out var ats))
             {
                 var config = ats.GetConfig("ServerConfig");

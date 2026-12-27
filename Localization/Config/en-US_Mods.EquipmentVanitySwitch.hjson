@@ -254,8 +254,8 @@ Configs: {
 			Label: Enable functional vanity slots
 			Tooltip:
 				'''
-				Default off. Vanity slots can grant the effects and prefixes enabled below.
-				Turning this off keeps your vanity settings.
+				Default on. Vanity gear grants the bonuses selected below.
+				Turn this off for cosmetic vanity slots. Your other choices are saved.
 				Extra columns and Super Armor Pockets have their own switches.
 				'''
 		}
@@ -264,7 +264,7 @@ Configs: {
 			Label: Enable vanity armor base stats
 			Tooltip:
 				'''
-				Default off. Enable functional vanity slots and the matching armor slot.
+				Default on. Requires functional vanity and the matching armor slot.
 				Adds only direct defense and life regeneration.
 				Special effects are controlled separately.
 				'''
@@ -274,7 +274,7 @@ Configs: {
 			Label: Enable vanity armor special effects
 			Tooltip:
 				'''
-				Default off. Requires functional vanity slots.
+				Default on. Requires functional vanity slots.
 				Adds the other effects of individual armor pieces.
 				Modded equipment callbacks also require extra modded equipment effects.
 				Set bonuses are controlled separately.
@@ -285,7 +285,7 @@ Configs: {
 			Label: Enable vanity armor set bonuses
 			Tooltip:
 				'''
-				Default off. Enable functional vanity slots first.
+				Default on. Requires functional vanity slots.
 				Vanity armor can grant a second set bonus alongside your equipped set.
 				Piece stats, special effects and individual slot switches are separate.
 				Terraria checks the set. Matching bonuses may stack.
@@ -334,7 +334,7 @@ Configs: {
 			Label: Extra armor columns
 			Tooltip:
 				'''
-				Choose 0 to 4 columns. Open your inventory and left-click to equip or swap.
+				Default 1 column. Choose 0 to 4. Left-click to equip or swap.
 				Right-click with an empty cursor to remove armor. Each column forms its own set.
 				Disabled columns allow removal only. Adjust the position in client settings.
 				'''
@@ -359,7 +359,7 @@ Configs: {
 			Label: Enable Super Armor Pocket effects
 			Tooltip:
 				'''
-				Off by default. Equip a pocket as an accessory to use the armor inside.
+				Default on. Wear a Super Armor Pocket as an accessory to use the armor inside.
 				You can wear several. Pockets in your inventory are for storage only.
 				In AccBag, turn on accessory effects for the bag.
 				'''
@@ -403,7 +403,7 @@ Configs: {
 			Label: Enable vanity accessory effects
 			Tooltip:
 				'''
-				Default off. Enable functional vanity slots first.
+				Default on. Requires functional vanity slots.
 				Applies to vanilla and enabled modded vanity accessory slots.
 				Duplicate accessories may stack. Enable wings and footwear separately.
 				Hover over a vanity accessory to check its bonuses or see what blocked them.
@@ -414,7 +414,7 @@ Configs: {
 			Label: Enable vanity accessory prefix benefits
 			Tooltip:
 				'''
-				Default off. Enable functional vanity slots first.
+				Default on. Requires functional vanity slots.
 				Applies to vanilla and enabled modded vanity accessory slots.
 				Vanilla and modded prefixes work even with accessory effects off.
 				An accessory without a prefix gains nothing from this option alone.
@@ -426,10 +426,10 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default off. Enable the relevant accessory, armor or set effect first.
-				Lets mods apply extra equipment effects, even on vanilla items.
-				May conflict with some modded equipment mechanics.
-				Does not change ordinary equipment, vanity callbacks or prefixes.
+				Default on. Lets mods apply their equipment effects in vanity slots.
+				Includes effects added to vanilla items. Enable the matching piece, set or accessory effect.
+				Turn off if mod effects conflict. Prefixes can still apply.
+				Leaves regular equipment and vanity visuals unchanged.
 				'''
 		}
 
@@ -438,12 +438,12 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default off.
-				Use Antisocial-style native equipment execution,
-				bypassing EVS-specific compatibility restrictions.
-				Native and Mod callbacks determine equipment effects.
-				Respects enabled features, limits and exclusions.
-				May conflict with other mods.
+				Default on. Applies vanity gear like Antisocial.
+				Skips some compatibility checks. Effect switches, limits and exclusions still apply.
+				If bonuses conflict or apply twice, turn this off to try Standard Mode.
+				You can keep extra modded equipment effects on in Standard Mode.
+				With a vanilla limit, Full Mode counts the first slots, including empty ones.
+				Standard Mode counts only eligible slots.
 				'''
 		}
 
@@ -474,7 +474,7 @@ Configs: {
 			Label: Allow modded vanity accessory slot effects
 			Tooltip:
 				'''
-				Default off. Requires functional vanity slots.
+				Default on. Requires functional vanity slots.
 				Supported modded vanity slots can grant accessory effects or prefixes.
 				Vanilla and modded items both qualify; effect switches still apply.
 				EVS does not repeat effects already owned by another accessory-slot mod.
@@ -507,7 +507,7 @@ Configs: {
 			Label: Allow vanity wing effects
 			Tooltip:
 				'''
-				Default off. Vanity wings can grant enabled effects or prefixes.
+				Default on. Vanity wings can grant enabled effects or prefixes.
 				Works in vanilla and supported modded slots if Terraria recognizes the wings.
 				Slot limits and multiple-wing settings still apply.
 				Equipped wings keep their usual effects.
@@ -529,7 +529,7 @@ Configs: {
 			Label: Allow vanity shoe effects
 			Tooltip:
 				'''
-				Default off. Vanity footwear can grant enabled effects or prefixes.
+				Default on. Vanity footwear can grant enabled effects or prefixes.
 				Works in vanilla and supported modded slots.
 				Items Terraria doesn't recognize as footwear may be skipped.
 				Equipped footwear keeps its usual effects.
@@ -591,7 +591,7 @@ Welcome: {
 	Status: Right-click the status Buff to toggle equipment statistics
 	Toggle: Press {0} to toggle equipment statistics
 	Print: Press {0} to print equipment statistics
-	Settings: Adjust options in Mod Configuration
+	Settings: Want vanity slots for looks alone? Turn off functional vanity in Server Settings.
 }
 
 Authority: {

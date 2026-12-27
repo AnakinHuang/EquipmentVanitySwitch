@@ -13,22 +13,22 @@ I wanted to see my hair without taking off my helmet or finding space for my van
 [*][b]Toggle vanity gear too.[/b] Hide the hat to see your helmet. Hide both to see your hair. Each loadout remembers. Check your outfit in the character list.
 [*][b]Wear two armor sets.[/b] Enable base stats, individual effects and set bonuses separately.
 [*][b]Add up to four columns.[/b] Each set gets its own bonus check. Or craft a Super Armor Pocket at a loom and wear it as an accessory.
-[*][b]Vanity accessories[/b] can grant effects, prefixes or both. Limit vanilla (0-7) and modded slots (0-250) or go unlimited. Customize wings, shoes and exclusions.
+[*][b]Vanity accessories[/b] can grant effects, prefixes or both. Limit vanilla (0-7) and modded slots (0-250) or go unlimited. Wings and shoes start on. Wing stacking starts off. Exclude items individually.
 [*][b]See yourself while invisible.[/b] Try 65% or just an outline at 0%. Works with Vortex and Shroomite stealth. Only you see it.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity[/url][/b] - Wear Exodus Wings with Empyrean armor to keep Empyrean Wrath active. Glove speed stacking and removing the cross-class summon penalty are opt-in.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]Catalyst[/url][/b] - Keep the Auric Tesla+ set bonus in vanity slots, extra columns or a Super Armor Pocket.
-[*][b]Fargo's Souls[/b] - Enable effects and prefixes to keep Warding and Violent in vanity after updates, even in Eternity Mode with the Calamity DLC.
+[*][b]Fargo's Souls[/b] - Warding and Violent use normal equipment rules in vanity slots, including Eternity Mode and the Calamity DLC.
 [*][b]Hover over vanity gear[/b] to check effects, prefixes and set bonuses. See what blocked a bonus. Right-click the Status Buff for 47 stats. Try [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url].
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Visibility buttons start on. In Server Settings, [b]Enable functional vanity slots[/b], extra columns and pocket effects start off. Hold armor and right-click a pocket to store or swap it. Shift + right-click to unpack.
+On a fresh install, [b]Enable functional vanity slots[/b] is on. You get one extra armor column and equipped pockets grant stats and set bonuses. Saved settings carry over. Right-click a pocket with armor to store or swap it. Shift + right-click to unpack.
 
 Check the Zenith Greaves toggle in the Super Armor Pocket. Vortex phase can also use EVS opacity.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Match versions on clients and server. Host protection starts on. EVS skips bonuses it can verify [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] handles. With [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166]Multiple Armor Sets Framework[/url] 1.2.1, allow extra modded effects for vanity set bonuses, even vanilla ones.
-[b]Use at your own risk.[/b] Extra mod callbacks and Full Functionality Mode start off. Both can affect balance or conflict with other mods. Some effects can't be toggled separately.
+[b]Use at your own risk.[/b] Extra mod callbacks and Full Functionality Mode start on. If bonuses stack unexpectedly, try turning them off separately.
 
 [hr][/hr]
 [h1]🇨🇳 装备与时装切换器[/h1]
@@ -46,22 +46,22 @@ Match versions on clients and server. Host protection starts on. EVS skips bonus
 [*][b]时装也有开关。[/b]隐藏帽子露出头盔，两件都藏就能看到发型。每套配装单独保存，选角色时也看得到。
 [*][b]两套盔甲都能生效。[/b]时装盔甲的基础属性、单件效果和套装奖励可以分开选。
 [*][b]最多再开四列盔甲栏。[/b]每列单独算套装奖励。也能在织布机做个超级盔甲袋，当饰品戴。
-[*][b]时装饰品[/b]的效果和词缀分开选。原版可限 0-7 格，模组 0-250 格，也可不限。翅膀、鞋靴和排除名单另设。
+[*][b]时装饰品[/b]的效果和词缀分开选。原版可限 0-7 格，模组 0-250 格，也可不限。翅膀和鞋靴默认生效，多翅膀叠加默认关闭。可单独排除物品。
 [*][b]隐身时也能看见自己。[/b]默认 65%，调到 0% 可以只留描边。支持星璇套和蘑菇套潜行，只改自己的画面。
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]灾厄[/url][/b]的皇天套配逸界之翼可常驻皇天之暴怒。手套攻速叠加和取消召唤跨职业惩罚默认都关。
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851]灾劫[/url][/b]的古圣金源+ 三件都带 +，在时装栏、额外盔甲栏或袋子里也能触发强化套装奖励。
-[*][b]法狗魂灵。[/b]开启效果和词缀，更新后时装栏仍按装备栏规则结算护佑与暴力，支持永恒模式和灾厄联动 DLC。
+[*][b]法狗魂灵。[/b]时装栏里的护佑与暴力沿用装备栏规则，支持永恒模式和灾厄联动 DLC。
 [*][b]查看加成。[/b]悬停看时装效果、词缀和套装奖励。栏位已满或已有翅膀生效，也会说明原因。右键状态 Buff 看 47 项统计。可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157]SBM[/url]。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-只想露出发型？显示开关默认就能用。服务端的「启用时装栏功能化」、额外盔甲栏和盔甲袋效果默认都关。拿着盔甲右键袋子装入或替换，Shift + 右键取出。
+「启用时装栏功能化」默认开启，额外盔甲栏默认 1 列。戴上超级盔甲袋即可获得单件属性和套装奖励。升级保留已有配置。拿着盔甲右键袋子装入或替换，Shift + 右键取出。
 
 超级盔甲袋会显示天顶护胫的开关状态。星璇虚化也可以沿用 EVS 的隐身透明度。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
 联机双方要装相同版本，无需前置。加成由服务端决定，房主保护默认开启。排除名单优先，能确认已由 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136]Antisocial[/url] 处理的效果会跳过。装了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166]Multiple Armor Sets Framework[/url] 1.2.1，用 EVS 管时装套装时，原版套装也要开启「允许模组装备特殊效果」。
-[b]开启前请注意风险。[/b]额外模组回调和完整功能模式默认关闭，都可能影响平衡或与其他模组冲突。部分装备的效果无法分开设置。
+[b]风险提示。[/b]「允许模组装备特殊效果」和「启用完整功能模式」默认都开。遇到重复加成或冲突，可分别关闭排查。
 
 [hr][/hr]
 💬 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch]GitHub - Guides & Feedback / 指南与反馈[/url]

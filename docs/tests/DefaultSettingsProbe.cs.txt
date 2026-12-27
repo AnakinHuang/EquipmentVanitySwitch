@@ -1,0 +1,78 @@
+// Test-only companion mod. Use a disposable tML profile for each fixture.
+using System;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Terraria;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
+
+namespace EvsSettingsCheck;
+
+public sealed class Probe : ModSystem
+{
+    private static readonly string[] Core = {
+        "EnableFunctionalVanity", "EnableArmorBaseStats", "EnableArmorSpecialEffects",
+        "EnableArmorSetBonuses", "EnableAccessoryEffects", "EnableAccessoryPrefixes",
+        "EnableModEquipmentEffects", "EnableFullFunctionalityMode", "EnableModSlotEffects",
+        "AllowVanityWings", "AllowVanityShoes", "EnableArmorCases"
+    };
+
+    private static void Check(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException(message);
+    }
+
+    public override void PostSetupRecipes()
+    {
+        if (!Main.dedServ) return;
+        var config = ModLoader.GetMod("EquipmentVanitySwitch").GetConfig("EVSServerConfig");
+        string profile = Environment.GetEnvironmentVariable("EVS_TEST_PROFILE") ?? "new";
+        object Get(ModConfig c, string key) => c.GetType().GetField(key).GetValue(c);
+        var settings = ConfigManager.serializerSettings;
+        string Save(ModConfig c) => JsonConvert.SerializeObject(c, settings);
+
+        void Expect(ModConfig c, string fixture)
+        {
+            bool custom = fixture == "custom";
+            foreach (string key in Core)
+            {
+                bool on = fixture switch {
+                    "old" => key == "EnableFunctionalVanity" || key == "EnableAccessoryPrefixes",
+                    "empty" => false,
+                    "saved" => key != "EnableModEquipmentEffects",
+                    _ => true
+                };
+                Check((bool)Get(c, key) == on, fixture + " " + key);
+            }
+            Check((int)Get(c, "ExtraArmorColumns") == (fixture == "new" ? 1 : custom ? 4 : 0), fixture + " columns");
+            Check((bool)Get(c, "PocketStats") == (fixture != "old"), fixture + " pocket stats");
+            Check((int)Get(c, "PocketDefense") == (fixture == "old" ? 80 : custom ? 100 : 50), fixture + " defense");
+            Check((int)Get(c, "PocketMobility") == (custom ? 0 : 100), fixture + " mobility");
+            foreach (string key in new[] { "ColumnStats", "ColumnDefense", "ColumnSets", "PocketBaseDefense",
+                "PocketSets", "AllowVanityHead", "AllowVanityBody", "AllowVanityLegs",
+                "UnlimitedNativeAccessorySlots", "UnlimitedModAccessorySlots" })
+                Check((bool)Get(c, key), fixture + " " + key);
+            Check((bool)Get(c, "RestrictServerConfigChanges") != custom, fixture + " host protection");
+            foreach (string key in new[] { "AllowMultipleWings", "StackCalamityGloves", "RemoveCalamitySummonPenalty" })
+                Check((bool)Get(c, key) == custom, fixture + " " + key);
+        }
+
+        Expect(config, profile);
+        Check(!ConfigManager.GetFieldsAndProperties(config.GetType()).Any(f => f.Name == "FunctionalDefaults"), "hidden marker");
+        var json = Save(config);
+        Check((bool)JObject.Parse(json)["FunctionalDefaults"], "missing marker");
+        var clone = ConfigManager.GeneratePopulatedClone(config);
+        Expect(clone, profile);
+        JsonConvert.PopulateObject("{}", clone, settings);
+        Expect(clone, "new");
+        // Apply a reset through tML's sparse JSON and ensure OnChanged respects it.
+        JsonConvert.PopulateObject(Save(clone), config, settings);
+        config.OnChanged();
+        Expect(config, "new");
+        JsonConvert.PopulateObject(json, config, settings);
+        config.OnChanged();
+        Expect(config, profile);
+        Console.WriteLine("[EVS-DEFAULTS] PASS " + profile + " load, clone, reset, sync, restore");
+    }
+}

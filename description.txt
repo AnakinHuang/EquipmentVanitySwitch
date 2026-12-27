@@ -2,21 +2,21 @@ Equipment & Vanity Switch
 Your gear. Your control.
 More freedom, beyond appearance.
 
-Hide your helmet without losing defense. Toggle vanity gear separately. Each loadout keeps its own choices. Preview your outfit in the character list. If the server allows it, vanity armor and accessories can also grant bonuses. Hover over a vanity item to see what counted or why it was skipped. While invisible, keep your character in sight or leave just a colored outline. Right-click the Status Buff for 47 stats. LMC and SBM are optional.
+Hide your helmet without losing defense. Toggle vanity gear separately. Each loadout keeps its own choices. Preview your outfit in the character list. Vanity armor and accessories grant bonuses by default. Hover over an item to see what counted or why it was skipped. While invisible, keep your character in sight or leave just a colored outline. Right-click the Status Buff for 47 stats. LMC and SBM are optional.
 
-The server can allow up to four extra armor columns and Super Armor Pockets. Right-click a pocket with an armor piece to store it. Equip the pocket as an accessory to use the set inside.
+Start with one extra armor column and increase it to four in Server Settings. Right-click a Super Armor Pocket with armor to store it. Equip the pocket as an accessory for individual stats, prefixes and set bonuses.
 
-Visibility buttons are on by default. Extra effects, Full Functionality Mode and extra mod callbacks are off. Check the warnings before enabling them. Install matching versions on clients and server. No other mods required. English and Simplified Chinese.
+New configurations enable extra mod callbacks and Full Functionality Mode. Both can affect balance or compatibility. Saved settings carry over. Match versions on clients and server. No other mods required. English and Simplified Chinese.
 
 装备与时装切换器
 你的装备，由你掌控。
 超越外观，更多自由。
 
-盔甲和时装各有显示按钮。隐藏帽子露出头盔，两件都隐藏就能看到发型，防御照留。三套装备配置分别保存，选角色时也能看到当前穿搭。服务端允许时，时装栏里的盔甲和饰品还能提供加成。悬停查看哪些加成已计入，或是哪条规则挡住了它。隐身时也能看清自己，或者只留一圈彩色描边。右键状态 Buff 查看 47 项统计。可搭配 LMC 和 SBM。
+盔甲和时装各有显示按钮。隐藏帽子露出头盔，两件都隐藏就能看到发型，防御照留。三套装备配置分别保存，选角色时也能看到当前穿搭。时装栏里的盔甲和饰品默认提供加成。悬停查看哪些加成已计入，或是哪条规则挡住了它。隐身时也能看清自己，或者只留一圈彩色描边。右键状态 Buff 查看 47 项统计。可搭配 LMC 和 SBM。
 
-服务端可以开放最多 4 列额外盔甲栏，也能让超级盔甲袋里的装备生效。拿着盔甲右键放进袋子，再把袋子当饰品戴上就行。
+额外盔甲栏默认开放 1 列，最多可调到 4 列。拿着盔甲右键放进超级盔甲袋，再把袋子当饰品戴上，就能获得单件属性、词缀和套装奖励。
 
-显示按钮默认开启。额外效果、完整功能模式和额外模组回调默认关闭，开启前请看风险提示。联机时客户端和服务端要安装相同版本。无需其他前置模组，支持中英双语。
+新配置默认开启「允许模组装备特殊效果」和「启用完整功能模式」。两项都可能影响平衡或兼容性。升级时保留已保存的设置。联机时客户端和服务端要安装相同版本。无需其他前置模组，支持中英双语。
 
 Project Zenith / 天顶计划
 Check the Zenith Greaves toggle in the Super Armor Pocket. Vortex phase can also use EVS opacity.

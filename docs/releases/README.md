@@ -1,6 +1,6 @@
 # Releases / 发行记录
 
-[v5.1.2 Release Notes / 发行说明](../../RELEASE_NOTES.md)
+[v5.1.3 Release Notes / 发行说明](../../RELEASE_NOTES.md)
 
 | Version | Title | Notes |
 | --- | --- | --- |
@@ -17,7 +17,8 @@
 | v5.0.1 | Equipment & Vanity Switch v5.0.1 - Armor and Vanity in Pictures | [Archived notes](v5.0.1.md) |
 | v5.0.2 | Equipment & Vanity Switch v5.0.2 - Super Armor Pocket icons | [Archived notes](v5.0.2.md) |
 | v5.1.0 | Equipment & Vanity Switch v5.1.0 - Vanity tooltips and Fargo's Souls | [Archived notes](v5.1.0.md) |
-| v5.1.2 | Equipment & Vanity Switch v5.1.2 - Vanity accessory compatibility | [Current notes](../../RELEASE_NOTES.md) |
+| v5.1.2 | Equipment & Vanity Switch v5.1.2 - Vanity accessory compatibility | [Archived notes](v5.1.2.md) |
+| v5.1.3 | Equipment & Vanity Switch v5.1.3 - Vanity bonuses by default | [Current notes](../../RELEASE_NOTES.md) |
 
 [Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/c4524cbc96b6bb5e3b4ee021f1599e81e14c3c9e/RELEASE_NOTES.md)
 
