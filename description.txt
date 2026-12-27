@@ -6,6 +6,8 @@ Hide your helmet without losing defense. Toggle vanity gear separately. Each loa
 
 Start with one extra armor column and increase it to four in Server Settings. Right-click a Super Armor Pocket with armor to store it. Equip the pocket as an accessory for individual stats, prefixes and set bonuses.
 
+Bring armor, vanity pieces, pets, light pets, minecarts, mounts or hooks to the Goblin Tinkerer for accessory modifiers. Armor Reforge takes priority on armor and Equipment Reforge on miscellaneous gear. EVS handles the remaining slots. Project Zenith can add its own modifiers.
+
 New configurations enable extra mod callbacks and Full Functionality Mode. Both can affect balance or compatibility. Saved settings carry over. Match versions on clients and server. No other mods required. English and Simplified Chinese.
 
 装备与时装切换器
@@ -15,6 +17,8 @@ New configurations enable extra mod callbacks and Full Functionality Mode. Both 
 盔甲和时装各有显示按钮。隐藏帽子露出头盔，两件都隐藏就能看到发型，防御照留。三套装备配置分别保存，选角色时也能看到当前穿搭。时装栏里的盔甲和饰品默认提供加成。悬停查看哪些加成已计入，或是哪条规则挡住了它。隐身时也能看清自己，或者只留一圈彩色描边。右键状态 Buff 查看 47 项统计。可搭配 LMC 和 SBM。
 
 额外盔甲栏默认开放 1 列，最多可调到 4 列。拿着盔甲右键放进超级盔甲袋，再把袋子当饰品戴上，就能获得单件属性、词缀和套装奖励。
+
+哥布林工匠可以给盔甲、时装、宠物、光照宠物、矿车、坐骑和抓钩重铸饰品词缀。盔甲优先由 Armor Reforge 接管，杂项优先由 Equipment Reforge 接管。其余由 EVS 管理基础重铸，天顶计划可加入专属词缀。
 
 新配置默认开启「允许模组装备特殊效果」和「启用完整功能模式」。两项都可能影响平衡或兼容性。升级时保留已保存的设置。联机时客户端和服务端要安装相同版本。无需其他前置模组，支持中英双语。
 

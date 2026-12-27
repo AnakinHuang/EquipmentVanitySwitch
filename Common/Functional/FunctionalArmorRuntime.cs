@@ -129,7 +129,11 @@ internal static class FunctionalArmorRuntime
 
             lastDispatch[p.whoAmI] = tick;
             var result = ArmorPieceExecution<Player,Item>.Run(p,plan,options.Grants,Valid,
-                (wearer,item) => { if (capturedConfig.EnableAccessoryPrefixes && item.accessory) wearer.GrantPrefixBenefits(item);
+                (wearer,item) => {
+                    if (item.accessory) {
+                        if (capturedConfig.EnableAccessoryPrefixes) wearer.GrantPrefixBenefits(item);
+                    } else if ((options.Grants & ArmorGrant.BaseStats) != 0)
+                        ArmorSlots.Grant(wearer, item);
                     wearer.GrantArmorBenefits(item);
                     if ((options.Grants & ArmorGrant.BaseStats) != 0) wearer.statDefense += CatalystArmor.Defense(item);
                 },out int entered,out var failure);

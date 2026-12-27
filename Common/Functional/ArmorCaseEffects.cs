@@ -70,7 +70,7 @@ internal sealed partial class FunctionalArmorSetPlayer
             defense += piece.defense;
             if (percent != 0) augmentedDefense += CatalystArmor.Defense(piece);
             if (!stats) continue;
-            if (piece.prefix > 0) Player.GrantPrefixBenefits(piece);
+            ArmorSlots.Grant(Player, piece);
             var before = mobility == 100 ? default : new PocketMobility(Player);
             CatalystArmor.GrantExtra(Player, piece);
             if (mobility != 100) before.Retain(Player, mobility);

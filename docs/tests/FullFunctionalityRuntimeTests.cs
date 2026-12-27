@@ -92,10 +92,13 @@ internal static class FullFunctionalityRuntimeTests
         Put(p,12,"Locked",102,false).UpgradeDefense=6;
         p.Unlocked[12]=false;Run(p,c);
         Check(p.statDefense==6,"Only accepted upgraded vanity pieces add defense");
+        (p,c)=Setup();
+        Put(p,10,"Ward",100,false).prefix=65;Run(p,c);
+        Check(p.Calls.SequenceEqual(new[]{"P:Ward","E:Ward"}),"One armor prefix before the full vanity grant");
         (p,c)=Setup();c.ArmorOptions=Whole with{BaseStats=false};
         NativeAccessoryGrantHooks.Ready=true;
-        Put(p,10,"Plus",100,false).UpgradeDefense=6;Run(p,c);
-        Check(p.statDefense==0&&p.Calls.Contains("E:Plus"),"Special effects alone leave upgrade defense off");
+        var special=Put(p,10,"Plus",100,false);special.prefix=65;special.UpgradeDefense=6;Run(p,c);
+        Check(p.statDefense==0&&p.Calls.SequenceEqual(new[]{"E:Plus"}),"Special effects alone leave upgrade defense off");
         (p,c)=Setup();FunctionalProviderCoverage.ArmorOwned=true;
         Put(p,10,"Plus",100,false).UpgradeDefense=6;Run(p,c);
         Check(p.statDefense==0,"External vanity ownership skips the EVS piece grant");

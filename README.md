@@ -9,7 +9,7 @@
 **你的装备，由你掌控。**  
 *More freedom, beyond appearance.*
 
-![Source version](https://img.shields.io/badge/version-v5.1.3-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v5.2.0-F29AAE) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Equipment & Vanity Switch artwork">
 
@@ -42,12 +42,13 @@ On a fresh install, armor and accessories in vanity slots grant bonuses right aw
 - **Two modes** - Full Functionality Mode follows the game's normal equipment update order, much like [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136). Turn it off for Standard mode and finer control over supported effects. Extra ModItem/GlobalItem callbacks have their own switch. Both switches start on.
 - **Stats and integrations** - Hover over vanity gear to check effects, prefixes and set bonuses. If another pair of wings takes priority or a slot limit applies, the tooltip tells you. You can also show the source mod. View 47 stats in a movable window. The Status Buff is on by default. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) and [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) are optional.
 - **Multiplayer** - Clients and server need EVS. Your gear visibility choices sync to other players. Your invisibility settings stay local. The server controls bonuses. English and Simplified Chinese are supported. Diagnostic logging is optional and limited. No other mods required.
+- **Reforge your gear** - Bring armor, vanity pieces, pets, light pets, minecarts, mounts and hooks to the Goblin Tinkerer. A Warding hook grants 4 defense in its own slot, even between grapples.
 
 ### 🎮 Getting started
 
 **New to EVS?** Put a spare helmet or accessory in a vanity slot and hover over it to see what counts. Hide the vanity hat to reveal your helmet, or hide both to see your hair. Both pieces stay equipped.
 
-**Just changing your outfit?** In **Server Settings**, turn off **Enable functional vanity slots** and **Enable Super Armor Pocket effects**, then set **Extra armor columns** to 0. Visibility buttons still work. EVS saves your choices for each character and loadout.
+**Just changing your outfit?** In **Server Settings**, turn off **Enable functional vanity slots**, **Enable Super Armor Pocket effects**, **Enable armor reforging** and **Enable misc. equipment reforging**, then set **Extra armor columns** to 0. Equipped modifiers keep working. Visibility buttons still work. EVS saves your choices for each character and loadout.
 
 In **Local Settings**, try **Enable invisible character controls** with the default 65% opacity. Want just the outline? Leave the outline on, pick a color and set opacity to 0%. Turn off the character controls to restore your usual view without losing these settings.
 
@@ -66,6 +67,8 @@ One extra column and Super Armor Pockets work independently of functional vanity
 | Super Armor Pocket effects | On | Choose individual stats and prefixes, base defense and set bonuses separately |
 | Pocket base defense / movement bonuses | 50% / 100% | Adjusts individual pieces only. Prefixes and set bonuses keep their full value |
 | Accessory effects / prefixes | Both on | Each can be turned off separately |
+| Armor reforging | On, 100% | Roll accessory modifiers on armor and vanity pieces. Armor Reforge takes priority, then EVS, then Project Zenith. |
+| Miscellaneous equipment reforging | On, 100% | Roll accessory modifiers on pets, light pets, minecarts, mounts and hooks. EVS manages these slots alongside Project Zenith. Equipment Reforge takes priority when enabled. |
 | Extra Mod callbacks / Full Functionality Mode | Both on | Each carries its own compatibility risks |
 | Native unlimited / finite limit | On / 7 | 0-7, step 1 when unlimited is off |
 | Mod slot effects / unlimited / finite limit | On / on / 250 | When unlimited is off, choose 0-250 slots in steps of 1 |
@@ -119,12 +122,13 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 - **两种模式** - 默认的完整功能模式沿用游戏的装备更新顺序，做法接近 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)。关闭后回到标准模式，可以细调支持的效果。额外 ModItem/GlobalItem 回调有独立开关，两项默认都开。
 - **统计与联动** - 悬停查看时装饰品的效果、词缀和盔甲的套装奖励。已有翅膀生效或栏位已满时，提示会告诉你原因。也可以显示来源模组。独立窗口能移动，提供 47 项统计。状态 Buff 默认开启，支持 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 和 [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 联动。
 - **联机** - 服务端和客户端都要装 EVS。装备显示偏好会同步给其他玩家。隐身人物设置只影响自己的画面，额外效果由服务端控制。支持中英双语，诊断日志默认关闭，记录量有上限。无需其他前置模组。
+- **带上装备去找哥布林** - 盔甲、时装、宠物、光照宠物、矿车、坐骑和抓钩都能重铸饰品词缀。把护佑抓钩放进抓钩栏，即使没有甩出钩爪，也能获得 4 点防御。
 
 ### 🎮 使用方式
 
 **第一次用？** 把备用头盔或饰品放进时装栏，悬停就能看到哪些加成已计入。隐藏时装帽就能露出头盔，两件都隐藏就能看到发型，装备不用摘。
 
-**只想换造型？** 在「服务端设置」里关闭「启用时装栏功能化」和「启用超级盔甲袋效果」，把「额外盔甲栏数量」调到 0。显示按钮照常可用，每个角色的外观选择按配装分别保存。
+**只想换造型？** 在「服务端设置」里关闭「启用时装栏功能化」「启用超级盔甲袋效果」「开启盔甲重铸」和「开启杂项重铸」，把「额外盔甲栏数量」调到 0。已有词缀仍然生效。显示按钮照常可用，每个角色的外观选择按配装分别保存。
 
 在「本地设置」里找到「启用隐身人物控制」，先试试默认的 65%。想只留一圈轮廓？保持描边开启，选好颜色，再把人物不透明度调到 0%。关掉人物控制就能恢复原来的显示，调好的数值和颜色都会保留。
 
@@ -143,6 +147,8 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
 | 超级盔甲袋效果 | 开启 | 单件属性和词缀、基础防御力、套装奖励可分开设置 |
 | 袋内基础防御力 / 基础速度加成 | 50% / 100% | 只调整单件盔甲的加成，词缀和套装奖励保留原值 |
 | 饰品效果 / 词缀收益 | 均开启 | 可以单独关闭任一项 |
+| 盔甲重铸 | 开启，费用 100% | 盔甲和对应的时装都能重铸饰品词缀。依次由 Armor Reforge、EVS、天顶计划负责基础重铸。 |
+| 杂项重铸 | 开启，费用 100% | 宠物、光照宠物、矿车、坐骑和抓钩可重铸饰品词缀。与天顶计划同用时由 EVS 管理基础重铸，启用 Equipment Reforge 时由它接管。 |
 | 额外模组回调 / 完整功能模式 | 均开启 | 两项都可能影响兼容性 |
 | 原版栏位不限数量 / 数量上限 | 开启 / 7 | 关闭不限数量后可设为 0-7，每次调 1 |
 | 模组栏效果 / 不限数量 / 数量上限 | 开启 / 开启 / 250 | 关闭不限数量后可设为 0-250，每次调 1 |
@@ -178,7 +184,7 @@ Right-click the Status Buff for equipment stats or bind the print and toggle sho
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/v5/update/dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/v5/update/light.svg">
-    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.1.3">
+    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.2.0">
   </picture>
 </div>
 

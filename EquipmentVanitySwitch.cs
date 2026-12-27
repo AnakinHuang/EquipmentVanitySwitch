@@ -14,12 +14,19 @@ public sealed class EquipmentVanitySwitchMod : Mod
 
     public override object Call(params object[] args)
     {
+        if (args is ["RegisterPrefixEquipEffects", ModPrefix prefix, System.Action<Terraria.Item, Terraria.Player> callback])
+            return MiscPrefixCompat.Register(prefix, callback);
         if (args is { Length: 2 } && args[0] is "GetServerConfigGuestEditV1" &&
             args[1] is nameof(EVSServerConfig))
             return EVSServerConfig.GuestEditsAllowed;
         if (args is { Length: 1 } && args[0] is string call)
             return call switch
             {
+                "ProvidesArmorReforgingV1" => true,
+                "GetArmorReforgeRulesV1" => (System.Func<(bool, bool, int, bool)>)(() => ArmorSlots.Rules),
+                "ProvidesMiscReforgingV1" => true,
+                "GetMiscReforgeRulesV1" => (System.Func<(bool, bool, int, bool)>)(() =>
+                    (MiscSlots.Enabled, MiscSlots.Modded, MiscSlots.Cost, MiscSlots.Classic)),
                 "GetStatisticsApiVersion" or "GetHudApiVersion" => 1,
                 "GetStatisticsApiVersionV2" => 2,
                 "GetStatisticsRowsV2" => EquipmentDiagnostics.GetRowsV2(),

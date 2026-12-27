@@ -29,6 +29,34 @@ public sealed class EVSServerConfig : ModConfig
     [BackgroundColor(102, 59, 75, 224)]
     public bool EnableFunctionalVanity = true;
 
+    [Header("ArmorReforge")]
+    [DefaultValue(true), BackgroundColor(102, 59, 75, 224)]
+    public bool ArmorEnabled = true;
+
+    [DefaultValue(true), BackgroundColor(102, 59, 75, 224)]
+    public bool ArmorModdedPrefixes = true;
+
+    [DefaultValue(100), Range(0, 300), Increment(10)]
+    [BackgroundColor(102, 59, 75, 224), CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int ArmorBaseCost = 100;
+
+    [DefaultValue(false), BackgroundColor(102, 59, 75, 224)]
+    public bool ArmorLegacyPricing;
+
+    [Header("MiscReforge")]
+    [DefaultValue(true), BackgroundColor(102, 59, 75, 224)]
+    public bool MiscEnabled = true;
+
+    [DefaultValue(true), BackgroundColor(102, 59, 75, 224)]
+    public bool MiscModdedPrefixes = true;
+
+    [DefaultValue(100), Range(0, 300), Increment(10)]
+    [BackgroundColor(102, 59, 75, 224), CustomModConfigItem(typeof(IntegerPrecisionElement))]
+    public int MiscCost = 100;
+
+    [DefaultValue(false), BackgroundColor(102, 59, 75, 224)]
+    public bool MiscLegacyPricing;
+
     [Header("ArmorEffects")]
     [DefaultValue(true)]
     [BackgroundColor(102, 59, 75, 224)]
@@ -203,7 +231,12 @@ public sealed class EVSServerConfig : ModConfig
     // Native Reset and LMC both populate a *copy* from "{}". Only resolve
     // the on-disk legacy defaults on the live configuration, never on copies.
     public override void OnLoaded() => PreserveSavedChoices();
-    public override void OnChanged() => PreserveSavedChoices();
+    public override void OnChanged()
+    {
+        PreserveSavedChoices();
+        ArmorBaseCost = AnakinsQoL.Internal.IntegerPrecisionPolicy.Normalize(ArmorBaseCost, 0, 300, 10);
+        MiscCost = AnakinsQoL.Internal.IntegerPrecisionPolicy.Normalize(MiscCost, 0, 300, 10);
+    }
 
     private void PreserveSavedChoices()
     {
@@ -264,6 +297,12 @@ public sealed class EVSServerConfig : ModConfig
                 if (!pending.Options.LimitsValid)
                 {
                     message = NetworkText.FromKey("Mods.EquipmentVanitySwitch.Authority.InvalidSlotLimits");
+                    return false;
+                }
+                if (pending.ArmorBaseCost is < 0 or > 300 || pending.ArmorBaseCost % 10 != 0 ||
+                    pending.MiscCost is < 0 or > 300 || pending.MiscCost % 10 != 0)
+                {
+                    message = NetworkText.FromKey("Mods.EquipmentVanitySwitch.Authority.InvalidMiscCost");
                     return false;
                 }
                 if (pending.ExtraArmorColumns is < 0 or > 4 ||

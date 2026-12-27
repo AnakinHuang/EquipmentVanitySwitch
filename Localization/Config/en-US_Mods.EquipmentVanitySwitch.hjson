@@ -225,6 +225,8 @@ Configs: {
 		Headers: {
 			ServerSettings: "[i:327] Server settings"
 			General: "[i:509] General"
+			ArmorReforge: "[i:35] Armor reforging"
+			MiscReforge: "[i:84] Misc. equipment reforging"
 			ArmorEffects: "[i:90] Armor effects"
 			ArmorColumns: "[i:81] Super More Armor Slots"
 			ArmorPockets: "[i:3093] Super Armor Pockets"
@@ -257,6 +259,84 @@ Configs: {
 				Default on. Vanity gear grants the bonuses selected below.
 				Turn this off for cosmetic vanity slots. Your other choices are saved.
 				Extra columns and Super Armor Pockets have their own switches.
+				'''
+		}
+
+		ArmorEnabled: {
+			Label: Enable armor reforging
+			Tooltip:
+				'''
+				[c/E3C989:On by default]. Armor and matching vanity pieces can roll accessory modifiers.
+				Turning off reforging preserves existing modifiers and bonuses. Misc. equipment has its own settings.
+				Independent of functional vanity. EVS handles basic rolls when used with Project Zenith.
+				Armor Reforge takes priority for rolls and modifier bonuses in regular armor slots.
+				'''
+		}
+
+		ArmorModdedPrefixes: {
+			Label: Allow modded armor modifiers
+			Tooltip:
+				'''
+				On by default. Turn off to roll only vanilla accessory modifiers on armor.
+				Existing modded modifiers stay on the item. Their bonuses resume when you turn this back on.
+				When Armor Reforge is enabled, use its settings.
+				'''
+		}
+
+		ArmorBaseCost: {
+			Label: Armor reforge cost (%)
+			Tooltip:
+				'''
+				Default 100%, from 0% to 300% in steps of 10%. Set to 0 for free armor reforges.
+				Shopping discounts and NPC happiness still apply. Zenith and Unbound multipliers are separate.
+				'''
+		}
+
+		ArmorLegacyPricing: {
+			Label: Use legacy armor pricing
+			Tooltip:
+				'''
+				Off by default. Prices depend on the item, materials and similar armor of the same rarity.
+				Legacy pricing uses defense and rarity to estimate the price of very low-value armor.
+				'''
+		}
+
+		MiscEnabled: {
+			Label: Enable misc. equipment reforging
+			Tooltip:
+				'''
+				[c/E3C989:On by default]. The Goblin can reforge pets, light pets, minecarts, mounts and hooks.
+				Accessory modifiers apply in their matching slots. Turning off reforging keeps existing modifiers.
+				Independent of vanity slots. EVS manages basic rolls when Project Zenith is also enabled.
+				Equipment Reforge takes over reforging and modifier effects when enabled.
+				'''
+		}
+
+		MiscModdedPrefixes: {
+			Label: Allow modded modifiers on misc. gear
+			Tooltip:
+				'''
+				On by default. Turn off to roll only vanilla accessory modifiers on misc. gear.
+				Existing modded modifiers are saved, but their bonuses pause until you turn this back on.
+				With Equipment Reforge enabled, use its settings instead.
+				'''
+		}
+
+		MiscCost: {
+			Label: Misc. reforge cost (%)
+			Tooltip:
+				'''
+				Default 100%, from 0% to 300% in steps of 10%. Set to 0 for free misc. reforges.
+				Only affects the five misc. slots. Shopping discounts and NPC happiness still apply.
+				'''
+		}
+
+		MiscLegacyPricing: {
+			Label: Use classic misc. prices
+			Tooltip:
+				'''
+				Off by default. Normal prices consider item and material values, with similar gear as a fallback.
+				Enable for the older rarity estimate. Both methods include a surcharge for mounts and minecarts.
 				'''
 		}
 
@@ -596,6 +676,7 @@ Welcome: {
 
 Authority: {
 	HostOnly: Only the host can modify server-side settings.
+	InvalidMiscCost: Choose armor and misc. reforge costs from 0% to 300% in steps of 10%.
 	InvalidArmorSettings: Choose 0 to 4 armor columns. Pocket defense and movement bonuses range from 0% to 100% in steps of 10%.
 	InvalidSlotLimits: Invalid effective accessory limits. Native: 0–7; Mod: 0–250.
 }

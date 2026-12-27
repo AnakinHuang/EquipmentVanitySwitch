@@ -259,6 +259,14 @@ PAGES = {
           509
         ],
         [
+          "ArmorReforge",
+          35
+        ],
+        [
+          "MiscReforge",
+          84
+        ],
+        [
           "ArmorEffects",
           90
         ],

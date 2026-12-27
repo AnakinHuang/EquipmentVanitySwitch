@@ -1,4 +1,7 @@
 // Test-only companion mod. Run only with disposable data in a dedicated QA process.
+// build.txt must let Fargo finish registering enchantments before PostSetupRecipes.
+// modReferences = EquipmentVanitySwitch
+// sortAfter = FargowiltasSouls, FargowiltasCrossmod, ProjectZenith, LiveModConfig, SummonBuffManager, MovementSpeedLimiter, ProjectileEffectOpacity
 using System;
 using System.Linq;
 using System.Reflection;

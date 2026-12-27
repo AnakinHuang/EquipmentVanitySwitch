@@ -588,7 +588,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "AccessoryTooltipPolicyTests": 58,
             "FunctionalAccessoryPolicyTests": 59,
             "ArmorSetPolicyTests": 97,
-            "FullFunctionalityRuntimeTests": 21,
+            "FullFunctionalityRuntimeTests": 22,
         }.get(project_path.stem, case["expected"])
         require(project_path.is_file() and fixture.is_file() and
                 len(re.findall(r"\bCheck\s*\(", fixture.read_text(encoding="utf-8"))) - 1 == current_expected,
@@ -624,8 +624,19 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
             "(RingHook)DrawRing" in catalyst and "(OrbitHook)DrawOrbit" in catalyst and
             "RenderIntergelacticRocks" in read("docs/tests/CatalystProbe.cs.txt"),
             "Auric Tesla+ Shift details and owner-side ring checks")
+    armor_rolls = read("Common/ArmorReforging.cs")
+    misc_rolls = read("Common/MiscReforging.cs")
+    require('!ModLoader.HasMod("ArmorReforge")' in armor_rolls and
+            '!ModLoader.HasMod("EquipmentReforge")' in misc_rolls and
+            "IsLoadingEnabled(Mod mod) => ArmorSlots.Provider" in armor_rolls and
+            "IsLoadingEnabled(Mod mod) => MiscSlots.Provider" in misc_rolls and
+            "player.GrantPrefixBenefits(item)" in armor_rolls and
+            "ArmorSlots.Grant(p, item)" in full and "ArmorSlots.Grant(wearer, item)" in armor_runtime and
+            "ArmorSlots.Grant(Player, piece)" in case_effects and
+            all((root / f"docs/tests/{name}Probe.cs.txt").is_file() for name in ("Armor", "Misc")),
+            "Armor and miscellaneous equipment elect separate providers and cover all armor grant paths")
     require(all(key in server for key in ("PocketStats", "PocketBaseDefense", "PocketSets", "PocketMobility = 100")) and
-            case_effects.index("Player.GrantPrefixBenefits") < case_effects.index("new PocketMobility(Player)") <
+            case_effects.index("ArmorSlots.Grant(Player, piece)") < case_effects.index("new PocketMobility(Player)") <
             case_effects.index("CatalystArmor.GrantExtra(Player, piece)") < case_effects.index("before.Retain(Player, mobility)") <
             case_effects.index("private void ApplyCaseSets()") and
             "pocket == null ? 100" in case_effects and "pending.PocketMobility % 10" in server,
@@ -713,7 +724,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
     # Pin the gallery index, archive and both languages to the reviewed crops.
     require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-            "2d200565e2c2300377f1b6ca8bca96611a1eb78107a1c97c7b43b1cd9d1c9149", "Reviewed screenshot manifest")
+            "b46208e63ceb9479f50d04e004d043d390e68ff11b7880c56dee938473adbd5e", "Reviewed screenshot manifest")
     # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
     for rel, expected_blob in {
         "docs/assets/movement_speed_limiter/icon.png": "fc3133c99785fbc09cc1e164ff7826844c9aff05",
@@ -745,7 +756,7 @@ def check(root, allow_unbootstrapped=False, final=False, prepublication_package=
     require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
     from publication_contract import audit_publication
     publication_raw = (root / "docs/publication_contract.py").read_bytes()
-    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "a655ac27b73a8ac8e9255de557b3d12c8a3c6138", "Canonical publication contract")
+    require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "3d832771d968ba149e72ec350a39e18c844c9807", "Canonical publication contract")
     for error in audit_publication(root, "EquipmentVanitySwitch"):
         require(False, error)
     acceptance = root / "docs/first_publication_acceptance.md"

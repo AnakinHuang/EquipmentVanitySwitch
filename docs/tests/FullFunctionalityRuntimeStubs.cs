@@ -91,6 +91,13 @@ namespace Terraria.ModLoader.Default
 }
 namespace EquipmentVanitySwitch.Common
 {
+    internal static class ArmorSlots
+    {
+        internal static void Grant(Terraria.Player p, Terraria.Item item)
+        {
+            if (item.prefix > 0) p.GrantPrefixBenefits(item);
+        }
+    }
     internal sealed class EVSServerConfig
     {
         internal AccessoryOptions Options;

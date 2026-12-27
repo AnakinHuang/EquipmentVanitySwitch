@@ -33,6 +33,18 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 
 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) and [OTC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) are client-only. [MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589), [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157), [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) and [PZ](https://github.com/AnakinHuang/ProjectZenith) need matching versions on clients and server. Experimental settings retain their own warnings in the mod README.
 
+### Reforging armor
+
+In **Server Settings / Armor reforging**, allow accessory modifiers on helmets, chest pieces, leggings and matching vanity gear. The host can restrict rolls to vanilla modifiers, use legacy pricing or set the cost from 0% to 300%. Turning off new rolls keeps existing bonuses. Turning off modded modifiers pauses those bonuses until reenabled.
+
+Armor Reforge takes priority in regular armor slots. Without it, EVS owns the base pool even alongside Project Zenith. Turning this option off in EVS keeps it off. Project Zenith adds optional class and Unbound rolls on functional armor only. Extra armor, vanity slots and Super Armor Pockets apply bonuses once when their individual stats are active. Cosmetic slots alone grant no stats.
+
+### Reforging pets, carts, mounts and hooks
+
+Use **Server Settings / Misc. equipment reforging**. Roll a modifier at the Goblin Tinkerer, then place the item in its own equipment slot. The default price scale is 100%. A hidden pet still occupies its slot. Functional vanity, the accessory slot limit and vanity prefixes do not control these five slots.
+
+With Project Zenith installed, EVS handles the base price and pool. Project Zenith can add Unbound Accessory if unlocked. Turning the EVS switch off stops new rolls on those slots. Enabling Equipment Reforge gives it priority over both mods. Subscribing alone does not change the active rules.
+
 ### 🛠️ Specific integrations
 
 - **[Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)** - Change supported values with LMC. To use EVS invisibility settings while phased, opt in under Project Zenith local settings. If a status icon disappears, check the equipment group in SBM and any hide rules in Quality of Terraria.
@@ -84,6 +96,18 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 | [PZ 天顶计划](https://github.com/AnakinHuang/ProjectZenith) | 可选的毕业装备与战斗内容，联机双方都要安装。装有灾厄时开放盗贼路线。实测范围见[天顶计划兼容说明](https://github.com/AnakinHuang/ProjectZenith/blob/main/docs/compatibility.md)。 |
 
 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 和 [OTC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) 只需自己安装，[MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)、[SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157)、[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 和 [PZ](https://github.com/AnakinHuang/ProjectZenith) 联机时要和服务端装同一版本。实验性设置的说明见各模组介绍。
+
+### 盔甲重铸
+
+在 **服务端设置 / 盔甲重铸** 中，可以让头盔、胸甲、护腿和对应时装重铸饰品词缀。房主可限制为原版词缀、使用旧版计价，或将费用调为 0% 至 300%。关闭重铸后保留已有词缀和加成。关闭模组词缀后，对应加成暂停，重新开启即可恢复。
+
+常规盔甲栏优先由 Armor Reforge 接管。未启用它时，即使同时启用天顶计划，基础重铸也由 EVS 管理。在 EVS 中关闭后，天顶计划不会接手。职业词缀和全解放盔甲词缀由天顶计划提供，仅限功能盔甲。额外盔甲栏、时装栏和超级盔甲袋在各自的单件属性生效时计入一次词缀加成。仅用于外观的栏位不提供属性。
+
+### 宠物、矿车、坐骑与抓钩的重铸
+
+在 **服务端设置 / 杂项重铸** 中调整。带着物品找哥布林工匠重铸，放入对应杂项栏即可获得词缀加成。费用倍率默认 100%。隐藏宠物时加成依然有效。时装栏功能化、饰品栏数量和时装饰品词缀开关均不影响这五栏。
+
+与天顶计划同用时，EVS 负责基础计价和词缀池。解锁后，天顶计划可以加入全解放饰品词缀。关闭 EVS 的杂项重铸后，这五栏就不能再重铸。启用 Equipment Reforge 时由它优先接管。只订阅而未启用不会改变当前规则。
 
 ### 🛠️ 已有的适配
 

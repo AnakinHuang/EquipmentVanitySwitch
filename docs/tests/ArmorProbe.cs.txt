@@ -1,0 +1,225 @@
+// Separate disposable -server -nosteam mod. No modReferences. Accepts
+// either provider, both together, or Armor Reforge as the baseline.
+using System;
+using System.Linq;
+using System.Reflection;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
+using Terraria.ModLoader.IO;
+
+namespace ArmorProbe;
+
+public sealed class Sample : ModPrefix
+{
+    public override PrefixCategory Category => PrefixCategory.Accessory;
+    public override bool CanRoll(Item item) => item.accessory;
+    public override void ApplyAccessoryEffects(Player player) => player.statDefense += 11;
+}
+
+public sealed class OldBonus : GlobalItem
+{
+    public override bool InstancePerEntity => true;
+    internal int Defense;
+    public override void UpdateEquip(Item item, Player player) => player.statDefense += Defense;
+}
+
+public sealed class OldStyle : ModPrefix
+{
+    public override PrefixCategory Category => PrefixCategory.Accessory;
+    public override bool CanRoll(Item item) => item.accessory;
+    public override void Apply(Item item) => item.GetGlobalItem<OldBonus>().Defense = 17;
+}
+
+public sealed class ArmorProbeSystem : ModSystem
+{
+    private const int Id = 193;
+    private int count;
+    private void Check(bool ok, string hint)
+    {
+        if (!ok) throw new Exception(hint);
+        count++;
+    }
+
+    private static void Set(ModConfig cfg, string key, object value)
+    {
+        if (cfg == null) return;
+        var type = cfg.GetType();
+        if (type.GetField(key) is { } f) f.SetValue(cfg, value);
+        else type.GetProperty(key).SetValue(cfg, value);
+    }
+
+    private static int Price(Item item)
+    {
+        bool discount = true;
+        int cost = item.value * item.stack;
+        ItemLoader.ReforgePrice(item, ref cost, ref discount);
+        return cost;
+    }
+
+    public override void PostSetupRecipes()
+    {
+        if (!Main.dedServ) return;
+        var old = (Main.myPlayer, Main.player[Id], Main.gameMenu, Main.GameMode);
+        try {
+            Main.myPlayer = Id;
+            Main.gameMenu = false;
+            Main.GameMode = 0;
+            var p = Main.player[Id] = new Player { active = true, whoAmI = Id };
+            using var local = new Main.CurrentPlayerOverride(p);
+            Test(p);
+            Console.WriteLine("[PZQA] ARMOR PASS " + count + " DONE");
+        }
+        catch (Exception e) { Console.WriteLine("[PZQA] FAIL " + e); }
+        finally { (Main.myPlayer, Main.player[Id], Main.gameMenu, Main.GameMode) = old; }
+    }
+
+    private void Test(Player p)
+    {
+        ModLoader.TryGetMod("EquipmentReforge", out var er);
+        ModLoader.TryGetMod("ArmorReforge", out var ar);
+        ModLoader.TryGetMod("ProjectZenith", out var pz);
+        ModLoader.TryGetMod("EquipmentVanitySwitch", out var evs);
+        var armor = ar ?? evs ?? pz;
+        var misc = er ?? evs ?? pz;
+        var z = pz?.GetConfig("ReforgeSettings");
+        var e = evs?.GetConfig("EVSServerConfig");
+        var rules = ar?.GetConfig("ArmorReforgeConfig") ?? e ?? z;
+        string legacy = ar == null ? "ArmorLegacyPricing" : "LegacyPricing";
+        string modded = ar == null ? "ArmorModdedPrefixes" : "AllowModdedPrefixes";
+        Set(z,"ClassChance",0);
+        Set(z,"FullChance",0);
+        foreach (Mod mod in new[] { pz, evs }) {
+            if (mod == null) continue;
+            foreach (var (key,provider) in new[] { ("Armor",armor), ("Misc",misc) }) {
+                bool hook = mod.GetContent<GlobalItem>().Any(x => x.Name == key + "Reforging");
+                bool bonus = mod.GetContent<ModPlayer>().Any(x => x.Name == key + "PrefixPlayer");
+                Check(hook == (provider == mod) && hook == bonus, key + " ownership " + mod.Name);
+            }
+        }
+        Console.WriteLine($"[ARMOR] {armor.Name} / {misc.Name}");
+        int catalog=0;
+        foreach (var model in ContentSamples.ItemsByType.Values.OrderBy(x => x.type)) {
+            if (model.type <= 0 || model.type >= ItemID.Count || model.accessory ||
+                model.headSlot < 0 && model.bodySlot < 0 && model.legSlot < 0) continue;
+            var gear = new Item(model.type);
+            bool offered = gear.Prefix(-3);
+            int cost = Price(gear);
+            Set(rules,legacy,true);
+            int oldCost=Price(gear);
+            Set(rules,legacy,false);
+            bool applied=gear.Prefix(PrefixID.Warding);
+            bool receipt=applied && ItemIO.Load(ItemIO.Save(gear)).prefix==PrefixID.Warding;
+            Console.WriteLine($"[PIECE] {model.type} {model.vanity} {offered} {cost} {oldCost} {applied} {receipt}");
+            Check(!gear.accessory,"accessory leaked " + model.type);
+            catalog++;
+        }
+        Check(catalog>450,"catalog");
+        int[] types = { ItemID.IronHelmet, ItemID.IronChainmail, ItemID.IronGreaves };
+        int sample = ModContent.PrefixType<Sample>();
+        int oldStyle = ModContent.PrefixType<OldStyle>();
+        int Bonus() {
+            p.ResetEffects();
+            int before = p.statDefense;
+            PlayerLoader.UpdateEquips(p);
+            return p.statDefense - before;
+        }
+        void Wear(int pre, bool vanity=false) {
+            for (int i=0;i<3;i++) {
+                var gear=new Item(types[i]);
+                if(pre>0) Check(gear.Prefix(pre) && gear.prefix==pre && !gear.accessory,"apply "+pre);
+                p.armor[i+(vanity?10:0)] = gear;
+            }
+        }
+        int baseline = Bonus();
+        Wear(PrefixID.Warding);
+        int defense = Bonus()-baseline;
+        Check(defense == 12, "defense " + defense);
+        Wear(sample);
+        int modern = Bonus()-baseline;
+        Check(modern == 33, "modern " + modern);
+        // A guaranteed Zenith roll must yield to a provider's vanilla-only pool.
+        Set(z,"ClassChance",100);
+        Set(rules,modded,false);
+        Check(Bonus() == baseline,"suppressed");
+        var helm = new Item(types[0]);
+        Check(helm.Prefix(-3) && ItemLoader.CanReforge(helm), "ordinary pool when modded disabled");
+        for (int i=0;i<120;i++) {
+            var x = new Item(types[i%3]);
+            Check(x.Prefix(-2) && x.prefix>0 && x.prefix < PrefixID.Count && !x.accessory,"vanilla roll " + i);
+        }
+        Set(rules,modded,true);
+        Check(Bonus()-baseline==33, "modded resumed");
+        if (pz!=null) {
+            var guarantee=new Item(types[0]);
+            Check(guarantee.Prefix(-2) && PrefixLoader.GetPrefix(guarantee.prefix)?.Mod == pz,"class restored");
+            Set(z,"ClassChance",0);
+        }
+        var shoe = new Item(ItemID.HermesBoots);
+        int initial=Price(helm), other=Price(shoe);
+        Check(initial>0, "quote");
+        if(ar==null) {
+            Set(rules,"ArmorBaseCost",0);
+            Check(Price(helm)==0 && Price(shoe)==other,"free");
+            Set(rules,"ArmorBaseCost",200);
+            Check(Price(helm)==initial*2 && Price(shoe)==other,"double");
+            Set(rules,"ArmorBaseCost",100);
+            Set(rules,"ArmorEnabled",false);
+            Check(!ItemLoader.CanReforge(helm) && !helm.Prefix(-3) && !helm.Prefix(-2), "armor off");
+            Check(Bonus()-baseline==33,"existing armor");
+            var copy=ItemIO.Load(ItemIO.Save(p.armor[0]));
+            Check(copy.prefix==sample && !copy.accessory, "saved while off");
+            Check(new Item(ItemID.SlimySaddle).Prefix(-3),"separate misc");
+            Set(rules,"ArmorEnabled",true);
+            Check(helm.Prefix(-3) && ItemLoader.CanReforge(helm), "resume");
+        }
+        if (pz!=null && armor!=pz) {
+            Set(z,"ArmorEnabled",false);
+            Check(helm.Prefix(-3) && ItemLoader.CanReforge(helm) && helm.Prefix(-2), "owner independent");
+            Set(z,"ArmorEnabled",true);
+        }
+        var tick = typeof(Main).GetField("_gameUpdateCount", BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public);
+        var old = (Main.netMode,Main.dedServ,Main.GameUpdateCount);
+        try {
+            Main.netMode=NetmodeID.SinglePlayer;
+            Main.dedServ=false;
+            int Full(int pre) {
+                Wear(pre);
+                Wear(pre,true);
+                tick.SetValue(null, Main.GameUpdateCount + 1u);
+                p.ResetEffects();
+                p.head=p.armor[0].headSlot;
+                p.body=p.armor[1].bodySlot;
+                p.legs=p.armor[2].legSlot;
+                p.UpdateEquips(Id);
+                return p.statDefense;
+            }
+            int normal = Full(0);
+            int warding = Full(PrefixID.Warding)-normal;
+            int custom = Full(sample)-normal;
+            int oldBonus = Full(oldStyle)-normal;
+            int pieces = evs==null?3:6;
+            Console.WriteLine($"[ARMOR] total {warding} {custom} {oldBonus}");
+            Check(warding==4*pieces, "total defense " + warding);
+            Check(custom==11*pieces, "total custom " + custom);
+            Check(oldBonus==17*pieces, "total legacy " + oldBonus);
+            if (e!=null) {
+                Set(e,"EnableFunctionalVanity",false);
+                Check(Full(PrefixID.Warding)-Full(0)==12, "display only");
+                Check(new Item(types[0]).Prefix(-3), "functional vanity independent");
+                Set(e,"EnableFunctionalVanity",true);
+                Set(e,"EnableFullFunctionalityMode",false);
+                Check(Full(PrefixID.Warding)-Full(0)==24, "selective vanity");
+                Set(e,"EnableArmorBaseStats",false);
+                Check(Full(PrefixID.Warding)-Full(0)==12, "no vanity base stats");
+                Set(e,"EnableArmorBaseStats",true);
+                Set(e,"EnableFullFunctionalityMode",true);
+            }
+        }
+        finally {
+            (Main.netMode, Main.dedServ)=(old.Item1,old.Item2);
+            tick.SetValue(null, old.Item3);
+        }
+    }
+}

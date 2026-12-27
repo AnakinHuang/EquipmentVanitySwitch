@@ -99,6 +99,7 @@ internal static class FullFunctionalityRuntime
             if (grants != ArmorGrant.None)
             {
                 if (config.EnableAccessoryPrefixes && item.accessory) p.GrantPrefixBenefits(item);
+                else if (!item.accessory && (grants & ArmorGrant.BaseStats) != 0) ArmorSlots.Grant(p, item);
                 if (direct) p.GrantArmorBenefits(item);
                 else ArmorPieceExecution<Player,Item>.InvokeSelective(p,item,grants,() => p.GrantArmorBenefits(item));
                 if ((grants & ArmorGrant.BaseStats) != 0) p.statDefense += CatalystArmor.Defense(item);

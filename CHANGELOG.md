@@ -1,5 +1,27 @@
 # 📋 Changelog
 
+## 5.2.0 - Reforge Your Gear
+
+- Reforge armor and vanity pieces without any other mod. Armor Reforge takes priority for these items. Otherwise EVS handles the base pool, even with Project Zenith enabled.
+- Take pets, light pets, minecarts, mounts and grappling hooks to the Goblin Tinkerer. Their accessory modifiers take effect in the matching equipment slots, even with functional vanity turned off.
+- Both types of reforging start on. The host can allow modded modifiers, choose the pricing method and set the cost from 0% to 300%. Ordinary accessories keep their usual price.
+- EVS handles base reforging alongside Project Zenith. Project Zenith controls new Unbound Accessory rolls. Enable Equipment Reforge to let it manage the five slots instead. Each bonus applies once.
+- Turning off reforging keeps existing modifiers. Turning off modded modifiers pauses their bonuses until you turn them back on.
+
+### 🇨🇳 中文更新日志
+
+- 只装 EVS 就能给盔甲和对应的时装重铸饰品词缀。启用 Armor Reforge 时由它优先接管。只和天顶计划同用时，由 EVS 管理基础重铸。
+- 带上宠物、光照宠物、矿车、坐骑和抓钩去找哥布林工匠。重铸出的饰品词缀放进对应杂项栏就能生效，关闭时装栏功能化也能用。
+- 盔甲和杂项重铸默认开启。房主可以选择是否允许模组词缀、切换计价方式，或把费用调到 0% 至 300%。普通饰品的价格照旧。
+- 与天顶计划同用时，EVS 管理基础重铸，天顶计划决定杂项能否抽到全解放饰品词缀。启用 Equipment Reforge 后由它接管，词缀加成只计一次。
+- 关闭重铸会保留已有词缀。关闭模组词缀时，对应加成暂时停用，重新开启即可恢复。
+
+Super Armor Pocket and extra armor column saves are unchanged. If you use TerraPlayerBot, AccBag, Armor Pockets or More Armor Slots, leave your gear where it is for this update.
+
+超级盔甲袋和额外盔甲栏沿用原存档格式。搭配 TerraPlayerBot、AccBag、Armor Pockets 或 More Armor Slots 时，更新 EVS 无需转移装备。
+
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/EquipmentVanitySwitch/blob/main/docs/artwork.md) / [🎮 Project Zenith / 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)
+
 ## 5.1.3 - Vanity bonuses by default
 
 - Put armor or accessories in vanity slots to get their bonuses right away. New server settings enable armor stats, individual effects, set bonuses, accessory effects and prefixes, including supported modded slots.

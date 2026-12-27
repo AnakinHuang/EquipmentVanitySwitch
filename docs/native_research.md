@@ -200,3 +200,13 @@ On tModLoader 2026.10.3.1 we ran the following probes on disposable dedicated pr
 ### 中文复查要点
 
 新配置下直接把铁头盔和暴力脚镣移入时装栏，比较两处的防御、攻速和悬停提示。额外盔甲栏默认一列，袋内盔甲提供单件和套装效果。旧配置中原先关闭的选项应保持关闭。恢复服务端整页默认值后，检查多翅膀叠加和两项灾厄平衡开关仍然关闭。
+
+## v5.2.0 / Miscellaneous equipment / 杂项重铸
+
+Use [MiscProbe.cs.txt](tests/MiscProbe.cs.txt) as a separate disposable mod named MiscProbe. Run it under tModLoader with a fresh test profile per combination. Test EVS, Project Zenith and Equipment Reforge alone, in pairs and together. Equipment Reforge has first priority. With just EVS and Project Zenith, EVS owns both the price and the equipment pass. Disabling the EVS switch must never activate the other provider.
+
+为 [MiscProbe.cs.txt](tests/MiscProbe.cs.txt) 建立独立测试模组 MiscProbe。EVS、天顶计划和 Equipment Reforge 的七种启用组合分别使用新测试目录。启用 Equipment Reforge 时由它接管。仅有 EVS 和天顶计划时，由 EVS 统一计价和结算，关闭基础重铸后不应切换到另一套规则。
+
+The 159 vanilla items matched the reference in both pricing modes. The five-slot test granted 20 defense from five Warding items. The suite also checks both styles of modded accessory modifier, a wrong slot, difficulty, removing an item and restoring a save. For [FargoProbe.cs.txt](tests/FargoProbe.cs.txt), follow its build order so that the enchantment tables exist before the simulated accessory pass.
+
+两种计价方式下，159 件原版物品均与对照结果一致。五件护佑装备合计增加 20 点防御。另测两种模组词缀实现、放错栏位、难度限制、卸下装备和存档读回。使用 [FargoProbe.cs.txt](tests/FargoProbe.cs.txt) 时请遵循文件开头的加载顺序，等法狗注册完魔石后再模拟饰品结算。
